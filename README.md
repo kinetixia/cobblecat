@@ -25,9 +25,13 @@ Piotrkowska in Łódź, a screenshot from the browser version.
 
 Numbers 84 and 86, described from open pictures. 21 buildings on this street were made this way, the others are still guessed.
 
-![The same street after dark](docs/images/night.jpg)
+![The same street on a wet winter evening](docs/images/dusk.jpg)
 
-The same street in the evening.
+The same street on a December afternoon in the rain. Wet stone reflects the real scene, the lamps glow, the trees are bare.
+
+![A street with road works, seen from a car](docs/images/drive.jpg)
+
+By the tower blocks a few streets away, through a windscreen. The road works were added for the scene.
 
 ![Głęboka street in Cieszyn, on its real slope](docs/images/hill.jpg)
 
@@ -51,6 +55,7 @@ Then ask Claude Code for a street, for example "build Piotrkowska in Łódź for
 | `photos` | gets open pictures taken in the street and cuts out a view of each house |
 | `research` | lists what to look up on the internet about the street and its best known houses |
 | `build` | writes the model. Refuses while the research is missing, unless you ask for a draft |
+| `install` | copies the finished map into your three.js game and shows the lines to add |
 | `view` | opens the street on your computer, so you can walk it, also on a phone |
 
 Claude Code goes through the steps itself. The commands are there if you want them.
@@ -73,26 +78,34 @@ Claude Code goes through the steps itself. The commands are there if you want th
 
 ```
 node dist/cobblecat.mjs build --street Piotrkowska
-node dist/cobblecat.mjs view
+node dist/cobblecat.mjs install ../my-game
 ```
 
-In your own three.js game:
+It needs three.js 0.160 or newer and prints what to add:
 
 ```js
-import { loadCity } from './city.js'
-const city = await loadCity('Piotrkowska.glb', { renderer, scene, camera, hour: 15 })
+import { loadCity, DUSK_RAIN } from './cobblecat/city.js'
+const city = await loadCity('/cobblecat/piotrkowska.glb', { renderer, scene, camera, hour: 15.9, day: 357, weather: DUSK_RAIN })
 // every frame
-city.update()
+city.update(dt)
 ```
+
+Leave out `weather` and `day` for a dry summer day.
 
 | You get | What it does |
 | --- | --- |
-| `city.update()` | shadows, distant houses, reflections around the camera |
+| `city.update(dt)` | shadows, distant houses, rain and reflections around the camera |
 | `city.groundAt(x, z)` | height and surface under a point |
 | `city.pushOut(point, radius)` | keeps a player out of walls |
 | `city.solids` | all collision boxes, for Rapier, cannon-es or another physics engine |
 | `city.props` | every lamp, bench, tree and parked car, each can be moved |
+| `city.placesNear(point, 10)` | shops, homes and doors around a point |
+| `city.blocked(from, to)` | how far a camera can go back before it hits a wall |
 | `city.setHour(21)` | moves the sun. After sunset the windows and lamps are lit |
+| `city.setWeather(...)` | clouds, rain and wet streets, from none to a lot |
+| `filmLook(...)` in `film.js` | glow, drops on the windscreen, motion blur and film colours |
+
+It fits together with [kimpact](https://github.com/kinetixia/kimpact) for physics, [ruckus](https://github.com/kinetixia/ruckus) for what happens in the streets and [ferret](https://github.com/kinetixia/ferret) for speed.
 
 ## Into another engine
 
@@ -124,7 +137,7 @@ The files land in `.cobblecat/`. Behind a proxy, set `NODE_USE_ENV_PROXY=1`.
 
 ## Not done yet
 
-- Frame rate on a real graphics card or phone is not measured.
+- Frame rate on a real graphics card or phone is not measured. Reflections on wet streets draw the scene a second time, so switch them off (`reflect: 0`) where it is slow.
 - The model passed the official glTF validator with no errors. It was not opened in Godot, Unity or Unreal.
 - Polish aerial photos (GUGiK) are written in, but the server refused our test machine, so that part has not been seen working. Satellite pictures work and show 10 m per point, enough for a new building, not for a window.
 - Wikimedia Commons sends its pictures slowly to a busy address and may answer "too many requests". Then run `photos` again later.

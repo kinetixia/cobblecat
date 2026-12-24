@@ -6,21 +6,31 @@ import { collision, CREDIT, extent, facade } from './plan.mjs'
 import { SURFACES, surface } from './textures.mjs'
 import { Mesh } from './mesh.mjs'
 import { picture } from './paint.mjs'
+import { MeshoptEncoder } from 'meshoptimizer'
 import { pack } from './glb.mjs'
 import LETTERS from './letters.json' with { type: 'json' }
 
 // Which surface and which look every group of faces gets.
 const LOOK = {
   wall: ['plaster'], trim: ['plaster', { roughnessFactor: 0.8 }], brick: ['brick'], concrete: ['concrete'], limestone: ['concrete'], roof: ['roof'], cap: ['metal'], glass: [null, { roughnessFactor: 0.07, metallicFactor: 0.25 }],
-  metal: [null, { roughnessFactor: 0.45, metallicFactor: 0.5 }], wood: ['wood'], asphalt: ['asphalt'], stone: ['stone'], pavement: ['pavement'], kerb: ['concrete'], paint: [null, { roughnessFactor: 0.75 }], grass: ['grass'], leaf: [null, { roughnessFactor: 0.75 }, { doubleSided: true }], light: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [0.5, 0.42, 0.28] }], sign: [null, { roughnessFactor: 0.6 }],
+  metal: [null, { roughnessFactor: 0.45, metallicFactor: 0.5 }], wood: ['wood'], asphalt: ['asphalt'], stone: ['stone'], pavement: ['pavement'], kerb: ['concrete'], paint: [null, { roughnessFactor: 0.75 }], grass: ['grass'], leaf: [null, { roughnessFactor: 0.75 }, { doubleSided: true }], twig: [null, { roughnessFactor: 0.9 }, { doubleSided: true }], red: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [1, 0.05, 0.03], extensions: { KHR_materials_emissive_strength: { emissiveStrength: 6 } } }], amber: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [1, 0.42, 0.06], extensions: { KHR_materials_emissive_strength: { emissiveStrength: 9 } } }], light: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [0.5, 0.42, 0.28] }], sign: [null, { roughnessFactor: 0.6 }],
   window: ['/windows', { roughnessFactor: 0.08, metallicFactor: 0.2 }], lit: ['/windows', { roughnessFactor: 0.08, metallicFactor: 0.2 }, { emissiveFactor: [0.35, 0.35, 0.35] }], shop: ['/shops', { roughnessFactor: 0.8 }, { emissiveFactor: [0.3, 0.3, 0.3] }], mark: ['/marks', { roughnessFactor: 0.95 }, { alphaMode: 'BLEND' }],
   pane: [null, { roughnessFactor: 0.04, metallicFactor: 0.9, baseColorFactor: [0.75, 0.8, 0.82, 0.16] }, { alphaMode: 'BLEND' }], carpaint: [null, { roughnessFactor: 0.32, metallicFactor: 0.25 }], cloth: [null, { roughnessFactor: 0.9 }, { doubleSided: true }]
 }
+await MeshoptEncoder.ready
 const UNIT = 512 // steps of a packed texture coordinate in one repeat
 export class Gltf {
   // light: smaller numbers that browsers read well. Without it every engine that knows glTF 2.0 can read the file.
-  constructor({ light = true } = {}) { this.light = light; this.bin = []; this.size = 0; this.nodes = []; this.meshes = []; this.views = []; this.acc = []; this.materials = []; this.textures = []; this.images = []; this.known = new Map(); this.triangles = 0 }
+  constructor({ light = true } = {}) { this.light = light; this.bin = []; this.size = 0; this.nodes = []; this.meshes = []; this.views = []; this.acc = []; this.materials = []; this.textures = []; this.images = []; this.known = new Map(); this.triangles = 0; this.plain = 0 }
   view(typed, target, stride) { const b = Buffer.from(typed.buffer, typed.byteOffset, typed.byteLength), pad = (4 - (b.length % 4)) % 4; this.views.push({ buffer: 0, byteOffset: this.size, byteLength: b.length, ...(target && { target }), ...(stride && { byteStride: stride }) }); this.bin.push(b, Buffer.alloc(pad)); this.size += b.length + pad; return this.views.length - 1 }
+  // Numbers of one mesh, packed for the way to the browser. The loader of three.js unpacks them.
+  pack(typed, count, target, stride) {
+    if (!this.light) return this.view(typed, target)
+    const raw = new Uint8Array(typed.buffer, typed.byteOffset, typed.byteLength), size = raw.length / count, mode = target === 34963 ? 'TRIANGLES' : 'ATTRIBUTES', b = Buffer.from(MeshoptEncoder.encodeGltfBuffer(raw, count, size, mode)), pad = (4 - (b.length % 4)) % 4
+    this.views.push({ buffer: 1, byteOffset: this.plain, byteLength: raw.length, target, ...(stride && { byteStride: stride }), extensions: { EXT_meshopt_compression: { buffer: 0, byteOffset: this.size, byteLength: b.length, byteStride: size, count, mode } } })
+    this.bin.push(b, Buffer.alloc(pad)); this.size += b.length + pad; this.plain += raw.length + ((4 - (raw.length % 4)) % 4)
+    return this.views.length - 1
+  }
   picture(data, mimeType = 'image/jpeg') { this.images.push({ bufferView: this.view(data), mimeType }); this.textures.push({ source: this.images.length - 1, sampler: 0 }); return this.textures.length - 1 }
   material(kind) {
     if (this.known.has(kind)) return this.known.get(kind)
@@ -38,23 +48,23 @@ export class Gltf {
   node(n, parent) { this.nodes.push(n); const i = this.nodes.length - 1; if (parent !== undefined) (this.nodes[parent].children ??= []).push(i); return i }
   // One mesh of one material. Returns its node, whose place is the middle of the mesh.
   mesh(name, kind, g) {
-    const n = g.pos.length / 3, P = new Float32Array(n * 3), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], tex = SURFACES[LOOK[kind][0]]?.size
+    const n = g.pos.length / 3, idx = Uint32Array.from(g.idx), order = this.light ? MeshoptEncoder.reorderMesh(idx, true, false)[0] : null, sort = (a, k) => { if (!order) return a; const b = new a.constructor(a.length); for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) b[order[i] * k + j] = a[i * k + j]; return b }, P = new Float32Array(n * 3), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], tex = SURFACES[LOOK[kind][0]]?.size
     for (let i = 0; i < n; i++) { P[i * 3] = g.pos[i * 3]; P[i * 3 + 1] = g.pos[i * 3 + 2]; P[i * 3 + 2] = -g.pos[i * 3 + 1]; for (let k = 0; k < 3; k++) { const v = P[i * 3 + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v } }
     const mid = lo.map((v, k) => (v + hi[k]) / 2), half = Math.max(0.01, ...lo.map((v, k) => (hi[k] - v) / 2)), attributes = {}, node = { name, translation: mid }
     if (this.light) {
       const p = new Int16Array(n * 4), a = [32767, 32767, 32767], b = [-32767, -32767, -32767]
       for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const v = Math.round(((P[i * 3 + k] - mid[k]) / half) * 32767); p[i * 4 + k] = v; if (v < a[k]) a[k] = v; if (v > b[k]) b[k] = v }
-      attributes.POSITION = this.acc.push({ bufferView: this.view(p, 34962, 8), componentType: 5122, normalized: true, count: n, type: 'VEC3', min: a, max: b }) - 1; node.scale = [half, half, half]
+      attributes.POSITION = this.acc.push({ bufferView: this.pack(sort(p, 4), n, 34962, 8), componentType: 5122, normalized: true, count: n, type: 'VEC3', min: a, max: b }) - 1; node.scale = [half, half, half]
       const N = new Int8Array(n * 4), c = new Uint8Array(n * 4)
       for (let i = 0; i < n; i++) { N[i * 4] = Math.round(g.nor[i * 3] * 127); N[i * 4 + 1] = Math.round(g.nor[i * 3 + 2] * 127); N[i * 4 + 2] = Math.round(-g.nor[i * 3 + 1] * 127); for (let k = 0; k < 3; k++) c[i * 4 + k] = Math.round(g.col[i * 3 + k] * 255); c[i * 4 + 3] = 255 }
-      attributes.NORMAL = this.acc.push({ bufferView: this.view(N, 34962, 4), componentType: 5120, normalized: true, count: n, type: 'VEC3' }) - 1; attributes.COLOR_0 = this.acc.push({ bufferView: this.view(c, 34962), componentType: 5121, normalized: true, count: n, type: 'VEC4' }) - 1
+      attributes.NORMAL = this.acc.push({ bufferView: this.pack(sort(N, 4), n, 34962, 4), componentType: 5120, normalized: true, count: n, type: 'VEC3' }) - 1; attributes.COLOR_0 = this.acc.push({ bufferView: this.pack(sort(c, 4), n, 34962), componentType: 5121, normalized: true, count: n, type: 'VEC4' }) - 1
     } else {
       const p = P.map((v, i) => v - mid[i % 3]), a = [Infinity, Infinity, Infinity], b = [-Infinity, -Infinity, -Infinity], N = new Float32Array(n * 3), c = new Uint16Array(n * 4)
       p.forEach((v, i) => { const k = i % 3; if (v < a[k]) a[k] = v; if (v > b[k]) b[k] = v })
       for (let i = 0; i < n; i++) { N[i * 3] = g.nor[i * 3]; N[i * 3 + 1] = g.nor[i * 3 + 2]; N[i * 3 + 2] = -g.nor[i * 3 + 1]; for (let k = 0; k < 3; k++) c[i * 4 + k] = Math.round(g.col[i * 3 + k] * 65535); c[i * 4 + 3] = 65535 }
       attributes.POSITION = this.acc.push({ bufferView: this.view(p, 34962), componentType: 5126, count: n, type: 'VEC3', min: a, max: b }) - 1; attributes.NORMAL = this.acc.push({ bufferView: this.view(N, 34962), componentType: 5126, count: n, type: 'VEC3' }) - 1; attributes.COLOR_0 = this.acc.push({ bufferView: this.view(c, 34962), componentType: 5123, normalized: true, count: n, type: 'VEC4' }) - 1
     }
-    if (g.uv.length) attributes.TEXCOORD_0 = this.acc.push({ bufferView: this.view(Uint16Array.from(g.uv, v => Math.round(v * 65535)), 34962), componentType: 5123, normalized: true, count: n, type: 'VEC2' }) - 1
+    if (g.uv.length) attributes.TEXCOORD_0 = this.acc.push({ bufferView: this.pack(sort(Uint16Array.from(g.uv, v => Math.round(v * 65535)), 2), n, 34962), componentType: 5123, normalized: true, count: n, type: 'VEC2' }) - 1
     else if (tex) {
       // The texture is laid over the real size: along the wall and up, or east and north on the ground.
       const T = new Float32Array(n * 2)
@@ -72,16 +82,16 @@ export class Gltf {
         for (let k = first; k <= last; k++) { T[k * 2] -= Math.floor(u0); T[k * 2 + 1] -= Math.floor(v0) }
       }
       const t = this.light ? Uint16Array.from(T, v => Math.min(65535, Math.round(v * UNIT))) : T
-      attributes.TEXCOORD_0 = this.acc.push({ bufferView: this.view(t, 34962), componentType: this.light ? 5123 : 5126, count: n, type: 'VEC2' }) - 1
+      attributes.TEXCOORD_0 = this.acc.push({ bufferView: this.pack(sort(t, 2), n, 34962), componentType: this.light ? 5123 : 5126, count: n, type: 'VEC2' }) - 1
     }
-    const wide = n > 65535, indices = this.acc.push({ bufferView: this.view(wide ? Uint32Array.from(g.idx) : Uint16Array.from(g.idx), 34963), componentType: wide ? 5125 : 5123, count: g.idx.length, type: 'SCALAR' }) - 1
+    const wide = n > 65535, indices = this.acc.push({ bufferView: this.pack(wide ? idx : Uint16Array.from(idx), idx.length, 34963), componentType: wide ? 5125 : 5123, count: g.idx.length, type: 'SCALAR' }) - 1
     this.meshes.push({ name, primitives: [{ attributes, indices, material: this.material(kind) }] }); this.triangles += g.idx.length / 3; node.mesh = this.meshes.length - 1
     return node
   }
   group(name, mesh, extras, parent) { const i = this.node({ name, ...(extras && { extras }) }, parent); for (const [k, g] of Object.entries(mesh.groups)) if (g.idx.length) this.node(this.mesh(`${name}_${k}`, k, g), i); return i }
   toBuffer(extras) {
-    const child = new Set(this.nodes.flatMap(n => n.children ?? [])), used = this.light && this.meshes.length ? ['KHR_mesh_quantization', ...(this.textures.length ? ['KHR_texture_transform'] : [])] : [], some = (k, v) => v.length && { [k]: v }
-    return pack({ asset: { version: '2.0', generator: 'cobblecat', copyright: CREDIT }, ...(used.length && { extensionsUsed: used, extensionsRequired: used }), scene: 0, scenes: [{ nodes: this.nodes.map((_, i) => i).filter(i => !child.has(i)), extras }], ...some('nodes', this.nodes), ...some('meshes', this.meshes), ...some('materials', this.materials), ...some('textures', this.textures), ...some('images', this.images), ...(this.textures.length && { samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }] }), ...some('accessors', this.acc), ...some('bufferViews', this.views), ...(this.size && { buffers: [{ byteLength: this.size }] }) }, this.bin, this.size)
+    const child = new Set(this.nodes.flatMap(n => n.children ?? [])), used = this.light && this.meshes.length ? ['EXT_meshopt_compression', 'KHR_mesh_quantization', ...(this.textures.length ? ['KHR_texture_transform'] : [])] : [], soft = ['amber', 'red'].some(k => this.known.has(k)) ? ['KHR_materials_emissive_strength'] : [], some = (k, v) => v.length && { [k]: v }
+    return pack({ asset: { version: '2.0', generator: 'cobblecat', copyright: CREDIT }, ...((used.length || soft.length) && { extensionsUsed: [...used, ...soft] }), ...(used.length && { extensionsRequired: used }), scene: 0, scenes: [{ nodes: this.nodes.map((_, i) => i).filter(i => !child.has(i)), extras }], ...some('nodes', this.nodes), ...some('meshes', this.meshes), ...some('materials', this.materials), ...some('textures', this.textures), ...some('images', this.images), ...(this.textures.length && { samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }] }), ...some('accessors', this.acc), ...some('bufferViews', this.views), ...(this.size && { buffers: [{ byteLength: this.size }, ...(this.plain ? [{ byteLength: this.plain, extensions: { EXT_meshopt_compression: { fallback: true } } }] : [])] }) }, this.bin, this.size)
   }
 }
 // Letters as flat shapes, so signs look the same in every engine.

@@ -26,6 +26,7 @@ export function plan(map, { street, cards = {}, edits, roofs = {}, research } = 
   }
   // A card for a street gives its paving and its lamps to every piece of that street.
   for (const [k, c] of Object.entries(cards)) if (k.startsWith('street:')) { const n = k.slice(7).toLocaleLowerCase(), own = l.roads.filter(r => r.name?.toLocaleLowerCase().includes(n)); checkCard(c, k); if (!n || !own.length) throw new Error(`Card ${k}: there is no such street here`); for (const r of own) r.look = c }
+  l.extra = edits?.objects ?? []
   l.ground = terrain(map, l.roads)
   for (const b of l.buildings) b.base = floor(b, l.ground)
   // Two neighbours with the same guessed colour look copied, so one of them moves on.

@@ -19,7 +19,7 @@ Open maps are often years old and almost never know what a facade looks like. So
 
 | Target | Command | Then |
 | --- | --- | --- |
-| Browser | `build --street "<name>"` | "Browser games" below |
+| Browser | `build --street "<name>"`, then `install <game folder>` | "Browser games" below |
 | Other | `build --street "<name>" --for engine` | "Other engines" below |
 
 8. Look at the result yourself: open the page from `view` in a browser, stand on the pavement and compare it with the pictures. Fix what differs, then build again.
@@ -41,26 +41,58 @@ The street needs three searches, one page and a note, not older than a year. The
 
 ```json
 { "remove": { "<id>": "gone on the satellite picture of 2026-07-30" },
-  "add": [{ "ring": [[12, 40], [30, 40], [30, 55], [12, 55]], "floors": 5, "source": "https://..." }] }
+  "add": [{ "ring": [[12, 40], [30, 40], [30, 55], [12, 55]], "floors": 5, "source": "https://..." }],
+  "objects": [{ "kind": "arrow", "at": [4, 60], "towards": [0, -1] }, { "kind": "beacon", "at": [5, 52] }] }
 ```
 
-Points are [east, north] in metres, as on the grid of the pictures. A satellite point is 10 m wide, so a new house from it is only a rough block: say so.
+Points are [east, north] in metres, as on the grid of the pictures. A satellite point is 10 m wide, so a new house from it is only a rough block: say so. `objects` puts single things on the street, also invented ones for a scene: road works (`beacon`, `cone`, `arrow`), `lamp`, `signal`, `bench`, `bin`, `bollard`, `planter`, `hydrant`, `rack`, `shelter`, `tree0` to `tree2`, `car0` to `car5`. `towards` is the direction they face.
 
 ## Browser games
 
-The files are in `.cobblecat/web/`. Copy the three `.glb` files, `-places.json` and `city.js` into the project (they need `three`, tested with 0.188.0), never `walk.js`, which is only the ready page. `view` serves that page on this computer.
+`install <game folder>` copies the web version into a three.js project and prints the lines to add. Without a folder it uses the current one. It writes models to `public/cobblecat/` (or `static/`) and `city.js`, `mood.js`, `film.js` next to the game's own code, never changes other files, and says when three.js is missing or too old (0.160 is the oldest that works, 0.177 or newer adds light that houses throw on each other). Run it again after every new build. `view` serves a ready page on this computer, its `walk.js` never belongs in a game.
 
 ```js
-const city = await loadCity('/map/Glowna.glb', { renderer, scene, camera, hour: 15 })
-city.update() // every frame, after moving the camera
+import { loadCity, DUSK_RAIN } from './cobblecat/city.js'
+const city = await loadCity('/cobblecat/glowna.glb', { renderer, scene, camera, moving: true, hour: 15.9, day: 357, weather: DUSK_RAIN })
+city.update(dt) // every frame, after moving the camera and before drawing
 ```
 
-- Turn on `renderer.shadowMap.enabled`, use `ACESFilmicToneMapping` with exposure near 0.62. The scene needs no other lights.
+| Option | Meaning |
+| --- | --- |
+| `hour`, `day` | local sun time and day of the year, for the real height of the sun there. From mid-November to early April the trees are bare, `season` overrides it |
+| `weather` | `{ wet, rain, cloud }`, each 0 to 1. `DUSK_RAIN` is a wet winter evening under low clouds. Later: `city.setWeather`, `city.setHour` |
+| `moving` | true when things in the scene move, so their shadows and reflections follow |
+| `light: false` | the game keeps its own sun, sky and fog |
+| `detail`, `shadow`, `mirror`, `reflect`, `lamps` | less work per frame. For phones: `detail: 45, shadow: 2048, mirror: false, reflect: 0, lamps: 3` |
+
+- Turn on `renderer.shadowMap.enabled` and use `ACESFilmicToneMapping`, exposure near 0.62 by day and 0.95 at dusk. The scene needs no other lights.
 - Start the player at `city.start`, facing `city.look`. Use `city.groundAt(x, z)` for height and surface and `city.pushOut(point, radius)` for walls, or give `city.solids` to a physics engine as fixed boxes: `box` is the full size, `position` and `rotation` belong to its middle.
-- `city.props` are the lamps, benches, bins, trees and parked cars. Move `prop.object`, then call `city.sync()`.
-- For phones pass `detail: 45, shadow: 2048, mirror: false, lamps: 3`.
+- A camera behind the player: `city.blocked(from, to)` gives 0 to 1, how far along the line the first wall is. 1 means free.
+- `city.props` are the lamps, benches, bins, trees and parked cars. Move `prop.object`, then call `city.sync(prop)`.
+- `city.placesNear(point, radius)` lists shops, homes and so on, nearest first, with their doors.
+- Leaving the level: `city.dispose()`.
+- For Babylon.js, PlayCanvas or a renderer of your own build with `--for engine`: the web files use EXT_meshopt_compression, KHR_mesh_quantization and KHR_texture_transform.
 - Look at the result yourself in a browser before you say that it works.
-- For Babylon.js, PlayCanvas or a renderer of your own, load the `.glb` files directly. They use KHR_mesh_quantization and KHR_texture_transform. If the renderer lacks those, build with `--for engine`.
+
+### The look of a dashcam film
+
+A dark wet evening comes from `DUSK_RAIN` with `hour: 15.9, day: 357` in Poland. `film.js` adds what a camera adds: glow around lights, drops on the windscreen, blur while driving, grain and colours. It replaces `renderer.render`:
+
+```js
+import { filmLook } from './cobblecat/film.js'
+const film = filmLook({ renderer, scene, camera, drops: 0.8 }) // drops only inside a car
+film.render(dt)
+```
+
+Use it only if the game has no post-processing of its own, otherwise the picture is graded twice. To try both on the ready page add `?mood=dusk&drops=0.8` to its address. A game drawn live gets close to a film, never identical: say so if the user shows one as the goal.
+
+### With the other plugins
+
+| Plugin | How |
+| --- | --- |
+| kimpact | `play.city(city)` makes the map solid, lamps break off, wet streets have less grip. It adds no sky or glow of its own here |
+| ruckus | `addRuckus(THREE, { ..., city })` reads what stands where. With kimpact as well use `play.city(city, { cars: false })` |
+| ferret | cuts a big map into sectors that load around the player |
 
 ## Other engines
 

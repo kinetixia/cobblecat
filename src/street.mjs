@@ -1,4 +1,5 @@
 // Ground, roads, kerbs, rails, lawns and the small objects that repeat.
+import { branches } from './trees.mjs'
 import { WIDTH, dist, inside, toSegment } from './layout.mjs'
 import clip from 'polygon-clipping'
 import { Mesh, Side, tube, darker } from './mesh.mjs'
@@ -21,12 +22,13 @@ const even = line => { const out = [line[0]]; for (let i = 1; i < line.length; i
 const SURFACE = { pedestrian: ['stone', '#77726b'], living_street: ['stone', '#726e68'] }
 
 // All the drawn ground, cut into square tiles so that a game can load and hide it piece by piece.
-const TILE = 96, CELL = 4
+const LINES = ['tertiary', 'secondary', 'primary', 'trunk'], TILE = 96, CELL = 4
 export function ground(l, box) {
   const g = l.ground, tiles = new Map(), ok = p => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3], on = (p, z) => [p[0], p[1], g.road(p) + z], up = p => [p[0], p[1], g.walk(p)]
   const at = p => { const k = `${Math.floor((p[0] - box[0]) / TILE)}_${Math.floor((p[1] - box[1]) / TILE)}`; if (!tiles.has(k)) tiles.set(k, new Mesh()); return tiles.get(k) }
   const roads = [...l.roads, ...l.drives].map((r, i) => ({ ...r, i, half: WIDTH[r.class] / 2, line: even(r.line) })).filter(r => r.line.length > 1)
   const near = r => r.line.some(ok), drawn = roads.filter(near), inRoad = (p, skip) => drawn.some(r => r.i !== skip && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half - 0.1))
+  const crossed = (p, skip) => drawn.some(r => r.i !== skip && r.class !== 'service' && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 1.5))
   const drives = p => drawn.some(r => r.class === 'service' && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 0.3))
   drawn.forEach(r => {
     const look = r.look ?? {}, [L, R] = ribbon(r.line, r.half), joins = r.class === 'service' && drawn.some(o => o.look?.kerb === false && [r.line[0], r.line.at(-1)].some(p => o.line.some((q, i) => i && toSegment(p, o.line[i - 1], q) < o.half + 6))), [kind, own] = joins ? ['stone', '#75726d'] : SURFACE[r.class] ?? ['asphalt', r.class === 'service' ? '#5a5a5a' : '#4c4d50'], c = look.road ?? own, z = (r.class === 'service' ? 0.002 : 0.01) + (r.i % 6) * 0.003, n = r.line.length
@@ -45,6 +47,10 @@ export function ground(l, box) {
       const lie = (kind, v, half, long, along = 0.5) => { const t = [M1[0] - M0[0], M1[1] - M0[1]], l = Math.hypot(...t) || 1, u = t.map(q => q / l), c = [M0[0] + t[0] * along - u[1] * v, M0[1] + t[1] * along + u[0] * v], [x0, y0, x1, y1] = markCell(kind, d), p = (a, b) => on([c[0] + u[0] * a - u[1] * b, c[1] + u[1] * a + u[0] * b], z + 0.03 * Math.max(0, 1 - Math.abs(v) / r.half) + 0.014); m.face('mark', [p(-long, -half), p(long, -half), p(long, half), p(-long, half)], '#ffffff', 1, [[x0, y1], [x1, y1], [x1, y0], [x0, y0]]) }
       if (i % 11 === 4) lie('manhole', d.range(-0.8, 0.8), 0.34, 0.34); if (i % 9 === 2) for (const q of [1, -1]) lie('drain', q * (r.half - 0.24), 0.2, 0.3); if (d.next() < 0.16) { const k = d.range(0.4, 0.9); lie('stain', d.range(-r.half + 1, r.half - 1), k, k * d.range(0.8, 1.6)) }
       if (kind === 'asphalt' && d.next() < 0.07) lie('patch', d.range(-r.half + 1.2, r.half - 1.2), d.range(0.4, 0.9), d.range(0.6, 1.2)); if (d.next() < 0.1) lie('leaves', (d.next() < 0.5 ? 1 : -1) * (r.half - 0.45), 0.4, 0.5)
+      // Lane lines: dashes in the middle, thin lines along the edge of big roads. None where roads meet or people cross.
+      const mid = [(M0[0] + M1[0]) / 2, (M0[1] + M1[1]) / 2], free = LINES.includes(r.class) && kind === 'asphalt' && !crossed(mid, r.i) && !l.crossings.some(c => dist(c.at, mid) < 5)
+      const stripe = (v, w) => { const k = (p, q, e) => { const f = e / r.half; return on([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f], z + 0.03 * (1 - f) + 0.008) }, [E0, E1] = v < 0 ? [R[i - 1], R[i]] : [L[i - 1], L[i]], a = Math.abs(v); const q = [k(M0, E0, a + w), k(M1, E1, a + w), k(M1, E1, a - w), k(M0, E0, a - w)]; m.face('paint', v < 0 ? q : q.reverse(), '#c9c8c2', 0.9) }
+      if (free && i % 3 === 0) stripe(0.061, 0.06); if (free && r.half > 4) for (const s of [1, -1]) stripe(s * (r.half - 0.35), 0.06)
       for (const [A, B, flip] of [[L, KL, false], [R, KR, true]]) {
         const a = A[i - 1], b = A[i], e = B[i - 1], f = B[i]
         const dip = drives(a) || drives(b)
@@ -132,13 +138,15 @@ export function footing(l, box) {
 }
 // Each object is made once and copied, so a hundred lamps cost one lamp of memory.
 // Plain blocks that players and cars hit: width, height, depth in metres.
-export const BODY = { lamp: [0.26, 5, 0.26], lamp_double: [0.36, 6.4, 0.36], lamp_basket: [0.36, 6.4, 0.36], bench: [1.8, 0.95, 0.56], bin: [0.45, 0.95, 0.45], bollard: [0.18, 0.98, 0.18], tree0: [0.4, 2.5, 0.4], tree1: [0.4, 2.8, 0.4], tree2: [0.4, 3.1, 0.4], ...Object.fromEntries(Object.entries(THINGS).map(([k, t]) => [k, t.body])) }
+export const BODY = { lamp: [0.26, 5, 0.26], lamp_double: [0.36, 6.4, 0.36], lamp_basket: [0.36, 6.4, 0.36], lamp_road: [0.2, 8, 0.2], bench: [1.8, 0.95, 0.56], bin: [0.45, 0.95, 0.45], bollard: [0.18, 0.98, 0.18], tree0: [0.4, 2.5, 0.4], tree1: [0.4, 2.8, 0.4], tree2: [0.4, 3.1, 0.4], ...Object.fromEntries(Object.entries(THINGS).map(([k, t]) => [k, t.body])) }
 export function kit({ far = false, names = Object.keys(THINGS) } = {}) {
   const out = things(names, far), make = (name, f) => { const m = new Mesh(), F = new Side(m, { a: [0, 0], t: [1, 0], out: [0, -1] }); f(m, F); out[name] = m }, I = '#26292c', o = [0, 0]
   make('lamp', m => {
     tube(m, 'metal', I, o, 0.19, 0.17, 0, 0.18, 8); tube(m, 'metal', I, o, 0.17, 0.12, 0.18, 0.3); tube(m, 'metal', I, o, 0.115, 0.1, 0.3, 0.95); tube(m, 'metal', I, o, 0.13, 0.05, 0.95, 1.1); tube(m, 'metal', I, o, 0.05, 0.038, 1.1, 4.1, 8)
     tube(m, 'metal', I, o, 0.04, 0.16, 4.1, 4.25); tube(m, 'metal', I, o, 0.0, 0.16, 4.24, 4.25); tube(m, 'light', '#ffeecb', o, 0.13, 0.19, 4.25, 4.75, 6); tube(m, 'metal', I, o, 0.25, 0.09, 4.75, 4.95, 6); tube(m, 'metal', I, o, 0.09, 0, 4.95, 5.12, 6)
   })
+  // The plain mast of a road with cars. Its arm reaches over the lane.
+  make('lamp_road', (m, F) => { const G = '#8d9194'; tube(m, 'metal', G, o, 0.1, 0.09, 0, 1.1, far ? 6 : 10); tube(m, 'metal', G, o, 0.075, 0.045, 1.1, 8, far ? 5 : 8, true); F.box('metal', G, -0.03, 0.03, 0, 1.5, 7.94, 8, 'flrtb'); F.box('metal', '#6b6f73', -0.13, 0.13, 1.3, 2, 7.92, 8.02, 'flrtbk'); F.box('light', '#ffe2b0', -0.1, 0.1, 1.36, 1.94, 7.9, 7.92, 'flrbk') })
   // A tall mast with two arms and hanging lamps, the kind that stands on old main streets.
   for (const [name, green] of [['lamp_double', false], ['lamp_basket', true]]) make(name, m => {
     tube(m, 'metal', I, o, 0.27, 0.25, 0, 0.12, 10); tube(m, 'metal', I, o, 0.22, 0.17, 0.12, 0.55, 10); tube(m, 'metal', I, o, 0.17, 0.14, 0.55, 1.15, 10); tube(m, 'metal', I, o, 0.18, 0.18, 1.15, 1.25, 10); tube(m, 'metal', I, o, 0.18, 0.08, 1.25, 1.42, 10); tube(m, 'metal', I, o, 0.075, 0.055, 1.42, 6.1, 8); tube(m, 'metal', I, o, 0.1, 0.1, 4.55, 4.7, 8); tube(m, 'metal', I, o, 0.1, 0.05, 6.1, 6.25, 8); tube(m, 'metal', I, o, 0.05, 0.005, 6.25, 6.6, 6)
@@ -163,7 +171,8 @@ export function kit({ far = false, names = Object.keys(THINGS) } = {}) {
   for (const v of [0, 1, 2]) make(`tree${v}`, m => {
     const r = dice(`tree${v}`), B = '#5a4a3a', H = 2.4 + v * 0.3
     tube(m, 'wood', B, o, 0.2, 0.15, 0, 0.5, 7, false, 0.7, 0.9); tube(m, 'wood', B, o, 0.15, 0.11, 0.5, H, 7)
-    for (let i = 0; i < 5; i++) { const a = i * 1.26 + r.next(), e = [Math.cos(a) * 1.1, Math.sin(a) * 1.1, H + 1.3 + r.next()]; for (let q = 0; q < 3; q++) { const x = (2 * Math.PI * q) / 3, y = (2 * Math.PI * (q + 1)) / 3; m.face('wood', [[0.09 * Math.cos(x), 0.09 * Math.sin(x), H - 0.15], [0.09 * Math.cos(y), 0.09 * Math.sin(y), H - 0.15], e], B, 0.8) } }
+    for (let i = 0; i < 5; i++) { const a = i * 1.26 + r.next(), e = [Math.cos(a) * 1.1, Math.sin(a) * 1.1, H + 1.3 + r.next()]; for (let q = 0; q < 3; q++) { const x = (2 * Math.PI * q) / 3, y = (2 * Math.PI * (q + 1)) / 3; m.face('leaf', [[0.09 * Math.cos(x), 0.09 * Math.sin(x), H - 0.15], [0.09 * Math.cos(y), 0.09 * Math.sin(y), H - 0.15], e], B, 0.8) } }
+    branches(m, `tree${v}`, H, far)
     // crown: many small leaf cards on a few uneven balls, bright on top and dark inside
     const balls = [[0, 0, H + 2, 1.5], ...Array.from({ length: 7 }, (_, i) => { const a = i * 0.9 + r.next() * 0.5; return [Math.cos(a) * r.range(0.8, 1.35), Math.sin(a) * r.range(0.8, 1.35), H + r.range(0.9, 2.9), r.range(0.8, 1.15)] })], G = ['#4b6a2c', '#557633', '#3f5c27', '#64803a']
     for (const [x, y, z, R] of balls) {
@@ -207,6 +216,14 @@ export function placements(l, box, buildings, { cars = 0.45 } = {}) {
       if (d.next() < 0.08) put(d.next() < 0.5 ? 'sign_park' : 'sign_no', kerb(a, b, v + 2.8, s * (half + 0.4)), angle(a, b) + (s > 0 ? 90 : -90), 1)
     }
   })
+  // Roads for cars get masts where the map knows of hardly any lamps.
+  for (const r of l.roads) {
+    if (!['residential', 'unclassified', ...LINES].includes(r.class) || r.look?.lamp) continue
+    const line = even(r.line), long = line.slice(1).reduce((s, p, i) => s + dist(line[i], p), 0), known = l.objects.filter(q => q.kind === 'street_lamp' && line.some((w, i) => i && toSegment(q.at, line[i - 1], w) < 12)).length, half = WIDTH[r.class] / 2
+    if (known > long / 80) continue
+    let u = 0, next = 12, s = 1
+    for (let i = 1; i < line.length; i++) { u += dist(line[i - 1], line[i]); if (u < next) continue; const p = kerb(line[i - 1], line[i], 0, s * (half + 0.55)); if (l.ground.edge(p) > 0.35 && clear(p, 1) && !out.some(q => q[0].startsWith('lamp') && Math.hypot(q[1] - p[0], q[2] - p[1]) < 20)) { put('lamp_road', p, angle(line[i - 1], line[i]) + (s > 0 ? 0 : 180), 1); next = u + 28; if (half > 3.4) s = -s } }
+  }
   // Tables outside places to eat, flower boxes by doors, a cabinet here and there: only where people can still pass.
   for (const b of buildings) if (!b.far) for (const e of b.edges.filter(e => e.main && e.L > 6)) {
     const d = dice(`${b.id}/front`), eat = b.kinds?.some(k => /restaurant|cafe|coffee|bar$|eatery|pub/.test(k ?? '')), at = (u, v) => [e.a[0] + e.t[0] * u + e.out[0] * v, e.a[1] + e.t[1] * u + e.out[1] * v], face = (Math.atan2(e.t[1], e.t[0]) * 180) / Math.PI, room = (u, v) => l.ground.edge(at(u, v))
@@ -214,6 +231,7 @@ export function placements(l, box, buildings, { cars = 0.45 } = {}) {
     if (d.next() < 0.3 && room(0.9, 0.5) > 1.4 && clear(at(0.9, 0.45), 1)) put('planter', at(0.9, 0.45), face, 1)
     if (d.next() < 0.14 && room(e.L - 0.8, 0.3) > 1.2 && clear(at(e.L - 0.8, 0.3), 1)) put('cabinet', at(e.L - 0.8, 0.3), face, 1)
   }
+  for (const o of l.extra ?? []) put(o.kind, o.at, o.towards ? (Math.atan2(o.towards[1] - o.at[1], o.towards[0] - o.at[0]) * 180) / Math.PI + (o.kind.startsWith('car') ? 0 : 90) : 0, 1)
   l.trees.forEach((t, i) => { const r = dice(`t${i}`); put(`tree${Math.floor(r.next() * 3)}`, t.at, r.next() * 360, t.height ? Math.max(0.5, Math.min(3, t.height / 6.2)) : r.range(0.85, 1.35)) })
   return out
 }

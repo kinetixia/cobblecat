@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, existsSync, mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import jpeg from 'jpeg-js'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,6 +19,7 @@ import { important, missing, tasks } from '../src/research.mjs'
 import { utm, square, roofs, changes, drawing, outlines } from '../src/air.mjs'
 import { match, view, smaller } from '../src/photos.mjs'
 import { png, picture } from '../src/paint.mjs'
+import { install, study, plainName } from '../src/install.mjs'
 import { walker } from '../web/city.js'
 
 // An invented street that runs east, with a row of houses to the north and one behind them.
@@ -144,8 +145,10 @@ test('collision for browsers: the ground is where it is drawn, houses push back,
   for (const [x, y] of [[-28, 0], [0, 1], [25, -2.5], [10, 6], [-25, 5]]) { const g = w.groundAt(x, -y), e = l.ground.edge([x, y]); near(g.y, e < 0 ? l.ground.road([x, y]) + 0.03 : l.ground.walk([x, y]), 0.12, `${x},${y}`); assert.equal(g.tag, e < 0 ? 'road' : 'ground'); assert.equal(g.surface, e < 0 ? 'Asphalt' : 'Pavement') }
   assert.equal(w.groundAt(500, 500), null)
   const p = w.pushOut({ x: -10, z: -8.2 }, 0.35); near(p.z, -7.65, 0.05); near(p.x, -10, 0.01)
-  const lamp = read(out.main).json.nodes.filter(n => n.extras?.tag === 'prop' && n.extras.kind === 'lamp'); assert.equal(lamp.length, 1); assert.equal(lamp[0].extras.kind, 'lamp'); near(lamp[0].translation[1], l.ground.walk([-5, 5]), 0.01); assert.equal(lamp[0].extras.boxCenter[1] * 2, lamp[0].extras.box[1])
+  const lamp = read(out.main).json.nodes.filter(n => n.extras?.tag === 'prop' && n.extras.kind === 'lamp' && Math.abs(n.translation[0] + 5) < 0.1 && Math.abs(n.translation[2] + 5) < 0.1); assert.equal(lamp.length, 1); near(lamp[0].translation[1], l.ground.walk([-5, 5]), 0.01); assert.equal(lamp[0].extras.boxCenter[1] * 2, lamp[0].extras.box[1])
   assert.ok(b)
+  assert.equal(w.blocked({ x: -10, y: w.groundAt(-10, 0).y + 1.6, z: 0 }, { x: 20, y: w.groundAt(20, 0).y + 1.6, z: 0 }), 1)
+  const hit = w.blocked({ x: -10, y: w.groundAt(-10, 0).y + 1.6, z: 0 }, { x: -10, y: w.groundAt(-10, 0).y + 1.6, z: -20 }); assert.ok(hit > 0.3 && hit < 0.45, `wall at ${hit}`)
 })
 test('textures repeat without a seam', () => { const { tone, bumps } = surface('brick'); assert.equal(tone.readUInt16BE(0), 0xffd8); assert.equal(bumps.readUInt16BE(0), 0xffd8); assert.ok(tone.length + bumps.length < 400_000) })
 test('the page server shows only its own folder', async () => {
@@ -244,4 +247,32 @@ test('a card for a street sets its lamps and paving, and a wrong name is refused
 test('pictures from Commons are taken in a light size', () => {
   assert.equal(smaller('https://upload.wikimedia.org/wikipedia/commons/a/ab/X_1.jpg?utm=1', 4000), 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X_1.jpg/960px-X_1.jpg')
   assert.equal(smaller('https://upload.wikimedia.org/wikipedia/commons/a/ab/X_1.jpg', 800), 'https://upload.wikimedia.org/wikipedia/commons/a/ab/X_1.jpg')
+})
+
+test('objects from edits.json stand where they were put, and a wrong one is refused', () => {
+  const l = plan(map(), { edits: { objects: [{ kind: 'arrow', at: [10, -2], towards: [-1, 0] }, { kind: 'beacon', at: [12, -2] }] } }), nodes = read(city(l).main).json.nodes.filter(n => n.extras?.tag === 'prop')
+  for (const [kind, x] of [['arrow', 10], ['beacon', 12]]) assert.ok(nodes.some(n => n.name.includes(kind) && Math.abs(n.translation[0] - x) < 0.1 && Math.abs(n.translation[2] - 2) < 0.1), kind)
+  assert.throws(() => plan(map(), { edits: { objects: [{ kind: 'dragon', at: [0, 0] }] } }), /kind must be one of/); assert.throws(() => plan(map(), { edits: { objects: [{ kind: 'cone', at: [0] }] } }), /at must be/)
+})
+test('a street without lamps in the map gets some, trees have branches for winter', () => {
+  const m = map(); m.infrastructure = []; m.land = [point(-30, 5, { id: 't', class: 'tree' })]
+  const main = read(city(plan(m)).main).json, props = main.nodes.filter(n => n.extras?.tag === 'prop')
+  assert.ok(props.filter(n => n.extras.kind === 'lamp').length >= 2); assert.ok(props.some(n => n.extras.kind === 'tree')); for (const k of ['twig', 'leaf']) assert.ok(main.materials.some(x => x.name === k), k)
+})
+test('browser files are packed, files for engines are not', () => {
+  const l = plan(map()), web = city(l, { light: true }), engine = city(l, { light: false }), a = read(web.main).json, b = read(engine.main).json
+  assert.ok(a.extensionsRequired.includes('EXT_meshopt_compression')); assert.ok(!(b.extensionsUsed ?? []).includes('EXT_meshopt_compression')); assert.ok(web.main.length < engine.main.length)
+})
+test('install puts a map into a browser game without touching its files', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cobblecat-')), web = join(dir, 'web'), game = join(dir, 'game')
+  try {
+    mkdirSync(web); mkdirSync(join(game, 'src'), { recursive: true }); const pkg = JSON.stringify({ dependencies: { three: '^0.170.0' }, devDependencies: { vite: '*' } }), said = []
+    for (const f of ['Łódź-Główna.glb', 'Łódź-Główna-far.glb', 'Łódź-Główna-solid.glb', 'city.js', 'mood.js', 'film.js']) writeFileSync(join(web, f), f)
+    writeFileSync(join(web, 'Łódź-Główna-places.json'), '{"credit":"© Somebody"}'); writeFileSync(join(game, 'package.json'), pkg); assert.equal(plainName('Łódź-Główna'), 'lodz-glowna')
+    const r = await install(web, game, { say: t => said.push(t) }), text = said.join('\n')
+    assert.equal(r.url, '/cobblecat/lodz-glowna.glb'); for (const f of ['public/cobblecat/lodz-glowna.glb', 'public/cobblecat/lodz-glowna-places.json', 'src/cobblecat/mood.js']) assert.ok(existsSync(join(game, f)), f)
+    assert.match(text, /0\.170\.0 works/); assert.match(text, /© Somebody/); assert.equal(readFileSync(join(game, 'package.json'), 'utf8'), pkg)
+    writeFileSync(join(game, 'package.json'), JSON.stringify({ dependencies: { three: '0.140.0' } })); assert.equal((await study(game)).revision, 140); said.length = 0; await install(web, game, { say: t => said.push(t) }); assert.match(said.join(), /ask the user before you update/)
+    await assert.rejects(install(web, dir, { say() {} }), /does not look like a browser game/); await assert.rejects(install(join(dir, 'nothing'), game, { say() {} }), /No web version yet/)
+  } finally { rmSync(dir, { recursive: true }) }
 })

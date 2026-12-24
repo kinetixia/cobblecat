@@ -11,6 +11,7 @@ import { tasks, missing } from './research.mjs'
 import { satellite, changes, photo, roofs, drawing, outlines } from './air.mjs'
 import { photos } from './photos.mjs'
 import { serve } from './serve.mjs'
+import { install } from './install.mjs'
 import PAGE from '../web/index.html'
 
 const HELP = `cobblecat: a real street for browser games and other engines
@@ -25,6 +26,7 @@ const HELP = `cobblecat: a real street for browser games and other engines
         --for web      light .glb files, a three.js module and a page to walk around (default)
         --for engine   plain .glb files for Godot, Unity, Unreal, Blender
         --draft        build before the research is done, marked as a draft
+  install [game folder] [--name <name>]    copy the web version into a three.js game and show how to load it
   view [--port 5173]                       open the web version on this computer
 
 Options: --dir <folder> (default .cobblecat), --lang pl|en for signs, --cars 0..1 for how many are parked`
@@ -43,9 +45,9 @@ async function look(map, l, o, dir, say) {
   return 0
 }
 export async function main(argv, say = console.log) {
-  const { values: o, positionals: [cmd] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: 'string' }, radius: { type: 'string', default: '120' }, street: { type: 'string' }, dir: { type: 'string', default: '.cobblecat' }, name: { type: 'string' }, lang: { type: 'string', default: 'pl' }, cars: { type: 'string', default: '0.45' }, for: { type: 'string', default: 'web' }, port: { type: 'string', default: '5173' }, help: { type: 'boolean' }, draft: { type: 'boolean' }, town: { type: 'string' }, wms: { type: 'string' }, layer: { type: 'string' } } })
+  const { values: o, positionals: [cmd, where] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: 'string' }, radius: { type: 'string', default: '120' }, street: { type: 'string' }, dir: { type: 'string', default: '.cobblecat' }, name: { type: 'string' }, lang: { type: 'string', default: 'pl' }, cars: { type: 'string', default: '0.45' }, for: { type: 'string', default: 'web' }, port: { type: 'string', default: '5173' }, help: { type: 'boolean' }, draft: { type: 'boolean' }, town: { type: 'string' }, wms: { type: 'string' }, layer: { type: 'string' } } })
   const dir = resolve(o.dir), mapFile = join(dir, 'map.json'), cardsFile = join(dir, 'cards.json')
-  if (o.help || !['fetch', 'look', 'photos', 'research', 'list', 'build', 'view'].includes(cmd)) { say(HELP); return o.help || !cmd ? 0 : 1 }
+  if (o.help || !['fetch', 'look', 'photos', 'research', 'list', 'build', 'view', 'install'].includes(cmd)) { say(HELP); return o.help || !cmd ? 0 : 1 }
   if (cmd === 'fetch') {
     const [lat, lon] = (o.at ?? '').split(',').map(Number), r = Number(o.radius)
     if (!(Math.abs(lat) <= 85 && Math.abs(lon) <= 180)) throw new Error('Give the middle of the area as --at <latitude>,<longitude>')
@@ -55,6 +57,7 @@ export async function main(argv, say = console.log) {
     map.height = height
     await mkdir(dir, { recursive: true }); await writeFile(join(dir, '.gitignore'), '*\n'); await writeFile(mapFile, JSON.stringify(map)); say(`Saved ${mapFile} (Overture Maps ${map.release})`); return 0
   }
+  if (cmd === 'install') { await install(join(dir, 'web'), where ?? '.', { name: o.name, say }); return 0 }
   if (cmd === 'view') { const url = await serve(join(dir, 'web'), Number(o.port)); say(`${url}  (Ctrl+C stops it)`); return 0 }
   const map = await json(mapFile)
   if (!map) throw new Error('No map yet. Run fetch first.')
@@ -80,7 +83,7 @@ export async function main(argv, say = console.log) {
   if (!(cars >= 0 && cars <= 1)) throw new Error('--cars must be between 0 and 1')
   {
     const title = o.name ?? o.street ?? 'City', file = title.replace(/[^\p{L}\p{N}_-]+/gu, '-'), to = join(dir, o.for), out = city(l, { lang: o.lang, name: title, light: o.for === 'web', cars, draft: left.length > 0 }), where = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), here = f => readFile(new URL(f, import.meta.url))
-    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where)], ...(o.for === 'web' ? [['city.js', await here('./city.js')], ['walk.js', await here('./walk.js')], ['index.html', PAGE.replaceAll('{{lang}}', o.lang === 'pl' ? 'pl' : 'en').replaceAll('{{name}}', () => text).replaceAll('{{file}}', () => encodeURIComponent(`${file}.glb`))]] : [])]
+    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where)], ...(o.for === 'web' ? [['city.js', await here('./city.js')], ['mood.js', await here('./mood.js')], ['film.js', await here('./film.js')], ['walk.js', await here('./walk.js')], ['index.html', PAGE.replaceAll('{{lang}}', o.lang === 'pl' ? 'pl' : 'en').replaceAll('{{name}}', () => text).replaceAll('{{file}}', () => encodeURIComponent(`${file}.glb`))]] : [])]
     await mkdir(to, { recursive: true }); for (const [f, body] of files) await writeFile(join(to, f), body)
     say(`${files.map(f => join(to, f[0])).join('\n')}\n${n.buildings} buildings: ${n.triangles} triangles in ${n.meshes} meshes, ${n.far} for the distant version, ${n.props} lamps, trees and benches, ${n.solids} collision boxes, ${where.places.filter(p => p.source !== 'guess').length} known places. ${((out.main.length + out.far.length + out.solid.length) / 1e6).toFixed(1)} MB.\n${truth}`)
     return 0

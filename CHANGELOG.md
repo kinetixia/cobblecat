@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+
+- A wet winter evening: low clouds, rain, streets that reflect the scene, bare trees, glowing lamps and windows. `weather`, `day` and `setWeather` control it, `DUSK_RAIN` is a ready setting.
+- `film.js`: glow, drops on a windscreen, blur while driving, grain and colours.
+- `install` puts a map into an existing three.js game. Works from three.js 0.160.
+- Web files are about half the size (meshopt).
+- Road works with a lit arrow and blinking beacons, and other single objects from `edits.json`.
+- Lines on roads for cars, and lamp posts where the map knows of hardly any.
+- New for games: `placesNear`, `blocked`, `sync(prop)`, `light: false`, `moving`. Works with kimpact, ruckus and ferret.
+- Winter days are no longer too dark, and the back of parked cars is closed.
+
 ## 0.5.0
 
 - Fronts can be described the way people know them: gables with a clock or a spire, corner towers, bay windows, stone rails, round and pointed window heads, a second colour, a middle part.

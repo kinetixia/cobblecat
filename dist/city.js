@@ -1,22 +1,29 @@
-// Loads a street made by cobblecat into a three.js scene: sky, sun, shadows, distant houses, objects and simple collision.
+// Loads a street made by cobblecat into a three.js scene: houses near and far, objects, simple collision, places, and the mood of the day.
 //   const city = await loadCity('Glowna.glb', { renderer, scene, camera })
-//   each frame: city.update()
+//   each frame, after moving the camera: city.update(dt)
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { Sky } from 'three/addons/objects/Sky.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { createMood, DUSK_RAIN } from './mood.js'
+export { createMood, DUSK_RAIN }
 
-const SMALL = new Set(['bin', 'bench', 'bollard', 'planter', 'hydrant', 'rack']), GROUND = ['pavement', 'asphalt', 'stone', 'grass', 'paint', 'sign', 'mark', 'pane']
+const LAMP = { lamp: [4.3, 0, 42], lamp_double: [4.6, 0, 55], lamp_basket: [4.6, 0, 55], lamp_road: [7.7, 1.65, 150] } // where the light is: height, how far out, how strong
+const SMALL = new Set(['bin', 'bench', 'bollard', 'planter', 'hydrant', 'rack', 'cone']), LYING = ['pavement', 'asphalt', 'stone', 'grass', 'paint', 'sign', 'mark', 'pane']
 
-// `detail` is the distance in metres up to which houses are drawn with every window frame.
-const SKY = 0.13 // the sky of the shader is much brighter than its light on a wall
-export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day = 160, detail = 70, shadow = 4096, sky = true, mirror = true, lamps = 8, onProgress } = {}) {
-  const loader = new GLTFLoader(), part = s => url.replace(/\.glb(\?.*)?$/, `${s}.glb$1`)
-  const [near, far, solids] = await Promise.all([loader.loadAsync(url, onProgress), loader.loadAsync(part('-far')), readSolids(part('-solid'))])
-  const info = near.scene.userData, root = new THREE.Group(), blocks = [], kinds = new Map(), props = [], looks = new Set(), size = renderer.capabilities.getMaxAnisotropy()
+/**
+ * detail: metres up to which houses are drawn with every window frame.
+ * weather: { wet, rain, cloud } from 0 to 1, or DUSK_RAIN. season: 'summer' or 'winter' (trees without leaves), else it follows `day`.
+ * A game that has its own sun and sky passes light: false. land: false leaves out the plain ground around the street.
+ * The rest of the options is explained at createMood in mood.js.
+ */
+export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day = 160, detail = 70, season = day > 318 || day < 95 ? 'winter' : 'summer', land = true, onProgress, ...rest } = {}) {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), part = s => url.replace(/\.glb(\?.*)?$/, `${s}$1`)
+  const [near, far, solids, known] = await Promise.all([loader.loadAsync(url, onProgress), loader.loadAsync(part('-far.glb')), readSolids(part('-solid.glb')), fetch(part('-places.json')).then(r => r.json()).catch(() => null)])
+  const info = near.scene.userData, root = new THREE.Group(), blocks = [], kinds = new Map(), props = [], slots = new Map(), looks = new Set(), ground = [], size = renderer.capabilities?.getMaxAnisotropy?.() ?? 8
   root.name = info.name
   for (const file of [near, far]) file.scene.traverse(o => {
     if (!o.isMesh) return
-    o.castShadow = !GROUND.includes(o.material.name); o.receiveShadow = true; o.material.shadowSide = THREE.DoubleSide
+    o.castShadow = !LYING.includes(o.material.name); o.receiveShadow = true; o.material.shadowSide = THREE.DoubleSide
     for (const t of [o.material.map, o.material.normalMap]) if (t) t.anisotropy = Math.min(8, size)
     looks.add(o.material)
   })
@@ -24,101 +31,73 @@ export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day 
     if (m.name === 'mark') { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; m.depthWrite = false }
     // Shop glass is clear when you look straight in and mirrors the street from the side.
     if (m.name === 'pane') { m.depthWrite = false; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a = mix(diffuseColor.a, 0.92, pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.5));\n#include <opaque_fragment>') } }
-    m.userData.glow = m.emissive.clone()
+    if (m.name === 'grass' && season === 'winter') m.color.setRGB(0.95, 0.72, 0.5)
   }
   near.scene.updateMatrixWorld(true); far.scene.updateMatrixWorld(true)
-  const low = new Map(far.scene.children.map(o => [o.name, o]))
+  const low = new Map(far.scene.children.map(o => [o.name, o])), hidden = season === 'winter' ? 'leaf' : 'twig'
   for (const o of [...near.scene.children]) {
     if (o.userData.tag === 'prop') {
-      // A hundred lamps are drawn in one go. `prop.object` is an empty object: move it and call city.sync().
-      const kind = o.name.replace(/_\d+$/, '')
-      if (!kinds.has(kind)) { const shapes = x => x.children.filter(c => c.isMesh).map(c => ({ geometry: c.geometry, material: c.material, local: c.matrix.clone(), cast: c.castShadow })); kinds.set(kind, { near: shapes(o), far: low.get(kind) ? shapes(low.get(kind)) : [], list: [] }) }
+      // A hundred lamps are drawn in one go. `prop.object` is an empty object: move it and call city.sync(prop).
+      const kind = o.name.replace(/_\d+$/, ''), tree = o.userData.kind === 'tree'
+      if (!kinds.has(kind)) { const shapes = x => x.children.filter(c => c.isMesh && !(tree && c.material.name === hidden)).map(c => ({ geometry: c.geometry, material: c.material, local: c.matrix.clone(), cast: c.castShadow })); kinds.set(kind, { near: shapes(o), far: low.get(kind) ? shapes(low.get(kind)) : [], list: [] }) }
       const object = new THREE.Object3D(); object.name = o.userData.kind; object.position.copy(o.position); object.quaternion.copy(o.quaternion); object.scale.copy(o.scale); object.userData = o.userData; object.updateMatrix()
       const prop = { object, ...o.userData, model: kind }
-      props.push(prop); kinds.get(kind).list.push(prop)
+      props.push(prop); kinds.get(kind).list.push(prop); slots.set(prop, { kind: kinds.get(kind), level: null, at: 0 })
       continue
     }
-    root.add(o)
+    root.add(o); if (o.name.startsWith('ground_')) ground.push(o)
     const other = low.get(o.name)
     if (other) { root.add(other); other.visible = false; blocks.push({ near: o, far: other, box: new THREE.Box3().setFromObject(o) }) }
   }
   for (const k of kinds.values()) for (const level of ['near', 'far']) k[level] = k[level].map(s => { const m = new THREE.InstancedMesh(s.geometry, s.material, k.list.length); m.castShadow = s.cast; m.receiveShadow = true; m.count = 0; m.frustumCulled = false; m.userData.local = s.local; root.add(m); return m })
   root.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false }) // nothing here moves, so nothing is recomputed each frame
+
+  if (land) {
+    // Far around the street lies plain ground, so the world does not end in the sky.
+    const floor = solids.reduce((m, s) => (s.tag === 'building' ? m : Math.min(m, s.position[1] - s.box[1] / 2)), Infinity) - 0.3, plain = new THREE.Mesh(new THREE.CircleGeometry(3000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: season === 'winter' ? 0x5c574a : 0x7c8468, roughness: 1 }))
+    plain.position.y = floor; plain.updateMatrix(); plain.matrixAutoUpdate = false; root.add(plain); ground.push(plain)
+  }
   scene.add(root)
 
-  // The sun stands where it really does at this hour over this city.
-  const rad = Math.PI / 180, lat = info.latitude * rad, tilt = 23.44 * rad * Math.sin(((day - 81) / 365) * 2 * Math.PI), sun = new THREE.Vector3(), light = new THREE.DirectionalLight(0xffffff, 4), at = new THREE.Vector3(Infinity, 0, 0), last = new THREE.Vector3(Infinity, 0, 0), R = 75
-  light.castShadow = shadow > 0; light.shadow.mapSize.set(shadow || 1, shadow || 1); light.shadow.autoUpdate = false; light.shadow.bias = -0.0002; light.shadow.normalBias = 0.03
-  Object.assign(light.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 500 }); scene.add(light, light.target)
-  const air = new THREE.HemisphereLight(0xe9e6e0, 0xb09c84, 1); scene.add(air) // light that walls and pavements pass on to each other
-  const MOON = new THREE.Color(0.5, 0.62, 0.95), glow = []
-  let night = 0, dome, light0, light1, dim = 0, seen = new THREE.Vector3(Infinity, 0, 0)
-  function setHour(h) {
-    const a = (h - 12) * 15 * rad, up = Math.sin(lat) * Math.sin(tilt) + Math.cos(lat) * Math.cos(tilt) * Math.cos(a), east = -Math.cos(tilt) * Math.sin(a), north = Math.cos(lat) * Math.sin(tilt) - Math.sin(lat) * Math.cos(tilt) * Math.cos(a), high = Math.max(up, 0.03), warm = Math.min(1, high * 2.2)
-    sun.set(east, high, -north).normalize(); light.color.setRGB(1, 0.7 + 0.23 * warm, 0.42 + 0.4 * warm); light.intensity = 1.5 + 4 * warm; at.x = Infinity
-    // after sunset the moon takes over, and the nearest street lamps really shine
-    const day = Math.min(1, Math.max(0, (up + 0.06) / 0.1)); night = 1 - day; light.intensity = light.intensity * day + 0.5 * night; light.color.lerp(MOON, night); if (night > 0) sun.lerp(new THREE.Vector3(0.45, 0.75, -0.3), night).normalize()
-    if (up < 0.12 && lamps && !glow.length) for (let i = 0; i < lamps; i++) { const g = new THREE.PointLight(0xffc987, 0, 26, 1.6); glow.push(g); scene.add(g) }
-    last.x = Infinity
-    // windows and lamps get brighter as the day ends
-    dim = 1 - Math.min(1, Math.max(0, (up + 0.08) / 0.3)); for (const m of looks) m.emissive.copy(m.userData.glow).multiplyScalar(1 + (m.name === 'light' ? 14 : 5) * dim)
-    if (!sky) return
-    if (!dome) { dome = new Sky(); dome.scale.setScalar(4000); const u = dome.material.uniforms; u.rayleigh.value = 1.1; u.mieCoefficient.value = 0.004; if (u.cloudCoverage) { u.cloudCoverage.value = 0.24; u.cloudDensity.value = 0.3 } scene.add(dome) }
-    const u = dome.material.uniforms; u.sunPosition.value.set(east, up, -north)
-    if (u.showSunDisc) u.showSunDisc.value = 0
-    const p = new THREE.PMREMGenerator(renderer), own = new THREE.Scene(); own.add(dome)
-    const map = p.fromScene(own, 0, 1, 9000); scene.add(dome); if (u.showSunDisc) u.showSunDisc.value = 1
-    light0?.dispose(); light0 = map; scene.environment = map.texture; scene.environmentIntensity = SKY; air.intensity = 0.4 + 1.15 * warm; p.dispose(); seen.x = Infinity
-    dome.visible = night < 0.6; scene.background = dome.visible ? null : new THREE.Color(0.03, 0.045, 0.1)
-    scene.fog = new THREE.Fog(new THREE.Color(0.62, 0.7, 0.8).lerp(new THREE.Color(0.8, 0.6, 0.45), 1 - warm), 150, 1500)
-  }
-  setHour(hour)
-  // The street lights itself: walls in the sun shine on walls in the shade, and windows show the houses opposite.
-  // Six small pictures are taken around the camera, once every few dozen metres.
-  function look(eye) {
-    if (!mirror || !light0) return
-    const p = new THREE.PMREMGenerator(renderer), was = [scene.fog, scene.background, scene.backgroundIntensity, renderer.shadowMap.autoUpdate], at = eye.clone(); at.y = (city.groundAt(eye.x, eye.z)?.y ?? eye.y) + 3.2
-    scene.environment = light0.texture; scene.environmentIntensity = SKY; air.intensity = 0.35; dome.visible = false; scene.background = light0.texture; scene.backgroundIntensity = SKY * 1.6
-    const map = p.fromScene(scene, 0, 0.3, 900, { size: 128, position: at })
-    ;[scene.fog, scene.background, scene.backgroundIntensity] = was; dome.visible = !scene.background
-    light1?.dispose(); light1 = map; scene.environment = map.texture; scene.environmentIntensity = 1; air.intensity = 0.12 + 0.5 * night; p.dispose(); seen.copy(eye)
-  }
-
-  // Far around the street lies plain ground, so the world does not end in the sky.
-  const ground = solids.filter(s => s.tag !== 'building'), floor = ground.reduce((m, s) => Math.min(m, s.position[1] - s.box[1] / 2), Infinity) - 0.3
-  const plain = new THREE.Mesh(new THREE.CircleGeometry(3000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x7c8468, roughness: 1 })); plain.position.y = floor; plain.receiveShadow = false; root.add(plain)
-
-  const m = new THREE.Matrix4()
+  const walk = walker(solids), eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), posts = props.filter(p => p.kind === 'lamp')
+  // A lamp that was knocked over is dark.
+  const lampPosts = () => posts.filter(p => up.set(0, 1, 0).applyQuaternion(p.object.quaternion).y > 0.8).map(p => { const [y, z, power] = LAMP[p.model] ?? LAMP.lamp; return Object.assign(new THREE.Vector3(0, y, z).applyQuaternion(p.object.quaternion).add(p.object.position), { power }) })
+  const mood = createMood({ renderer, scene, camera, latitude: info.latitude, hour, day, groundAt: walk.groundAt, hideInMirror: ground, lampPosts, ...rest })
+  mood.adopt(looks)
   function place() {
     for (const k of kinds.values()) {
       const n = { near: 0, far: 0 }
       for (const p of k.list) {
-        const d = p.object.position.distanceTo(last), level = d < detail * 0.6 || !k.far.length ? 'near' : 'far'
-        if (d > detail * 1.8 && SMALL.has(p.kind)) continue
+        const d = p.object.position.distanceTo(last), level = d < detail * 0.6 || !k.far.length ? 'near' : 'far', slot = slots.get(p)
+        if (d > detail * 1.8 && SMALL.has(p.kind)) { slot.level = null; continue }
         for (const s of k[level]) s.setMatrixAt(n[level], m.multiplyMatrices(p.object.matrix, s.userData.local))
-        n[level]++
+        slot.level = level; slot.at = n[level]++
       }
-      for (const level of ['near', 'far']) for (const s of k[level]) { s.count = n[level]; s.instanceMatrix.needsUpdate = true }
+      for (const level of ['near', 'far']) for (const s of k[level]) { s.count = n[level]; s.instanceMatrix.clearUpdateRanges?.(); s.instanceMatrix.needsUpdate = true }
     }
-    if (glow.length) { const near = props.filter(p => p.kind === 'lamp').map(p => p.object.position).sort((a, b) => a.distanceToSquared(last) - b.distanceToSquared(last)); glow.forEach((g, i) => { g.intensity = near[i] ? 34 * Math.max(night, dim * 0.7) : 0; if (near[i]) { g.position.copy(near[i]); g.position.y += 4.3; g.updateMatrixWorld() } }) }
-    light.shadow.needsUpdate = true
+    mood.lampsMoved(); mood.touch()
   }
-  const walk = walker(solids), eye = new THREE.Vector3()
+  const doors = (known?.places ?? []).flatMap(p => (p.entrances?.length ? p.entrances.map(e => ({ place: p, at: e.at, facing: e.facing })) : [{ place: p, at: p.at, facing: null }]))
   const city = {
-    root, info, props, solids, light, setHour,
+    root, info, props, solids, mood, light: mood.light, weather: mood.weather, setWeather: mood.setWeather, setHour: mood.setHour, places: known?.places ?? [], roads: known?.roads ?? [], areas: known?.areas ?? [],
     start: new THREE.Vector3(...info.start), look: new THREE.Vector3(...info.look),
-    groundAt: walk.groundAt, pushOut: walk.pushOut,
-    // Call once per frame. It only does work after the camera has moved a few metres.
-    update() {
-      camera.getWorldPosition(eye)
+    groundAt: walk.groundAt, pushOut: walk.pushOut, blocked: walk.blocked,
+    /** Shops, homes and so on with a door near a point, the nearest first: [{ place, at, facing, distance }]. */
+    placesNear: (p, r = 6) => doors.map(d => ({ ...d, distance: Math.hypot(d.at[0] - p.x, d.at[2] - p.z) })).filter(d => d.distance <= r).sort((a, b) => a.distance - b.distance),
+    // Call once per frame. Houses and objects are only sorted anew after the camera has moved a few metres.
+    update(dt) {
+      camera.updateWorldMatrix(true, false); eye.setFromMatrixPosition(camera.matrixWorld)
       if (eye.distanceTo(last) > 4) { last.copy(eye); for (const b of blocks) { const d = b.box.distanceToPoint(eye), close = d < detail + (b.near.visible ? 8 : 0); b.near.visible = close; b.far.visible = !close } place() }
-      if (Math.hypot(eye.x - at.x, eye.z - at.z) > 12 || at.x === Infinity) { at.copy(eye); light.target.position.copy(eye); light.position.copy(eye).addScaledVector(sun, 250); light.target.updateMatrixWorld(); light.updateMatrixWorld(); light.shadow.needsUpdate = true }
-      if (Math.hypot(eye.x - seen.x, eye.z - seen.z) > 35 || seen.x === Infinity) look(eye)
-      if (dome) { dome.position.set(eye.x, 0, eye.z); dome.updateMatrixWorld() }
+      mood.update(eye, dt)
     },
-    // After you move a lamp or a bench (its `object`), show it at the new place.
-    sync() { for (const p of props) p.object.updateMatrix(); place() },
-    dispose() { scene.remove(root, light, light.target, air, ...glow); if (dome) scene.remove(dome); light0?.dispose(); light1?.dispose(); scene.environment = null; root.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.normalMap?.dispose(); o.material.dispose() } o.isInstancedMesh && o.dispose() }) }
+    /** After you move a lamp or a bench (its `object`), show it at the new place. With one prop this costs almost nothing. */
+    sync(prop) {
+      if (!prop) { for (const p of props) p.object.updateMatrix(); place(); return }
+      const slot = slots.get(prop); prop.object.updateMatrix(); mood.touch()
+      if (prop.kind === 'lamp') mood.lampsMoved()
+      if (slot?.level) for (const s of slot.kind[slot.level]) { s.setMatrixAt(slot.at, m.multiplyMatrices(prop.object.matrix, s.userData.local)); s.instanceMatrix.addUpdateRange?.(slot.at * 16, 16); s.instanceMatrix.needsUpdate = true }
+    },
+    dispose() { scene.remove(root); mood.dispose(); root.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.normalMap?.dispose(); o.material.dispose() } o.isInstancedMesh && o.dispose() }) }
   }
   return city
 }
@@ -160,6 +139,21 @@ export function walker(solids, cell = 8) {
         if (pa < pb) { const k = Math.sign(a || 1) * pa; p.x += s.X[0] * k; p.z += s.X[2] * k } else { const k = Math.sign(b || 1) * pb; p.x += s.Z[0] * k; p.z += s.Z[2] * k }
       }
       return p
+    },
+    // How far a straight line gets before it meets a house: 0 to 1, where 1 is free. Points have x, y, z. Good for a camera behind the player.
+    blocked(from, to) {
+      const d = [to.x - from.x, to.y - from.y, to.z - from.z], n = Math.max(1, Math.ceil(Math.hypot(d[0], d[2]) / (cell / 2))), near = new Set(); let best = 1
+      for (let i = 0; i <= n; i++) for (const s of get(walls, from.x + (d[0] * i) / n, from.z + (d[2] * i) / n)) near.add(s)
+      for (const s of near) {
+        const o = [from.x - s.position[0], from.y - s.position[1], from.z - s.position[2]]; let a = 0, b = 1
+        for (const [axis, half] of [[s.X, s.box[0] / 2], [s.Y, s.box[1] / 2], [s.Z, s.box[2] / 2]]) {
+          const p = o[0] * axis[0] + o[1] * axis[1] + o[2] * axis[2], v = d[0] * axis[0] + d[1] * axis[1] + d[2] * axis[2]
+          if (Math.abs(v) < 1e-9) { if (Math.abs(p) > half) { a = 2; break } continue }
+          const t = (-half - p) / v, u = (half - p) / v; a = Math.max(a, Math.min(t, u)); b = Math.min(b, Math.max(t, u))
+        }
+        if (a <= b && a < best) best = a
+      }
+      return best
     }
   }
 }

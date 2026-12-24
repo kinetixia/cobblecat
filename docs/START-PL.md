@@ -12,9 +12,16 @@ Podajesz prawdziwą ulicę, dostajesz ją jako mapę do gry w przeglądarce albo
 | `photos` | pobiera otwarte zdjęcia ulicy i wycina widok na każdy dom |
 | `research` | wypisuje, co trzeba sprawdzić w internecie |
 | `build` | buduje ulicę, ale dopiero po sprawdzeniu w internecie (`--draft` robi szkic od razu) |
+| `install` | kopiuje gotową mapę do Twojej gry w three.js i pokazuje, co dopisać |
 | `view` | otwiera ulicę, po której można chodzić |
 
-Claude Code przechodzi te kroki sam. W grze w three.js wystarczy `loadCity` z pliku `city.js`. `build --for engine` zapisuje pliki `.glb` do Godota, Unity, Unreala i Blendera.
+Claude Code przechodzi te kroki sam. W grze w three.js wystarczy `install <folder gry>` i kilka linijek, które wypisze. `build --for engine` zapisuje pliki `.glb` do Godota, Unity, Unreala i Blendera.
+
+## Zimowy wieczór w deszczu
+
+Ustaw `hour: 15.9, day: 357, weather: DUSK_RAIN`. Asfalt jest wtedy mokry i odbija prawdziwą scenę, drzewa są gołe, świecą latarnie i okna. `film.js` dokłada to, co daje kamera w aucie: poświatę świateł, krople na szybie, rozmycie w ruchu i kolory. Na gotowej stronie z `view` dopisz do adresu `?mood=dusk&drops=0.8`.
+
+Mapa działa razem z kimpact (fizyka), ruckus (mechaniki) i ferret (szybkość).
 
 ## Co jest prawdziwe
 
