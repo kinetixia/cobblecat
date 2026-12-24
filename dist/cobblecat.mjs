@@ -19388,8 +19388,8 @@ function city(l, { lang = "pl", name = "City", light = true, cars, draft = false
     for (const [n, x, y, z, turn2, size] of places2) {
       if (low && once.has(n)) continue;
       once.add(n);
-      const b = BODY[n].map(r3), i2 = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn2), ...size !== 1 && { scale: [size, size, size].map(r3) }, extras: { tag: "prop", kind: n.replace(/\d|_.*/, ""), surface: n.startsWith("tree") || n === "bench" || n.startsWith("cafe") || n === "cafe" ? "Wood" : "Metal", box: b, boxCenter: [0, r3(b[1] / 2), 0] } });
-      for (const p2 of parts[n]) g.node({ ...p2 }, i2);
+      const b = BODY[n].map(r3), i = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn2), ...size !== 1 && { scale: [size, size, size].map(r3) }, extras: { tag: "prop", kind: n.replace(/\d|_.*/, ""), surface: n.startsWith("tree") || n === "bench" || n.startsWith("cafe") || n === "cafe" ? "Wood" : "Metal", box: b, boxCenter: [0, r3(b[1] / 2), 0] } });
+      for (const p2 of parts[n]) g.node({ ...p2 }, i);
     }
   }
   const slab = (c, tag, surf, thick) => {
@@ -19402,7 +19402,17 @@ function city(l, { lang = "pl", name = "City", light = true, cars, draft = false
   const feet = footing(l, box);
   for (const c of feet.roads) slab(c, "road", c.stone ? "Cobblestone" : "Asphalt", 1);
   for (const c of feet.tiles) slab(c, "ground", "Pavement", 1);
-  const line = [...l.streets].sort((a, b) => Math.hypot(...a.line.at(-1).map((v, k) => v - a.line[0][k])) < Math.hypot(...b.line.at(-1).map((v, k) => v - b.line[0][k])) ? 1 : -1)[0].line, i = Math.max(1, Math.floor(line.length / 2)), p = [0, 1].map((k) => (line[i - 1][k] + line[i][k]) / 2), q = line[i];
+  const mid = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+  let p, q, best = Infinity;
+  for (const { line } of l.streets) for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], d = [b[0] - a[0], b[1] - a[1]], long = Math.hypot(...d) || 1, t = Math.max(0, Math.min(1, ((mid[0] - a[0]) * d[0] + (mid[1] - a[1]) * d[1]) / long ** 2)), at = [a[0] + d[0] * t, a[1] + d[1] * t], far2 = Math.hypot(at[0] - mid[0], at[1] - mid[1]);
+    if (far2 < best) {
+      best = far2;
+      p = at;
+      const k = (t > 0.5 ? -4 : 4) / long;
+      q = [at[0] + d[0] * k, at[1] + d[1] * k];
+    }
+  }
   const extras = { name, ...draft && { draft }, credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] };
   return { main: G.toBuffer(extras), far: F.toBuffer(extras), solid: S.toBuffer(extras), stats: { buildings: l.buildings.length, triangles: G.triangles, far: F.triangles, meshes: G.meshes.length, props: places2.length, solids: S.nodes.length } };
 }

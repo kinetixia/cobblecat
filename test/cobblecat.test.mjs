@@ -263,6 +263,10 @@ test('browser files are packed, files for engines are not', () => {
   const l = plan(map()), web = city(l, { light: true }), engine = city(l, { light: false }), a = read(web.main).json, b = read(engine.main).json
   assert.ok(a.extensionsRequired.includes('EXT_meshopt_compression')); assert.ok(!(b.extensionsUsed ?? []).includes('EXT_meshopt_compression')); assert.ok(web.main.length < engine.main.length)
 })
+test('the start lies on the street inside the map, also when a road runs far out of it', () => {
+  const m = map(); m.segment[0].geometry.coordinates = [at(-60, 0), at(900, 0)]
+  const { start, look } = read(city(plan(m)).main).json.scenes[0].extras ?? read(city(plan(m)).main).json.asset.extras; assert.ok(Math.abs(start[0]) < 60 && Math.abs(start[2]) < 1, String(start)); near(Math.hypot(look[0] - start[0], look[2] - start[2]), 4, 0.05)
+})
 test('install puts a map into a browser game without touching its files', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'cobblecat-')), web = join(dir, 'web'), game = join(dir, 'game')
   try {

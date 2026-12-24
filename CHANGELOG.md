@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- `city.start` is always on a street near the middle of the map, also without `--street`.
+
 ## 0.6.0
 
 - A wet winter evening: low clouds, rain, streets that reflect the scene, bare trees, glowing lamps and windows. `weather`, `day` and `setWeather` control it, `DUSK_RAIN` is a ready setting.
