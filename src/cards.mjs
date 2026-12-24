@@ -1,5 +1,6 @@
 // A card says how one building looks. Map facts come first, then the card, and a guess fills the rest.
 import { createHash } from 'node:crypto'
+import { GABLES } from './ornament.mjs'
 
 const WALLS = ['#c4ad84', '#cbb996', '#ab9880', '#a97c66', '#9aa18e', '#d0c7b1', '#938b86', '#c6b081', '#94a2ab', '#bd9c88', '#b1b0aa', '#d8d2c4']
 const FRAMES = ['#e6e4df', '#e6e4df', '#e6e4df', '#5a3a2c', '#3c4641'], TRIMS = ['#c4bba9', '#aca495', '#cfccc4'], DOORS = ['#553521', '#2f453d', '#6b4a35'], ROOFS = ['#8a4c39', '#6f7376', '#7b5045']
@@ -8,18 +9,28 @@ const num = (a, b) => v => typeof v === 'number' && v >= a && v <= b
 const int = (a, b) => v => Number.isInteger(v) && v >= a && v <= b
 const one = (...o) => v => o.includes(v)
 const hex = v => typeof v === 'string' && HEX.test(v), bool = v => typeof v === 'boolean'
+// One part of the front: which bay it starts at, how many bays it takes, and what else may be said about it.
+const part = more => v => { const all = { bay: int(0, 60), bays: int(1, 60), ...more }; return !!v && typeof v === 'object' && !Array.isArray(v) && all.bay(v.bay) && Object.entries(v).every(([k, x]) => Object.hasOwn(all, k) && all[k](x)) }
+// These have no guess: a house gets them only when somebody saw them.
+export const EXTRAS = {
+  accent: hex, shopFrame: hex, heads: one('none', 'flat', 'pointed', 'round'), rail: one('iron', 'stone'), frieze: bool, bands: bool, balustrade: bool,
+  wide: v => Array.isArray(v) && v.length <= 60 && v.every(b => Array.isArray(b) && b.length === 2 && int(0, 60)(b[0]) && num(0.5, 3)(b[1])),
+  centre: part({ wall: hex }), crown: part({ shape: one(...GABLES), height: num(0.6, 9), wall: hex, roof: hex, clock: bool, spire: num(1, 9) }), oriel: part({ from: int(1, 60), to: int(1, 60), shape: one('square', 'slanted', 'round'), depth: num(0.4, 1.6), glass: bool, wall: hex, roof: hex })
+}
 export const FIELDS = {
   floors: int(1, 60), wall: hex, wallMaterial: one('plaster', 'brick', 'concrete', 'stone'), ground: hex, trim: hex, frame: hex, door: hex, roofColor: hex,
   roof: one('pitched', 'flat'), bays: int(1, 60), windowWidth: num(0.5, 4), windowHeight: num(0.6, 4), floorHeight: num(2.4, 6), groundHeight: num(2.4, 8),
-  style: one('tenement', 'panel', 'modern', 'house', 'shed'), arches: bool, ornament: int(0, 2), surround: bool, shops: bool, gate: int(-1, 60), balconies: v => Array.isArray(v) && v.length <= 300 && v.every(b => Array.isArray(b) && b.length === 2 && b.every(int(0, 60))), dormers: bool, condition: int(0, 2)
+  style: one('tenement', 'panel', 'modern', 'house', 'shed'), arches: v => bool(v) || (Array.isArray(v) && v.length <= 60 && v.every(int(0, 60))), ornament: int(0, 2), surround: bool, shops: bool, gate: int(-1, 60), balconies: v => Array.isArray(v) && v.length <= 300 && v.every(b => Array.isArray(b) && b.length === 2 && b.every(int(0, 60))), dormers: bool, condition: int(0, 2)
 }
+// How one street is paved and lit. Its key in cards.json is "street:" and the name of the street.
+export const STREET = { lamp: one('lantern', 'double'), baskets: bool, road: hex, slabs: hex, strip: num(1, 12), kerb: bool, lights: bool }
 export function checkCard(card, id = '') {
-  const bad = []
+  const bad = [], all = id.startsWith('street:') ? STREET : { ...FIELDS, ...EXTRAS }
   for (const [k, v] of Object.entries(card)) {
-    if (k === 'source' || k === 'note') { if (typeof v !== 'string' || v.length > 500) bad.push(k) } else if (!Object.hasOwn(FIELDS, k)) bad.push(`${k} (unknown)`)
-    else if (!FIELDS[k](v)) bad.push(k)
+    if (k === 'source' || k === 'note') { if (typeof v !== 'string' || v.length > 500) bad.push(k) } else if (!Object.hasOwn(all, k)) bad.push(`${k} (unknown)`)
+    else if (!all[k](v)) bad.push(k)
   }
-  if (Object.keys(card).some(k => Object.hasOwn(FIELDS, k)) && !card.source) bad.push('source (say where the look comes from)')
+  if (Object.keys(card).some(k => Object.hasOwn(all, k)) && !card.source) bad.push('source (say where the look comes from)')
   if (bad.length) throw new Error(`Card ${id}: check ${bad.join(', ')}`)
   return card
 }

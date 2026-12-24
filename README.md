@@ -21,6 +21,10 @@ Give it a street that exists. Get it as a map for a browser game or another engi
 
 Piotrkowska in Łódź, a screenshot from the browser version.
 
+![Piotrkowska 84 and 86, described from open pictures](docs/images/front.jpg)
+
+Numbers 84 and 86, described from open pictures. 21 buildings on this street were made this way, the others are still guessed.
+
 ![The same street after dark](docs/images/night.jpg)
 
 The same street in the evening.
@@ -103,9 +107,9 @@ Next to the model there is `-places.json`: every shop, bank, restaurant and home
 | Same part of Piotrkowska | Close | Distance |
 | --- | --- | --- |
 | Buildings | 193 | 193 |
-| Triangles | 742,000 | 97,000 |
+| Triangles | 775,000 | 97,000 |
 
-- At street level Chromium drew 230 to 370 pieces and 220,000 to 370,000 triangles per frame.
+- At street level Chromium drew 190 to 380 pieces and 240,000 to 430,000 triangles per frame.
 - Lamps, trees and cars are copies of one object each.
 - Players and cars touch invisible boxes, never the detailed meshes.
 
@@ -123,7 +127,8 @@ The files land in `.cobblecat/`. Behind a proxy, set `NODE_USE_ENV_PROXY=1`.
 - Frame rate on a real graphics card or phone is not measured.
 - The model passed the official glTF validator with no errors. It was not opened in Godot, Unity or Unreal.
 - Polish aerial photos (GUGiK) are written in, but the server refused our test machine, so that part has not been seen working. Satellite pictures work and show 10 m per point, enough for a new building, not for a window.
-- Searching Wikimedia Commons worked, downloading its pictures was refused for too many requests from our shared test address. Panoramax pictures work.
+- Wikimedia Commons sends its pictures slowly to a busy address and may answer "too many requests". Then run `photos` again later.
+- Real fronts are simplified. Sculptures and fine plasterwork are left out, and all upper floors of a house have the same height.
 - Bridges, tunnels, stairs and rivers are not built.
 
 ## Map credit

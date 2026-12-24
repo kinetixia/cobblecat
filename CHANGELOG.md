@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Fronts can be described the way people know them: gables with a clock or a spire, corner towers, bay windows, stone rails, round and pointed window heads, a second colour, a middle part.
+- A street can have its own card: paving with a band in the middle, no kerbs, tall lamps with two arms, flower baskets, strings of lights.
+- A front with shallow steps in the map is now one front. Before, one house could fall into three narrow ones.
+- `photos` takes light copies of pictures from Wikimedia Commons.
+- Smoother plaster, and no gaps next to kerbs where a drive joins the street.
+
 ## 0.4.0
 
 - New name: cobblecat, before streetsmith. The work folder is `.cobblecat`.

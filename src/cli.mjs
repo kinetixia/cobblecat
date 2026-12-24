@@ -58,7 +58,7 @@ export async function main(argv, say = console.log) {
   if (cmd === 'view') { const url = await serve(join(dir, 'web'), Number(o.port)); say(`${url}  (Ctrl+C stops it)`); return 0 }
   const map = await json(mapFile)
   if (!map) throw new Error('No map yet. Run fetch first.')
-  const cards = await json(cardsFile, {}), edits = await json(join(dir, 'edits.json')), done = await json(join(dir, 'research.json')), l = plan(map, { street: o.street, cards, edits, roofs: await json(join(dir, 'roofs.json'), {}), research: done }), stray = Object.keys(cards).filter(id => !l.buildings.some(b => b.id === id))
+  const cards = await json(cardsFile, {}), edits = await json(join(dir, 'edits.json')), done = await json(join(dir, 'research.json')), l = plan(map, { street: o.street, cards, edits, roofs: await json(join(dir, 'roofs.json'), {}), research: done }), stray = Object.keys(cards).filter(id => !id.startsWith('street:') && !l.buildings.some(b => b.id === id))
   if (stray.length) say(`Cards for buildings outside this street: ${stray.join(', ')}`)
   if (cmd === 'look') return look(map, l, o, dir, say)
   if (cmd === 'photos') {

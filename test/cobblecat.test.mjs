@@ -9,7 +9,7 @@ import { plan } from '../src/plan.mjs'
 import { clean, area, layout, inside } from '../src/layout.mjs'
 import { style, checkCard } from '../src/cards.mjs'
 import { house, heightOf } from '../src/house.mjs'
-import { footing } from '../src/street.mjs'
+import { footing, placements } from '../src/street.mjs'
 import { tileId, directory } from '../src/pmtiles.mjs'
 import { city } from '../src/gltf.mjs'
 import { surface } from '../src/textures.mjs'
@@ -17,7 +17,7 @@ import { serve } from '../src/serve.mjs'
 import { places } from '../src/places.mjs'
 import { important, missing, tasks } from '../src/research.mjs'
 import { utm, square, roofs, changes, drawing, outlines } from '../src/air.mjs'
-import { match, view } from '../src/photos.mjs'
+import { match, view, smaller } from '../src/photos.mjs'
 import { png, picture } from '../src/paint.mjs'
 import { walker } from '../web/city.js'
 
@@ -217,4 +217,31 @@ test('a view cut from a round picture looks the right way', () => {
   const width = 360, height = 180, data = new Uint8Array(width * height * 4).fill(255); for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) data.set([Math.abs(x - 270) < 12 ? 255 : 0, 0, 0], (y * width + x) * 4)
   const mid = to => { const d = jpeg.decode(view({ width, height, data }, to, 0, 70, 80, 80), { useTArray: true }); return d.data[(40 * 80 + 40) * 4] }
   assert.ok(mid(90) > 200); assert.ok(mid(0) < 60); assert.ok(mid(270) < 60)
+})
+
+const top = m => Math.max(...Object.values(m.groups).flatMap(g => g.pos.filter((_, i) => i % 3 === 2)))
+const FULL = { accent: '#aa5544', shopFrame: '#222222', heads: 'round', rail: 'stone', frieze: true, bands: true, balustrade: true, arches: [0, 1], bays: 7, gate: 3, floors: 4, balconies: [[1, 0], [2, 6]], wide: [[3, 1.6]], centre: { bay: 3, bays: 1, wall: '#ccaa88' }, crown: { bay: 2, bays: 3, shape: 'scroll', height: 5, clock: true, spire: 3 }, oriel: { bay: 3, from: 1, to: 2, shape: 'round', glass: true }, source: 'test' }
+test('what somebody saw on a front can be described: gables, clocks, bay windows, stone rails', () => {
+  checkCard(FULL)
+  for (const bad of [{ crown: { shape: 'dome' } }, { crown: { bay: 1, shape: 'onion' } }, { oriel: { bay: 1, colour: '#ffffff' } }, { wide: [[1, 9]] }, { arches: ['1'] }, { heads: 'oval' }]) assert.throws(() => checkCard({ ...bad, source: 'x' }), /check/)
+  const build = card => { const l = plan(map(), { street: 'Próbna', cards: { a: { floors: 4, source: 'test', ...card } } }), b = l.buildings.find(b => b.id === 'a'); return { ...house(b, b.style), low: house(b, b.style, { far: true }) } }
+  for (const shape of ['pointed', 'round', 'stepped', 'scroll', 'dome']) for (const oriel of ['square', 'slanted', 'round']) {
+    const h = build({ ...FULL, crown: { ...FULL.crown, shape }, oriel: { ...FULL.oriel, shape: oriel, glass: oriel === 'round' } })
+    for (const m of [h.mesh, h.low.mesh]) { assert.ok(top(m) > h.height + 7.9, `${shape}: ${top(m)}`); for (const g of Object.values(m.groups)) { assert.ok(g.pos.every(Number.isFinite)); for (let i = 0; i < g.nor.length; i += 3) assert.ok(Math.abs(Math.hypot(g.nor[i], g.nor[i + 1], g.nor[i + 2]) - 1) < 1e-3) } }
+  }
+})
+test('a front with shallow steps is one front, a deep corner stays', () => {
+  const m = map(), ring = [[-20, 8], [-13, 8], [-13, 7.4], [-7, 7.4], [-7, 8], [0, 8], [0, 20], [-20, 20], [-20, 8]], front = r => { m.building[0].geometry.coordinates = [r.map(p => at(...p))]; return layout(m, { street: 'Próbna' }).buildings.find(b => b.id === 'a').edges.filter(e => e.main) }
+  const one = front(ring); assert.equal(one.length, 1); assert.ok(Math.abs(one[0].L - 20) < 0.05)
+  assert.equal(front(ring.map(([x, y]) => [x, y === 7.4 ? 5 : y])).length, 3)
+})
+test('a card for a street sets its lamps and paving, and a wrong name is refused', () => {
+  const card = { lamp: 'double', baskets: true, strip: 4, kerb: false, lights: true, source: 'test' }, l = plan(map(), { street: 'Próbna', cards: { 'street:Próbna': card } }), box = [-90, -40, 90, 40]
+  assert.deepEqual(placements(l, box, l.buildings, { cars: 0 }).filter(p => p[0].startsWith('lamp')).map(p => p[0]), ['lamp_basket'])
+  assert.ok(l.ground.walk([0, 5]) - l.ground.road([0, 5]) < 0.02)
+  assert.throws(() => plan(map(), { street: 'Próbna', cards: { 'street:Nowa': card } }), /no such street/); assert.throws(() => checkCard({ lamp: 'neon', source: 'x' }, 'street:x'), /lamp/)
+})
+test('pictures from Commons are taken in a light size', () => {
+  assert.equal(smaller('https://upload.wikimedia.org/wikipedia/commons/a/ab/X_1.jpg?utm=1', 4000), 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X_1.jpg/960px-X_1.jpg')
+  assert.equal(smaller('https://upload.wikimedia.org/wikipedia/commons/a/ab/X_1.jpg', 800), 'https://upload.wikimedia.org/wikipedia/commons/a/ab/X_1.jpg')
 })

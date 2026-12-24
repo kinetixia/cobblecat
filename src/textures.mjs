@@ -15,7 +15,7 @@ const edge = (d, w) => { const x = Math.max(0, Math.min(1, d / w)); return x * x
 function blocks(u, v, across, rows, shift) { const y = v * rows, j = Math.floor(y), x = u * across + (j % 2) * shift, i = Math.floor(x), fx = x - i, fy = y - j, r = rows / across; return { d: Math.min(fx * r, (1 - fx) * r, fy, 1 - fy), id: lattice(((i % across) + across) % across, j, 7), fx, fy } }
 // size: metres covered by one repeat, bump: how deep it looks, f: tone and height at a point
 export const SURFACES = {
-  plaster: { size: [3, 3], bump: 2.2, rough: 0.92, f: (u, v) => { const a = layers(u, v, 4, 4, 1), b = layers(u, v, 64, 3, 9); return [0.84 + 0.2 * a - 0.05 * b, b * 0.6 + a * 0.5] } },
+  plaster: { size: [3, 3], bump: 1.1, rough: 0.92, f: (u, v) => { const a = layers(u, v, 4, 4, 1), b = layers(u, v, 64, 3, 9); return [0.84 + 0.2 * a - 0.05 * b, b * 0.6 + a * 0.5] } },
   concrete: { size: [3, 3], bump: 1.6, rough: 0.9, f: (u, v) => { const a = layers(u, v, 5, 5, 21), b = noise(u, v, 90, 23), hole = edge(b - 0.06, 0.08); return [(0.8 + 0.24 * a) * (0.8 + 0.2 * hole), hole * 0.5 + a * 0.2] } },
   brick: { size: [1, 0.9], bump: 5, rough: 0.88, f: (u, v) => { const b = blocks(u, v, 4, 12, 0.5), j = edge(b.d - 0.03, 0.09), g = layers(u, v, 48, 3, 31); return [j * (0.78 + 0.22 * b.id + 0.08 * (g - 0.5)) + (1 - j) * (0.72 + 0.1 * g), j * (0.85 + 0.15 * b.id) + g * 0.18] } },
   stone: { size: [1.2, 1.2], bump: 5, rough: 0.8, f: (u, v) => { const b = blocks(u, v, 8, 10, 0.5), g = layers(u, v, 32, 3, 41), j = edge(b.d - 0.02 - 0.05 * g, 0.2); return [(0.5 + 0.5 * j) * (0.74 + 0.28 * b.id + 0.12 * (g - 0.5)), j * (0.8 + 0.2 * b.id) + g * 0.25] } },

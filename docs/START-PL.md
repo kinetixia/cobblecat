@@ -22,6 +22,8 @@ Claude Code przechodzi te kroki sam. W grze w three.js wystarczy `loadCity` z pl
 
 **Ze zdjęć i z internetu, a gdy ich brak, zgadywane:** kolory, okna, balkony i ozdoby. Możesz też po prostu napisać „numer 12 jest żółty, ma 7 okien w rzędzie i balkon nad bramą”.
 
+Na Piotrkowskiej w Łodzi według otwartych zdjęć powstało 21 budynków, reszta jest nadal zgadywana. Rzeźby i drobne zdobienia są pominięte.
+
 **Wymyślone:** wnętrza za szybami, zaparkowane auta i ślady zużycia na ścianach.
 
 ## Google Earth

@@ -24,6 +24,8 @@ export function plan(map, { street, cards = {}, edits, roofs = {}, research } = 
     const round = b.edges.reduce((s, e) => s + e.L, 0), free = b.edges.reduce((s, e) => s + (e.free > 2.5 ? e.L : 0), 0) / round
     b.card = checkCard(cards[b.id] ?? {}, b.id); b.style = style(b, b.card, front(b)?.L ?? Math.max(...b.edges.map(e => e.L)), area(b.ring), free)
   }
+  // A card for a street gives its paving and its lamps to every piece of that street.
+  for (const [k, c] of Object.entries(cards)) if (k.startsWith('street:')) { const n = k.slice(7).toLocaleLowerCase(), own = l.roads.filter(r => r.name?.toLocaleLowerCase().includes(n)); checkCard(c, k); if (!n || !own.length) throw new Error(`Card ${k}: there is no such street here`); for (const r of own) r.look = c }
   l.ground = terrain(map, l.roads)
   for (const b of l.buildings) b.base = floor(b, l.ground)
   // Two neighbours with the same guessed colour look copied, so one of them moves on.

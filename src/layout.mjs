@@ -45,6 +45,22 @@ export function clean(ring, ccw = true) {
   }
   return r
 }
+// A front with shallow steps in it is one front: small jogs on the street side are pulled into one line.
+export function straight(b, depth = 0.9) {
+  const E = b.edges, n = E.length, long = e => e.main && e.L >= 1.8, drop = new Set()
+  for (let i = 0; i < n; i++) {
+    if (!long(E[i]) || drop.has(i)) continue
+    let last = i
+    for (let k = 1; k < n - 1; k++) {
+      const e = E[(i + k) % n], q = (p, o) => Math.abs((p[0] - E[i].a[0]) * o[0] + (p[1] - E[i].a[1]) * o[1]), off = Math.max(q(e.a, E[i].out), q(E[(i + k + 1) % n].a, E[i].out))
+      if (off > depth) break
+      if (long(e) && e.t[0] * E[i].t[0] + e.t[1] * E[i].t[1] > 0.985) last = i + k; else if (e.L > 1.5) break
+    }
+    for (let k = i + 1; k <= last; k++) drop.add(k % n)
+  }
+  const ring = b.ring.filter((_, i) => !drop.has(i))
+  return drop.size && ring.length > 2 ? ring : null
+}
 const lines = g => (g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [])
 const polygons = g => (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [])
 
@@ -82,7 +98,7 @@ export function layout(map, { street } = {}) {
     return best
   }
   const edge = (ring, k) => { const a = ring[k], c = ring[(k + 1) % ring.length], L = dist(a, c), t = [(c[0] - a[0]) / L, (c[1] - a[1]) / L]; return { a, L, t, out: [t[1], -t[0]] } }
-  buildings.forEach((b, i) => {
+  const walls = (b, i) => {
     b.inner = b.holes.flatMap(h => h.map((_, k) => { const e = edge(h, k), p = [e.a[0] + (e.t[0] * e.L) / 2 + e.out[0] * 0.2, e.a[1] + (e.t[1] * e.L) / 2 + e.out[1] * 0.2]; let free = 20; for (let q = 0; q < h.length; q++) { const x = crossing(p, e.out, h[q], h[(q + 1) % h.length]); if (x !== null && x < free) free = x } return { ...e, free, street: null } }))
     b.edges = b.ring.map((a, k) => {
       const c = b.ring[(k + 1) % b.ring.length], L = dist(a, c), t = [(c[0] - a[0]) / L, (c[1] - a[1]) / L], out = [t[1], -t[0]]
@@ -96,7 +112,8 @@ export function layout(map, { street } = {}) {
       return { a, L, t, out, free, street: road?.name ?? (road ? '' : null), main: !!road?.main }
     })
     b.street = b.edges.some(x => x.main)
-  })
+  }
+  buildings.forEach((b, i) => { walls(b, i); const r = b.street && straight(b); if (r) { b.ring = r; walls(b, i) } })
   const near = wanted ? buildings.filter(b => main.some(r => r.line.some((p, q) => q && b.ring.some(v => toSegment(v, r.line[q - 1], p) < 45)))) : buildings
   // The rest of the block is kept too, drawn with much less detail, so no view ends in an empty field.
   if (wanted && near.length) {

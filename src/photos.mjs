@@ -18,14 +18,19 @@ export async function search(box, project) {
 }
 // Wikimedia Commons says where a picture was taken but rarely which way it looks, so these are matched by eye, from the title.
 const plain = t => String(t ?? '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().slice(0, 120)
+// The address of a 960 pixel wide copy, which is far lighter than the original.
+export function smaller(url, width = Infinity) {
+  const u = url.split('?')[0]
+  return width > 960 && u.includes('/wikipedia/commons/') ? `${u.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/')}/960px-${u.split('/').at(-1)}` : u
+}
 export async function commons(box, project, radius) {
   const u = new URL('https://commons.wikimedia.org/w/api.php')
-  for (const [k, v] of Object.entries({ action: 'query', format: 'json', generator: 'geosearch', ggscoord: `${(box[1] + box[3]) / 2}|${(box[0] + box[2]) / 2}`, ggsradius: Math.max(10, Math.round(radius)), ggsnamespace: 6, ggslimit: 50, prop: 'imageinfo|coordinates', colimit: 50, iiprop: 'url|extmetadata|mime|size', iiurlwidth: 1280 })) u.searchParams.set(k, v)
+  for (const [k, v] of Object.entries({ action: 'query', format: 'json', generator: 'geosearch', ggscoord: `${(box[1] + box[3]) / 2}|${(box[0] + box[2]) / 2}`, ggsradius: Math.max(10, Math.round(radius)), ggsnamespace: 6, ggslimit: 50, prop: 'imageinfo|coordinates', colimit: 50, iiprop: 'url|extmetadata|mime|size' })) u.searchParams.set(k, v)
   const { query } = await (await get(u.href, { 'User-Agent': 'open-map-client/1.0' })).json(), out = []
   for (const p of Object.values(query?.pages ?? {})) {
     const i = p.imageinfo?.[0], m = i?.extmetadata ?? {}, c = p.coordinates?.[0], licence = plain(m.LicenseShortName?.value)
     if (!c || i.mime !== 'image/jpeg' || !/^(CC|Public domain)/i.test(licence)) continue
-    out.push({ title: plain(p.title.replace(/^File:|\.jpe?g$/gi, '')), at: project([c.lon, c.lat]).map(Math.round), url: (i.thumburl ?? i.url).split('?')[0], full: i.size < 15e6 ? i.url : null, date: (plain(m.DateTimeOriginal?.value).match(/\d{4}(-\d\d-\d\d)?/) ?? [''])[0], author: plain(m.Artist?.value) || 'unknown', licence, page: i.descriptionurl })
+    out.push({ title: plain(p.title.replace(/^File:|\.jpe?g$/gi, '')), at: project([c.lon, c.lat]).map(Math.round), url: smaller(i.url, i.width), full: i.size < 15e6 ? i.url : null, date: (plain(m.DateTimeOriginal?.value).match(/\d{4}(-\d\d-\d\d)?/) ?? [''])[0], author: plain(m.Artist?.value) || 'unknown', licence, page: i.descriptionurl })
   }
   return out.sort((a, b) => (a.date < b.date ? 1 : -1))
 }

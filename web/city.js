@@ -100,7 +100,7 @@ export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day 
       }
       for (const level of ['near', 'far']) for (const s of k[level]) { s.count = n[level]; s.instanceMatrix.needsUpdate = true }
     }
-    if (glow.length) { const near = (kinds.get('lamp')?.list ?? []).map(p => p.object.position).sort((a, b) => a.distanceToSquared(last) - b.distanceToSquared(last)); glow.forEach((g, i) => { g.intensity = near[i] ? 34 * Math.max(night, dim * 0.7) : 0; if (near[i]) { g.position.copy(near[i]); g.position.y += 4.3; g.updateMatrixWorld() } }) }
+    if (glow.length) { const near = props.filter(p => p.kind === 'lamp').map(p => p.object.position).sort((a, b) => a.distanceToSquared(last) - b.distanceToSquared(last)); glow.forEach((g, i) => { g.intensity = near[i] ? 34 * Math.max(night, dim * 0.7) : 0; if (near[i]) { g.position.copy(near[i]); g.position.y += 4.3; g.updateMatrixWorld() } }) }
     light.shadow.needsUpdate = true
   }
   const walk = walker(solids), eye = new THREE.Vector3()

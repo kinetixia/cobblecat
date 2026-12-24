@@ -32,7 +32,7 @@ export function surface(map) {
 export function terrain(map, roads) {
   const s = surface(map), CELL = 16, REACH = 9, grid = new Map()
   for (const r of roads) for (let i = 1; i < r.line.length; i++) {
-    const a = r.line[i - 1], b = r.line[i], half = WIDTH[r.class] / 2, m = half + REACH, seg = { a, b, half, foot: r.class === 'pedestrian' }
+    const a = r.line[i - 1], b = r.line[i], half = WIDTH[r.class] / 2, m = half + REACH, seg = { a, b, half, foot: r.class === 'pedestrian', flush: r.look?.kerb === false }
     for (let x = Math.floor((Math.min(a[0], b[0]) - m) / CELL); x <= Math.floor((Math.max(a[0], b[0]) + m) / CELL); x++) for (let y = Math.floor((Math.min(a[1], b[1]) - m) / CELL); y <= Math.floor((Math.max(a[1], b[1]) + m) / CELL); y++) { const k = `${x},${y}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(seg) }
   }
   const segments = p => grid.get(`${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)}`) ?? []
@@ -52,8 +52,8 @@ export function terrain(map, roads) {
     const n = most < 1 ? s.natural(p) : 0
     return (total ? (sum / total) * most + n * (1 - most) : n) - shift
   }
-  // A kerb is 11 cm, next to a pedestrian street only 3 cm.
-  const raise = p => { let car = 40, foot = 40; for (const q of segments(p)) { const x = toSegment(p, q.a, q.b) - q.half; if (q.foot) foot = Math.min(foot, x); else car = Math.min(car, x) } return 0.03 + 0.08 * smooth((foot - car + 3) / 6) }
+  // A kerb is 11 cm, next to a pedestrian street only 3 cm, and a street without kerbs is level with its sides.
+  const raise = p => { let car = 40, foot = 40; for (const q of segments(p)) { const x = toSegment(p, q.a, q.b) - q.half; if (q.flush && x < 12) return 0.011; if (q.foot) foot = Math.min(foot, x); else car = Math.min(car, x) } return 0.03 + 0.08 * smooth((foot - car + 3) / 6) }
   return { real: s !== FLAT, zero: s.sea + shift, edge, road, raise, walk: p => road(p) + raise(p) }
 }
 // Splits a line into straight, evenly sloped pieces. Each piece keeps within 20 cm sideways and 2.5 cm up or down.

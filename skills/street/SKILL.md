@@ -76,6 +76,28 @@ The map has outlines and floors but almost never colours or facades. A card in `
 
 `source` is required. `bays` counts windows across one floor. `gate` is the bay with the entrance, counted from 0 on the left as seen from the street, or -1. `balconies` lists `[floor, bay]`, where floor 1 is the first above the ground. Other fields: `wallMaterial` (plaster, brick, concrete, stone), `ground`, `trim`, `frame`, `door`, `roofColor` (hex colours), `roof` (pitched, flat), `style` (tenement, panel, modern, house, shed), `arches` (round window tops), `windowWidth`, `windowHeight`, `floorHeight`, `groundHeight` (metres), `surround`, `dormers`, `condition` (0 renovated, 1 normal, 2 neglected). Leave out what you do not know.
 
+Old houses are recognised by a few big things, so look for these in every picture and write down only what is really there:
+
+| Field | Meaning |
+| --- | --- |
+| `accent`, `shopFrame` | second colour of the front, colour of shop window frames |
+| `arches` | `true` for slightly curved tops, or a list of floors with round tops, 0 is the ground floor |
+| `heads` | above the windows of the first floor: `none`, `flat`, `pointed`, `round` |
+| `frieze`, `bands`, `balustrade` | ornament under the eaves and windows, coloured stripes, stone rail on the roof |
+| `rail` | balconies with `iron` or `stone` rails |
+| `wide` | bays wider or narrower than the rest: `[[3, 1.5]]` |
+| `centre` | `{ "bay": 3, "bays": 1, "wall": "#e3bfa4" }`, a middle part between two pilasters |
+| `crown` | gable on the roof line: `bay`, `bays`, `height`, `shape` (`pointed`, `round`, `stepped`, `scroll`, or `dome` for a corner tower), `clock`, `spire` (metres), `wall`, `roof` |
+| `oriel` | bay window: `bay`, `bays`, `from` and `to` floor, `shape` (`square`, `slanted`, `round`), `glass`, `depth`, `wall`, `roof` |
+
+Check which house a picture shows by its number plate, its neighbours and the side of the street. North is on the left when you look east. The number of floors in a picture wins over the map, which sometimes counts a house in the yard.
+
+A street has a card too, with the key `street:` and its name. `lamp` (`lantern`, `double`), `baskets` (flowers on the lamps), `strip` (width in metres of the darker band in the middle), `road` and `slabs` (colours), `kerb` (`false` when the street is level with its sides), `lights` (strings of bulbs across the street):
+
+```json
+{ "street:Piotrkowska": { "source": "link, author, licence", "lamp": "double", "baskets": true, "strip": 5.2, "kerb": false, "lights": true } }
+```
+
 Allowed sources: what the user tells you, their own pictures, pages found by the research, and pictures with an open licence, such as Panoramax, Mapillary or Wikimedia Commons. Put the link, the author and the licence in `source`. `photos/index.json` has them. Do not copy a picture into the game: it is there to be looked at.
 
 Never take data from Google Street View, Google Maps or Google Earth, not even by looking and describing. Their rules forbid it. `look` writes `outlines.kml` with our own outlines, which the user can open in Google Earth to see for themselves where the map is old. What they then tell you still needs another source.
