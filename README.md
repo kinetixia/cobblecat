@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/banner-still.webp">
-    <img src="docs/images/banner.webp" width="100%" alt="The word cobblecat built as a row of old town houses, with a grey cat sitting on the last one. The houses sink back into a map, the cat walks along the cobbles, and the houses grow out of the map again behind it">
+    <img src="docs/images/banner.webp" width="100%" alt="A neon sign on a dark tenement above wet cobbles. A blue cat lights up first, then the letters of cobblecat one after another, and all of it shines back from the street. The cat flicks its tail">
   </picture>
 </p>
 
