@@ -25,7 +25,7 @@ Always say how many buildings have real data and how much is a guess. The comman
 
 ## Browser games
 
-The files are in `.streetsmith/web/`. Copy the three `.glb` files and `city.js` into the project (they need `three` 0.170 or newer), never `walk.js`, which is only the ready page. `view` serves that page on this computer.
+The files are in `.streetsmith/web/`. Copy the three `.glb` files and `city.js` into the project (they need `three`, tested with 0.188.0), never `walk.js`, which is only the ready page. `view` serves that page on this computer.
 
 ```js
 const city = await loadCity('/map/Glowna.glb', { renderer, scene, camera, hour: 15 })
