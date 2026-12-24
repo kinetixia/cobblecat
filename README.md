@@ -1,6 +1,21 @@
-# cobblecat
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/banner-still.webp">
+    <img src="docs/images/banner.webp" width="100%" alt="The word cobblecat built as a row of old town houses, with a grey cat sitting on the last one. The houses sink back into a map, the cat walks along the cobbles, and the houses grow out of the map again behind it">
+  </picture>
+</p>
+
+<h1 align="center">A real street, ready to walk in your game</h1>
 
 Give it a street that exists. Get it as a map for a browser game or another engine, with buildings you can walk up to, rooms behind the shop windows and the real slope of the ground.
+
+<p align="center">
+  <a href="#install"><strong>Install</strong></a> &nbsp;&nbsp;
+  <a href="#how-it-works">How it works</a> &nbsp;&nbsp;
+  <a href="#not-done-yet">Not done yet</a> &nbsp;&nbsp;
+  <a href="PRIVACY.md">Privacy</a> &nbsp;&nbsp;
+  <a href="docs/START-PL.md" lang="pl">Po&nbsp;polsku</a>
+</p>
 
 ![Piotrkowska street in Łódź, built by cobblecat](docs/images/street.jpg)
 
