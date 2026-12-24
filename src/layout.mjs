@@ -11,6 +11,8 @@ export function projector([lon0, lat0]) {
   P.back = ([x, y]) => [lon0 + x / kx, lat0 + y / 111250]
   return P
 }
+// Which wall is the front: the one a card names, then one on the chosen street, then the longest.
+export const frontFirst = (x, y) => (y.first ?? 0) - (x.first ?? 0) || y.main - x.main || y.L - x.L
 // Where along p→p+d the segment a–b is crossed, in units of d.
 export function crossing(p, d, a, b) {
   const e = sub(b, a), k = cross(d, e)
@@ -70,7 +72,7 @@ export function layout(map, { street } = {}) {
   for (const r of map.segment) {
     if (!ROADS.has(r.class) && !MINOR.has(r.class)) continue
     const name = r.names?.primary ?? null
-    for (const l of lines(r.geometry)) (ROADS.has(r.class) ? roads : minor).push({ name, class: r.class, line: l.map(P) })
+    lines(r.geometry).forEach((l, i) => (ROADS.has(r.class) ? roads : minor).push({ id: `${r.id}${i || ''}`, name, class: r.class, line: l.map(P) }))
   }
   const wanted = street?.toLocaleLowerCase()
   const main = wanted ? roads.filter(r => r.name?.toLocaleLowerCase().includes(wanted)) : roads

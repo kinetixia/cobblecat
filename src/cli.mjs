@@ -12,6 +12,7 @@ import { satellite, changes, photo, roofs, drawing, outlines } from './air.mjs'
 import { photos } from './photos.mjs'
 import { serve } from './serve.mjs'
 import { install } from './install.mjs'
+import { town, helper } from './town.mjs'
 import PAGE from '../web/index.html'
 
 const HELP = `cobblecat: a real street for browser games and other engines
@@ -26,6 +27,7 @@ const HELP = `cobblecat: a real street for browser games and other engines
         --for web      light .glb files, a three.js module and a page to walk around (default)
         --for engine   plain .glb files for Godot, Unity, Unreal, Blender
         --draft        build before the research is done, marked as a draft
+        --sectors      a whole district or town in pieces of 64 m that load around the player
   install [game folder] [--name <name>]    copy the web version into a three.js game and show how to load it
   view [--port 5173]                       open the web version on this computer
 
@@ -45,13 +47,13 @@ async function look(map, l, o, dir, say) {
   return 0
 }
 export async function main(argv, say = console.log) {
-  const { values: o, positionals: [cmd, where] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: 'string' }, radius: { type: 'string', default: '120' }, street: { type: 'string' }, dir: { type: 'string', default: '.cobblecat' }, name: { type: 'string' }, lang: { type: 'string', default: 'pl' }, cars: { type: 'string', default: '0.45' }, for: { type: 'string', default: 'web' }, port: { type: 'string', default: '5173' }, help: { type: 'boolean' }, draft: { type: 'boolean' }, town: { type: 'string' }, wms: { type: 'string' }, layer: { type: 'string' } } })
+  const { values: o, positionals: [cmd, where] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: 'string' }, radius: { type: 'string', default: '120' }, street: { type: 'string' }, dir: { type: 'string', default: '.cobblecat' }, name: { type: 'string' }, lang: { type: 'string', default: 'pl' }, cars: { type: 'string', default: '0.45' }, for: { type: 'string', default: 'web' }, port: { type: 'string', default: '5173' }, help: { type: 'boolean' }, draft: { type: 'boolean' }, sectors: { type: 'boolean' }, town: { type: 'string' }, wms: { type: 'string' }, layer: { type: 'string' } } })
   const dir = resolve(o.dir), mapFile = join(dir, 'map.json'), cardsFile = join(dir, 'cards.json')
   if (o.help || !['fetch', 'look', 'photos', 'research', 'list', 'build', 'view', 'install'].includes(cmd)) { say(HELP); return o.help || !cmd ? 0 : 1 }
   if (cmd === 'fetch') {
     const [lat, lon] = (o.at ?? '').split(',').map(Number), r = Number(o.radius)
     if (!(Math.abs(lat) <= 85 && Math.abs(lon) <= 180)) throw new Error('Give the middle of the area as --at <latitude>,<longitude>')
-    if (!(r >= 20 && r <= 600)) throw new Error('--radius must be 20 to 600 metres')
+    if (!(r >= 20 && r <= 2000)) throw new Error('--radius must be 20 to 2000 metres')
     const dy = r / 111250, dx = r / (111320 * Math.cos((lat * Math.PI) / 180))
     const box = [lon - dx, lat - dy, lon + dx, lat + dy], [map, height] = await Promise.all([fetchArea(box, { log: say }), fetchHeight(box, { log: say })])
     map.height = height
@@ -61,6 +63,18 @@ export async function main(argv, say = console.log) {
   if (cmd === 'view') { const url = await serve(join(dir, 'web'), Number(o.port)); say(`${url}  (Ctrl+C stops it)`); return 0 }
   const map = await json(mapFile)
   if (!map) throw new Error('No map yet. Run fetch first.')
+  if (cmd === 'build' && o.sectors) {
+    if (!['web', 'engine'].includes(o.for)) throw new Error('--for must be web or engine')
+    const cars = Number(o.cars), title = o.name ?? o.street ?? 'City', to = join(dir, o.for, 'world'), cards = await json(cardsFile, {}), edits = await json(join(dir, 'edits.json')), roofs = await json(join(dir, 'roofs.json'), {}), research = await json(join(dir, 'research.json'))
+    if (!(cars >= 0 && cars <= 1)) throw new Error('--cars must be between 0 and 1')
+    // The rule for a street stays: what players will look at closely is looked up first.
+    const left = o.street ? missing(plan(map, { street: o.street, cards: Object.fromEntries(Object.entries(cards).filter(([k]) => !k.startsWith('street:'))), roofs, edits }), research) : ['The town was not looked up']
+    if (left.length && !o.draft) throw new Error(`${o.street ? `Look the street up on the internet first (see: cobblecat research). Missing:\n- ${left.join('\n- ')}` : 'Name the most important street with --street and look it up first (see: cobblecat research).'}\nWith --draft the town is built anyway and marked as a draft.`)
+    const n = await town(map, to, { name: title, cards, roofs, edits, research, prefer: o.street, lang: o.lang, cars, light: o.for === 'web', draft: left.length > 0, log: say })
+    if (o.for === 'web') for (const f of ['city.js', 'mood.js', 'film.js']) await writeFile(join(dir, 'web', f), await readFile(new URL(f, import.meta.url)))
+    say(`${join(to, 'world.json')}\n${n.sectors} sectors, ${n.metres.join(' x ')} m, ${n.buildings} buildings: ${n.triangles} triangles, ${n.props} lamps, trees, cars and benches, ${n.solids} collision boxes, ${n.known} known places. ${(n.bytes / 1e6).toFixed(0)} MB in all, a game loads only what is near.\nReal wall colour: ${n.real}. The other fronts are a guess.`)
+    return 0
+  }
   const cards = await json(cardsFile, {}), edits = await json(join(dir, 'edits.json')), done = await json(join(dir, 'research.json')), l = plan(map, { street: o.street, cards, edits, roofs: await json(join(dir, 'roofs.json'), {}), research: done }), stray = Object.keys(cards).filter(id => !id.startsWith('street:') && !l.buildings.some(b => b.id === id))
   if (stray.length) say(`Cards for buildings outside this street: ${stray.join(', ')}`)
   if (cmd === 'look') return look(map, l, o, dir, say)
@@ -89,4 +103,4 @@ export async function main(argv, say = console.log) {
     return 0
   }
 }
-main(process.argv.slice(2)).then(c => { process.exitCode = c }, e => { console.error(e.message); process.exitCode = 1 })
+if (!helper()) main(process.argv.slice(2)).then(c => { process.exitCode = c }, e => { console.error(e.message); process.exitCode = 1 })

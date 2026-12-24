@@ -20,6 +20,8 @@ import { utm, square, roofs, changes, drawing, outlines } from '../src/air.mjs'
 import { match, view, smaller } from '../src/photos.mjs'
 import { png, picture } from '../src/paint.mjs'
 import { install, study, plainName } from '../src/install.mjs'
+import { SIZE, blocks, block, cutter, prepare, idOf } from '../src/world.mjs'
+import { town } from '../src/town.mjs'
 import { walker } from '../web/city.js'
 
 // An invented street that runs east, with a row of houses to the north and one behind them.
@@ -278,5 +280,37 @@ test('install puts a map into a browser game without touching its files', async 
     assert.match(text, /0\.170\.0 works/); assert.match(text, /© Somebody/); assert.equal(readFileSync(join(game, 'package.json'), 'utf8'), pkg)
     writeFileSync(join(game, 'package.json'), JSON.stringify({ dependencies: { three: '0.140.0' } })); assert.equal((await study(game)).revision, 140); said.length = 0; await install(web, game, { say: t => said.push(t) }); assert.match(said.join(), /ask the user before you update/)
     await assert.rejects(install(web, dir, { say() {} }), /does not look like a browser game/); await assert.rejects(install(join(dir, 'nothing'), game, { say() {} }), /No web version yet/)
+  } finally { rmSync(dir, { recursive: true }) }
+})
+const sectorsOf = (m, box, o) => new Map(block(cutter(prepare(m, o).map), box, o).files.map(f => [f.id, f])), facts = f => JSON.parse(f.data)
+test('a town cut into sectors keeps every house and object once', () => {
+  const m = hill(), { list, whole } = blocks(m); m.land = [point(-30, 5, { id: 't', class: 'tree' }), point(62, 9, { id: 'u', class: 'tree' })]
+  assert.deepEqual(whole, [-128, -128, 128, 128].map(v => (v / 128) * SIZE * Math.floor((100 + SIZE / 4) / SIZE)))
+  const all = list.flatMap(b => block(cutter(m), b).files), whole1 = placements(plan(m), whole, plan(m).buildings).length
+  assert.equal(new Set(all.map(f => f.id)).size, all.length); assert.equal(all.reduce((n, f) => n + f.houses, 0), 3)
+  const props = all.flatMap(f => facts(f).props.map(p => ({ f: f.id, p }))); assert.equal(props.length, whole1); assert.equal(new Set(props.map(q => q.p.position.join())).size, props.length)
+  for (const { f, p } of props) assert.equal(idOf([p.position[0], -p.position[2]]), f)
+})
+test('neighbouring sectors look the same no matter which block built them', () => {
+  const m = hill(); m.land = [point(-30, 5, { id: 't', class: 'tree' })]
+  const S = SIZE, big = sectorsOf(m, [-S, -S, S, S]), left = sectorsOf(m, [-S, -S, 0, S]), right = sectorsOf(m, [0, -S, S, S])
+  for (const [id, f] of [...left, ...right]) { const g = big.get(id); assert.deepEqual(facts(f), facts(g), id); assert.ok(f.near.body.equals(g.near.body), `near ${id}`); assert.ok(f.far.body.equals(g.far.body), `far ${id}`) }
+})
+test('the main street decides which side of a corner house is its front', () => {
+  const m = map(); m.segment.push({ id: 'side', class: 'residential', names: { primary: 'ulica Boczna' }, geometry: { type: 'LineString', coordinates: [at(-26, -60), at(-26, 60)] } })
+  const front = o => { const b = get(plan(m, o), 'a'); return b.edges.reduce((x, y) => ((y.first ?? 0) > (x.first ?? 0) ? y : x)) }
+  const one = front({ prefer: 'Boczna' }), two = front({ cards: { a: { source: 't', faces: 'Próbna' } } }); assert.ok(one.first > 0); assert.ok(two.first > 0); assert.notDeepEqual(one.a, two.a)
+})
+test('a sector world on disk has the layout ferret reads, and install copies it', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cobblecat-')), web = join(dir, 'web'), game = join(dir, 'game')
+  try {
+    const r = await town(hill(), join(web, 'world'), { name: 'Próbna', cards: {}, roofs: {}, prefer: 'Próbna', lang: 'pl', cars: 0.5, threads: 1 }), w = JSON.parse(readFileSync(join(web, 'world/world.json'), 'utf8'))
+    assert.equal(w.format, 'sectors'); assert.equal(w.size, SIZE); assert.deepEqual(w.levels, ['near', 'far']); assert.equal(w.sectors.length, r.sectors); assert.ok(w.info.credit && w.info.start && w.info.look); assert.equal(r.buildings, 3)
+    for (const s of w.sectors) for (const k of ['near', 'far', 'data']) assert.equal(readFileSync(join(web, 'world', s[k].file)).length, s[k].bytes)
+    const kit = readFileSync(join(web, 'world/kit.glb')), k = read(kit).json, roots = new Map(k.scenes[0].nodes.map(i => [k.nodes[i].name, k.nodes[i]])); assert.equal(kit.length, w.kitBytes)
+    for (const s of w.sectors) for (const level of ['near', 'far']) { const j = read(readFileSync(join(web, 'world', s[level].file))).json; assert.equal((j.images ?? []).length, 0); for (const q of j.materials ?? []) assert.ok(roots.has(`look:${q.name}`), q.name) }
+    for (const s of w.sectors) for (const p of JSON.parse(readFileSync(join(web, 'world', s.data.file))).props) { assert.ok(roots.get(p.shape)?.extras.size > 0, p.shape); assert.ok(p.extras.box, p.shape) }
+    mkdirSync(join(game, 'src'), { recursive: true }); writeFileSync(join(game, 'package.json'), '{"dependencies":{"three":"0.188.0","vite":"*"}}'); for (const f of ['city.js', 'mood.js', 'film.js']) writeFileSync(join(web, f), f)
+    const said = [], i = await install(web, game, { say: t => said.push(t) }); assert.equal(i.url, '/cobblecat/probna/world.json'); assert.match(said.join(), /openWorld/); assert.ok(existsSync(join(game, 'public/cobblecat/probna', w.sectors[0].near.file)))
   } finally { rmSync(dir, { recursive: true }) }
 })

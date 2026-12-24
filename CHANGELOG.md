@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- `build --sectors`: a whole district in pieces of 64 m, so that a game keeps only what is near the player. Tried on 1.9 x 1.9 km of Łódź with 3667 buildings.
+- `loadCity` also takes a world opened with `openWorld` from ferret and gives it sky, sun, rain, wet streets, lamps and places. The loader comes with ferret 0.2.
+- `fetch` covers up to 2 km around the middle, with a much smaller file.
+- `install` copies such a world into a game too.
+- A card can say which street a corner house `faces`.
+- Nearly touching pavements no longer stop a build.
+
 ## 0.6.1
 
 - `city.start` is always on a street near the middle of the map, also without `--street`.

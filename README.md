@@ -107,6 +107,19 @@ Leave out `weather` and `day` for a dry summer day.
 
 It fits together with [kimpact](https://github.com/kinetixia/kimpact) for physics, [ruckus](https://github.com/kinetixia/ruckus) for what happens in the streets and [ferret](https://github.com/kinetixia/ferret) for speed.
 
+## A whole district
+
+`build --sectors` cuts a large area into pieces of 64 m, each with a close and a distant version. The game keeps only what is around the player. [ferret](https://github.com/kinetixia/ferret) 0.2 or newer loads the pieces, cobblecat adds the sky, the rain and the lamps.
+
+| Centre of Łódź, 1.9 x 1.9 km | |
+| --- | --- |
+| Buildings | 3667 |
+| Sectors | 900 |
+| All files | 443 MB |
+| Close sectors within 110 m of the start | 5 MB, 258,000 triangles |
+| Distant sectors up to 600 m | 25 MB, 836,000 triangles |
+| Time to build on 4 cores | 80 seconds |
+
 ## Into another engine
 
 `build --for engine` writes plain `.glb` files in metres, with textures inside, for Godot, Unity, Unreal or Blender. The `-solid` file holds nodes with a collision box and a surface name in `extras`, the `-far` file holds simple houses for the distance.
@@ -142,6 +155,7 @@ The files land in `.cobblecat/`. Behind a proxy, set `NODE_USE_ENV_PROXY=1`.
 - Polish aerial photos (GUGiK) are written in, but the server refused our test machine, so that part has not been seen working. Satellite pictures work and show 10 m per point, enough for a new building, not for a window.
 - Wikimedia Commons sends its pictures slowly to a busy address and may answer "too many requests". Then run `photos` again later.
 - Real fronts are simplified. Sculptures and fine plasterwork are left out, and all upper floors of a house have the same height.
+- Sectors were looked at in Chromium with a simple test loader, not yet with the real one from ferret.
 - Bridges, tunnels, stairs and rivers are not built.
 
 ## Map credit

@@ -15,9 +15,14 @@ function median(v, w, h, r) {
   return out
 }
 const FLAT = { sea: 0, natural: () => 0, soft: () => 0 }
+const known = new WeakMap() // smoothing a big area takes seconds, so it is done once
 export function surface(map) {
   const g = map.height
   if (!g) return FLAT
+  if (!known.has(g)) known.set(g, smoothed(g))
+  return known.get(g)
+}
+function smoothed(g) {
   const raw = Buffer.from(g.cm, 'base64'), cm = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), m = Float32Array.from(cm, q => q / 100)
   // Below zoom 13 the source is a satellite model that also sees roofs, so only its broad shape is used.
   const coarse = g.zoom < 13, first = coarse ? m : median(m, g.w, g.h, Math.round(2 / g.step)), fine = blur(first, g.w, g.h, (coarse ? 14 : 1.2) / g.step), wide = blur(fine, g.w, g.h, (coarse ? 6 : 3) / g.step)

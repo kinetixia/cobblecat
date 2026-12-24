@@ -1,4 +1,5 @@
 // One building: walls with real openings, trims, roofs. Five kinds of building share the same small set of shapes.
+import { frontFirst } from './layout.mjs'
 import { inside } from './layout.mjs'
 import { dice } from './cards.mjs'
 import { Mesh, Side, tube, darker } from './mesh.mjs'
@@ -351,7 +352,7 @@ function weather(F, L, s, r, front) {
 const KIND = { tenement, panel, modern, house: cottage, shed }
 // `below` gives the height of the ground at a point, measured from the ground floor of this house.
 export function house(b, s, { signs = [], number = null, below = () => 0, far = b.far } = {}) {
-  const m = new Mesh(), texts = [], doors = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter(e => e.street !== null).sort((x, y) => (y.main - x.main) || y.L - x.L), main = fronts[0], H = heightOf(s)
+  const m = new Mesh(), texts = [], doors = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter(e => e.street !== null).sort(frontFirst), main = fronts[0], H = heightOf(s)
   const side = e => { const F = new Side(m, e); F.texts = texts; F.holes = []; F.doors = []; F.deep = 3; F.below = u => below([e.a[0] + e.t[0] * u + e.out[0] * 0.15, e.a[1] + e.t[1] * u + e.out[1] * 0.15]); return F }
   for (const e of b.edges) {
     if (far) { const F = side(e); F.street = e.street !== null && !b.far; F.front = main?.L ?? e.L; F.main = e === main && !b.far; if ((F.street || e.free > 2.5) && e.L > 2) distant(F, e.L, s, r); else pier(F, s.wall, 0, e.L, 0, H, H); continue }

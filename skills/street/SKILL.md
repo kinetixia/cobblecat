@@ -10,7 +10,7 @@ Command: `node "${CLAUDE_PLUGIN_ROOT}/dist/cobblecat.mjs"`. Run it in the user's
 Open maps are often years old and almost never know what a facade looks like. So the map is only the start: look from above, look at pictures, search the internet, then build.
 
 1. Settle the city and the street. Find the latitude and longitude of its middle. If you are not sure of the place, look it up.
-2. `fetch --at <lat>,<lon> --radius 200`. The largest radius is 600, and 280 covers a long street. If it says that there are no heights, tell the user that the ground will be flat.
+2. `fetch --at <lat>,<lon> --radius 200`. 280 covers a long street. The largest radius is 2000, for a whole district ("A whole district" below). If it says that there are no heights, tell the user that the ground will be flat.
 3. `look --street "<name>"`, then open the pictures it names with the Read tool. Yellow outlines with numbers are the houses of the street, in the order of the printed list. Look for houses without an outline and outlines without a house. The list "Looks different than in ..." names places in metres [east, north] that changed. Write corrections to `.cobblecat/edits.json` (below).
 4. `photos --street "<name>"`, then open the pictures it names. Write a card for every house you can recognise. A camera can be off by some metres and degrees, so check a house against its neighbours, its number or its signs before you believe the file name.
 5. `research --street "<name>" --town "<town>"` prints the searches to make. Make them with WebSearch, open the good pages, and write `.cobblecat/research.json` (below). `build` refuses until it is complete. Never write a search you did not make or a page you did not open.
@@ -92,7 +92,27 @@ Use it only if the game has no post-processing of its own, otherwise the picture
 | --- | --- |
 | kimpact | `play.city(city)` makes the map solid, lamps break off, wet streets have less grip. It adds no sky or glow of its own here |
 | ruckus | `addRuckus(THREE, { ..., city })` reads what stands where. With kimpact as well use `play.city(city, { cars: false })` |
-| ferret | cuts a big map into sectors that load around the player |
+| ferret | `openWorld` loads the sectors of a big map around the player, see "A whole district" |
+
+## A whole district
+
+Above a radius of about 400 one file gets too heavy for a browser. Then build sectors:
+
+1. `fetch --at <lat>,<lon> --radius 1000`.
+2. Do steps 3 to 6 for the street that matters most. The rest of the district stays a guess: say so.
+3. `build --sectors --street "<name>" --name <name>`, then `install <game folder>`.
+
+It writes `world/` with a `near` and a `far` model and a data file for every 64 m, and `kit.glb` with all pictures and small objects. 1.9 x 1.9 km of Łódź is 443 MB on the server, a player loads a small part of it. Tell the user the size before you put it into their git repository.
+
+The sectors are loaded and unloaded by `openWorld` from the ferret plugin, 0.2 or newer. `loadCity` then takes that world instead of an address:
+
+```js
+const world = await openWorld('/cobblecat/lodz/world.json', { scene, camera, renderer })
+const city = await loadCity(world, { renderer, scene, camera, hour: 15.9, day: 357, weather: DUSK_RAIN })
+world.update(dt); city.update(dt) // every frame, in this order
+```
+
+`city` has the same names as for one street. `city.props`, `city.solids` and `city.placesNear` know only what is loaded now. `places.json` lists the places of the whole district.
 
 ## Other engines
 
@@ -106,7 +126,7 @@ The map has outlines and floors but almost never colours or facades. A card in `
 { "<id>": { "source": "description from the user, 2026-12", "floors": 4, "wall": "#c9b98f", "bays": 7, "gate": 3, "shops": true, "balconies": [[1, 3]], "ornament": 2 } }
 ```
 
-`source` is required. `bays` counts windows across one floor. `gate` is the bay with the entrance, counted from 0 on the left as seen from the street, or -1. `balconies` lists `[floor, bay]`, where floor 1 is the first above the ground. Other fields: `wallMaterial` (plaster, brick, concrete, stone), `ground`, `trim`, `frame`, `door`, `roofColor` (hex colours), `roof` (pitched, flat), `style` (tenement, panel, modern, house, shed), `arches` (round window tops), `windowWidth`, `windowHeight`, `floorHeight`, `groundHeight` (metres), `surround`, `dormers`, `condition` (0 renovated, 1 normal, 2 neglected). Leave out what you do not know.
+`source` is required. `bays` counts windows across one floor. `gate` is the bay with the entrance, counted from 0 on the left as seen from the street, or -1. `balconies` lists `[floor, bay]`, where floor 1 is the first above the ground. Other fields: `wallMaterial` (plaster, brick, concrete, stone), `ground`, `trim`, `frame`, `door`, `roofColor` (hex colours), `roof` (pitched, flat), `style` (tenement, panel, modern, house, shed), `arches` (round window tops), `faces` (name of the street the front looks at, for corner houses), `windowWidth`, `windowHeight`, `floorHeight`, `groundHeight` (metres), `surround`, `dormers`, `condition` (0 renovated, 1 normal, 2 neglected). Leave out what you do not know.
 
 Old houses are recognised by a few big things, so look for these in every picture and write down only what is really there:
 

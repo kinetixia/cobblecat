@@ -13,6 +13,9 @@ const LAYERS = {
   address: ['addresses', ['id', 'geometry', 'bbox', 'street', 'number']]
 }
 
+// Whole forests and districts are not needed, and their outlines are huge.
+const KEEP = { land: r => r.class === 'tree', land_use: r => ['grass', 'garden', 'flowerbed', 'park', 'village_green', 'pedestrian', 'plaza'].includes(r.class) }
+
 export async function get(url, headers) {
   let last, wait = 0
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -83,8 +86,8 @@ export async function fetchArea(box, { release, log = () => {} } = {}) {
     await Promise.all(Array.from({ length: 8 }, async () => {
       while (next < files.length) rows.push(...await readFile(files[next++], columns, box))
     }))
-    out[type] = rows.map(({ bbox, ...r }) => r).sort((a, b) => (a.id < b.id ? -1 : 1))
-    log(`${type}: ${rows.length}`)
+    out[type] = rows.filter(KEEP[type] ?? (() => true)).map(({ bbox, ...r }) => r).sort((a, b) => (a.id < b.id ? -1 : 1))
+    log(`${type}: ${out[type].length}`)
   }))
   return out
 }

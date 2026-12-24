@@ -17,6 +17,10 @@ Podajesz prawdziwą ulicę, dostajesz ją jako mapę do gry w przeglądarce albo
 
 Claude Code przechodzi te kroki sam. W grze w three.js wystarczy `install <folder gry>` i kilka linijek, które wypisze. `build --for engine` zapisuje pliki `.glb` do Godota, Unity, Unreala i Blendera.
 
+## Cała dzielnica
+
+`fetch --radius 1000`, a potem `build --sectors` dzieli teren na kawałki po 64 m, każdy w wersji bliskiej i dalekiej. Gra trzyma w pamięci tylko to, co jest wokół gracza. Kawałki wczytuje ferret (od wersji 0.2), a cobblecat dokłada niebo, deszcz i latarnie. Próba: 1,9 na 1,9 km centrum Łodzi, 3667 budynków, 443 MB na serwerze, 80 sekund budowania.
+
 ## Zimowy wieczór w deszczu
 
 Ustaw `hour: 15.9, day: 357, weather: DUSK_RAIN`. Asfalt jest wtedy mokry i odbija prawdziwą scenę, drzewa są gołe, świecą latarnie i okna. `film.js` dokłada to, co daje kamera w aucie: poświatę świateł, krople na szybie, rozmycie w ruchu i kolory. Na gotowej stronie z `view` dopisz do adresu `?mood=dusk&drops=0.8`.

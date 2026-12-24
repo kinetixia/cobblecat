@@ -8,6 +8,12 @@ import { pieces } from './terrain.mjs'
 import { THINGS, things } from './things.mjs'
 import { markCell } from './paint.mjs'
 
+// Two edges that nearly touch can confuse the cutting. Then it is done again with points moved by less than a millimetre.
+function cut(op, first, ...rest) {
+  const all = [first, ...rest], near = k => all.map(function move(c, i) { return typeof c === 'number' ? Math.round(c * k) / k : c.map(move) })
+  for (const k of [0, 1024, 731, 397]) try { return clip[op](...(k ? near(k) : all)) } catch { /* try the next one */ }
+  return op === 'intersection' ? [] : typeof first[0][0][0] === 'number' ? [first] : first
+}
 // The two sides of a line with a given width. Corners are joined, so nothing overlaps.
 export function ribbon(line, half) {
   const L = [], R = []
@@ -23,16 +29,16 @@ const SURFACE = { pedestrian: ['stone', '#77726b'], living_street: ['stone', '#7
 
 // All the drawn ground, cut into square tiles so that a game can load and hide it piece by piece.
 const LINES = ['tertiary', 'secondary', 'primary', 'trunk'], TILE = 96, CELL = 4
-export function ground(l, box) {
+export function ground(l, box, { tile = TILE, from = box } = {}) {
   const g = l.ground, tiles = new Map(), ok = p => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3], on = (p, z) => [p[0], p[1], g.road(p) + z], up = p => [p[0], p[1], g.walk(p)]
-  const at = p => { const k = `${Math.floor((p[0] - box[0]) / TILE)}_${Math.floor((p[1] - box[1]) / TILE)}`; if (!tiles.has(k)) tiles.set(k, new Mesh()); return tiles.get(k) }
-  const roads = [...l.roads, ...l.drives].map((r, i) => ({ ...r, i, half: WIDTH[r.class] / 2, line: even(r.line) })).filter(r => r.line.length > 1)
+  const at = p => { const k = `${Math.floor((p[0] - from[0]) / tile)}_${Math.floor((p[1] - from[1]) / tile)}`; if (!tiles.has(k)) tiles.set(k, new Mesh()); return tiles.get(k) }
+  const roads = [...l.roads, ...l.drives].map((r, i) => ({ ...r, i, layer: Math.floor(dice(`road${r.id}`).next() * 6), half: WIDTH[r.class] / 2, line: even(r.line) })).filter(r => r.line.length > 1)
   const near = r => r.line.some(ok), drawn = roads.filter(near), inRoad = (p, skip) => drawn.some(r => r.i !== skip && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half - 0.1))
   const crossed = (p, skip) => drawn.some(r => r.i !== skip && r.class !== 'service' && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 1.5))
   const drives = p => drawn.some(r => r.class === 'service' && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 0.3))
   drawn.forEach(r => {
-    const look = r.look ?? {}, [L, R] = ribbon(r.line, r.half), joins = r.class === 'service' && drawn.some(o => o.look?.kerb === false && [r.line[0], r.line.at(-1)].some(p => o.line.some((q, i) => i && toSegment(p, o.line[i - 1], q) < o.half + 6))), [kind, own] = joins ? ['stone', '#75726d'] : SURFACE[r.class] ?? ['asphalt', r.class === 'service' ? '#5a5a5a' : '#4c4d50'], c = look.road ?? own, z = (r.class === 'service' ? 0.002 : 0.01) + (r.i % 6) * 0.003, n = r.line.length
-    const [KL, KR] = ribbon(r.line, r.half + 0.16), d = dice(`road${r.i}`)
+    const look = r.look ?? {}, [L, R] = ribbon(r.line, r.half), joins = r.class === 'service' && drawn.some(o => o.look?.kerb === false && [r.line[0], r.line.at(-1)].some(p => o.line.some((q, i) => i && toSegment(p, o.line[i - 1], q) < o.half + 6))), [kind, own] = joins ? ['stone', '#75726d'] : SURFACE[r.class] ?? ['asphalt', r.class === 'service' ? '#5a5a5a' : '#4c4d50'], c = look.road ?? own, z = (r.class === 'service' ? 0.002 : 0.01) + r.layer * 0.003, n = r.line.length
+    const [KL, KR] = ribbon(r.line, r.half + 0.16), d = dice(`road${r.id}`)
     for (let i = 1; i < n; i++) {
       if (!ok(r.line[i - 1]) || !ok(r.line[i])) continue
       const M0 = r.line[i - 1], M1 = r.line[i], s = d.range(0.93, 1.05), m = at(M0)
@@ -102,10 +108,10 @@ export function ground(l, box) {
     if (houses.some(({ b, box: h }) => h[0] < c[0] && h[2] > c[2] && h[1] < c[1] && h[3] > c[3] && [...corners, mid].every(p => inside(p, b.ring) && !b.holes.some(q => inside(p, q))) && ![b.ring, ...b.holes].some(r => r.some(p => p[0] > c[0] && p[0] < c[2] && p[1] > c[1] && p[1] < c[3])))) continue
     const m = at(mid), R = hit(quads, roadBoxes, c), G = hit(lawns, lawnBoxes, c), square = [[...corners, corners[0]]], s = dice(`${Math.round(x)},${Math.round(y)}`).range(0.95, 1.04), color = darker('#a09b92', s)
     if (!R.length && !G.length) { m.face('pavement', [corners[0], corners[1], corners[2]].map(up), color); m.face('pavement', [corners[0], corners[2], corners[3]].map(up), color); continue }
-    const rest = R.length ? clip.difference(square, ...R) : [square]
+    const rest = R.length ? cut('difference', square, ...R) : [square]
     if (!rest.length) continue
-    for (const p of G.length ? clip.difference(rest, ...G) : rest) draw(m, 'pavement', p, color)
-    if (G.length) for (const p of clip.intersection(rest, clip.union(...G))) draw(m, 'grass', p, darker('#5d7a3a', s))
+    for (const p of G.length ? cut('difference', rest, ...G) : rest) draw(m, 'pavement', p, color)
+    if (G.length) for (const p of cut('intersection', rest, cut('union', ...G))) draw(m, 'grass', p, darker('#5d7a3a', s))
   }
   return tiles
 }
@@ -206,10 +212,11 @@ export function placements(l, box, buildings, { cars = 0.45 } = {}) {
   for (const c of l.crossings) { let q; for (const r of l.roads) if (r.class !== 'pedestrian') r.line.forEach((p, i) => { const a = r.line[i - 1], d = a ? toSegment(c.at, a, p) : 9; if (d < 3 && (!q || d < q.d)) q = { d, a, b: p, half: WIDTH[r.class] / 2 } }); if (q) for (const s of [1, -1]) { const L = dist(q.a, q.b), t = [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L], p = [c.at[0] + s * (t[1] * (q.half + 0.45) - t[0] * 2.1), c.at[1] + s * (-t[0] * (q.half + 0.45) - t[1] * 2.1)]; if (clear(p, 1.5)) put('sign_walk', p, angle(q.a, q.b) + (s > 0 ? -90 : 90), 1) } }
   // Parked cars: in a row at the kerb, with gaps, never on a crossing, a junction or a walking street.
   l.roads.forEach((r, k) => {
-    const d = dice(`cars${k}${r.name}`), half = WIDTH[r.class] / 2
+    const d = dice(`cars${r.id}`), half = WIDTH[r.class] / 2
     if (!cars || ['pedestrian', 'secondary', 'primary', 'trunk'].includes(r.class)) return
-    const line = even(r.line), long = line.slice(1).reduce((s, p, i) => s + dist(line[i], p), 0), at = u => { for (let i = 1; i < line.length; i++) { const q = dist(line[i - 1], line[i]); if (u <= q || i === line.length - 1) return [line[i - 1], line[i], u]; u -= q } }
-    for (const s of r.class === 'living_street' ? [d.next() < 0.5 ? 1 : -1] : [1, -1]) for (let u = 9; u < long - 9; u += d.range(5.4, 6.4)) {
+    const line = even(r.line), long = line.slice(1).reduce((s, p, i) => s + dist(line[i], p), 0), at = u => { for (let i = 1; i < line.length; i++) { const q = dist(line[i - 1], line[i]); if (u <= q || i === line.length - 1) return [line[i - 1], line[i], u]; u -= q } }; let step = 0
+    for (const s of r.class === 'living_street' ? [d.next() < 0.5 ? 1 : -1] : [1, -1]) for (let u = 9, slot = 0; u < long - 9; u += 5.4 + step, slot++) {
+      const d = dice(`cars${r.id}/${s}/${slot}`); step = d.next()
       const [a, b, v] = at(u), p = kerb(a, b, v, s * (half - 0.72)), other = l.roads.some((o, q) => q !== k && o.line.some((w, i) => i && toSegment(p, o.line[i - 1], w) < WIDTH[o.class] / 2 + 4))
       if (d.next() > cars * (r.class === 'living_street' ? 0.6 : 1) || other || l.crossings.some(c => dist(c.at, p) < 7) || l.drives.some(o => o.line.some((w, i) => i && toSegment(p, o.line[i - 1], w) < 4)) || !clear(p, 2.6)) continue
       put(`car${Math.floor(d.next() * 6)}`, p, angle(a, b) + (s > 0 ? 180 : 0) + d.range(-1.2, 1.2), 1)
@@ -232,6 +239,6 @@ export function placements(l, box, buildings, { cars = 0.45 } = {}) {
     if (d.next() < 0.14 && room(e.L - 0.8, 0.3) > 1.2 && clear(at(e.L - 0.8, 0.3), 1)) put('cabinet', at(e.L - 0.8, 0.3), face, 1)
   }
   for (const o of l.extra ?? []) put(o.kind, o.at, o.towards ? (Math.atan2(o.towards[1] - o.at[1], o.towards[0] - o.at[0]) * 180) / Math.PI + (o.kind.startsWith('car') ? 0 : 90) : 0, 1)
-  l.trees.forEach((t, i) => { const r = dice(`t${i}`); put(`tree${Math.floor(r.next() * 3)}`, t.at, r.next() * 360, t.height ? Math.max(0.5, Math.min(3, t.height / 6.2)) : r.range(0.85, 1.35)) })
+  l.trees.forEach(t => { const r = dice(`t${t.at.map(Math.round)}`); put(`tree${Math.floor(r.next() * 3)}`, t.at, r.next() * 360, t.height ? Math.max(0.5, Math.min(3, t.height / 6.2)) : r.range(0.85, 1.35)) })
   return out
 }

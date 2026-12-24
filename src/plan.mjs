@@ -1,5 +1,5 @@
 import { applyEdits } from './edits.mjs'
-import { layout, projector, inside, toSegment, area, dist } from './layout.mjs'
+import { layout, projector, inside, toSegment, area, dist, frontFirst } from './layout.mjs'
 import { style, checkCard } from './cards.mjs'
 import { signFor } from './signs.mjs'
 import { roomOf } from './paint.mjs'
@@ -7,16 +7,19 @@ import { terrain } from './terrain.mjs'
 
 export const CREDIT = '© OpenStreetMap contributors, Overture Maps Foundation, © Mapterhorn'
 const away = (p, b) => (inside(p, b.ring) ? 0 : Math.min(...b.ring.map((q, i) => toSegment(p, q, b.ring[(i + 1) % b.ring.length]))))
-const front = b => [...b.edges].filter(e => e.street !== null).sort((x, y) => (y.main - x.main) || y.L - x.L)[0]
+const front = b => [...b.edges].filter(e => e.street !== null).sort(frontFirst)[0]
 
 // Height of the ground floor. On a slope most of the front stays above ground, and doors get steps.
 function floor(b, g) {
   const f = front(b), walls = f ? [f] : b.edges, z = walls.flatMap(e => Array.from({ length: Math.ceil(e.L) + 1 }, (_, i) => { const u = Math.min(i, e.L); return g.walk([e.a[0] + e.t[0] * u + e.out[0] * 0.15, e.a[1] + e.t[1] * u + e.out[1] * 0.15]) })).sort((x, y) => x - y)
   return Math.max(z[Math.floor((z.length - 1) * 0.7)], z.at(-1) - 0.6) + 0.01
 }
-export function plan(map, { street, cards = {}, edits, roofs = {}, research } = {}) {
+// prefer: with a whole town, the street whose side counts as the front of a corner house.
+export function plan(map, { street, prefer, cards = {}, edits, roofs = {}, research } = {}) {
   const [w, s, e, n] = map.box, l = layout(applyEdits(map, edits, projector([(w + e) / 2, (s + n) / 2])), { street })
   const near = (p, max) => { let best, d = max; for (const b of l.buildings) { const q = away(p, b); if (q < d) { d = q; best = b } } return best }
+  const named = (e, n) => !!n && !!e.street && e.street.toLocaleLowerCase().includes(n.trim().toLocaleLowerCase())
+  for (const b of l.buildings) for (const e of b.edges) e.first = named(e, cards[b.id]?.faces) ? 2 : named(e, prefer) ? 1 : 0
   for (const b of l.buildings) { b.kinds = []; b.places = []; b.number = null; if (!b.roofColor && roofs[b.id]) b.roofColor = roofs[b.id] }
   for (const p of l.places) { const b = near(p.at, 4), hours = research?.places?.[p.id]?.hours; if (b) { b.kinds.push(p.kind); b.places.push({ id: p.id, category: p.kind, at: p.at, ...(typeof hours === 'string' && { hours }) }) } }
   for (const n of l.numbers) { const b = near(n.at, 4), on = b && front(b)?.street; if (b && !b.number && n.number && (!on || !n.street || n.street.toLocaleLowerCase().includes(on.toLocaleLowerCase().replace(/^(ulica|ul\.)\s+/, '')))) b.number = n.number }

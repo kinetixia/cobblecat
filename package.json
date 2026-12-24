@@ -1,6 +1,6 @@
 {
   "name": "cobblecat",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Builds real streets for the browser and other engines from open map data.",
   "private": true,
   "license": "MIT",

@@ -13,7 +13,7 @@ const hex = v => typeof v === 'string' && HEX.test(v), bool = v => typeof v === 
 const part = more => v => { const all = { bay: int(0, 60), bays: int(1, 60), ...more }; return !!v && typeof v === 'object' && !Array.isArray(v) && all.bay(v.bay) && Object.entries(v).every(([k, x]) => Object.hasOwn(all, k) && all[k](x)) }
 // These have no guess: a house gets them only when somebody saw them.
 export const EXTRAS = {
-  accent: hex, shopFrame: hex, heads: one('none', 'flat', 'pointed', 'round'), rail: one('iron', 'stone'), frieze: bool, bands: bool, balustrade: bool,
+  faces: v => typeof v === 'string' && !!v.trim() && v.length < 80, accent: hex, shopFrame: hex, heads: one('none', 'flat', 'pointed', 'round'), rail: one('iron', 'stone'), frieze: bool, bands: bool, balustrade: bool,
   wide: v => Array.isArray(v) && v.length <= 60 && v.every(b => Array.isArray(b) && b.length === 2 && int(0, 60)(b[0]) && num(0.5, 3)(b[1])),
   centre: part({ wall: hex }), crown: part({ shape: one(...GABLES), height: num(0.6, 9), wall: hex, roof: hex, clock: bool, spire: num(1, 9) }), oriel: part({ from: int(1, 60), to: int(1, 60), shape: one('square', 'slanted', 'round'), depth: num(0.4, 1.6), glass: bool, wall: hex, roof: hex })
 }

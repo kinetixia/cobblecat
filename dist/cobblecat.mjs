@@ -1659,17 +1659,17 @@ var require_decoder = __commonJS({
                 var blocksPerLineForMcu = mcusPerLine * component2.h;
                 var blocksPerColumnForMcu = mcusPerColumn * component2.v;
                 var blocksToAllocate = blocksPerColumnForMcu * blocksPerLineForMcu;
-                var blocks2 = [];
+                var blocks3 = [];
                 requestMemoryAllocation(blocksToAllocate * 256);
                 for (var i2 = 0; i2 < blocksPerColumnForMcu; i2++) {
                   var row2 = [];
                   for (var j2 = 0; j2 < blocksPerLineForMcu; j2++)
                     row2.push(new Int32Array(64));
-                  blocks2.push(row2);
+                  blocks3.push(row2);
                 }
                 component2.blocksPerLine = blocksPerLine;
                 component2.blocksPerColumn = blocksPerColumn;
-                component2.blocks = blocks2;
+                component2.blocks = blocks3;
               }
             }
             frame2.maxH = maxH2;
@@ -1930,7 +1930,7 @@ var require_decoder = __commonJS({
           var component1Line, component2Line, component3Line, component4Line;
           var x, y;
           var offset = 0;
-          var Y, Cb, Cr, K2, C, M, Ye, R, G, B;
+          var Y2, Cb, Cr, K2, C, M, Ye, R, G, B;
           var colorTransform;
           var dataLength = width * height * this.components.length;
           requestMemoryAllocation(dataLength);
@@ -1941,8 +1941,8 @@ var require_decoder = __commonJS({
               for (y = 0; y < height; y++) {
                 component1Line = component1.lines[0 | y * component1.scaleY * scaleY];
                 for (x = 0; x < width; x++) {
-                  Y = component1Line[0 | x * component1.scaleX * scaleX];
-                  data[offset++] = Y;
+                  Y2 = component1Line[0 | x * component1.scaleX * scaleX];
+                  data[offset++] = Y2;
                 }
               }
               break;
@@ -1953,10 +1953,10 @@ var require_decoder = __commonJS({
                 component1Line = component1.lines[0 | y * component1.scaleY * scaleY];
                 component2Line = component2.lines[0 | y * component2.scaleY * scaleY];
                 for (x = 0; x < width; x++) {
-                  Y = component1Line[0 | x * component1.scaleX * scaleX];
-                  data[offset++] = Y;
-                  Y = component2Line[0 | x * component2.scaleX * scaleX];
-                  data[offset++] = Y;
+                  Y2 = component1Line[0 | x * component1.scaleX * scaleX];
+                  data[offset++] = Y2;
+                  Y2 = component2Line[0 | x * component2.scaleX * scaleX];
+                  data[offset++] = Y2;
                 }
               }
               break;
@@ -1979,12 +1979,12 @@ var require_decoder = __commonJS({
                     G = component2Line[0 | x * component2.scaleX * scaleX];
                     B = component3Line[0 | x * component3.scaleX * scaleX];
                   } else {
-                    Y = component1Line[0 | x * component1.scaleX * scaleX];
+                    Y2 = component1Line[0 | x * component1.scaleX * scaleX];
                     Cb = component2Line[0 | x * component2.scaleX * scaleX];
                     Cr = component3Line[0 | x * component3.scaleX * scaleX];
-                    R = clampTo8bit(Y + 1.402 * (Cr - 128));
-                    G = clampTo8bit(Y - 0.3441363 * (Cb - 128) - 0.71413636 * (Cr - 128));
-                    B = clampTo8bit(Y + 1.772 * (Cb - 128));
+                    R = clampTo8bit(Y2 + 1.402 * (Cr - 128));
+                    G = clampTo8bit(Y2 - 0.3441363 * (Cb - 128) - 0.71413636 * (Cr - 128));
+                    B = clampTo8bit(Y2 + 1.772 * (Cb - 128));
                   }
                   data[offset++] = R;
                   data[offset++] = G;
@@ -2016,13 +2016,13 @@ var require_decoder = __commonJS({
                     Ye = component3Line[0 | x * component3.scaleX * scaleX];
                     K2 = component4Line[0 | x * component4.scaleX * scaleX];
                   } else {
-                    Y = component1Line[0 | x * component1.scaleX * scaleX];
+                    Y2 = component1Line[0 | x * component1.scaleX * scaleX];
                     Cb = component2Line[0 | x * component2.scaleX * scaleX];
                     Cr = component3Line[0 | x * component3.scaleX * scaleX];
                     K2 = component4Line[0 | x * component4.scaleX * scaleX];
-                    C = 255 - clampTo8bit(Y + 1.402 * (Cr - 128));
-                    M = 255 - clampTo8bit(Y - 0.3441363 * (Cb - 128) - 0.71413636 * (Cr - 128));
-                    Ye = 255 - clampTo8bit(Y + 1.772 * (Cb - 128));
+                    C = 255 - clampTo8bit(Y2 + 1.402 * (Cr - 128));
+                    M = 255 - clampTo8bit(Y2 - 0.3441363 * (Cb - 128) - 0.71413636 * (Cr - 128));
+                    Ye = 255 - clampTo8bit(Y2 + 1.772 * (Cb - 128));
                   }
                   data[offset++] = 255 - C;
                   data[offset++] = 255 - M;
@@ -2041,15 +2041,15 @@ var require_decoder = __commonJS({
           var imageDataArray = imageData.data;
           var data = this.getData(width, height);
           var i = 0, j = 0, x, y;
-          var Y, K2, C, M, R, G, B;
+          var Y2, K2, C, M, R, G, B;
           switch (this.components.length) {
             case 1:
               for (y = 0; y < height; y++) {
                 for (x = 0; x < width; x++) {
-                  Y = data[i++];
-                  imageDataArray[j++] = Y;
-                  imageDataArray[j++] = Y;
-                  imageDataArray[j++] = Y;
+                  Y2 = data[i++];
+                  imageDataArray[j++] = Y2;
+                  imageDataArray[j++] = Y2;
+                  imageDataArray[j++] = Y2;
                   if (formatAsRGBA) {
                     imageDataArray[j++] = 255;
                   }
@@ -2076,11 +2076,11 @@ var require_decoder = __commonJS({
                 for (x = 0; x < width; x++) {
                   C = data[i++];
                   M = data[i++];
-                  Y = data[i++];
+                  Y2 = data[i++];
                   K2 = data[i++];
                   R = 255 - clampTo8bit(C * (1 - K2 / 255) + K2);
                   G = 255 - clampTo8bit(M * (1 - K2 / 255) + K2);
-                  B = 255 - clampTo8bit(Y * (1 - K2 / 255) + K2);
+                  B = 255 - clampTo8bit(Y2 * (1 - K2 / 255) + K2);
                   imageDataArray[j++] = R;
                   imageDataArray[j++] = G;
                   imageDataArray[j++] = B;
@@ -2423,7 +2423,7 @@ var require_splaytree_umd = __commonJS({
       }
       function l(t2, n2) {
         let r2 = new e(null, null), i2 = r2;
-        for (let r3 = 0; r3 < t2.length; r3++) i2 = i2.next = new e(t2[r3], n2[r3]);
+        for (let r4 = 0; r4 < t2.length; r4++) i2 = i2.next = new e(t2[r4], n2[r4]);
         return i2.next = null, r2.next;
       }
       function u(t2) {
@@ -3885,8 +3885,8 @@ var require_polygon_clipping_cjs = __commonJS({
 });
 
 // src/cli.mjs
-import { mkdir as mkdir2, readFile as readFile4, writeFile } from "node:fs/promises";
-import { join as join3, resolve as resolve3 } from "node:path";
+import { mkdir as mkdir3, readFile as readFile4, writeFile as writeFile2 } from "node:fs/promises";
+import { join as join4, resolve as resolve3 } from "node:path";
 import { parseArgs } from "node:util";
 
 // node_modules/hyparquet/src/constants.js
@@ -4831,11 +4831,11 @@ function blockMask(hash) {
   }
   return m;
 }
-function sbbfContains(blocks2, hash) {
-  const offset = blockIndex(hash, blocks2.length >> 3) << 3;
+function sbbfContains(blocks3, hash) {
+  const offset = blockIndex(hash, blocks3.length >> 3) << 3;
   const m = blockMask(hash);
   for (let i = 0; i < 8; i++) {
-    if ((blocks2[offset + i] & m[i]) === 0) return false;
+    if ((blocks3[offset + i] & m[i]) === 0) return false;
   }
   return true;
 }
@@ -4850,12 +4850,12 @@ function readBloomFilter(reader2) {
   if (offset + numBytes > view2.byteLength) {
     throw new Error(`parquet bloom filter truncated: need ${numBytes} bytes, have ${view2.byteLength - offset}`);
   }
-  const blocks2 = new Uint32Array(numBytes >> 2);
-  for (let i = 0; i < blocks2.length; i++) {
-    blocks2[i] = view2.getUint32(offset + i * 4, true);
+  const blocks3 = new Uint32Array(numBytes >> 2);
+  for (let i = 0; i < blocks3.length; i++) {
+    blocks3[i] = view2.getUint32(offset + i * 4, true);
   }
   reader2.offset = offset + numBytes;
-  return { numBytes, blocks: blocks2 };
+  return { numBytes, blocks: blocks3 };
 }
 function hashParquetValue(value, element2) {
   if (value === null || value === void 0) return void 0;
@@ -12475,6 +12475,7 @@ var LAYERS = {
   place: ["places", ["id", "geometry", "bbox", "basic_category", "confidence", "operating_status"]],
   address: ["addresses", ["id", "geometry", "bbox", "street", "number"]]
 };
+var KEEP = { land: (r) => r.class === "tree", land_use: (r) => ["grass", "garden", "flowerbed", "park", "village_green", "pedestrian", "plaza"].includes(r.class) };
 async function get(url, headers) {
   let last, wait = 0;
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -12543,8 +12544,8 @@ async function fetchArea(box, { release, log = () => {
     await Promise.all(Array.from({ length: 8 }, async () => {
       while (next < files.length) rows.push(...await readFile(files[next++], columns, box));
     }));
-    out[type] = rows.map(({ bbox, ...r }) => r).sort((a, b) => a.id < b.id ? -1 : 1);
-    log(`${type}: ${rows.length}`);
+    out[type] = rows.filter(KEEP[type] ?? (() => true)).map(({ bbox, ...r }) => r).sort((a, b) => a.id < b.id ? -1 : 1);
+    log(`${type}: ${out[type].length}`);
   }));
   return out;
 }
@@ -14069,8 +14070,8 @@ async function fetchHeight([w, s, e, n], { margin = 50, log = () => {
 var OBJECTS = ["beacon", "cone", "arrow", "bench", "bin", "bollard", "planter", "hydrant", "rack", "shelter", "lamp", "signal", "tree0", "tree1", "tree2", "car0", "car1", "car2", "car3", "car4", "car5"];
 function applyEdits(map, edits, project) {
   if (!edits) return map;
-  const bad = [], gone = new Map(Object.entries(edits.remove ?? {})), add2 = edits.add ?? [], known = new Set(map.building.map((b) => b.id));
-  for (const [id, why] of gone) if (!known.has(id)) bad.push(`remove ${id}: no such building`);
+  const bad = [], gone = new Map(Object.entries(edits.remove ?? {})), add2 = edits.add ?? [], known2 = new Set(map.building.map((b) => b.id));
+  for (const [id, why] of gone) if (!known2.has(id)) bad.push(`remove ${id}: no such building`);
   else if (typeof why !== "string" || !why.trim()) bad.push(`remove ${id}: say how you know`);
   add2.forEach((b, i) => {
     if (!Array.isArray(b.ring) || b.ring.length < 3 || b.ring.length > 200 || !b.ring.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isFinite(v) && Math.abs(v) < 5e3))) bad.push(`add ${i}: ring must be a list of [east, north] in metres`);
@@ -14101,6 +14102,7 @@ function projector([lon0, lat0]) {
   P.back = ([x, y]) => [lon0 + x / kx, lat0 + y / 111250];
   return P;
 }
+var frontFirst = (x, y) => (y.first ?? 0) - (x.first ?? 0) || y.main - x.main || y.L - x.L;
 function crossing(p, d, a, b) {
   const e = sub(b, a), k = cross(d, e);
   if (Math.abs(k) < 1e-9) return null;
@@ -14165,7 +14167,7 @@ function layout(map, { street } = {}) {
   for (const r of map.segment) {
     if (!ROADS.has(r.class) && !MINOR.has(r.class)) continue;
     const name = r.names?.primary ?? null;
-    for (const l of lines(r.geometry)) (ROADS.has(r.class) ? roads : minor).push({ name, class: r.class, line: l.map(P) });
+    lines(r.geometry).forEach((l, i) => (ROADS.has(r.class) ? roads : minor).push({ id: `${r.id}${i || ""}`, name, class: r.class, line: l.map(P) }));
   }
   const wanted = street?.toLocaleLowerCase();
   const main2 = wanted ? roads.filter((r) => r.name?.toLocaleLowerCase().includes(wanted)) : roads;
@@ -14232,8 +14234,8 @@ function layout(map, { street } = {}) {
   });
   const near = wanted ? buildings.filter((b) => main2.some((r) => r.line.some((p, q) => q && b.ring.some((v) => toSegment(v, r.line[q - 1], p) < 45)))) : buildings;
   if (wanted && near.length) {
-    const pts = near.flatMap((b) => b.ring), lo = [0, 1].map((k) => Math.min(...pts.map((p) => p[k])) - 10), hi = [0, 1].map((k) => Math.max(...pts.map((p) => p[k])) + 10), known = new Set(near);
-    for (const b of buildings) if (!known.has(b) && b.ring.every((p) => p[0] > lo[0] && p[0] < hi[0] && p[1] > lo[1] && p[1] < hi[1])) {
+    const pts = near.flatMap((b) => b.ring), lo = [0, 1].map((k) => Math.min(...pts.map((p) => p[k])) - 10), hi = [0, 1].map((k) => Math.max(...pts.map((p) => p[k])) + 10), known2 = new Set(near);
+    for (const b of buildings) if (!known2.has(b) && b.ring.every((p) => p[0] > lo[0] && p[0] < hi[0] && p[1] > lo[1] && p[1] < hi[1])) {
       b.far = true;
       near.push(b);
     }
@@ -15652,6 +15654,7 @@ var part = (more) => (v) => {
   return !!v && typeof v === "object" && !Array.isArray(v) && all.bay(v.bay) && Object.entries(v).every(([k, x]) => Object.hasOwn(all, k) && all[k](x));
 };
 var EXTRAS = {
+  faces: (v) => typeof v === "string" && !!v.trim() && v.length < 80,
   accent: hex2,
   shopFrame: hex2,
   heads: one("none", "flat", "pointed", "round"),
@@ -15835,9 +15838,14 @@ function median(v, w, h, r) {
   return out;
 }
 var FLAT = { sea: 0, natural: () => 0, soft: () => 0 };
+var known = /* @__PURE__ */ new WeakMap();
 function surface2(map) {
   const g = map.height;
   if (!g) return FLAT;
+  if (!known.has(g)) known.set(g, smoothed(g));
+  return known.get(g);
+}
+function smoothed(g) {
   const raw = Buffer.from(g.cm, "base64"), cm = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), m = Float32Array.from(cm, (q) => q / 100);
   const coarse = g.zoom < 13, first = coarse ? m : median(m, g.w, g.h, Math.round(2 / g.step)), fine = blur(first, g.w, g.h, (coarse ? 14 : 1.2) / g.step), wide = blur(fine, g.w, g.h, (coarse ? 6 : 3) / g.step);
   const pick = (v) => ([x, y]) => {
@@ -15881,7 +15889,7 @@ function terrain(map, roads) {
     const n = most < 1 ? s.natural(p) : 0;
     return (total ? sum / total * most + n * (1 - most) : n) - shift;
   };
-  const raise = (p) => {
+  const raise2 = (p) => {
     let car2 = 40, foot = 40;
     for (const q of segments(p)) {
       const x = toSegment(p, q.a, q.b) - q.half;
@@ -15891,7 +15899,7 @@ function terrain(map, roads) {
     }
     return 0.03 + 0.08 * smooth((foot - car2 + 3) / 6);
   };
-  return { real: s !== FLAT, zero: s.sea + shift, edge: edge2, road, raise, walk: (p) => road(p) + raise(p) };
+  return { real: s !== FLAT, zero: s.sea + shift, edge: edge2, road, raise: raise2, walk: (p) => road(p) + raise2(p) };
 }
 function pieces(points, ok = () => true) {
   const out = [];
@@ -15922,7 +15930,7 @@ function pieces(points, ok = () => true) {
 // src/plan.mjs
 var CREDIT = "\xA9 OpenStreetMap contributors, Overture Maps Foundation, \xA9 Mapterhorn";
 var away = (p, b) => inside(p, b.ring) ? 0 : Math.min(...b.ring.map((q, i) => toSegment(p, q, b.ring[(i + 1) % b.ring.length])));
-var front = (b) => [...b.edges].filter((e) => e.street !== null).sort((x, y) => y.main - x.main || y.L - x.L)[0];
+var front = (b) => [...b.edges].filter((e) => e.street !== null).sort(frontFirst)[0];
 function floor(b, g) {
   const f = front(b), walls = f ? [f] : b.edges, z = walls.flatMap((e) => Array.from({ length: Math.ceil(e.L) + 1 }, (_, i) => {
     const u = Math.min(i, e.L);
@@ -15930,7 +15938,7 @@ function floor(b, g) {
   })).sort((x, y) => x - y);
   return Math.max(z[Math.floor((z.length - 1) * 0.7)], z.at(-1) - 0.6) + 0.01;
 }
-function plan(map, { street, cards = {}, edits, roofs: roofs2 = {}, research } = {}) {
+function plan(map, { street, prefer, cards = {}, edits, roofs: roofs2 = {}, research } = {}) {
   const [w, s, e, n] = map.box, l = layout(applyEdits(map, edits, projector([(w + e) / 2, (s + n) / 2])), { street });
   const near = (p, max) => {
     let best, d = max;
@@ -15943,6 +15951,8 @@ function plan(map, { street, cards = {}, edits, roofs: roofs2 = {}, research } =
     }
     return best;
   };
+  const named = (e2, n2) => !!n2 && !!e2.street && e2.street.toLocaleLowerCase().includes(n2.trim().toLocaleLowerCase());
+  for (const b of l.buildings) for (const e2 of b.edges) e2.first = named(e2, cards[b.id]?.faces) ? 2 : named(e2, prefer) ? 1 : 0;
   for (const b of l.buildings) {
     b.kinds = [];
     b.places = [];
@@ -16639,7 +16649,7 @@ function weather(F, L, s, r, front2) {
 }
 var KIND = { tenement, panel, modern, house: cottage, shed };
 function house(b, s, { signs = [], number = null, below = () => 0, far = b.far } = {}) {
-  const m = new Mesh(), texts = [], doors = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter((e2) => e2.street !== null).sort((x, y) => y.main - x.main || y.L - x.L), main2 = fronts[0], H = heightOf(s);
+  const m = new Mesh(), texts = [], doors = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter((e2) => e2.street !== null).sort(frontFirst), main2 = fronts[0], H = heightOf(s);
   const side2 = (e2) => {
     const F = new Side(m, e2);
     F.texts = texts;
@@ -16796,8 +16806,8 @@ function car(m, c, paint, far) {
       }
     }
     if (far) continue;
-    const Y = (x) => half2(x) * 1.006 + 4e-3, line = (x0, z00, x1, z11, t = 7e-3, col = D) => {
-      const P = [[x0 - t, z00], [x0 + t, z00], [x1 + t, z11], [x1 - t, z11]].map(([x, z]) => [x, s * Y(x), z]);
+    const Y2 = (x) => half2(x) * 1.006 + 4e-3, line = (x0, z00, x1, z11, t = 7e-3, col = D) => {
+      const P = [[x0 - t, z00], [x0 + t, z00], [x1 + t, z11], [x1 - t, z11]].map(([x, z]) => [x, s * Y2(x), z]);
       m.face("carpaint", s > 0 ? [...P].reverse() : P, col);
     };
     const door = (c.a + c.b) / 2 + 0.12;
@@ -16805,10 +16815,10 @@ function car(m, c, paint, far) {
     line(door, 0.36, door, c.belt - 0.12);
     if (c !== CARS[2]) line(c.back + 0.45, 0.62, c.back + 0.32, c.belt - 0.12);
     for (const x of [door + 0.2, c.back + 0.62]) {
-      const P = [[x - 0.1, c.belt - 0.2], [x + 0.1, c.belt - 0.2], [x + 0.1, c.belt - 0.17], [x - 0.1, c.belt - 0.17]].map(([a, z]) => [a, s * (Y(a) + 0.012), z]);
+      const P = [[x - 0.1, c.belt - 0.2], [x + 0.1, c.belt - 0.2], [x + 0.1, c.belt - 0.17], [x - 0.1, c.belt - 0.17]].map(([a, z]) => [a, s * (Y2(a) + 0.012), z]);
       m.face("carpaint", s > 0 ? [...P].reverse() : P, darker(paint, 0.8));
     }
-    const sill = [[-e + 0.55, 0.25], [e - 0.6, 0.25], [e - 0.6, 0.36], [-e + 0.55, 0.36]].map(([x, z]) => [x, s * Y(x), z]);
+    const sill = [[-e + 0.55, 0.25], [e - 0.6, 0.25], [e - 0.6, 0.36], [-e + 0.55, 0.36]].map(([x, z]) => [x, s * Y2(x), z]);
     m.face("carpaint", s > 0 ? [...sill].reverse() : sill, D, 0.9);
     const mx = c.front - 0.2, my = c.half + 0.02;
     F.box("carpaint", paint, mx - 0.09, mx + 0.07, s > 0 ? -my - 0.17 : my - 0.03, s > 0 ? -my + 0.03 : my + 0.17, c.belt + 0.02, c.belt + 0.15, "flrtbk");
@@ -17001,6 +17011,16 @@ function things(names, far) {
 }
 
 // src/street.mjs
+function cut(op, first, ...rest) {
+  const all = [first, ...rest], near = (k) => all.map(function move(c, i) {
+    return typeof c === "number" ? Math.round(c * k) / k : c.map(move);
+  });
+  for (const k of [0, 1024, 731, 397]) try {
+    return import_polygon_clipping.default[op](...k ? near(k) : all);
+  } catch {
+  }
+  return op === "intersection" ? [] : typeof first[0][0][0] === "number" ? [first] : first;
+}
 function ribbon(line, half2) {
   const L = [], R = [];
   line.forEach((p, i) => {
@@ -17027,29 +17047,29 @@ var SURFACE = { pedestrian: ["stone", "#77726b"], living_street: ["stone", "#726
 var LINES = ["tertiary", "secondary", "primary", "trunk"];
 var TILE = 96;
 var CELL = 4;
-function ground(l, box) {
+function ground(l, box, { tile = TILE, from = box } = {}) {
   const g = l.ground, tiles = /* @__PURE__ */ new Map(), ok = (p) => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3], on = (p, z) => [p[0], p[1], g.road(p) + z], up = (p) => [p[0], p[1], g.walk(p)];
   const at = (p) => {
-    const k = `${Math.floor((p[0] - box[0]) / TILE)}_${Math.floor((p[1] - box[1]) / TILE)}`;
+    const k = `${Math.floor((p[0] - from[0]) / tile)}_${Math.floor((p[1] - from[1]) / tile)}`;
     if (!tiles.has(k)) tiles.set(k, new Mesh());
     return tiles.get(k);
   };
-  const roads = [...l.roads, ...l.drives].map((r, i) => ({ ...r, i, half: WIDTH[r.class] / 2, line: even(r.line) })).filter((r) => r.line.length > 1);
+  const roads = [...l.roads, ...l.drives].map((r, i) => ({ ...r, i, layer: Math.floor(dice(`road${r.id}`).next() * 6), half: WIDTH[r.class] / 2, line: even(r.line) })).filter((r) => r.line.length > 1);
   const near = (r) => r.line.some(ok), drawn = roads.filter(near), inRoad = (p, skip2) => drawn.some((r) => r.i !== skip2 && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half - 0.1));
   const crossed = (p, skip2) => drawn.some((r) => r.i !== skip2 && r.class !== "service" && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 1.5));
   const drives = (p) => drawn.some((r) => r.class === "service" && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 0.3));
   drawn.forEach((r) => {
-    const look2 = r.look ?? {}, [L, R] = ribbon(r.line, r.half), joins = r.class === "service" && drawn.some((o2) => o2.look?.kerb === false && [r.line[0], r.line.at(-1)].some((p) => o2.line.some((q, i) => i && toSegment(p, o2.line[i - 1], q) < o2.half + 6))), [kind, own] = joins ? ["stone", "#75726d"] : SURFACE[r.class] ?? ["asphalt", r.class === "service" ? "#5a5a5a" : "#4c4d50"], c = look2.road ?? own, z = (r.class === "service" ? 2e-3 : 0.01) + r.i % 6 * 3e-3, n = r.line.length;
-    const [KL, KR] = ribbon(r.line, r.half + 0.16), d = dice(`road${r.i}`);
+    const look2 = r.look ?? {}, [L, R] = ribbon(r.line, r.half), joins = r.class === "service" && drawn.some((o2) => o2.look?.kerb === false && [r.line[0], r.line.at(-1)].some((p) => o2.line.some((q, i) => i && toSegment(p, o2.line[i - 1], q) < o2.half + 6))), [kind, own] = joins ? ["stone", "#75726d"] : SURFACE[r.class] ?? ["asphalt", r.class === "service" ? "#5a5a5a" : "#4c4d50"], c = look2.road ?? own, z = (r.class === "service" ? 2e-3 : 0.01) + r.layer * 3e-3, n = r.line.length;
+    const [KL, KR] = ribbon(r.line, r.half + 0.16), d = dice(`road${r.id}`);
     for (let i = 1; i < n; i++) {
       if (!ok(r.line[i - 1]) || !ok(r.line[i])) continue;
       const M0 = r.line[i - 1], M1 = r.line[i], s = d.range(0.93, 1.05), m = at(M0);
       if (look2.strip) {
-        const k = Math.min(r.half - 0.2, look2.strip / 2) / r.half, at2 = (p, q) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k], [r0, r1, l0, l1] = [at2(M0, R[i - 1]), at2(M1, R[i]), at2(M0, L[i - 1]), at2(M1, L[i])], slabs = look2.slabs ?? "#b1ada5", y = z + 0.03 * (1 - k);
+        const k = Math.min(r.half - 0.2, look2.strip / 2) / r.half, at2 = (p, q) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k], [r0, r1, l0, l1] = [at2(M0, R[i - 1]), at2(M1, R[i]), at2(M0, L[i - 1]), at2(M1, L[i])], slabs2 = look2.slabs ?? "#b1ada5", y = z + 0.03 * (1 - k);
         m.face(kind, [on(r0, y), on(r1, y), on(M1, z + 0.03), on(M0, z + 0.03)], c, [s * 0.93, s * 0.93, s, s]);
         m.face(kind, [on(M0, z + 0.03), on(M1, z + 0.03), on(l1, y), on(l0, y)], c, [s, s, s * 0.93, s * 0.93]);
-        m.face("pavement", [on(R[i - 1], z), on(R[i], z), on(r1, y), on(r0, y)], slabs, s);
-        m.face("pavement", [on(l0, y), on(l1, y), on(L[i], z), on(L[i - 1], z)], slabs, s);
+        m.face("pavement", [on(R[i - 1], z), on(R[i], z), on(r1, y), on(r0, y)], slabs2, s);
+        m.face("pavement", [on(l0, y), on(l1, y), on(L[i], z), on(L[i - 1], z)], slabs2, s);
       } else {
         m.face(kind, [on(R[i - 1], z), on(R[i], z), on(M1, z + 0.03), on(M0, z + 0.03)], c, [0.72, 0.72, s, s]);
         m.face(kind, [on(M0, z + 0.03), on(M1, z + 0.03), on(L[i], z), on(L[i - 1], z)], c, [s, s, 0.72, 0.72]);
@@ -17173,10 +17193,10 @@ function ground(l, box) {
       m.face("pavement", [corners[0], corners[2], corners[3]].map(up), color);
       continue;
     }
-    const rest = R.length ? import_polygon_clipping.default.difference(square2, ...R) : [square2];
+    const rest = R.length ? cut("difference", square2, ...R) : [square2];
     if (!rest.length) continue;
-    for (const p of G.length ? import_polygon_clipping.default.difference(rest, ...G) : rest) draw(m, "pavement", p, color);
-    if (G.length) for (const p of import_polygon_clipping.default.intersection(rest, import_polygon_clipping.default.union(...G))) draw(m, "grass", p, darker("#5d7a3a", s));
+    for (const p of G.length ? cut("difference", rest, ...G) : rest) draw(m, "pavement", p, color);
+    if (G.length) for (const p of cut("intersection", rest, cut("union", ...G))) draw(m, "grass", p, darker("#5d7a3a", s));
   }
   return tiles;
 }
@@ -17195,18 +17215,18 @@ function footing(l, box) {
   const houses = l.buildings.map((b) => ({ b, x: b.ring.map((p) => p[0]), y: b.ring.map((p) => p[1]) })).map(({ b, x, y }) => ({ b, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] }));
   const tile = (x, y, w, d) => {
     if (x >= box[2] || y >= box[3]) return;
-    const X = Math.min(x + w, box[2]), Y = Math.min(y + d, box[3]), a = (x + X) / 2, b = (y + Y) / 2, reach = Math.hypot(X - x, Y - y) / 2, e = g.edge([a, b]), split = () => {
+    const X = Math.min(x + w, box[2]), Y2 = Math.min(y + d, box[3]), a = (x + X) / 2, b = (y + Y2) / 2, reach2 = Math.hypot(X - x, Y2 - y) / 2, e = g.edge([a, b]), split = () => {
       const h = w / 2;
       for (const [i, j] of [[0, 0], [h, 0], [0, h], [h, h]]) tile(x + i, y + j, h, h);
     };
-    if (e < -reach) return;
+    if (e < -reach2) return;
     const pts = [];
-    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) pts.push([x + (X - x) * i / 4, y + (Y - y) * j / 4]);
-    if (houses.some(({ b: b2, box: h }) => h[0] < x && h[2] > X && h[1] < y && h[3] > Y && pts.every((p) => inside(p, b2.ring) && !b2.holes.some((q) => inside(p, q))))) return;
-    if (w > 4 && (w > 16 || e < reach)) return split();
-    const f = e < reach ? (p) => g.road(p) - 0.02 : g.walk, z = pts.map(f), mean = z.reduce((s, q) => s + q) / 25, sx = pts.reduce((s, p, i) => s + (p[0] - a) * (z[i] - mean), 0) / pts.reduce((s, p) => s + (p[0] - a) ** 2, 0), sy = pts.reduce((s, p, i) => s + (p[1] - b) * (z[i] - mean), 0) / pts.reduce((s, p) => s + (p[1] - b) ** 2, 0);
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) pts.push([x + (X - x) * i / 4, y + (Y2 - y) * j / 4]);
+    if (houses.some(({ b: b2, box: h }) => h[0] < x && h[2] > X && h[1] < y && h[3] > Y2 && pts.every((p) => inside(p, b2.ring) && !b2.holes.some((q) => inside(p, q))))) return;
+    if (w > 4 && (w > 16 || e < reach2)) return split();
+    const f = e < reach2 ? (p) => g.road(p) - 0.02 : g.walk, z = pts.map(f), mean = z.reduce((s, q) => s + q) / 25, sx = pts.reduce((s, p, i) => s + (p[0] - a) * (z[i] - mean), 0) / pts.reduce((s, p) => s + (p[0] - a) ** 2, 0), sy = pts.reduce((s, p, i) => s + (p[1] - b) * (z[i] - mean), 0) / pts.reduce((s, p) => s + (p[1] - b) ** 2, 0);
     if (w > 4 && pts.some((p, i) => Math.abs(mean + sx * (p[0] - a) + sy * (p[1] - b) - z[i]) > (e > 8 ? w > 8 ? 0.15 : 0.25 : 0.08))) return split();
-    tiles.push({ at: [a, b, mean], size: [(X - x) * Math.hypot(1, sx) + 0.02, (Y - y) * Math.hypot(1, sy) + 0.02], turn: 0, climb: [sx, -sy] });
+    tiles.push({ at: [a, b, mean], size: [(X - x) * Math.hypot(1, sx) + 0.02, (Y2 - y) * Math.hypot(1, sy) + 0.02], turn: 0, climb: [sx, -sy] });
   };
   for (let x = box[0]; x < box[2]; x += 32) for (let y = box[1]; y < box[3]; y += 32) tile(x, y, 32, 32);
   return { roads, tiles };
@@ -17375,7 +17395,7 @@ function placements(l, box, buildings, { cars = 0.45 } = {}) {
     }
   }
   l.roads.forEach((r, k) => {
-    const d = dice(`cars${k}${r.name}`), half2 = WIDTH[r.class] / 2;
+    const d = dice(`cars${r.id}`), half2 = WIDTH[r.class] / 2;
     if (!cars || ["pedestrian", "secondary", "primary", "trunk"].includes(r.class)) return;
     const line = even(r.line), long = line.slice(1).reduce((s, p, i) => s + dist(line[i], p), 0), at = (u) => {
       for (let i = 1; i < line.length; i++) {
@@ -17384,17 +17404,20 @@ function placements(l, box, buildings, { cars = 0.45 } = {}) {
         u -= q;
       }
     };
-    for (const s of r.class === "living_street" ? [d.next() < 0.5 ? 1 : -1] : [1, -1]) for (let u = 9; u < long - 9; u += d.range(5.4, 6.4)) {
+    let step = 0;
+    for (const s of r.class === "living_street" ? [d.next() < 0.5 ? 1 : -1] : [1, -1]) for (let u = 9, slot = 0; u < long - 9; u += 5.4 + step, slot++) {
+      const d2 = dice(`cars${r.id}/${s}/${slot}`);
+      step = d2.next();
       const [a, b, v] = at(u), p = kerb(a, b, v, s * (half2 - 0.72)), other = l.roads.some((o2, q) => q !== k && o2.line.some((w, i) => i && toSegment(p, o2.line[i - 1], w) < WIDTH[o2.class] / 2 + 4));
-      if (d.next() > cars * (r.class === "living_street" ? 0.6 : 1) || other || l.crossings.some((c) => dist(c.at, p) < 7) || l.drives.some((o2) => o2.line.some((w, i) => i && toSegment(p, o2.line[i - 1], w) < 4)) || !clear(p, 2.6)) continue;
-      put(`car${Math.floor(d.next() * 6)}`, p, angle(a, b) + (s > 0 ? 180 : 0) + d.range(-1.2, 1.2), 1);
-      if (d.next() < 0.08) put(d.next() < 0.5 ? "sign_park" : "sign_no", kerb(a, b, v + 2.8, s * (half2 + 0.4)), angle(a, b) + (s > 0 ? 90 : -90), 1);
+      if (d2.next() > cars * (r.class === "living_street" ? 0.6 : 1) || other || l.crossings.some((c) => dist(c.at, p) < 7) || l.drives.some((o2) => o2.line.some((w, i) => i && toSegment(p, o2.line[i - 1], w) < 4)) || !clear(p, 2.6)) continue;
+      put(`car${Math.floor(d2.next() * 6)}`, p, angle(a, b) + (s > 0 ? 180 : 0) + d2.range(-1.2, 1.2), 1);
+      if (d2.next() < 0.08) put(d2.next() < 0.5 ? "sign_park" : "sign_no", kerb(a, b, v + 2.8, s * (half2 + 0.4)), angle(a, b) + (s > 0 ? 90 : -90), 1);
     }
   });
   for (const r of l.roads) {
     if (!["residential", "unclassified", ...LINES].includes(r.class) || r.look?.lamp) continue;
-    const line = even(r.line), long = line.slice(1).reduce((s2, p, i) => s2 + dist(line[i], p), 0), known = l.objects.filter((q) => q.kind === "street_lamp" && line.some((w, i) => i && toSegment(q.at, line[i - 1], w) < 12)).length, half2 = WIDTH[r.class] / 2;
-    if (known > long / 80) continue;
+    const line = even(r.line), long = line.slice(1).reduce((s2, p, i) => s2 + dist(line[i], p), 0), known2 = l.objects.filter((q) => q.kind === "street_lamp" && line.some((w, i) => i && toSegment(q.at, line[i - 1], w) < 12)).length, half2 = WIDTH[r.class] / 2;
+    if (known2 > long / 80) continue;
     let u = 0, next = 12, s = 1;
     for (let i = 1; i < line.length; i++) {
       u += dist(line[i - 1], line[i]);
@@ -17416,8 +17439,8 @@ function placements(l, box, buildings, { cars = 0.45 } = {}) {
     if (d.next() < 0.14 && room(e.L - 0.8, 0.3) > 1.2 && clear(at(e.L - 0.8, 0.3), 1)) put("cabinet", at(e.L - 0.8, 0.3), face, 1);
   }
   for (const o2 of l.extra ?? []) put(o2.kind, o2.at, o2.towards ? Math.atan2(o2.towards[1] - o2.at[1], o2.towards[0] - o2.at[0]) * 180 / Math.PI + (o2.kind.startsWith("car") ? 0 : 90) : 0, 1);
-  l.trees.forEach((t, i) => {
-    const r = dice(`t${i}`);
+  l.trees.forEach((t) => {
+    const r = dice(`t${t.at.map(Math.round)}`);
     put(`tree${Math.floor(r.next() * 3)}`, t.at, r.next() * 360, t.height ? Math.max(0.5, Math.min(3, t.height / 6.2)) : r.range(0.85, 1.35));
   });
   return out;
@@ -19145,8 +19168,11 @@ await MeshoptEncoder.ready;
 var UNIT = 512;
 var Gltf = class {
   // light: smaller numbers that browsers read well. Without it every engine that knows glTF 2.0 can read the file.
-  constructor({ light = true } = {}) {
+  // origin: everything is written relative to this point. pictures: false leaves the textures out, the names stay.
+  constructor({ light = true, origin = [0, 0, 0], pictures = true } = {}) {
     this.light = light;
+    this.origin = origin;
+    this.pictures = pictures;
     this.bin = [];
     this.size = 0;
     this.nodes = [];
@@ -19184,7 +19210,7 @@ var Gltf = class {
   }
   material(kind) {
     if (this.known.has(kind)) return this.known.get(kind);
-    const [name, pbr = {}, more = {}] = LOOK[kind], s = name && SURFACES[name], drawn = name?.[0] === "/", m = { name: kind, ...more, pbrMetallicRoughness: { metallicFactor: s?.metal ?? 0, roughnessFactor: s?.rough ?? 0.9, ...pbr } };
+    const [name, pbr = {}, more = {}] = LOOK[kind], s = this.pictures && name && SURFACES[name], drawn = this.pictures && name?.[0] === "/", m = { name: kind, ...more, pbrMetallicRoughness: { metallicFactor: s?.metal ?? 0, roughnessFactor: s?.rough ?? 0.9, ...pbr } };
     if (s) {
       let t = this.known.get(`/${name}`);
       if (!t) {
@@ -19231,7 +19257,7 @@ var Gltf = class {
         if (v > hi[k]) hi[k] = v;
       }
     }
-    const mid = lo.map((v, k) => (v + hi[k]) / 2), half2 = Math.max(0.01, ...lo.map((v, k) => (hi[k] - v) / 2)), attributes = {}, node = { name, translation: mid };
+    const mid = lo.map((v, k) => (v + hi[k]) / 2), half2 = Math.max(0.01, ...lo.map((v, k) => (hi[k] - v) / 2)), attributes = {}, node = { name, translation: mid.map((v, k) => v - this.origin[k]) };
     if (this.light) {
       const p = new Int16Array(n * 4), a = [32767, 32767, 32767], b = [-32767, -32767, -32767];
       for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
@@ -19349,71 +19375,109 @@ function write(m, { text, at, t, w, h, dark }) {
 }
 var WALLS2 = { plaster: "wall", brick: "brick", concrete: "concrete", stone: "limestone" };
 var TILE2 = 64;
-function city(l, { lang = "pl", name = "City", light = true, cars, draft = false } = {}) {
-  const box = extent(l), G = new Gltf({ light }), F = new Gltf({ light }), S = new Gltf({ light }), r3 = (v) => Math.round(v * 1e3) / 1e3, near = /* @__PURE__ */ new Map(), far = /* @__PURE__ */ new Map(), Y = (p2) => [r3(p2[0]), r3(p2[2]), r3(-p2[1])];
-  const spin = (deg) => {
-    const a = deg * Math.PI / 360;
-    return [0, r3(Math.sin(a)), 0, r3(Math.cos(a))];
-  };
-  for (const b of l.buildings) {
-    const at = [0, 1].map((k) => b.ring.reduce((s, p2) => s + p2[k], 0) / b.ring.length), key = at.map((v, k) => Math.floor((v - box[k]) / TILE2)).join("_"), o2 = facade(b, l, lang), rename = (m) => {
-      const w = WALLS2[b.style.wallMaterial];
-      if (w !== "wall" && m.groups.wall) {
-        m.groups[w] = m.groups.wall;
-        delete m.groups.wall;
-      }
-      m.lift(b.base);
-      return m;
-    };
-    const add2 = (map, h2) => {
-      if (!map.has(key)) map.set(key, new Mesh());
-      map.get(key).join(h2);
-    }, h = house(b, b.style, o2);
-    b.doors = h.doors;
-    for (const t of h.texts) write(h.mesh, { ...t, at: t.at.map((v, k) => v + (t.n[k] ?? 0) * 0.02) });
-    add2(near, rename(h.mesh));
-    add2(far, rename(house(b, b.style, { ...o2, far: true }).mesh));
-    const deep = Math.max(0, ...b.ring.map((p2) => b.base - l.ground.walk(p2))) + 0.5, id = b.number ? `${o2.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`;
-    collision(b, h.height + deep).forEach((c) => S.node({ name: id, translation: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), extras: { tag: "building", surface: { plaster: "Plaster", brick: "Brick", concrete: "Concrete", stone: "Limestone" }[b.style.wallMaterial], box: c.size.map(r3) } }));
-  }
-  const list2 = (m) => [...m].sort((a, b) => a[0] < b[0] ? -1 : 1);
-  for (const [k, m] of list2(near)) G.group(`near_${k}`, m, { solid: false });
-  for (const [k, m] of ground(l, box)) G.group(`ground_${k}`, m, { solid: false });
-  for (const [k, m] of list2(far)) F.group(`near_${k}`, m, { solid: false });
-  const places2 = placements(l, box, l.buildings, { cars }), used = new Set(places2.map((p2) => p2[0]));
-  for (const [g, low] of [[G, false], [F, true]]) {
-    const parts = {};
-    for (const [n, m] of Object.entries(kit({ far: low, names: [...used] }))) if (used.has(n)) parts[n] = Object.entries(m.groups).map(([k, q2]) => g.mesh(`${n}_${k}`, k, q2));
-    const once = /* @__PURE__ */ new Set();
-    for (const [n, x, y, z, turn2, size] of places2) {
-      if (low && once.has(n)) continue;
-      once.add(n);
-      const b = BODY[n].map(r3), i = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn2), ...size !== 1 && { scale: [size, size, size].map(r3) }, extras: { tag: "prop", kind: n.replace(/\d|_.*/, ""), surface: n.startsWith("tree") || n === "bench" || n.startsWith("cafe") || n === "cafe" ? "Wood" : "Metal", box: b, boxCenter: [0, r3(b[1] / 2), 0] } });
-      for (const p2 of parts[n]) g.node({ ...p2 }, i);
+var r3 = (v) => Math.round(v * 1e3) / 1e3;
+var Y = (p) => [r3(p[0]), r3(p[2]), r3(-p[1])];
+var spin = (deg) => {
+  const a = deg * Math.PI / 360;
+  return [0, r3(Math.sin(a)), 0, r3(Math.cos(a))];
+};
+var middle = (b) => [0, 1].map((k) => b.ring.reduce((s, p) => s + p[k], 0) / b.ring.length);
+var solidNode = ({ name, position, rotation, ...extras }) => ({ name, translation: position, rotation, extras });
+var propInfo = (n) => {
+  const b = BODY[n].map(r3);
+  return { tag: "prop", kind: n.replace(/\d|_.*/, ""), surface: n.startsWith("tree") || n === "bench" || n.startsWith("cafe") || n === "cafe" ? "Wood" : "Metal", box: b, boxCenter: [0, r3(b[1] / 2), 0] };
+};
+function raise(b, l, lang) {
+  const o2 = facade(b, l, lang), ready2 = (m) => {
+    const w = WALLS2[b.style.wallMaterial];
+    if (w !== "wall" && m.groups.wall) {
+      m.groups[w] = m.groups.wall;
+      delete m.groups.wall;
     }
-  }
-  const slab = (c, tag, surf, thick) => {
+    m.lift(b.base);
+    return m;
+  }, h = house(b, b.style, o2);
+  b.doors = h.doors;
+  for (const t of h.texts) write(h.mesh, { ...t, at: t.at.map((v, k) => v + (t.n[k] ?? 0) * 0.02) });
+  const deep = Math.max(0, ...b.ring.map((p) => b.base - l.ground.walk(p))) + 0.5, name = b.number ? `${o2.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`;
+  return { near: ready2(h.mesh), far: ready2(house(b, b.style, { ...o2, far: true }).mesh), solids: collision(b, h.height + deep).map((c) => ({ name, position: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), tag: "building", surface: { plaster: "Plaster", brick: "Brick", concrete: "Concrete", stone: "Limestone" }[b.style.wallMaterial], box: c.size.map(r3) })) };
+}
+function slabs(l, box, thick = 1) {
+  const slab = (c, tag, surface3) => {
     const a = c.turn * Math.PI / 180, R = [Math.cos(a), c.climb[0], -Math.sin(a)], B = [Math.sin(a), c.climb[1], Math.cos(a)], unit2 = (v) => {
-      const q2 = Math.hypot(...v);
-      return v.map((e) => e / q2);
-    }, cross4 = (p2, q2) => [p2[1] * q2[2] - p2[2] * q2[1], p2[2] * q2[0] - p2[0] * q2[2], p2[0] * q2[1] - p2[1] * q2[0]], x = unit2(R), y = unit2(cross4(B, R)), z = cross4(x, y), top2 = [c.at[0], c.at[2], -c.at[1]];
-    S.node({ name: tag, translation: top2.map((v, k) => r3(v - y[k] * thick / 2)), rotation: quaternion(x, y, z).map((v) => +v.toFixed(5)), extras: { tag, surface: surf, box: [r3(c.size[0]), thick, r3(c.size[1])] } });
+      const q = Math.hypot(...v);
+      return v.map((e) => e / q);
+    }, cross4 = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], x = unit2(R), y = unit2(cross4(B, R)), z = cross4(x, y), top2 = [c.at[0], c.at[2], -c.at[1]];
+    return { name: tag, position: top2.map((v, k) => r3(v - y[k] * thick / 2)), rotation: quaternion(x, y, z).map((v) => +v.toFixed(5)), tag, surface: surface3, box: [r3(c.size[0]), thick, r3(c.size[1])] };
   };
   const feet = footing(l, box);
-  for (const c of feet.roads) slab(c, "road", c.stone ? "Cobblestone" : "Asphalt", 1);
-  for (const c of feet.tiles) slab(c, "ground", "Pavement", 1);
+  return [...feet.roads.map((c) => slab(c, "road", c.stone ? "Cobblestone" : "Asphalt")), ...feet.tiles.map((c) => slab(c, "ground", "Pavement"))];
+}
+function about(l, box, name, draft) {
   const mid = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
   let p, q, best = Infinity;
   for (const { line } of l.streets) for (let i = 1; i < line.length; i++) {
-    const a = line[i - 1], b = line[i], d = [b[0] - a[0], b[1] - a[1]], long = Math.hypot(...d) || 1, t = Math.max(0, Math.min(1, ((mid[0] - a[0]) * d[0] + (mid[1] - a[1]) * d[1]) / long ** 2)), at = [a[0] + d[0] * t, a[1] + d[1] * t], far2 = Math.hypot(at[0] - mid[0], at[1] - mid[1]);
-    if (far2 < best) {
-      best = far2;
+    const a = line[i - 1], b = line[i], d = [b[0] - a[0], b[1] - a[1]], long = Math.hypot(...d) || 1, t = Math.max(0, Math.min(1, ((mid[0] - a[0]) * d[0] + (mid[1] - a[1]) * d[1]) / long ** 2)), at = [a[0] + d[0] * t, a[1] + d[1] * t], far = Math.hypot(at[0] - mid[0], at[1] - mid[1]);
+    if (far < best) {
+      best = far;
       p = at;
       const k = (t > 0.5 ? -4 : 4) / long;
       q = [at[0] + d[0] * k, at[1] + d[1] * k];
     }
   }
-  const extras = { name, ...draft && { draft }, credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] };
+  return { name, ...draft && { draft }, credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] };
+}
+var propAt = ([n, x, y, z, turn2, size]) => ({ shape: n, position: Y([x, y, z]), rotation: spin(turn2), scale: [size, size, size].map(r3) });
+var LYING = ["pavement", "asphalt", "stone", "grass", "paint", "sign", "mark", "pane"];
+function kitFile(names, kinds, light = true) {
+  const G = new Gltf({ light });
+  for (const low of [false, true]) for (const [n, m] of Object.entries(kit({ far: low, names }))) if (names.includes(n)) {
+    const lo = [0, 0, 0], hi = [0, 0, 0];
+    for (const q of Object.values(m.groups)) q.pos.forEach((v, i2) => {
+      if (v < lo[i2 % 3]) lo[i2 % 3] = v;
+      if (v > hi[i2 % 3]) hi[i2 % 3] = v;
+    });
+    const i = G.node({ name: low ? `${n}-far` : n, extras: { ...propInfo(n), size: r3(Math.max(...hi.map((v, k) => v - lo[k]))) } });
+    for (const [k, q] of Object.entries(m.groups)) G.node(G.mesh(`${n}_${k}`, k, q), i);
+  }
+  for (const k of kinds) {
+    const m = new Mesh(), drawn = LOOK[k][0]?.[0] === "/";
+    m.face(k, [[0, 0, 0], [0.01, 0, 0], [0.01, 0.01, 0]], "#ffffff", 1, drawn ? [[0, 0], [0, 0], [0, 0]] : null);
+    m.groups[k].pos.fill(0);
+    G.node({ ...G.mesh(k, k, m.groups[k]), name: `look:${k}` });
+  }
+  for (const m of G.materials) if (LYING.includes(m.name)) m.extras = { cast: false };
+  return G.toBuffer({ credit: CREDIT });
+}
+function city(l, { lang = "pl", name = "City", light = true, cars, draft = false } = {}) {
+  const box = extent(l), G = new Gltf({ light }), F = new Gltf({ light }), S = new Gltf({ light }), near = /* @__PURE__ */ new Map(), far = /* @__PURE__ */ new Map();
+  for (const b of l.buildings) {
+    const at = middle(b), key = at.map((v, k) => Math.floor((v - box[k]) / TILE2)).join("_"), h = raise(b, l, lang), add2 = (map, m) => {
+      if (!map.has(key)) map.set(key, new Mesh());
+      map.get(key).join(m);
+    };
+    add2(near, h.near);
+    add2(far, h.far);
+    for (const c of h.solids) S.node(solidNode(c));
+  }
+  const list2 = (m) => [...m].sort((a, b) => a[0] < b[0] ? -1 : 1);
+  for (const [k, m] of list2(near)) G.group(`near_${k}`, m, { solid: false });
+  for (const [k, m] of ground(l, box)) G.group(`ground_${k}`, m, { solid: false });
+  for (const [k, m] of list2(far)) F.group(`near_${k}`, m, { solid: false });
+  const places2 = placements(l, box, l.buildings, { cars }), used = new Set(places2.map((p) => p[0]));
+  for (const [g, low] of [[G, false], [F, true]]) {
+    const parts = {};
+    for (const [n, m] of Object.entries(kit({ far: low, names: [...used] }))) if (used.has(n)) parts[n] = Object.entries(m.groups).map(([k, q]) => g.mesh(`${n}_${k}`, k, q));
+    const once = /* @__PURE__ */ new Set();
+    for (const [n, x, y, z, turn2, size] of places2) {
+      if (low && once.has(n)) continue;
+      once.add(n);
+      const i = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn2), ...size !== 1 && { scale: [size, size, size].map(r3) }, extras: propInfo(n) });
+      for (const p of parts[n]) g.node({ ...p }, i);
+    }
+  }
+  for (const c of slabs(l, box)) S.node(solidNode(c));
+  const extras = about(l, box, name, draft);
   return { main: G.toBuffer(extras), far: F.toBuffer(extras), solid: S.toBuffer(extras), stats: { buildings: l.buildings.length, triangles: G.triangles, far: F.triangles, meshes: G.meshes.length, props: places2.length, solids: S.nodes.length } };
 }
 function quaternion(x, y, z) {
@@ -19469,20 +19533,20 @@ var KIND2 = {
 var SIMPLE = new Map(Object.entries(KIND2).flatMap(([k, l]) => l.map((c) => [c, k])));
 var kindOfPlace = (c) => SIMPLE.get(c) ?? c ?? "unknown";
 function places(l, name) {
-  const r2 = (v) => Math.round(v * 100) / 100, Y = (p, z) => [r2(p[0]), r2(z), r2(-p[1])], flat = (p) => [r2(p[0]), r2(-p[1])], list2 = [];
+  const r2 = (v) => Math.round(v * 100) / 100, Y2 = (p, z) => [r2(p[0]), r2(z), r2(-p[1])], flat = (p) => [r2(p[0]), r2(-p[1])], list2 = [];
   for (const b of l.buildings) {
-    const doors = b.doors ?? [], door = (d) => ({ at: Y(d.at, d.at[2] + b.base), facing: flat(d.n) }), shops2 = doors.filter((d) => d.kind === "shop"), main2 = doors.filter((d) => d.kind !== "shop"), mid = [0, 1].map((k) => b.ring.reduce((s, p) => s + p[k], 0) / b.ring.length), size = Math.round(area(b.ring)), rooms = /* @__PURE__ */ new Map();
+    const doors = b.doors ?? [], door = (d) => ({ at: Y2(d.at, d.at[2] + b.base), facing: flat(d.n) }), shops2 = doors.filter((d) => d.kind === "shop"), main2 = doors.filter((d) => d.kind !== "shop"), mid = [0, 1].map((k) => b.ring.reduce((s, p) => s + p[k], 0) / b.ring.length), size = Math.round(area(b.ring)), rooms = /* @__PURE__ */ new Map();
     let next = 0;
     for (const p of b.places ?? []) {
       let own = shops2.filter((d) => d.room && d.category === p.category);
       if (!own.length && !main2.length) own = shops2.slice(next++ % Math.max(1, shops2.length)).slice(0, 1);
-      list2.push({ id: p.id, kind: kindOfPlace(p.category), category: p.category, building: b.id, at: Y(p.at, b.base), entrances: (own.length ? own.slice(0, 1) : main2).map(door), area: Math.round(size / Math.max(1, b.places.length)), ...p.hours && { hours: p.hours }, source: p.source ?? "map" });
+      list2.push({ id: p.id, kind: kindOfPlace(p.category), category: p.category, building: b.id, at: Y2(p.at, b.base), entrances: (own.length ? own.slice(0, 1) : main2).map(door), area: Math.round(size / Math.max(1, b.places.length)), ...p.hours && { hours: p.hours }, source: p.source ?? "map" });
       rooms.set(p.category, true);
     }
-    for (const [i, d] of shops2.entries()) if (!d.category) list2.push({ id: `${b.id}/front${i}`, kind: d.room === "plain" ? "shop" : { food: "supermarket", tables: "restaurant", beauty: "salon", books: "shop", flowers: "shop" }[d.room] ?? d.room, building: b.id, at: Y(mid, b.base), entrances: [door(d)], source: "guess" });
-    if (!b.far && (b.street || main2.length)) list2.push({ id: `${b.id}/home`, kind: ["shed"].includes(b.style.style) ? "garage" : "home", building: b.id, ...b.number && { address: `${b.edges.find((e) => e.main)?.street ?? ""} ${b.number}`.trim() }, at: Y(mid, b.base), entrances: main2.map(door), area: size, floors: b.style.floors, source: "map" });
+    for (const [i, d] of shops2.entries()) if (!d.category) list2.push({ id: `${b.id}/front${i}`, kind: d.room === "plain" ? "shop" : { food: "supermarket", tables: "restaurant", beauty: "salon", books: "shop", flowers: "shop" }[d.room] ?? d.room, building: b.id, at: Y2(mid, b.base), entrances: [door(d)], source: "guess" });
+    if (!b.far && (b.street || main2.length)) list2.push({ id: `${b.id}/home`, kind: ["shed"].includes(b.style.style) ? "garage" : "home", building: b.id, ...b.number && { address: `${b.edges.find((e) => e.main)?.street ?? ""} ${b.number}`.trim() }, at: Y2(mid, b.base), entrances: main2.map(door), area: size, floors: b.style.floors, source: "map" });
   }
-  const road = (r, foot) => ({ ...r.name && { name: r.name }, line: r.line.map((p) => Y(p, l.ground.road(p))), width: WIDTH[r.class], class: r.class, foot });
+  const road = (r, foot) => ({ ...r.name && { name: r.name }, line: r.line.map((p) => Y2(p, l.ground.road(p))), width: WIDTH[r.class], class: r.class, foot });
   const areas = [...l.parkings.map((p) => ({ kind: "parking", ring: p.map(flat) })), ...l.lawns.filter((g) => ["park", "garden"].includes(g.kind)).map((g) => ({ kind: "park", ring: g.ring.map(flat) })), ...l.squares.map((r) => ({ kind: "square", ring: r.map(flat) })), ...l.buildings.flatMap((b) => b.holes.filter((h) => Math.abs(area(h)) > 25).map((h) => ({ kind: "courtyard", building: b.id, ring: h.map(flat) })))];
   return { format: "cobblecat-places", version: 1, name, places: list2, roads: [...l.roads.map((r) => road(r, ["pedestrian", "living_street"].includes(r.class))), ...l.drives.map((r) => road(r, false)), ...l.paths.map((r) => road(r, true))], areas };
 }
@@ -19501,13 +19565,13 @@ function important(l, max = 8) {
   const now = /* @__PURE__ */ new Date(`${l.release.slice(0, 10)}T00:00:00Z`), score = (b) => (b.name ? 4 : 0) + Math.min(3, Math.max(...b.edges.filter((e) => e.main).map((e) => e.L)) / 12) + (b.edges.filter((e) => e.street !== null && e.L > 5).length > 1 ? 1.5 : 0) + (b.places.some((p) => /historic|museum|theat|hotel|library|bank|church|religious/.test(p.category ?? "")) ? 1.5 : 0) + (b.seen && now - new Date(b.seen) > 4 * YEAR ? 1 : 0) + (b.floors ? 0 : 0.5);
   return l.buildings.filter((b) => b.street && !b.far).map((b) => ({ b, s: score(b) })).sort((x, y) => y.s - x.s || (x.b.id < y.b.id ? -1 : 1)).slice(0, max).map((q) => q.b);
 }
-function tasks(l, { street, town = "" }) {
-  const place = [street, town].filter(Boolean).join(" "), year = l.release.slice(0, 4);
+function tasks(l, { street, town: town2 = "" }) {
+  const place = [street, town2].filter(Boolean).join(" "), year = l.release.slice(0, 4);
   return {
     street: [`${place} remont przebudowa ${year}`, `${place} nowe budynki ${Number(year) - 1} ${year}`, `${place} zabytki kamienice opis elewacji`, `${place} street architecture facades`],
     buildings: important(l).map((b) => {
       const no = b.number ? `${place} ${b.number}` : null;
-      return { id: b.id, address: b.number ? `${street} ${b.number}` : null, name: b.name, mapDate: b.seen, queries: [b.name && `${b.name} ${town} elewacja kolor historia`, no && `${no} kamienica elewacja`, no && `${no} remont ${year}`].filter(Boolean) };
+      return { id: b.id, address: b.number ? `${street} ${b.number}` : null, name: b.name, mapDate: b.seen, queries: [b.name && `${b.name} ${town2} elewacja kolor historia`, no && `${no} kamienica elewacja`, no && `${no} remont ${year}`].filter(Boolean) };
     })
   };
 }
@@ -19554,7 +19618,7 @@ async function crop(url, x0, y0, x1, y1) {
       return type === 3 ? src.readUInt16LE(q) : type === 4 ? src.readUInt32LE(q) : type === 12 ? src.readDoubleLE(q) : src[q];
     });
   }
-  const [W, H, tw, th, m] = [T2[256][0], T2[257][0], T2[322][0], T2[323][0], T2[33550][0]], X = T2[33922][3], Y = T2[33922][4], c0 = Math.max(0, Math.floor((x0 - X) / m)), c1 = Math.min(W, Math.ceil((x1 - X) / m)), r0 = Math.max(0, Math.floor((Y - y1) / m)), r1 = Math.min(H, Math.ceil((Y - y0) / m)), n = T2[277][0], out = { w: c1 - c0, h: r1 - r0, x: X + c0 * m, y: Y - r0 * m, m };
+  const [W, H, tw, th, m] = [T2[256][0], T2[257][0], T2[322][0], T2[323][0], T2[33550][0]], X = T2[33922][3], Y2 = T2[33922][4], c0 = Math.max(0, Math.floor((x0 - X) / m)), c1 = Math.min(W, Math.ceil((x1 - X) / m)), r0 = Math.max(0, Math.floor((Y2 - y1) / m)), r1 = Math.min(H, Math.ceil((Y2 - y0) / m)), n = T2[277][0], out = { w: c1 - c0, h: r1 - r0, x: X + c0 * m, y: Y2 - r0 * m, m };
   if (out.w <= 0 || out.h <= 0) return null;
   if (![8, 32946].includes(T2[259][0]) || (T2[284]?.[0] ?? 1) !== 1) throw new Error("Not the kind of picture that was expected");
   out.px = new Uint8Array(out.w * out.h * 3);
@@ -19729,7 +19793,7 @@ var API = "https://api.panoramax.xyz/api/search";
 var REACH = 45;
 var open2 = /^(CC-BY-SA|CC-BY|CC0|etalab|LO-|ODbL)/i;
 var turn = (a) => ((a + 180) % 360 + 360) % 360 - 180;
-var middle = (e) => [e.a[0] + e.t[0] * e.L / 2, e.a[1] + e.t[1] * e.L / 2];
+var middle2 = (e) => [e.a[0] + e.t[0] * e.L / 2, e.a[1] + e.t[1] * e.L / 2];
 async function search(box, project) {
   const { features = [] } = await (await get(`${API}?bbox=${box.map((v) => v.toFixed(6)).join(",")}&limit=500`)).json(), out = [];
   for (const f of features) {
@@ -19764,7 +19828,7 @@ function match(l, pictures, each = 2) {
   for (const b of l.buildings.filter((b2) => b2.street && !b2.far)) {
     const found = [];
     for (const p of pictures) for (const e of b.edges.filter((e2) => e2.street !== null)) {
-      const m = middle(e), v = [m[0] - p.at[0], m[1] - p.at[1]], d = Math.hypot(...v), front2 = -(v[0] * e.out[0] + v[1] * e.out[1]) / (d || 1), to = Math.atan2(v[0], v[1]) * 180 / Math.PI;
+      const m = middle2(e), v = [m[0] - p.at[0], m[1] - p.at[1]], d = Math.hypot(...v), front2 = -(v[0] * e.out[0] + v[1] * e.out[1]) / (d || 1), to = Math.atan2(v[0], v[1]) * 180 / Math.PI;
       if (d < 4 || d > REACH || front2 < 0.35 || p.facing === null || hidden(p.at, m, b.id)) continue;
       const off = Math.abs(turn(to - p.facing));
       if (!p.round && off > p.fov / 2 - 5) continue;
@@ -19779,7 +19843,7 @@ function match(l, pictures, each = 2) {
 function view(p, to, facing, wide, W = 900, H = 900) {
   const out = new Uint8Array(W * H * 4), f = W / 2 / Math.tan(wide * Math.PI / 360), up = 14 * Math.PI / 180, cu = Math.cos(up), su = Math.sin(up);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const X = x - W / 2, Y = H / 2 - y, fwd = f * cu - Y * su, high = f * su + Y * cu, lon = turn(to - facing) + Math.atan2(X, fwd) * 180 / Math.PI, lat = Math.atan2(high, Math.hypot(X, fwd));
+    const X = x - W / 2, Y2 = H / 2 - y, fwd = f * cu - Y2 * su, high = f * su + Y2 * cu, lon = turn(to - facing) + Math.atan2(X, fwd) * 180 / Math.PI, lat = Math.atan2(high, Math.hypot(X, fwd));
     const u = Math.floor(((lon / 360 + 0.5) % 1 + 1) % 1 * p.width), v = Math.min(p.height - 1, Math.floor((0.5 - lat / Math.PI) * p.height)), s = (v * p.width + u) * 4, o2 = (y * W + x) * 4;
     out[o2] = p.data[s];
     out[o2 + 1] = p.data[s + 1];
@@ -19858,7 +19922,7 @@ async function serve(dir, port) {
 }
 
 // src/install.mjs
-import { copyFile, mkdir, readFile as readFile3, readdir, stat as stat2 } from "node:fs/promises";
+import { copyFile, mkdir, readFile as readFile3, readdir, rm, stat as stat2 } from "node:fs/promises";
 import { join as join2, relative, resolve as resolve2, sep as sep2 } from "node:path";
 var OLDEST = 160;
 var BEST = 177;
@@ -19888,7 +19952,10 @@ async function study(game) {
   return { tool, version, revision, served: served ?? "", code: code ?? "", bare: !tool && !own && !!page, map: /type=["']importmap["']/.test(page), addons: /["']three\/addons\/["']/.test(page), found: !!pkg || !!page };
 }
 async function install(web, game, { name, say = console.log } = {}) {
-  const files = await readdir(web).catch(() => []), maps = files.filter((f) => f.endsWith("-solid.glb")).map((f) => f.slice(0, -10)), pick = name ? maps.find((m) => m === name || plainName(m) === plainName(name)) : maps.length === 1 ? maps[0] : null;
+  const files = await readdir(web).catch(() => []), maps = files.filter((f) => f.endsWith("-solid.glb")).map((f) => f.slice(0, -10)), same = (m) => m === name || plainName(m) === plainName(name);
+  const world = JSON.parse(await read(join2(web, "world", "world.json")) ?? "null"), town2 = world?.info.name;
+  if (town2 !== void 0 && !maps.includes(town2)) maps.push(town2);
+  const pick = name ? maps.find(same) : maps.length === 1 ? maps[0] : null, sectors = pick != null && pick === town2;
   if (!maps.length) throw new Error("No web version yet. Run build --for web first.");
   if (!pick) throw new Error(`Say which map with --name: ${maps.join(", ")}`);
   game = resolve2(game);
@@ -19897,9 +19964,20 @@ async function install(web, game, { name, say = console.log } = {}) {
   const short = plainName(pick), to = join2(game, s.served, "cobblecat"), code = join2(game, s.code, "cobblecat"), show = (p) => relative(process.cwd(), p).split(sep2).join("/") || ".";
   await mkdir(to, { recursive: true });
   await mkdir(code, { recursive: true });
-  for (const end of [".glb", "-far.glb", "-solid.glb", "-places.json"]) await copyFile(join2(web, pick + end), join2(to, short + end));
+  let bytes = 0;
+  if (sectors) {
+    for (const d of ["near", "far", "data"]) {
+      const at = join2(to, short, d);
+      await mkdir(at, { recursive: true });
+      for (const f of await readdir(at)) if (/^-?\d+_-?\d+\.(glb|json)$/.test(f)) await rm(join2(at, f));
+    }
+    for (const f of ["world.json", "kit.glb", "places.json", ...world.sectors.flatMap((q) => [q.near.file, q.far.file, q.data.file])]) {
+      await copyFile(join2(web, "world", f), join2(to, short, f));
+      bytes += (await stat2(join2(to, short, f))).size;
+    }
+  } else for (const end of [".glb", "-far.glb", "-solid.glb", "-places.json"]) await copyFile(join2(web, pick + end), join2(to, short + end));
   for (const f of ["city.js", "mood.js", "film.js"]) await copyFile(join2(web, f), join2(code, f));
-  say(`${show(to)}/${short}.glb and its -far, -solid and -places files
+  say(`${sectors ? `${show(to)}/${short}/ with ${world.sectors.length} sectors, ${Math.ceil(bytes / 1e6)} MB` : `${show(to)}/${short}.glb and its -far, -solid and -places files`}
 ${show(code)}/city.js, mood.js, film.js`);
   const notes = [];
   if (!s.version) notes.push(s.bare || s.map ? "The version of three.js was not found. It has to be 0.160 or newer." : "three is not installed: npm install three");
@@ -19908,16 +19986,217 @@ ${show(code)}/city.js, mood.js, film.js`);
   if (s.bare && !s.addons) notes.push('The page needs an import map with both "three" and "three/addons/".');
   if (notes.length) say(`
 ${notes.join("\n")}`);
-  const url = `${s.tool ? "/" : "./"}cobblecat/${short}.glb`;
+  const url = `${s.tool ? "/" : "./"}cobblecat/${short}${sectors ? "/world.json" : ".glb"}`, credit = sectors ? world.info.credit : JSON.parse(await read(join2(to, `${short}-places.json`)) ?? "{}").credit;
   say(`
-import { loadCity, DUSK_RAIN } from './cobblecat/city.js'
+${sectors ? "import { openWorld } from './ferret/three.js' // from the ferret plugin, it loads and unloads the sectors\n" : ""}import { loadCity, DUSK_RAIN } from './cobblecat/city.js'
 
-const city = await loadCity('${url}', { renderer, scene, camera, moving: true, hour: 15.9, day: 357, weather: DUSK_RAIN })
+${sectors ? `const world = await openWorld('${url}', { scene, camera, renderer })
+` : ""}const city = await loadCity(${sectors ? "world" : `'${url}'`}, { renderer, scene, camera, moving: true, hour: 15.9, day: 357, weather: DUSK_RAIN })
 player.position.copy(city.start)
-city.update(dt)   // every frame, after the camera has moved and before drawing
+${sectors ? "world.update(dt)  // first the sectors, then the city\n" : ""}city.update(dt)   // every frame, after the camera has moved and before drawing
 
-Players must be able to read this: ${JSON.parse(await read(join2(to, `${short}-places.json`)) ?? "{}").credit ?? "\xA9 OpenStreetMap contributors, Overture Maps Foundation, \xA9 Mapterhorn"}`);
-  return { ...s, to, code, url };
+Players must be able to read this: ${credit ?? "\xA9 OpenStreetMap contributors, Overture Maps Foundation, \xA9 Mapterhorn"}`);
+  return { ...s, to, code, url, sectors };
+}
+
+// src/town.mjs
+import { Worker as Worker2, isMainThread, parentPort, workerData } from "node:worker_threads";
+import { availableParallelism } from "node:os";
+import { mkdir as mkdir2, readdir as readdir2, rm as rm2, writeFile } from "node:fs/promises";
+import { join as join3 } from "node:path";
+
+// src/world.mjs
+var SIZE2 = 64;
+var BLOCK = 6;
+var MARGIN = 64;
+var LAYERS2 = ["building", "segment", "infrastructure", "land_use", "land", "place", "address"];
+var idOf = (p) => `${Math.floor(p[0] / SIZE2)}_${Math.floor(-p[1] / SIZE2)}`;
+var touches = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+function reach(g, P) {
+  const b = [Infinity, Infinity, -Infinity, -Infinity], walk = (c) => {
+    if (typeof c[0] === "number") {
+      const p = P(c);
+      for (const k of [0, 1]) {
+        if (p[k] < b[k]) b[k] = p[k];
+        if (p[k] > b[k + 2]) b[k + 2] = p[k];
+      }
+    } else c.forEach(walk);
+  };
+  walk(g.coordinates);
+  return b;
+}
+function blocks2(map) {
+  const [w, s, e, n] = map.box, P = projector([(w + e) / 2, (s + n) / 2]), [rx, ry] = P([e, n]), many = (r) => Math.max(1, Math.floor((r + SIZE2 / 4) / SIZE2)), X = many(rx), Y2 = many(ry), out = [];
+  for (let x = -X; x < X; x += BLOCK) for (let y = -Y2; y < Y2; y += BLOCK) out.push([x, y, Math.min(X, x + BLOCK), Math.min(Y2, y + BLOCK)].map((v) => v * SIZE2));
+  return { list: out, whole: [-X, -Y2, X, Y2].map((v) => v * SIZE2) };
+}
+function cutter(map) {
+  const [w, s, e, n] = map.box, P = projector([(w + e) / 2, (s + n) / 2]), rows = Object.fromEntries(LAYERS2.map((k) => [k, (map[k] ?? []).filter((r) => r.geometry).map((r) => ({ r, b: reach(r.geometry, P) }))]));
+  const lamps = rows.infrastructure.filter((q) => q.r.class === "street_lamp"), grow = (b, m) => [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
+  return (box) => {
+    let wide = grow(box, MARGIN);
+    for (const { b } of rows.building) if (touches(b, box)) {
+      const g = grow(b, 30);
+      wide = [Math.min(wide[0], g[0]), Math.min(wide[1], g[1]), Math.max(wide[2], g[2]), Math.max(wide[3], g[3])];
+    }
+    const out = { release: map.release, box: map.box, height: map.height };
+    for (const k of LAYERS2) out[k] = rows[k].filter((q) => touches(q.b, wide)).map((q) => q.r);
+    const roads = rows.segment.filter((q) => touches(q.b, wide)).map((q) => grow(q.b, 12)), here = new Set(out.infrastructure);
+    for (const q of lamps) if (!here.has(q.r) && roads.some((b) => touches(b, q.b))) out.infrastructure.push(q.r);
+    return out;
+  };
+}
+function prepare(map, { cards = {}, edits } = {}) {
+  const [w, s, e, n] = map.box, P = projector([(w + e) / 2, (s + n) / 2]), names = new Set(map.segment.map((r) => r.names?.primary?.toLocaleLowerCase()).filter(Boolean));
+  for (const [k, c] of Object.entries(cards)) {
+    checkCard(c, k);
+    if (k.startsWith("street:") && ![...names].some((q) => q.includes(k.slice(7).toLocaleLowerCase()))) throw new Error(`Card ${k}: there is no such street here`);
+  }
+  return { map: applyEdits(map, edits, P), objects: edits?.objects ?? [] };
+}
+function block(cut2, box, { cards = {}, roofs: roofs2 = {}, research, objects = [], prefer, lang = "pl", cars, light = true } = {}) {
+  const map = cut2(box), names = map.segment.map((r) => r.names?.primary?.toLocaleLowerCase()).filter(Boolean), l = plan(map, { prefer, roofs: roofs2, research, edits: { objects }, cards: Object.fromEntries(Object.entries(cards).filter(([k]) => !k.startsWith("street:") || names.some((q) => q.includes(k.slice(7).toLocaleLowerCase())))) });
+  const wide = [box[0] - MARGIN, box[1] - MARGIN, box[2] + MARGIN, box[3] + MARGIN], sectors = /* @__PURE__ */ new Map(), kinds = /* @__PURE__ */ new Set(), shapes = /* @__PURE__ */ new Set();
+  for (let x = box[0]; x < box[2]; x += SIZE2) for (let y = box[1]; y < box[3]; y += SIZE2) sectors.set(idOf([x + 1, y + 1]), { near: new Mesh(), far: new Mesh(), floor: new Mesh(), solids: [], props: [], places: [], houses: 0 });
+  const own = (p) => sectors.get(idOf(p)), flat = (p) => own([p[0], -p[2]]);
+  const mine = l.buildings.filter((b) => own(middle(b))), stats = { buildings: mine.length, real: 0 };
+  for (const b of mine) {
+    const s = own(middle(b)), h = raise(b, l, lang);
+    s.near.join(h.near);
+    s.far.join(h.far);
+    s.solids.push(...h.solids);
+    s.houses++;
+    if (b.style.origin.wall !== "guess") stats.real++;
+  }
+  for (const [k, m] of ground(l, wide, { tile: SIZE2, from: [0, 0] })) {
+    const [x, y] = k.split("_").map(Number), s = sectors.get(`${x}_${-y - 1}`);
+    if (!s) continue;
+    s.floor = m;
+    for (const [kind, g] of Object.entries(m.groups)) if (!["mark", "metal", "light"].includes(kind)) {
+      const one2 = new Mesh();
+      one2.groups[kind] = g;
+      s.far.join(one2);
+    }
+  }
+  for (const c of slabs(l, wide)) flat(c.position)?.solids.push(c);
+  for (const p of placements(l, wide, l.buildings, { cars })) {
+    const s = own([p[1], p[2]]);
+    if (s) {
+      shapes.add(p[0]);
+      const extras = propInfo(p[0]);
+      s.props.push({ kind: extras.kind, ...propAt(p), extras });
+    }
+  }
+  const what = places({ ...l, buildings: mine }, ""), order = [...l.roads, ...l.drives, ...l.paths];
+  const home = new Map(mine.map((b) => [b.id, own(middle(b))]));
+  for (const p of what.places) home.get(p.building).places.push(p);
+  const files = [...sectors].map(([id, s]) => {
+    const [x, z] = id.split("_").map(Number), origin = [x * SIZE2, 0, z * SIZE2], lo = [origin[0], Infinity, origin[2]], hi = [origin[0] + SIZE2, -Infinity, origin[2] + SIZE2], out = { id, houses: s.houses };
+    for (const m of [s.near, s.floor]) for (const g of Object.values(m.groups)) for (let i = 0; i < g.pos.length; i += 3) {
+      const p = [g.pos[i], g.pos[i + 2], -g.pos[i + 1]];
+      for (const k of [0, 1, 2]) {
+        if (p[k] < lo[k]) lo[k] = p[k];
+        if (p[k] > hi[k]) hi[k] = p[k];
+      }
+    }
+    if (lo[1] === Infinity) {
+      lo[1] = 0;
+      hi[1] = 1;
+    }
+    out.box = [...lo, ...hi].map((v, i) => (i < 3 ? Math.floor(v * 100) : Math.ceil(v * 100)) / 100);
+    for (const [level, parts] of [["near", [["near", s.near], ["ground", s.floor]]], ["far", [["far", s.far]]]]) {
+      const G = new Gltf({ light, origin, pictures: false });
+      for (const [n, m] of parts) {
+        G.group(`${n}_${id}`, m, { solid: false });
+        for (const k of Object.keys(m.groups)) kinds.add(k);
+      }
+      const body = G.toBuffer({ sector: id });
+      out[level] = { body, triangles: G.triangles };
+    }
+    out.data = Buffer.from(JSON.stringify({ solids: s.solids, props: s.props, places: s.places }));
+    out.counts = { solids: s.solids.length, props: s.props.length, places: s.places.filter((p) => p.source !== "guess").length };
+    return out;
+  });
+  const box0 = l.streets.length && box[0] <= 0 && box[2] > 0 && box[1] <= 0 && box[3] > 0 ? about(l, [-200, -200, 200, 200], "", false) : null;
+  return { files, kinds: [...kinds], shapes: [...shapes], stats, roads: what.roads.map((r, i) => [order[i].id, r]), areas: what.areas, places: what.places, start: box0 && { start: box0.start, look: box0.look, seaLevel: box0.seaLevel } };
+}
+
+// src/town.mjs
+async function town(map, to, { name, cards, roofs: roofs2, edits, research, prefer, lang, cars, light = true, draft = false, threads = Math.min(6, Math.max(1, availableParallelism() - 1)), log = () => {
+} }) {
+  const ready2 = prepare(map, { cards, edits }), { list: list2, whole } = blocks2(ready2.map), options = { cards, roofs: roofs2, research, objects: ready2.objects, prefer, lang, cars, light }, sectors = [], kinds = /* @__PURE__ */ new Set(), shapes = /* @__PURE__ */ new Set(), roads = /* @__PURE__ */ new Map(), areas = /* @__PURE__ */ new Map(), places2 = [], total = { buildings: 0, real: 0, triangles: 0, solids: 0, props: 0, known: 0, bytes: 0 };
+  let start, done = 0;
+  for (const d of ["near", "far", "data"]) await mkdir2(join3(to, d), { recursive: true });
+  for (const d of ["near", "far", "data"]) for (const f of await readdir2(join3(to, d))) if (/^-?\d+_-?\d+\.(glb|json)$/.test(f)) await rm2(join3(to, d, f));
+  const take = async (r) => {
+    for (const f of r.files) {
+      const files = { near: [`near/${f.id}.glb`, f.near.body], far: [`far/${f.id}.glb`, f.far.body], data: [`data/${f.id}.json`, f.data] };
+      for (const [file, body] of Object.values(files)) {
+        await writeFile(join3(to, file), body);
+        total.bytes += body.length;
+      }
+      sectors.push({ id: f.id, box: f.box, near: { file: files.near[0], bytes: f.near.body.length, triangles: f.near.triangles }, far: { file: files.far[0], bytes: f.far.body.length, triangles: f.far.triangles }, data: { file: files.data[0], bytes: f.data.length } });
+      total.triangles += f.near.triangles;
+      total.solids += f.counts.solids;
+      total.props += f.counts.props;
+      total.known += f.counts.places;
+    }
+    r.kinds.forEach((k) => kinds.add(k));
+    r.shapes.forEach((k) => shapes.add(k));
+    start ??= r.start;
+    places2.push(...r.places);
+    for (const [id, road] of r.roads) if (!roads.has(id)) roads.set(id, road);
+    for (const a of r.areas) areas.set(JSON.stringify(a.ring), a);
+    total.buildings += r.stats.buildings;
+    total.real += r.stats.real;
+    log(`${++done} of ${list2.length} blocks, ${total.buildings} buildings`);
+  };
+  const n = Math.min(threads, list2.length);
+  if (n < 2) {
+    const cut2 = cutter(ready2.map);
+    for (const b of list2) await take(block(cut2, b, options));
+  } else {
+    let next = 0, saving = Promise.resolve();
+    await Promise.all(Array.from({ length: n }, () => new Promise((ok, bad) => {
+      const w2 = new Worker2(new URL(import.meta.url), { workerData: { town: true, map: ready2.map, options } }), more = () => next < list2.length ? w2.postMessage(list2[next++]) : w2.terminate().then(() => ok(), bad);
+      w2.on("error", bad);
+      w2.on("message", (m) => {
+        if (m.error) {
+          bad(new Error(m.error));
+          w2.terminate();
+          return;
+        }
+        saving = saving.then(() => take(m));
+        saving.then(more, bad);
+      });
+      more();
+    })));
+    await saving;
+  }
+  const kit2 = kitFile([...shapes].sort(), [...kinds].sort(), light);
+  total.bytes += kit2.length;
+  const order = (a, b) => {
+    const [x, y] = a.id.split("_").map(Number), [u, v] = b.id.split("_").map(Number);
+    return y - v || x - u;
+  };
+  const w = map.box, world = { format: "sectors", version: 1, size: SIZE2, kit: "kit.glb", levels: ["near", "far"], info: { name, ...draft && { draft }, credit: CREDIT, latitude: Math.round((w[1] + w[3]) * 500) / 1e3, ...start, floor: Math.min(...sectors.map((s) => s.box[1])), box: [whole[0], -whole[3], whole[2], -whole[1]], places: "places.json" }, kitBytes: kit2.length, sectors: sectors.sort(order) };
+  await writeFile(join3(to, "kit.glb"), kit2);
+  await writeFile(join3(to, "places.json"), JSON.stringify({ format: "cobblecat-places", version: 1, name, credit: CREDIT, places: places2, roads: [...roads.values()], areas: [...areas.values()] }));
+  await writeFile(join3(to, "world.json"), JSON.stringify(world));
+  return { ...total, sectors: sectors.length, metres: [whole[2] - whole[0], whole[3] - whole[1]] };
+}
+function helper() {
+  if (isMainThread || !workerData?.town) return false;
+  const cut2 = cutter(workerData.map);
+  parentPort.on("message", (b) => {
+    try {
+      const r = block(cut2, b, workerData.options);
+      parentPort.postMessage(r);
+    } catch (e) {
+      parentPort.postMessage({ error: e.message });
+    }
+  });
+  return true;
 }
 
 // web/index.html
@@ -19936,6 +20215,7 @@ var HELP = `cobblecat: a real street for browser games and other engines
         --for web      light .glb files, a three.js module and a page to walk around (default)
         --for engine   plain .glb files for Godot, Unity, Unreal, Blender
         --draft        build before the research is done, marked as a draft
+        --sectors      a whole district or town in pieces of 64 m that load around the player
   install [game folder] [--name <name>]    copy the web version into a three.js game and show how to load it
   view [--port 5173]                       open the web version on this computer
 
@@ -19950,8 +20230,8 @@ var json = async (p, none) => {
 };
 async function look(map, l, o2, dir, say) {
   const box = map.box, sw = l.project([box[0], box[1]]), ne = l.project([box[2], box[3]]), extent2 = [...sw, ...ne], pixel = (p) => (q) => [(q[0] - sw[0]) / (ne[0] - sw[0]) * p.w, (ne[1] - q[1]) / (ne[1] - sw[1]) * p.h], list2 = l.buildings.filter((b) => !b.far), seen = l.buildings.map((b) => b.seen).filter(Boolean).sort(), save = async (f, p, up, grid) => {
-    const at = join3(dir, f);
-    await writeFile(at, drawing(p, { extent: extent2, buildings: l.buildings }, { up, grid, pixel: pixel(p), list: list2 }));
+    const at = join4(dir, f);
+    await writeFile2(at, drawing(p, { extent: extent2, buildings: l.buildings }, { up, grid, pixel: pixel(p), list: list2 }));
     say(at);
   };
   if (o2.wms && !o2.layer) throw new Error("--wms also needs --layer");
@@ -19960,7 +20240,7 @@ async function look(map, l, o2, dir, say) {
     const p = near.value;
     await save("air.png", p, 1, 20);
     const c = roofs(p, l.buildings, pixel(p));
-    await writeFile(join3(dir, "roofs.json"), JSON.stringify(c));
+    await writeFile2(join4(dir, "roofs.json"), JSON.stringify(c));
     say(`aerial photo: ${p.m.toFixed(2)} m per point, ${p.credit}. Roof colours read for ${Object.keys(c).length} buildings.`);
   } else say(`No aerial photo: ${near.reason?.message ?? "no open service is known here, name one with --wms"}`);
   if (far.value) {
@@ -19970,15 +20250,15 @@ async function look(map, l, o2, dir, say) {
     const c = !then ? null : changes(far.value, (u, v) => [sw[0] + u * (ne[0] - sw[0]), ne[1] - v * (ne[1] - sw[1])]);
     say(!c ? "There is no clear older satellite picture here, so nothing to compare with. Look at satellite.png yourself." : c.length ? `Looks different than in ${then.date.slice(0, 4)}, [east, north] in metres: ${c.slice(0, 12).map((q) => `[${q.at}] ${q.squares * 100} m\xB2`).join(", ")}` : "The satellite pictures show no big change.");
   } else say(`No satellite picture: ${far.reason?.message}`);
-  await writeFile(join3(dir, "outlines.kml"), outlines(l));
-  say(`${join3(dir, "outlines.kml")}  opens in Google Earth, for looking only`);
+  await writeFile2(join4(dir, "outlines.kml"), outlines(l));
+  say(`${join4(dir, "outlines.kml")}  opens in Google Earth, for looking only`);
   if (!near.value && !far.value) throw new Error("No picture from above could be loaded");
   say(list2.map((b, i) => `${i + 1} ${b.id} ${b.number ?? "-"} map ${b.seen ?? "without a date"}`).join("\n"));
   return 0;
 }
 async function main(argv, say = console.log) {
-  const { values: o2, positionals: [cmd, where] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: "string" }, radius: { type: "string", default: "120" }, street: { type: "string" }, dir: { type: "string", default: ".cobblecat" }, name: { type: "string" }, lang: { type: "string", default: "pl" }, cars: { type: "string", default: "0.45" }, for: { type: "string", default: "web" }, port: { type: "string", default: "5173" }, help: { type: "boolean" }, draft: { type: "boolean" }, town: { type: "string" }, wms: { type: "string" }, layer: { type: "string" } } });
-  const dir = resolve3(o2.dir), mapFile = join3(dir, "map.json"), cardsFile = join3(dir, "cards.json");
+  const { values: o2, positionals: [cmd, where] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: "string" }, radius: { type: "string", default: "120" }, street: { type: "string" }, dir: { type: "string", default: ".cobblecat" }, name: { type: "string" }, lang: { type: "string", default: "pl" }, cars: { type: "string", default: "0.45" }, for: { type: "string", default: "web" }, port: { type: "string", default: "5173" }, help: { type: "boolean" }, draft: { type: "boolean" }, sectors: { type: "boolean" }, town: { type: "string" }, wms: { type: "string" }, layer: { type: "string" } } });
+  const dir = resolve3(o2.dir), mapFile = join4(dir, "map.json"), cardsFile = join4(dir, "cards.json");
   if (o2.help || !["fetch", "look", "photos", "research", "list", "build", "view", "install"].includes(cmd)) {
     say(HELP);
     return o2.help || !cmd ? 0 : 1;
@@ -19986,47 +20266,62 @@ async function main(argv, say = console.log) {
   if (cmd === "fetch") {
     const [lat, lon] = (o2.at ?? "").split(",").map(Number), r = Number(o2.radius);
     if (!(Math.abs(lat) <= 85 && Math.abs(lon) <= 180)) throw new Error("Give the middle of the area as --at <latitude>,<longitude>");
-    if (!(r >= 20 && r <= 600)) throw new Error("--radius must be 20 to 600 metres");
+    if (!(r >= 20 && r <= 2e3)) throw new Error("--radius must be 20 to 2000 metres");
     const dy = r / 111250, dx = r / (111320 * Math.cos(lat * Math.PI / 180));
     const box = [lon - dx, lat - dy, lon + dx, lat + dy], [map2, height] = await Promise.all([fetchArea(box, { log: say }), fetchHeight(box, { log: say })]);
     map2.height = height;
-    await mkdir2(dir, { recursive: true });
-    await writeFile(join3(dir, ".gitignore"), "*\n");
-    await writeFile(mapFile, JSON.stringify(map2));
+    await mkdir3(dir, { recursive: true });
+    await writeFile2(join4(dir, ".gitignore"), "*\n");
+    await writeFile2(mapFile, JSON.stringify(map2));
     say(`Saved ${mapFile} (Overture Maps ${map2.release})`);
     return 0;
   }
   if (cmd === "install") {
-    await install(join3(dir, "web"), where ?? ".", { name: o2.name, say });
+    await install(join4(dir, "web"), where ?? ".", { name: o2.name, say });
     return 0;
   }
   if (cmd === "view") {
-    const url = await serve(join3(dir, "web"), Number(o2.port));
+    const url = await serve(join4(dir, "web"), Number(o2.port));
     say(`${url}  (Ctrl+C stops it)`);
     return 0;
   }
   const map = await json(mapFile);
   if (!map) throw new Error("No map yet. Run fetch first.");
-  const cards = await json(cardsFile, {}), edits = await json(join3(dir, "edits.json")), done = await json(join3(dir, "research.json")), l = plan(map, { street: o2.street, cards, edits, roofs: await json(join3(dir, "roofs.json"), {}), research: done }), stray = Object.keys(cards).filter((id) => !id.startsWith("street:") && !l.buildings.some((b) => b.id === id));
+  if (cmd === "build" && o2.sectors) {
+    if (!["web", "engine"].includes(o2.for)) throw new Error("--for must be web or engine");
+    const cars2 = Number(o2.cars), title = o2.name ?? o2.street ?? "City", to = join4(dir, o2.for, "world"), cards2 = await json(cardsFile, {}), edits2 = await json(join4(dir, "edits.json")), roofs2 = await json(join4(dir, "roofs.json"), {}), research = await json(join4(dir, "research.json"));
+    if (!(cars2 >= 0 && cars2 <= 1)) throw new Error("--cars must be between 0 and 1");
+    const left2 = o2.street ? missing(plan(map, { street: o2.street, cards: Object.fromEntries(Object.entries(cards2).filter(([k]) => !k.startsWith("street:"))), roofs: roofs2, edits: edits2 }), research) : ["The town was not looked up"];
+    if (left2.length && !o2.draft) throw new Error(`${o2.street ? `Look the street up on the internet first (see: cobblecat research). Missing:
+- ${left2.join("\n- ")}` : "Name the most important street with --street and look it up first (see: cobblecat research)."}
+With --draft the town is built anyway and marked as a draft.`);
+    const n = await town(map, to, { name: title, cards: cards2, roofs: roofs2, edits: edits2, research, prefer: o2.street, lang: o2.lang, cars: cars2, light: o2.for === "web", draft: left2.length > 0, log: say });
+    if (o2.for === "web") for (const f of ["city.js", "mood.js", "film.js"]) await writeFile2(join4(dir, "web", f), await readFile4(new URL(f, import.meta.url)));
+    say(`${join4(to, "world.json")}
+${n.sectors} sectors, ${n.metres.join(" x ")} m, ${n.buildings} buildings: ${n.triangles} triangles, ${n.props} lamps, trees, cars and benches, ${n.solids} collision boxes, ${n.known} known places. ${(n.bytes / 1e6).toFixed(0)} MB in all, a game loads only what is near.
+Real wall colour: ${n.real}. The other fronts are a guess.`);
+    return 0;
+  }
+  const cards = await json(cardsFile, {}), edits = await json(join4(dir, "edits.json")), done = await json(join4(dir, "research.json")), l = plan(map, { street: o2.street, cards, edits, roofs: await json(join4(dir, "roofs.json"), {}), research: done }), stray = Object.keys(cards).filter((id) => !id.startsWith("street:") && !l.buildings.some((b) => b.id === id));
   if (stray.length) say(`Cards for buildings outside this street: ${stray.join(", ")}`);
   if (cmd === "look") return look(map, l, o2, dir, say);
   if (cmd === "photos") {
-    const to = join3(dir, "photos"), r = await photos(l, map.box, { log: say });
+    const to = join4(dir, "photos"), r = await photos(l, map.box, { log: say });
     if (!r.files.length) {
       say("No open street picture shows these houses. Use the pages found by the research instead.");
       return 0;
     }
-    await mkdir2(to, { recursive: true });
-    for (const [f, body] of r.files) await writeFile(join3(to, f), body);
-    await writeFile(join3(to, "index.json"), JSON.stringify(r.index, null, 1));
-    say(r.index.map((p) => `${join3(to, p.file)}  ${p.building ? `${p.building}, ${p.metres} m away` : `"${p.title}" taken at ${p.at}`}, ${p.date}, ${p.author}, ${p.licence}`).join("\n"));
+    await mkdir3(to, { recursive: true });
+    for (const [f, body] of r.files) await writeFile2(join4(to, f), body);
+    await writeFile2(join4(to, "index.json"), JSON.stringify(r.index, null, 1));
+    say(r.index.map((p) => `${join4(to, p.file)}  ${p.building ? `${p.building}, ${p.metres} m away` : `"${p.title}" taken at ${p.at}`}, ${p.date}, ${p.author}, ${p.licence}`).join("\n"));
     return 0;
   }
   if (cmd === "research") {
     if (!o2.street) throw new Error("Name the street with --street");
     const t = tasks(l, { street: o2.street, town: o2.town }), left2 = missing(l, done);
     say(JSON.stringify(t, null, 1));
-    say(left2.length ? `Still missing in ${join3(dir, "research.json")}:
+    say(left2.length ? `Still missing in ${join4(dir, "research.json")}:
 - ${left2.join("\n- ")}` : "The research is complete.");
     return 0;
   }
@@ -20042,17 +20337,17 @@ async function main(argv, say = console.log) {
 With --draft the street is built anyway and marked as a draft.`);
   if (!(cars >= 0 && cars <= 1)) throw new Error("--cars must be between 0 and 1");
   {
-    const title = o2.name ?? o2.street ?? "City", file = title.replace(/[^\p{L}\p{N}_-]+/gu, "-"), to = join3(dir, o2.for), out = city(l, { lang: o2.lang, name: title, light: o2.for === "web", cars, draft: left.length > 0 }), where2 = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), here = (f) => readFile4(new URL(f, import.meta.url));
+    const title = o2.name ?? o2.street ?? "City", file = title.replace(/[^\p{L}\p{N}_-]+/gu, "-"), to = join4(dir, o2.for), out = city(l, { lang: o2.lang, name: title, light: o2.for === "web", cars, draft: left.length > 0 }), where2 = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), here = (f) => readFile4(new URL(f, import.meta.url));
     const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where2)], ...o2.for === "web" ? [["city.js", await here("./city.js")], ["mood.js", await here("./mood.js")], ["film.js", await here("./film.js")], ["walk.js", await here("./walk.js")], ["index.html", web_default.replaceAll("{{lang}}", o2.lang === "pl" ? "pl" : "en").replaceAll("{{name}}", () => text).replaceAll("{{file}}", () => encodeURIComponent(`${file}.glb`))]] : []];
-    await mkdir2(to, { recursive: true });
-    for (const [f, body] of files) await writeFile(join3(to, f), body);
-    say(`${files.map((f) => join3(to, f[0])).join("\n")}
+    await mkdir3(to, { recursive: true });
+    for (const [f, body] of files) await writeFile2(join4(to, f), body);
+    say(`${files.map((f) => join4(to, f[0])).join("\n")}
 ${n.buildings} buildings: ${n.triangles} triangles in ${n.meshes} meshes, ${n.far} for the distant version, ${n.props} lamps, trees and benches, ${n.solids} collision boxes, ${where2.places.filter((p) => p.source !== "guess").length} known places. ${((out.main.length + out.far.length + out.solid.length) / 1e6).toFixed(1)} MB.
 ${truth}`);
     return 0;
   }
 }
-main(process.argv.slice(2)).then((c) => {
+if (!helper()) main(process.argv.slice(2)).then((c) => {
   process.exitCode = c;
 }, (e) => {
   console.error(e.message);

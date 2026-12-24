@@ -1,5 +1,5 @@
 // Puts a finished map into a three.js game: models where the game serves files from, code next to its own code.
-import { copyFile, mkdir, readFile, readdir, stat } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, readdir, rm, stat } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
 
 const OLDEST = 160, BEST = 177
@@ -21,30 +21,41 @@ export async function study(game) {
 }
 
 export async function install(web, game, { name, say = console.log } = {}) {
-  const files = await readdir(web).catch(() => []), maps = files.filter(f => f.endsWith('-solid.glb')).map(f => f.slice(0, -10)), pick = name ? maps.find(m => m === name || plainName(m) === plainName(name)) : maps.length === 1 ? maps[0] : null
+  const files = await readdir(web).catch(() => []), maps = files.filter(f => f.endsWith('-solid.glb')).map(f => f.slice(0, -10)), same = m => m === name || plainName(m) === plainName(name)
+  // A town in sectors lies in a folder of its own.
+  const world = JSON.parse((await read(join(web, 'world', 'world.json'))) ?? 'null'), town = world?.info.name
+  if (town !== undefined && !maps.includes(town)) maps.push(town)
+  const pick = name ? maps.find(same) : maps.length === 1 ? maps[0] : null, sectors = pick != null && pick === town
   if (!maps.length) throw new Error('No web version yet. Run build --for web first.')
   if (!pick) throw new Error(`Say which map with --name: ${maps.join(', ')}`)
   game = resolve(game); const s = await study(game)
   if (!s.found) throw new Error(`${game} does not look like a browser game: no package.json and no index.html`)
   const short = plainName(pick), to = join(game, s.served, 'cobblecat'), code = join(game, s.code, 'cobblecat'), show = p => relative(process.cwd(), p).split(sep).join('/') || '.'
   await mkdir(to, { recursive: true }); await mkdir(code, { recursive: true })
-  for (const end of ['.glb', '-far.glb', '-solid.glb', '-places.json']) await copyFile(join(web, pick + end), join(to, short + end))
+  let bytes = 0
+  if (sectors) {
+    for (const d of ['near', 'far', 'data']) {
+      const at = join(to, short, d); await mkdir(at, { recursive: true })
+      for (const f of await readdir(at)) if (/^-?\d+_-?\d+\.(glb|json)$/.test(f)) await rm(join(at, f))
+    }
+    for (const f of ['world.json', 'kit.glb', 'places.json', ...world.sectors.flatMap(q => [q.near.file, q.far.file, q.data.file])]) { await copyFile(join(web, 'world', f), join(to, short, f)); bytes += (await stat(join(to, short, f))).size }
+  } else for (const end of ['.glb', '-far.glb', '-solid.glb', '-places.json']) await copyFile(join(web, pick + end), join(to, short + end))
   for (const f of ['city.js', 'mood.js', 'film.js']) await copyFile(join(web, f), join(code, f))
-  say(`${show(to)}/${short}.glb and its -far, -solid and -places files\n${show(code)}/city.js, mood.js, film.js`)
+  say(`${sectors ? `${show(to)}/${short}/ with ${world.sectors.length} sectors, ${Math.ceil(bytes / 1e6)} MB` : `${show(to)}/${short}.glb and its -far, -solid and -places files`}\n${show(code)}/city.js, mood.js, film.js`)
   const notes = []
   if (!s.version) notes.push(s.bare || s.map ? 'The version of three.js was not found. It has to be 0.160 or newer.' : 'three is not installed: npm install three')
   else if (s.revision < OLDEST) notes.push(`This game uses three.js ${s.version}. The map needs 0.${OLDEST} or newer: ask the user before you update it, other code may depend on the old one.`)
   else if (s.revision < BEST) notes.push(`three.js ${s.version} works, but the light that houses throw on each other needs 0.${BEST} or newer.`)
   if (s.bare && !s.addons) notes.push('The page needs an import map with both "three" and "three/addons/".')
   if (notes.length) say(`\n${notes.join('\n')}`)
-  const url = `${s.tool ? '/' : './'}cobblecat/${short}.glb`
+  const url = `${s.tool ? '/' : './'}cobblecat/${short}${sectors ? '/world.json' : '.glb'}`, credit = sectors ? world.info.credit : JSON.parse((await read(join(to, `${short}-places.json`))) ?? '{}').credit
   say(`
-import { loadCity, DUSK_RAIN } from './cobblecat/city.js'
+${sectors ? "import { openWorld } from './ferret/three.js' // from the ferret plugin, it loads and unloads the sectors\n" : ''}import { loadCity, DUSK_RAIN } from './cobblecat/city.js'
 
-const city = await loadCity('${url}', { renderer, scene, camera, moving: true, hour: 15.9, day: 357, weather: DUSK_RAIN })
+${sectors ? `const world = await openWorld('${url}', { scene, camera, renderer })\n` : ''}const city = await loadCity(${sectors ? 'world' : `'${url}'`}, { renderer, scene, camera, moving: true, hour: 15.9, day: 357, weather: DUSK_RAIN })
 player.position.copy(city.start)
-city.update(dt)   // every frame, after the camera has moved and before drawing
+${sectors ? 'world.update(dt)  // first the sectors, then the city\n' : ''}city.update(dt)   // every frame, after the camera has moved and before drawing
 
-Players must be able to read this: ${JSON.parse((await read(join(to, `${short}-places.json`))) ?? '{}').credit ?? '© OpenStreetMap contributors, Overture Maps Foundation, © Mapterhorn'}`)
-  return { ...s, to, code, url }
+Players must be able to read this: ${credit ?? '© OpenStreetMap contributors, Overture Maps Foundation, © Mapterhorn'}`)
+  return { ...s, to, code, url, sectors }
 }

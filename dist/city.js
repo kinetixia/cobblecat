@@ -8,7 +8,19 @@ import { createMood, DUSK_RAIN } from './mood.js'
 export { createMood, DUSK_RAIN }
 
 const LAMP = { lamp: [4.3, 0, 42], lamp_double: [4.6, 0, 55], lamp_basket: [4.6, 0, 55], lamp_road: [7.7, 1.65, 150] } // where the light is: height, how far out, how strong
-const SMALL = new Set(['bin', 'bench', 'bollard', 'planter', 'hydrant', 'rack', 'cone']), LYING = ['pavement', 'asphalt', 'stone', 'grass', 'paint', 'sign', 'mark', 'pane']
+const SMALL = new Set(['bin', 'bench', 'bollard', 'planter', 'hydrant', 'rack', 'cone']), NAMES = new Set(['wall', 'trim', 'brick', 'concrete', 'limestone', 'roof', 'cap', 'glass', 'metal', 'wood', 'asphalt', 'stone', 'pavement', 'kerb', 'paint', 'grass', 'leaf', 'twig', 'red', 'amber', 'light', 'sign', 'window', 'lit', 'shop', 'mark', 'pane', 'carpaint', 'cloth']), FLOOR = new Set(['asphalt', 'stone', 'pavement', 'kerb', 'paint', 'grass', 'mark']), LYING = ['pavement', 'asphalt', 'stone', 'grass', 'paint', 'sign', 'mark', 'pane']
+
+const winter = day => (day > 318 || day < 95 ? 'winter' : 'summer')
+// What a glTF file cannot say about a material.
+function finish(list, season) {
+  for (const m of list) {
+    if (m.name === 'mark') { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; m.depthWrite = false }
+    // Shop glass is clear when you look straight in and mirrors the street from the side.
+    if (m.name === 'pane') { m.depthWrite = false; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a = mix(diffuseColor.a, 0.92, pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.5));\n#include <opaque_fragment>') } }
+    if (m.name === 'grass' && season === 'winter') m.color.setRGB(0.95, 0.72, 0.5)
+  }
+}
+const lampAt = (p, up) => { const [y, z, power] = LAMP[p.model ?? p.shape] ?? LAMP.lamp, o = p.object; return up.set(0, 1, 0).applyQuaternion(o.quaternion).y > 0.8 && o.visible ? Object.assign(new THREE.Vector3(0, y, z).applyQuaternion(o.quaternion).add(o.position), { power }) : null }
 
 /**
  * detail: metres up to which houses are drawn with every window frame.
@@ -16,7 +28,9 @@ const SMALL = new Set(['bin', 'bench', 'bollard', 'planter', 'hydrant', 'rack', 
  * A game that has its own sun and sky passes light: false. land: false leaves out the plain ground around the street.
  * The rest of the options is explained at createMood in mood.js.
  */
-export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day = 160, detail = 70, season = day > 318 || day < 95 ? 'winter' : 'summer', land = true, onProgress, ...rest } = {}) {
+export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day = 160, detail = 70, season = winter(day), land = true, onProgress, ...rest } = {}) {
+  if (typeof url !== 'string') return dress(url, { renderer, scene, camera, hour, day, season, land, ...rest })
+  if (/world\.json(\?|$)/.test(url)) throw new Error('world.json is a town in sectors. Open it with openWorld from ferret and pass what you get to loadCity.')
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), part = s => url.replace(/\.glb(\?.*)?$/, `${s}$1`)
   const [near, far, solids, known] = await Promise.all([loader.loadAsync(url, onProgress), loader.loadAsync(part('-far.glb')), readSolids(part('-solid.glb')), fetch(part('-places.json')).then(r => r.json()).catch(() => null)])
   const info = near.scene.userData, root = new THREE.Group(), blocks = [], kinds = new Map(), props = [], slots = new Map(), looks = new Set(), ground = [], size = renderer.capabilities?.getMaxAnisotropy?.() ?? 8
@@ -27,12 +41,7 @@ export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day 
     for (const t of [o.material.map, o.material.normalMap]) if (t) t.anisotropy = Math.min(8, size)
     looks.add(o.material)
   })
-  for (const m of looks) {
-    if (m.name === 'mark') { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; m.depthWrite = false }
-    // Shop glass is clear when you look straight in and mirrors the street from the side.
-    if (m.name === 'pane') { m.depthWrite = false; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a = mix(diffuseColor.a, 0.92, pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.5));\n#include <opaque_fragment>') } }
-    if (m.name === 'grass' && season === 'winter') m.color.setRGB(0.95, 0.72, 0.5)
-  }
+  finish(looks, season)
   near.scene.updateMatrixWorld(true); far.scene.updateMatrixWorld(true)
   const low = new Map(far.scene.children.map(o => [o.name, o])), hidden = season === 'winter' ? 'leaf' : 'twig'
   for (const o of [...near.scene.children]) {
@@ -61,7 +70,7 @@ export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day 
 
   const walk = walker(solids), eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), posts = props.filter(p => p.kind === 'lamp')
   // A lamp that was knocked over is dark.
-  const lampPosts = () => posts.filter(p => up.set(0, 1, 0).applyQuaternion(p.object.quaternion).y > 0.8).map(p => { const [y, z, power] = LAMP[p.model] ?? LAMP.lamp; return Object.assign(new THREE.Vector3(0, y, z).applyQuaternion(p.object.quaternion).add(p.object.position), { power }) })
+  const lampPosts = () => posts.map(p => lampAt(p, up)).filter(Boolean)
   const mood = createMood({ renderer, scene, camera, latitude: info.latitude, hour, day, groundAt: walk.groundAt, hideInMirror: ground, lampPosts, ...rest })
   mood.adopt(looks)
   function place() {
@@ -77,13 +86,13 @@ export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day 
     }
     mood.lampsMoved(); mood.touch()
   }
-  const doors = (known?.places ?? []).flatMap(p => (p.entrances?.length ? p.entrances.map(e => ({ place: p, at: e.at, facing: e.facing })) : [{ place: p, at: p.at, facing: null }]))
+  const doors = entrances(known?.places ?? [])
   const city = {
     root, info, props, solids, mood, light: mood.light, weather: mood.weather, setWeather: mood.setWeather, setHour: mood.setHour, places: known?.places ?? [], roads: known?.roads ?? [], areas: known?.areas ?? [],
     start: new THREE.Vector3(...info.start), look: new THREE.Vector3(...info.look),
     groundAt: walk.groundAt, pushOut: walk.pushOut, blocked: walk.blocked,
     /** Shops, homes and so on with a door near a point, the nearest first: [{ place, at, facing, distance }]. */
-    placesNear: (p, r = 6) => doors.map(d => ({ ...d, distance: Math.hypot(d.at[0] - p.x, d.at[2] - p.z) })).filter(d => d.distance <= r).sort((a, b) => a.distance - b.distance),
+    placesNear: (p, r = 6) => nearest(doors, p, r),
     // Call once per frame. Houses and objects are only sorted anew after the camera has moved a few metres.
     update(dt) {
       camera.updateWorldMatrix(true, false); eye.setFromMatrixPosition(camera.matrixWorld)
@@ -98,6 +107,41 @@ export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day 
       if (slot?.level) for (const s of slot.kind[slot.level]) { s.setMatrixAt(slot.at, m.multiplyMatrices(prop.object.matrix, s.userData.local)); s.instanceMatrix.addUpdateRange?.(slot.at * 16, 16); s.instanceMatrix.needsUpdate = true }
     },
     dispose() { scene.remove(root); mood.dispose(); root.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.normalMap?.dispose(); o.material.dispose() } o.isInstancedMesh && o.dispose() }) }
+  }
+  return city
+}
+
+const entrances = list => list.flatMap(p => (p.entrances?.length ? p.entrances.map(e => ({ place: p, at: e.at, facing: e.facing })) : [{ place: p, at: p.at, facing: null }]))
+const nearest = (doors, p, r) => doors.map(d => ({ ...d, distance: Math.hypot(d.at[0] - p.x, d.at[2] - p.z) })).filter(d => d.distance <= r).sort((a, b) => a.distance - b.distance)
+
+// A town in sectors is loaded, drawn and unloaded by ferret (openWorld). This adds the mood of the day, the wet streets, the lamps and the places.
+function dress(world, { renderer, scene, camera, day, season, land, ...rest }) {
+  const info = world.info ?? {}, seen = new WeakSet(), ground = [], sectors = new Map(), up = new THREE.Vector3(), eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0); let fresh = true, frame = 0, plain
+  const mood = createMood({ renderer, scene, camera, day, latitude: info.latitude, groundAt: (x, z) => world.groundAt(x, z), hideInMirror: ground, lampPosts: () => world.props.filter(p => p.kind === 'lamp').map(p => lampAt(p, up)).filter(Boolean), ...rest })
+  // New pieces arrive while the player moves. Their materials are known by name.
+  function look() {
+    const list = new Set(); ground.length = plain ? 1 : 0
+    scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (FLOOR.has(m.name)) ground.push(o); if (seen.has(m) || !NAMES.has(m.name)) continue; seen.add(m); list.add(m) } })
+    if (!list.size) return
+    for (const m of list) if (m.name === (season === 'winter' ? 'leaf' : 'twig')) m.visible = false
+    finish(list, season); mood.adopt(list)
+  }
+  const off = [['data', (s, d) => { sectors.set(s.id ?? s, entrances(d?.places ?? [])); fresh = true }], ['gone', s => { sectors.delete(s.id ?? s); fresh = true }]].map(([n, f]) => world.on(n, f))
+  if (land) { plain = new THREE.Mesh(new THREE.CircleGeometry(6000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: season === 'winter' ? 0x5c574a : 0x7c8468, roughness: 1 })); plain.receiveShadow = false; plain.name = 'cobblecat-land'; scene.add(plain); ground.push(plain) }
+  const city = {
+    world, info, mood, light: mood.light, weather: mood.weather, setWeather: mood.setWeather, setHour: mood.setHour, start: info.start && new THREE.Vector3(...info.start), look: info.look && new THREE.Vector3(...info.look),
+    get props() { return world.props }, get solids() { return world.solids }, get places() { return [...sectors.values()].flat().map(d => d.place).filter((p, i, a) => a.indexOf(p) === i) },
+    groundAt: (x, z) => world.groundAt(x, z), pushOut: (p, r) => world.pushOut(p, r), on: (n, f) => world.on(n, f),
+    placesNear: (p, r = 6) => nearest([...sectors.values()].flat(), p, r),
+    sync(prop) { world.sync(prop); mood.touch(); if (!prop || prop.kind === 'lamp') mood.lampsMoved() },
+    /** Once per frame, after world.update. */
+    update(dt) {
+      camera.updateWorldMatrix(true, false); eye.setFromMatrixPosition(camera.matrixWorld)
+      if (fresh || frame++ % 20 === 0) { look(); if (fresh) { mood.lampsMoved(); mood.touch() } fresh = false }
+      if (plain && eye.distanceTo(last) > 30) { last.copy(eye); plain.position.set(eye.x, (info.floor ?? -10) - 0.3, eye.z) }
+      mood.update(eye, dt)
+    },
+    dispose() { for (const f of off) f?.(); if (plain) { scene.remove(plain); plain.geometry.dispose(); plain.material.dispose() } mood.dispose() }
   }
   return city
 }
