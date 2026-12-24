@@ -116,7 +116,7 @@ const nearest = (doors, p, r) => doors.map(d => ({ ...d, distance: Math.hypot(d.
 
 // A town in sectors is loaded, drawn and unloaded by ferret (openWorld). This adds the mood of the day, the wet streets, the lamps and the places.
 function dress(world, { renderer, scene, camera, day, season, land, ...rest }) {
-  const info = world.info ?? {}, seen = new WeakSet(), ground = [], sectors = new Map(), up = new THREE.Vector3(), eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0); let fresh = true, frame = 0, plain
+  const info = world.info ?? {}, seen = new WeakSet(), ground = [], sectors = new Map(), up = new THREE.Vector3(), eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0); let fresh = true, frame = 0, plain, walls = null
   const mood = createMood({ renderer, scene, camera, day, latitude: info.latitude, groundAt: (x, z) => world.groundAt(x, z), hideInMirror: ground, lampPosts: () => world.props.filter(p => p.kind === 'lamp').map(p => lampAt(p, up)).filter(Boolean), ...rest })
   // New pieces arrive while the player moves. Their materials are known by name.
   function look() {
@@ -126,12 +126,12 @@ function dress(world, { renderer, scene, camera, day, season, land, ...rest }) {
     for (const m of list) if (m.name === (season === 'winter' ? 'leaf' : 'twig')) m.visible = false
     finish(list, season); mood.adopt(list)
   }
-  const off = [['data', (s, d) => { sectors.set(s.id ?? s, entrances(d?.places ?? [])); fresh = true }], ['gone', s => { sectors.delete(s.id ?? s); fresh = true }]].map(([n, f]) => world.on(n, f))
+  const off = [['data', (s, d) => { sectors.set(s.id ?? s, entrances(d?.places ?? [])); fresh = true; walls = null }], ['gone', s => { sectors.delete(s.id ?? s); fresh = true; walls = null }]].map(([n, f]) => world.on(n, f))
   if (land) { plain = new THREE.Mesh(new THREE.CircleGeometry(6000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: season === 'winter' ? 0x5c574a : 0x7c8468, roughness: 1 })); plain.receiveShadow = false; plain.name = 'cobblecat-land'; scene.add(plain); ground.push(plain) }
   const city = {
     world, info, mood, light: mood.light, weather: mood.weather, setWeather: mood.setWeather, setHour: mood.setHour, start: info.start && new THREE.Vector3(...info.start), look: info.look && new THREE.Vector3(...info.look),
     get props() { return world.props }, get solids() { return world.solids }, get places() { return [...sectors.values()].flat().map(d => d.place).filter((p, i, a) => a.indexOf(p) === i) },
-    groundAt: (x, z) => world.groundAt(x, z), pushOut: (p, r) => world.pushOut(p, r), on: (n, f) => world.on(n, f),
+    groundAt: (x, z) => world.groundAt(x, z), pushOut: (p, r) => world.pushOut(p, r), blocked: (from, to) => (walls ??= walker([...world.solids])).blocked(from, to), on: (n, f) => world.on(n, f),
     placesNear: (p, r = 6) => nearest([...sectors.values()].flat(), p, r),
     sync(prop) { world.sync(prop); mood.touch(); if (!prop || prop.kind === 'lamp') mood.lampsMoved() },
     /** Once per frame, after world.update. */

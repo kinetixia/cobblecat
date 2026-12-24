@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="images/banner-still.webp">
+  <img src="images/banner.webp" width="100%" alt="Neon na ciemnej kamienicy nad mokrym brukiem. Najpierw zapala się niebieski kot, potem kolejne litery cobblecat, a wszystko odbija się w ulicy. Kot macha ogonem">
+</picture>
+
 # cobblecat po polsku
 
 Podajesz prawdziwą ulicę, dostajesz ją jako mapę do gry w przeglądarce albo do innego silnika, razem z prawdziwym ukształtowaniem terenu.
