@@ -1,0 +1,25 @@
+{
+  "name": "streetsmith",
+  "version": "0.1.0",
+  "description": "Builds real streets as Roblox models from open map data.",
+  "private": true,
+  "license": "MIT",
+  "author": "Kinetixia <kinetixia@proton.me>",
+  "type": "module",
+  "bin": {
+    "streetsmith": "dist/streetsmith.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "esbuild src/cli.mjs --bundle --platform=node --format=esm --target=node20 --outfile=dist/streetsmith.mjs",
+    "test": "npm run build && node --test"
+  },
+  "devDependencies": {
+    "earcut": "^3.3.0",
+    "esbuild": "^0.28.2",
+    "hyparquet": "^1.35.3",
+    "hyparquet-compressors": "^1.1.5"
+  }
+}
