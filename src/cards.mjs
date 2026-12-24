@@ -11,7 +11,7 @@ const hex = v => typeof v === 'string' && HEX.test(v), bool = v => typeof v === 
 export const FIELDS = {
   floors: int(1, 60), wall: hex, wallMaterial: one('plaster', 'brick', 'concrete', 'stone'), ground: hex, trim: hex, frame: hex, door: hex, roofColor: hex,
   roof: one('pitched', 'flat'), bays: int(1, 60), windowWidth: num(0.5, 4), windowHeight: num(0.6, 4), floorHeight: num(2.4, 6), groundHeight: num(2.4, 8),
-  ornament: int(0, 2), surround: bool, shops: bool, gate: int(-1, 60), balconies: v => Array.isArray(v) && v.length <= 300 && v.every(b => Array.isArray(b) && b.length === 2 && b.every(int(0, 60))), dormers: bool
+  style: one('tenement', 'panel', 'modern', 'house', 'shed'), arches: bool, ornament: int(0, 2), surround: bool, shops: bool, gate: int(-1, 60), balconies: v => Array.isArray(v) && v.length <= 300 && v.every(b => Array.isArray(b) && b.length === 2 && b.every(int(0, 60))), dormers: bool
 }
 export function checkCard(card, id = '') {
   const bad = []
@@ -30,23 +30,33 @@ export function dice(id) {
   return { next, range: (x, y) => x + (y - x) * next(), pick: l => l[Math.floor(next() * l.length)] }
 }
 const darker = (h, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')
-const isNew = b => (b.floors ?? 0) > 5 || ['garage', 'garages', 'industrial', 'warehouse', 'retail', 'shed'].includes(b.class)
+const PANELS = ['#cfc8b8', '#c9cdc9', '#d6cdb4', '#c4c2bd'], ACCENTS = ['#a9694f', '#7f9a8c', '#c7a45a', '#7c91a8', '#a8aaa4'], MODERN = ['#8b8d8f', '#b7b2a8', '#5e6265', '#a08872']
+// What kind of building it is, from size, floors, use and how much of it stands free.
+export function kindOf(b, size = 200, free = 0) {
+  const f = b.floors ?? (b.height ? b.height / 3.2 : 0)
+  if (/garage|shed|carport|guardhouse|service|hut|roof|kiosk/.test(b.class ?? '') || size < 28) return 'shed'
+  if (/house|detached|terrace|bungalow|cabin/.test(b.class ?? '') || (size < 220 && free > 0.8 && f && f <= 2)) return 'house'
+  if (f > 5 && (free > 0.6 || f > 8)) return 'panel'
+  if (/office|retail|commercial|supermarket|industrial|warehouse|hospital|parking/.test(b.class ?? '') || f > 5) return 'modern'
+  return 'tenement'
+}
 
-export function style(b, card = {}, width = 20) {
+export function style(b, card = {}, width = 20, size = 200, free = 0) {
   const r = dice(b.id), map = {}
   if (b.floors) map.floors = Math.max(1, Math.min(60, Math.round(b.floors)))
   if (hex(b.wall)) map.wall = b.wall
   if (hex(b.roofColor)) map.roofColor = b.roofColor
   if (b.roofShape) map.roof = b.roofShape === 'flat' ? 'flat' : 'pitched'
   if (['brick', 'concrete', 'stone', 'plaster'].includes(b.material)) map.wallMaterial = b.material
-  const modern = isNew(b), wall = r.pick(WALLS)
+  const kind = card.style ?? kindOf(b, size, free), old = kind === 'tenement', modern = !old, by = o => o[kind] ?? o.any, wall = r.pick(by({ panel: PANELS, modern: MODERN, any: WALLS }))
   const guess = {
-    floors: b.height ? Math.max(1, Math.round(b.height / 3.6)) : b.class && /garage|shed/.test(b.class) ? 1 : 3, wall, wallMaterial: 'plaster', ground: r.next() < 0.6 ? darker(card.wall ?? map.wall ?? wall, 0.8) : '#8f8b84',
-    trim: r.pick(TRIMS), frame: r.pick(FRAMES), door: r.pick(DOORS), roofColor: r.pick(ROOFS), roof: modern ? 'flat' : 'pitched',
-    windowWidth: r.range(1.1, 1.32), windowHeight: modern ? 1.5 : r.range(1.95, 2.25), floorHeight: modern ? 2.9 : r.range(3.4, 3.8), groundHeight: modern ? 3.3 : r.range(4.1, 4.6),
-    ornament: modern ? 0 : r.pick([1, 2, 2]), surround: !modern, shops: r.next() < 0.75, dormers: !modern && r.next() < 0.4
+    floors: b.height ? Math.max(1, Math.round(b.height / 3.6))  : by({ shed: 1, house: 2, panel: 5, any: 3 }), style: kind, arches: old && r.next() < 0.3, wall, wallMaterial: by({ panel: 'concrete', any: old && r.next() < 0.12 ? 'brick' : 'plaster' }), ground: kind === 'panel' ? r.pick(ACCENTS) : modern ? card.wall ?? map.wall ?? wall : r.next() < 0.6 ? darker(card.wall ?? map.wall ?? wall, 0.8) : '#8f8b84',
+    trim: r.pick(TRIMS), frame: r.pick(FRAMES), door: r.pick(DOORS), roofColor: r.pick(ROOFS), roof: old || kind === 'house' ? 'pitched' : 'flat',
+    windowWidth: by({ panel: 1.7, house: 1.2, any: r.range(1.1, 1.32) }), windowHeight: modern ? 1.45 : r.range(1.95, 2.25), floorHeight: by({ modern: 3.4, any: modern ? 2.8 : r.range(3.4, 3.8) }), groundHeight: by({ modern: 4.1, shed: 2.9, any: modern ? 2.9 : r.range(4.1, 4.6) }),
+    ornament: modern ? 0 : r.pick([1, 2, 2]), surround: !modern, shops: old && r.next() < 0.75, dormers: !modern && r.next() < 0.4
   }
   const s = { ...guess, ...map, ...card }
+  if (s.wallMaterial === 'brick' && !card.wall && !map.wall) s.wall = r.pick(['#8e5140', '#9a5c46', '#7d4a3c'])
   s.bays = card.bays ?? Math.max(1, Math.round(width / r.range(2.4, 2.9)))
   s.gate = card.gate ?? (s.bays > 4 ? Math.floor(s.bays / 2) : -1)
   if (!card.balconies) {

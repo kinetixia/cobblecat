@@ -30,10 +30,10 @@ export function toSegment(p, a, b) {
   return dist(p, [a[0] + d[0] * t, a[1] + d[1] * t])
 }
 // Counter-clockwise ring without the closing point, tiny edges and points on a straight line.
-export function clean(ring) {
+export function clean(ring, ccw = true) {
   let r = ring.map(p => [p[0], p[1]])
   if (dist(r[0], r.at(-1)) < 0.01) r.pop()
-  if (area(r) < 0) r.reverse()
+  if ((area(r) < 0) === ccw) r.reverse()
   for (let again = true; again && r.length > 3;) {
     again = false
     for (let i = 0; i < r.length && r.length > 3; i++) {
@@ -63,7 +63,8 @@ export function layout(map, { street } = {}) {
     polygons(b.geometry).forEach((poly, i) => {
       const ring = clean(poly[0].map(P))
       if (ring.length < 3 || area(ring) < 12) return
-      buildings.push({ id: i ? `${b.id}-${i}` : b.id, ring, floors: b.num_floors ?? null, height: b.height ?? null, wall: b.facade_color ?? null, material: b.facade_material ?? null, roofShape: b.roof_shape ?? null, roofColor: b.roof_color ?? null, name: b.names?.primary ?? null, class: b.class ?? null })
+      const holes = poly.slice(1).map(h => clean(h.map(P), false)).filter(h => h.length > 2 && Math.abs(area(h)) > 6)
+      buildings.push({ holes, id: i ? `${b.id}-${i}` : b.id, ring, floors: b.num_floors ?? null, height: b.height ?? null, wall: b.facade_color ?? null, material: b.facade_material ?? null, roofShape: b.roof_shape ?? null, roofColor: b.roof_color ?? null, name: b.names?.primary ?? null, class: b.class ?? null, subtype: b.subtype ?? null })
     })
   }
   const boxes = buildings.map(b => [Math.min(...b.ring.map(p => p[0])), Math.min(...b.ring.map(p => p[1])), Math.max(...b.ring.map(p => p[0])), Math.max(...b.ring.map(p => p[1]))])
@@ -78,24 +79,35 @@ export function layout(map, { street } = {}) {
     })
     return best
   }
+  const edge = (ring, k) => { const a = ring[k], c = ring[(k + 1) % ring.length], L = dist(a, c), t = [(c[0] - a[0]) / L, (c[1] - a[1]) / L]; return { a, L, t, out: [t[1], -t[0]] } }
   buildings.forEach((b, i) => {
+    b.inner = b.holes.flatMap(h => h.map((_, k) => { const e = edge(h, k), p = [e.a[0] + (e.t[0] * e.L) / 2 + e.out[0] * 0.2, e.a[1] + (e.t[1] * e.L) / 2 + e.out[1] * 0.2]; let free = 20; for (let q = 0; q < h.length; q++) { const x = crossing(p, e.out, h[q], h[(q + 1) % h.length]); if (x !== null && x < free) free = x } return { ...e, free, street: null } }))
     b.edges = b.ring.map((a, k) => {
       const c = b.ring[(k + 1) % b.ring.length], L = dist(a, c), t = [(c[0] - a[0]) / L, (c[1] - a[1]) / L], out = [t[1], -t[0]]
       const mid = [(a[0] + c[0]) / 2 + out[0] * 0.3, (a[1] + c[1]) / 2 + out[1] * 0.3]
       const free = nearest(mid, out, i, 26)
       let road = null
-      if (L >= 1.8) for (const r of main) for (let q = 1; q < r.line.length; q++) {
+      if (L >= 1.8) for (const r of roads) for (let q = 1; q < r.line.length; q++) {
         const x = crossing(mid, out, r.line[q - 1], r.line[q])
-        if (x !== null && x < 26 && x <= free && (!road || x < road.away)) road = { name: r.name, away: x }
+        if (x !== null && x < 26 && x <= free && (!road || (main.includes(r) - road.main || road.away - x) > 0)) road = { name: r.name, away: x, main: main.includes(r) }
       }
-      return { a, L, t, out, free, street: road?.name ?? (road ? '' : null) }
+      return { a, L, t, out, free, street: road?.name ?? (road ? '' : null), main: !!road?.main }
     })
-    b.street = b.edges.some(x => x.street !== null)
+    b.street = b.edges.some(x => x.main)
   })
   const near = wanted ? buildings.filter(b => main.some(r => r.line.some((p, q) => q && b.ring.some(v => toSegment(v, r.line[q - 1], p) < 45)))) : buildings
+  // The rest of the block is kept too, drawn with much less detail, so no view ends in an empty field.
+  if (wanted && near.length) {
+    const pts = near.flatMap(b => b.ring), lo = [0, 1].map(k => Math.min(...pts.map(p => p[k])) - 10), hi = [0, 1].map(k => Math.max(...pts.map(p => p[k])) + 10), known = new Set(near)
+    for (const b of buildings) if (!known.has(b) && b.ring.every(p => p[0] > lo[0] && p[0] < hi[0] && p[1] > lo[1] && p[1] < hi[1])) { b.far = true; near.push(b) }
+  }
   const points = (rows, pick) => rows.filter(r => r.geometry?.type === 'Point').map(r => ({ at: P(r.geometry.coordinates), ...pick(r) }))
+  const close = (p, max) => main.some(r => r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < max))
+  const rails = map.segment.filter(r => r.class === 'tram').flatMap(r => lines(r.geometry).map(l => l.map(P)))
+  const lawns = (map.land_use ?? []).filter(r => ['grass', 'garden', 'flowerbed', 'park', 'village_green'].includes(r.class)).flatMap(r => polygons(r.geometry).map(g => ({ kind: r.class, ring: clean(g[0].map(P)), holes: g.slice(1).map(h => clean(h.map(P), false)) }))).filter(g => g.ring.length > 2 && area(g.ring) > 1)
   return {
-    release: map.release, box: map.box, buildings: near, roads: main,
+    rails, lawns, trees: points((map.land ?? []).filter(r => r.class === 'tree'), r => ({ height: r.height ?? null })).filter(t => close(t.at, 60)), crossings: points(map.infrastructure.filter(o => o.class === 'crossing'), () => ({})), latitude: (s + n) / 2,
+    release: map.release, box: map.box, buildings: near, roads, streets: main,
     places: points(map.place.filter(p => p.operating_status !== 'permanently_closed' && (p.confidence ?? 0) >= 0.5), r => ({ kind: r.basic_category })),
     numbers: points(map.address, r => ({ street: r.street, number: r.number })),
     objects: points(map.infrastructure.filter(o => ['street_lamp', 'bench', 'waste_basket', 'bollard'].includes(o.class)), r => ({ kind: r.class })).filter(o => !wanted || main.some(r => r.line.some((p, q) => q && toSegment(o.at, r.line[q - 1], p) < 16)))

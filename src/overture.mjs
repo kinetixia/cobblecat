@@ -4,20 +4,22 @@ import { compressors } from 'hyparquet-compressors'
 
 const HOST = 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/'
 const LAYERS = {
-  building: ['buildings', ['id', 'geometry', 'bbox', 'names', 'height', 'num_floors', 'facade_color', 'facade_material', 'roof_shape', 'roof_color', 'class', 'is_underground']],
+  building: ['buildings', ['id', 'geometry', 'bbox', 'names', 'height', 'num_floors', 'facade_color', 'facade_material', 'roof_shape', 'roof_color', 'class', 'subtype', 'is_underground']],
   segment: ['transportation', ['id', 'geometry', 'bbox', 'names', 'class', 'subtype']],
   infrastructure: ['base', ['id', 'geometry', 'bbox', 'class']],
+  land: ['base', ['id', 'geometry', 'bbox', 'subtype', 'class', 'height']],
+  land_use: ['base', ['id', 'geometry', 'bbox', 'subtype', 'class']],
   place: ['places', ['id', 'geometry', 'bbox', 'basic_category', 'confidence', 'operating_status']],
   address: ['addresses', ['id', 'geometry', 'bbox', 'street', 'number']]
 }
 
-async function get(url, headers) {
+export async function get(url, headers) {
   let last
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
       const r = await fetch(url, { headers, signal: AbortSignal.timeout(90_000) })
       if (r.ok) return r
-      last = new Error(`The map server answered ${r.status}`)
+      last = Object.assign(new Error(`The map server answered ${r.status}`), { status: r.status })
       if (r.status < 500 && r.status !== 429) break
     } catch (e) { last = e }
     await new Promise(r => setTimeout(r, 400 * 2 ** attempt))
@@ -72,15 +74,15 @@ async function readFile(entry, columns, box) {
 export async function fetchArea(box, { release, log = () => {} } = {}) {
   release ??= await latestRelease()
   const out = { release, box }
-  for (const [type, [theme, columns]] of Object.entries(LAYERS)) {
+  await Promise.all(Object.entries(LAYERS).map(async ([type, [theme, columns]]) => {
     const files = await list(`release/${release}/theme=${theme}/type=${type}/`)
     const rows = []
     let next = 0
-    await Promise.all(Array.from({ length: 12 }, async () => {
+    await Promise.all(Array.from({ length: 8 }, async () => {
       while (next < files.length) rows.push(...await readFile(files[next++], columns, box))
     }))
     out[type] = rows.map(({ bbox, ...r }) => r).sort((a, b) => (a.id < b.id ? -1 : 1))
     log(`${type}: ${rows.length}`)
-  }
+  }))
   return out
 }

@@ -1,8 +1,8 @@
 {
   "name": "streetsmith",
   "displayName": "streetsmith",
-  "version": "0.1.0",
-  "description": "Builds real streets for Roblox from open map data, with detailed buildings and no photos of your own.",
+  "version": "0.2.0",
+  "description": "Builds real streets for Roblox from open map data, with detailed buildings, real ground heights and no photos of your own.",
   "author": { "name": "Kinetixia", "email": "kinetixia@proton.me" },
   "repository": "https://github.com/kinetixia/streetsmith",
   "license": "MIT",
