@@ -1,19 +1,19 @@
 {
-  "name": "streetsmith",
-  "version": "0.3.0",
-  "description": "Builds real streets for Roblox, the browser and other engines from open map data.",
+  "name": "cobblecat",
+  "version": "0.4.0",
+  "description": "Builds real streets for the browser and other engines from open map data.",
   "private": true,
   "license": "MIT",
   "author": "Kinetixia <kinetixia@proton.me>",
   "type": "module",
   "bin": {
-    "streetsmith": "dist/streetsmith.mjs"
+    "cobblecat": "dist/cobblecat.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "esbuild src/cli.mjs --bundle --platform=node --format=esm --target=node20 --loader:.luau=text --loader:.wasm=binary --loader:.html=text --outfile=dist/streetsmith.mjs && cp web/city.js dist/city.js && esbuild web/walk.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=dist/walk.js",
+    "build": "esbuild src/cli.mjs --bundle --platform=node --format=esm --target=node20 --loader:.wasm=binary --loader:.html=text --outfile=dist/cobblecat.mjs && cp web/city.js dist/city.js && esbuild web/walk.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=dist/walk.js",
     "test": "npm run build && node --test"
   },
   "devDependencies": {

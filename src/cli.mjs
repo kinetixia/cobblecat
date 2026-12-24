@@ -4,29 +4,48 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { fetchArea } from './overture.mjs'
 import { fetchHeight } from './height.mjs'
-import { plan, build, dataFile, STUDS } from './build.mjs'
+import { plan } from './plan.mjs'
 import { city } from './gltf.mjs'
+import { places } from './places.mjs'
+import { tasks, missing } from './research.mjs'
+import { satellite, changes, photo, roofs, drawing, outlines } from './air.mjs'
+import { photos } from './photos.mjs'
 import { serve } from './serve.mjs'
-import SETUP from '../studio/setup.luau'
 import PAGE from '../web/index.html'
 
-const HELP = `streetsmith: a real street for Roblox, the browser and other engines
+const HELP = `cobblecat: a real street for browser games and other engines
 
-  fetch --at <lat,lon> [--radius 120]      download the open map of one area
+  fetch --at <lat,lon> [--radius 120]      download the open map and the ground heights of one area
+  look  [--street <name>]                  pictures from above with the map drawn on them, and what changed
+        --wms <https url> --layer <name>   use another open photo service
+  photos --street <name>                   open pictures taken in the street, one or two for each house
+  research --street <name> [--town <name>] what has to be looked up on the internet before building
   list  [--street <name>]                  buildings, what the map knows, what is guessed
   build [--street <name>] [--name <name>]  write the model
-        --for roblox   .glb, data file and setup script (default)
-        --for web      light .glb files, a three.js module and a page to walk around
+        --for web      light .glb files, a three.js module and a page to walk around (default)
         --for engine   plain .glb files for Godot, Unity, Unreal, Blender
+        --draft        build before the research is done, marked as a draft
   view [--port 5173]                       open the web version on this computer
 
-Options: --dir <folder> (default .streetsmith), --lang pl|en for signs, --scale <studs per metre>`
+Options: --dir <folder> (default .cobblecat), --lang pl|en for signs, --cars 0..1 for how many are parked`
 const json = async (p, none) => { try { return JSON.parse(await readFile(p, 'utf8')) } catch (e) { if (e.code === 'ENOENT') return none; throw new Error(`${p}: ${e.message}`) } }
 
+// Saves what the area looks like from above, so that an old map can be checked with your own eyes.
+async function look(map, l, o, dir, say) {
+  const box = map.box, sw = l.project([box[0], box[1]]), ne = l.project([box[2], box[3]]), extent = [...sw, ...ne], pixel = p => q => [((q[0] - sw[0]) / (ne[0] - sw[0])) * p.w, ((ne[1] - q[1]) / (ne[1] - sw[1])) * p.h], list = l.buildings.filter(b => !b.far), seen = l.buildings.map(b => b.seen).filter(Boolean).sort(), save = async (f, p, up, grid) => { const at = join(dir, f); await writeFile(at, drawing(p, { extent, buildings: l.buildings }, { up, grid, pixel: pixel(p), list })); say(at) }
+  if (o.wms && !o.layer) throw new Error('--wms also needs --layer')
+  const [near, far] = await Promise.allSettled([photo(box, o.wms ? { url: o.wms, layer: o.layer } : {}), satellite(box, Number(seen[Math.floor(seen.length / 4)]?.slice(0, 4) ?? 2020), { log: say })])
+  if (near.value) { const p = near.value; await save('air.png', p, 1, 20); const c = roofs(p, l.buildings, pixel(p)); await writeFile(join(dir, 'roofs.json'), JSON.stringify(c)); say(`aerial photo: ${p.m.toFixed(2)} m per point, ${p.credit}. Roof colours read for ${Object.keys(c).length} buildings.`) } else say(`No aerial photo: ${near.reason?.message ?? 'no open service is known here, name one with --wms'}`)
+  if (far.value) { const { now, then } = far.value, up = Math.max(1, Math.round(1000 / now.w)); await save('satellite.png', now, up, 50); if (then) await save('satellite-before.png', then, up, 50); const c = !then ? null : changes(far.value, (u, v) => [sw[0] + u * (ne[0] - sw[0]), ne[1] - v * (ne[1] - sw[1])]); say(!c ? 'There is no clear older satellite picture here, so nothing to compare with. Look at satellite.png yourself.' : c.length ? `Looks different than in ${then.date.slice(0, 4)}, [east, north] in metres: ${c.slice(0, 12).map(q => `[${q.at}] ${q.squares * 100} m²`).join(', ')}` : 'The satellite pictures show no big change.') } else say(`No satellite picture: ${far.reason?.message}`)
+  await writeFile(join(dir, 'outlines.kml'), outlines(l)); say(`${join(dir, 'outlines.kml')}  opens in Google Earth, for looking only`)
+  if (!near.value && !far.value) throw new Error('No picture from above could be loaded')
+  say(list.map((b, i) => `${i + 1} ${b.id} ${b.number ?? '-'} map ${b.seen ?? 'without a date'}`).join('\n'))
+  return 0
+}
 export async function main(argv, say = console.log) {
-  const { values: o, positionals: [cmd] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: 'string' }, radius: { type: 'string', default: '120' }, street: { type: 'string' }, dir: { type: 'string', default: '.streetsmith' }, name: { type: 'string' }, lang: { type: 'string', default: 'pl' }, scale: { type: 'string' }, for: { type: 'string', default: 'roblox' }, port: { type: 'string', default: '5173' }, help: { type: 'boolean' } } })
+  const { values: o, positionals: [cmd] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: 'string' }, radius: { type: 'string', default: '120' }, street: { type: 'string' }, dir: { type: 'string', default: '.cobblecat' }, name: { type: 'string' }, lang: { type: 'string', default: 'pl' }, cars: { type: 'string', default: '0.45' }, for: { type: 'string', default: 'web' }, port: { type: 'string', default: '5173' }, help: { type: 'boolean' }, draft: { type: 'boolean' }, town: { type: 'string' }, wms: { type: 'string' }, layer: { type: 'string' } } })
   const dir = resolve(o.dir), mapFile = join(dir, 'map.json'), cardsFile = join(dir, 'cards.json')
-  if (o.help || !['fetch', 'list', 'build', 'view'].includes(cmd)) { say(HELP); return o.help || !cmd ? 0 : 1 }
+  if (o.help || !['fetch', 'look', 'photos', 'research', 'list', 'build', 'view'].includes(cmd)) { say(HELP); return o.help || !cmd ? 0 : 1 }
   if (cmd === 'fetch') {
     const [lat, lon] = (o.at ?? '').split(',').map(Number), r = Number(o.radius)
     if (!(Math.abs(lat) <= 85 && Math.abs(lon) <= 180)) throw new Error('Give the middle of the area as --at <latitude>,<longitude>')
@@ -39,24 +58,32 @@ export async function main(argv, say = console.log) {
   if (cmd === 'view') { const url = await serve(join(dir, 'web'), Number(o.port)); say(`${url}  (Ctrl+C stops it)`); return 0 }
   const map = await json(mapFile)
   if (!map) throw new Error('No map yet. Run fetch first.')
-  const cards = await json(cardsFile, {}), l = plan(map, { street: o.street, cards }), stray = Object.keys(cards).filter(id => !l.buildings.some(b => b.id === id))
+  const cards = await json(cardsFile, {}), edits = await json(join(dir, 'edits.json')), done = await json(join(dir, 'research.json')), l = plan(map, { street: o.street, cards, edits, roofs: await json(join(dir, 'roofs.json'), {}), research: done }), stray = Object.keys(cards).filter(id => !l.buildings.some(b => b.id === id))
   if (stray.length) say(`Cards for buildings outside this street: ${stray.join(', ')}`)
-  if (cmd === 'list') { for (const b of l.buildings.filter(b => b.street)) say(JSON.stringify({ id: b.id, street: b.edges.find(e => e.street)?.street ?? null, number: b.number, name: b.name, floors: b.style.floors, width: +Math.max(...b.edges.filter(e => e.street !== null).map(e => e.L)).toFixed(1), guessed: Object.keys(b.style.origin).filter(k => b.style.origin[k] === 'guess'), kinds: [...new Set(b.kinds.filter(Boolean))].slice(0, 6) })); return 0 }
+  if (cmd === 'look') return look(map, l, o, dir, say)
+  if (cmd === 'photos') {
+    const to = join(dir, 'photos'), r = await photos(l, map.box, { log: say })
+    if (!r.files.length) { say('No open street picture shows these houses. Use the pages found by the research instead.'); return 0 }
+    await mkdir(to, { recursive: true }); for (const [f, body] of r.files) await writeFile(join(to, f), body)
+    await writeFile(join(to, 'index.json'), JSON.stringify(r.index, null, 1)); say(r.index.map(p => `${join(to, p.file)}  ${p.building ? `${p.building}, ${p.metres} m away` : `"${p.title}" taken at ${p.at}`}, ${p.date}, ${p.author}, ${p.licence}`).join('\n')); return 0
+  }
+  if (cmd === 'research') {
+    if (!o.street) throw new Error('Name the street with --street')
+    const t = tasks(l, { street: o.street, town: o.town }), left = missing(l, done)
+    say(JSON.stringify(t, null, 1)); say(left.length ? `Still missing in ${join(dir, 'research.json')}:\n- ${left.join('\n- ')}` : 'The research is complete.'); return 0
+  }
+  if (cmd === 'list') { for (const b of l.buildings.filter(b => b.street)) say(JSON.stringify({ id: b.id, at: b.ring[0].map(Math.round), street: b.edges.find(e => e.street)?.street ?? null, mapDate: b.seen, number: b.number, name: b.name, floors: b.style.floors, width: +Math.max(...b.edges.filter(e => e.street !== null).map(e => e.L)).toFixed(1), guessed: Object.keys(b.style.origin).filter(k => b.style.origin[k] === 'guess'), kinds: [...new Set(b.kinds.filter(Boolean))].slice(0, 6) })); return 0 }
   const facing = l.buildings.filter(b => b.street), count = k => facing.filter(b => b.style.origin[k] !== 'guess').length, truth = `Facing the street: ${facing.length}. Real floor count: ${count('floors')}. Real wall colour: ${count('wall')}. The rest is a guess.`
-  if (!['roblox', 'web', 'engine'].includes(o.for)) throw new Error('--for must be roblox, web or engine')
-  if (o.for !== 'roblox') {
-    const title = o.name ?? o.street ?? 'City', file = title.replace(/[^\p{L}\p{N}_-]+/gu, '-'), to = join(dir, o.for), out = city(l, { lang: o.lang, name: title, light: o.for === 'web' }), n = out.stats, text = title.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), here = f => readFile(new URL(f, import.meta.url))
-    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], ...(o.for === 'web' ? [['city.js', await here('./city.js')], ['walk.js', await here('./walk.js')], ['index.html', PAGE.replaceAll('{{lang}}', o.lang === 'pl' ? 'pl' : 'en').replaceAll('{{name}}', () => text).replaceAll('{{file}}', () => encodeURIComponent(`${file}.glb`))]] : [])]
+  if (!['web', 'engine'].includes(o.for)) throw new Error('--for must be web or engine')
+  const cars = Number(o.cars), left = o.street ? missing(l, done) : []
+  if (left.length && !o.draft) throw new Error(`Look the street up on the internet first (see: cobblecat research). Missing:\n- ${left.join('\n- ')}\nWith --draft the street is built anyway and marked as a draft.`)
+  if (!(cars >= 0 && cars <= 1)) throw new Error('--cars must be between 0 and 1')
+  {
+    const title = o.name ?? o.street ?? 'City', file = title.replace(/[^\p{L}\p{N}_-]+/gu, '-'), to = join(dir, o.for), out = city(l, { lang: o.lang, name: title, light: o.for === 'web', cars, draft: left.length > 0 }), where = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), here = f => readFile(new URL(f, import.meta.url))
+    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where)], ...(o.for === 'web' ? [['city.js', await here('./city.js')], ['walk.js', await here('./walk.js')], ['index.html', PAGE.replaceAll('{{lang}}', o.lang === 'pl' ? 'pl' : 'en').replaceAll('{{name}}', () => text).replaceAll('{{file}}', () => encodeURIComponent(`${file}.glb`))]] : [])]
     await mkdir(to, { recursive: true }); for (const [f, body] of files) await writeFile(join(to, f), body)
-    say(`${files.map(f => join(to, f[0])).join('\n')}\n${n.buildings} buildings: ${n.triangles} triangles in ${n.meshes} meshes, ${n.far} for the distant version, ${n.props} lamps, trees and benches, ${n.solids} collision boxes. ${((out.main.length + out.far.length + out.solid.length) / 1e6).toFixed(1)} MB.\n${truth}`)
+    say(`${files.map(f => join(to, f[0])).join('\n')}\n${n.buildings} buildings: ${n.triangles} triangles in ${n.meshes} meshes, ${n.far} for the distant version, ${n.props} lamps, trees and benches, ${n.solids} collision boxes, ${where.places.filter(p => p.source !== 'guess').length} known places. ${((out.main.length + out.far.length + out.solid.length) / 1e6).toFixed(1)} MB.\n${truth}`)
     return 0
   }
-  const scale = o.scale ? Number(o.scale) : STUDS
-  if (!(scale > 0.1 && scale < 50)) throw new Error('--scale must be between 0.1 and 50')
-  const name = o.name ?? o.street ?? 'City', out = build(l, { scale, lang: o.lang, name }), base = join(dir, name.replace(/[^\p{L}\p{N}_-]+/gu, '-')), n = out.stats
-  const files = [[`${base}.glb`, out.glb], [`${base}-data.rbxmx`, dataFile(out.data)], [join(dir, 'setup.luau'), SETUP]]
-  for (const [f, body] of files) await writeFile(f, body)
-  say(`${files.map(f => f[0]).join('\n')}\n${n.buildings} buildings: ${n.meshes} meshes, ${n.triangles} triangles, ${(out.glb.length / 1e6).toFixed(1)} MB. ${n.objects} lamps, trees and benches are copies of ${Object.keys(out.data.kit).length} objects.\n${truth}`)
-  return 0
 }
 main(process.argv.slice(2)).then(c => { process.exitCode = c }, e => { console.error(e.message); process.exitCode = 1 })

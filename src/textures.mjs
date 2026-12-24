@@ -5,11 +5,11 @@ import jpeg from 'jpeg-js'
 const N = 512
 const lattice = (x, y, s) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 144665) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32 }
 // Smooth noise that repeats after n cells.
-function noise(u, v, n, seed) {
+export function noise(u, v, n, seed) {
   const x = u * n, y = v * n, a = Math.floor(x), b = Math.floor(y), f = x - a, g = y - b, p = f * f * (3 - 2 * f), q = g * g * (3 - 2 * g), w = k => ((k % n) + n) % n, L = (i, j) => lattice(w(i), w(j), seed)
   return (L(a, b) * (1 - p) + L(a + 1, b) * p) * (1 - q) + (L(a, b + 1) * (1 - p) + L(a + 1, b + 1) * p) * q
 }
-const layers = (u, v, n, k, seed) => { let s = 0, w = 0.5, t = 0; for (let i = 0; i < k; i++) { s += w * noise(u, v, n * 2 ** i, seed + i); t += w; w /= 2 } return s / t }
+export const layers = (u, v, n, k, seed) => { let s = 0, w = 0.5, t = 0; for (let i = 0; i < k; i++) { s += w * noise(u, v, n * 2 ** i, seed + i); t += w; w /= 2 } return s / t }
 const edge = (d, w) => { const x = Math.max(0, Math.min(1, d / w)); return x * x * (3 - 2 * x) }
 // Rows of blocks. Returns distance to the joint in block heights, and a number that names the block.
 function blocks(u, v, across, rows, shift) { const y = v * rows, j = Math.floor(y), x = u * across + (j % 2) * shift, i = Math.floor(x), fx = x - i, fy = y - j, r = rows / across; return { d: Math.min(fx * r, (1 - fx) * r, fy, 1 - fy), id: lattice(((i % across) + across) % across, j, 7), fx, fy } }

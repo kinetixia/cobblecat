@@ -2,19 +2,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
+import jpeg from 'jpeg-js'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { plan, build, dataFile } from '../src/build.mjs'
+import { plan } from '../src/plan.mjs'
 import { clean, area, layout, inside } from '../src/layout.mjs'
 import { style, checkCard } from '../src/cards.mjs'
 import { house, heightOf } from '../src/house.mjs'
 import { footing } from '../src/street.mjs'
 import { tileId, directory } from '../src/pmtiles.mjs'
-import { Glb } from '../src/glb.mjs'
-import { Mesh } from '../src/mesh.mjs'
 import { city } from '../src/gltf.mjs'
 import { surface } from '../src/textures.mjs'
 import { serve } from '../src/serve.mjs'
+import { places } from '../src/places.mjs'
+import { important, missing, tasks } from '../src/research.mjs'
+import { utm, square, roofs, changes, drawing, outlines } from '../src/air.mjs'
+import { match, view } from '../src/photos.mjs'
+import { png, picture } from '../src/paint.mjs'
 import { walker } from '../web/city.js'
 
 // An invented street that runs east, with a row of houses to the north and one behind them.
@@ -60,7 +64,7 @@ test('the same building always looks the same', () => assert.deepEqual(style({ i
 test('windows leave a real hole in the wall', () => {
   const l = plan(map(), { cards: { a: { bays: 5, balconies: [], style: 'tenement', shops: false, source: 'test' } } }), b = get(l, 'a'), { groups } = house(b, b.style).mesh, y0 = Math.min(...b.ring.map(p => p[1]))
   const tri = g => Array.from({ length: g.idx.length / 3 }, (_, i) => [0, 1, 2].map(k => g.pos.slice(g.idx[i * 3 + k] * 3, g.idx[i * 3 + k] * 3 + 3))), wall = tri(groups.wall).filter(t => t.every(p => Math.abs(p[1] - y0) < 1e-6)).map(t => t.map(p => [p[0], p[2]]))
-  const glass = tri(groups.glass).filter(t => t.every(p => p[1] > y0 && p[1] < y0 + 0.5)).map(t => [0, 2].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3))
+  const glass = tri(groups.window).filter(t => t.every(p => p[1] > y0 && p[1] < y0 + 0.5)).map(t => [0, 2].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3))
   assert.ok(glass.length > 30)
   for (const p of glass) assert.ok(!wall.some(t => inside(p, t)))
   assert.ok(wall.some(t => inside([-19.8, 2], t)))
@@ -72,21 +76,16 @@ for (const kind of ['tenement', 'panel', 'modern', 'house', 'shed']) test(`${kin
   for (let x = -19.93; x < 0; x += 0.61) for (let z = 0.03; z < H - 0.02; z += 0.37) assert.ok(tris.some(t => inside([x, z], t)), `${x.toFixed(2)} ${z.toFixed(2)}`)
   assert.ok(Math.max(...Object.values(groups).flatMap(g => g.pos.filter((_, i) => i % 3 === 2))) < H + 8)
 })
-test('meshes fit Roblox limits, face outwards and hold valid numbers', () => {
-  const { json, get } = read(build(plan(hill())).glb)
+test('meshes face outwards and hold valid numbers', () => {
+  const { json, get } = read(city(plan(hill()), { light: false }).main)
   for (const m of json.meshes) {
     const p = m.primitives[0], P = get(p.attributes.POSITION), N = get(p.attributes.NORMAL), I = get(p.indices), n = json.accessors[p.indices].count
-    assert.ok(n / 3 <= 20_000, m.name); assert.equal(P.length, N.length)
+    assert.equal(P.length, N.length)
     for (let i = 0; i < n; i += 3) {
       const [a, b, c] = [I[i], I[i + 1], I[i + 2]].map(k => { assert.ok(k * 3 + 2 < P.length); return P.subarray(k * 3, k * 3 + 3) }), u = [0, 1, 2].map(k => b[k] - a[k]), v = [0, 1, 2].map(k => c[k] - a[k]), x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...x)
       if (l > 1e-3) assert.ok((x[0] * N[I[i] * 3] + x[1] * N[I[i] * 3 + 1] + x[2] * N[I[i] * 3 + 2]) / l > 0.5, m.name)
     }
   }
-})
-test('a big group is split below the limit', () => {
-  const m = new Mesh(), g = new Glb(1)
-  for (let i = 0; i < 12_000; i++) m.face('wall', [[i, 0, 0], [i + 1, 0, 0], [i + 1, 0, 1], [i, 0, 1]], '#808080')
-  assert.equal(g.add('x_wall', m.groups.wall).length, 2); assert.equal(g.triangles, 24_000)
 })
 test('streets follow the hill, stay level across and carry the pavement', () => {
   const g = plan(hill()).ground
@@ -123,15 +122,6 @@ test('houses behind the street are drawn with little detail', () => {
   const l = plan(m, { street: 'Próbna' }), count = b => Object.values(house(b, b.style).mesh.groups).reduce((s, g) => s + g.triangles, 0)
   assert.equal(get(l, 'far').far, true); assert.ok(count(get(l, 'far')) * 5 < count(get(l, 'a')))
 })
-test('the data file is plain values with credit, real shop kinds and escaped text', () => {
-  const m = hill(); m.address[0].number = '7<&"'
-  const out = build(plan(m), { name: 'A & <B>' }), x = dataFile(out.data), back = JSON.parse([...x.matchAll(/<string name="Value">([^<]*)</g)].map(q => q[1]).join('').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'))
-  assert.deepEqual(back, JSON.parse(JSON.stringify(out.data))); assert.match(x, /A &amp; &lt;B&gt;/); assert.ok(!/class="(Local|Module)?Script"/.test(x))
-  assert.match(back.credit, /OpenStreetMap/); assert.match(back.credit, /Mapterhorn/); assert.ok(back.signs.some(q => q[0] === 'PIEKARNIA')); assert.ok(!back.signs.some(q => q[0] === 'BANK')); assert.ok(back.signs.some(q => q[0] === '7<&"'))
-  const setup = readFileSync(new URL('../studio/setup.luau', import.meta.url), 'utf8'), kinds = new Set([...back.buildings.flatMap(b => b.parts), ...back.street, ...Object.values(back.kit).flat()].map(q => q[1]))
-  for (const k of kinds) assert.match(setup, new RegExp(`\\b${k} = \\{`))
-  const names = new Set(read(out.glb).json.nodes.map(n => n.name)); assert.deepEqual(new Set(Object.keys(back.mid)), names)
-})
 test('height tiles are found in the packed file', () => {
   assert.deepEqual([[0, 0, 0], [1, 0, 0], [1, 0, 1], [1, 1, 1], [1, 1, 0], [2, 0, 0]].map(t => tileId(...t)), [0, 1, 2, 3, 4, 5])
   assert.deepEqual(directory(Uint8Array.from([2, 5, 200, 1, 1, 3, 10, 20, 1, 0])), [{ id: 5, run: 1, length: 10, offset: 0 }, { id: 205, run: 3, length: 20, offset: 10 }])
@@ -151,28 +141,80 @@ for (const light of [true, false]) test(`the ${light ? 'browser' : 'engine'} fil
 const byId = (l, id) => l.buildings.find(b => b.id === id)
 test('collision for browsers: the ground is where it is drawn, houses push back, objects can be tipped over', () => {
   const l = plan(hill()), out = city(l), solids = read(out.solid).json.nodes.map(o => ({ ...o.extras, position: o.translation, rotation: o.rotation })), w = walker(solids), b = byId(l, 'a')
-  for (const [x, y] of [[-28, 0], [0, 1], [25, -2.5], [10, 6], [-25, 5]]) { const g = w.groundAt(x, -y), e = l.ground.edge([x, y]); near(g.y, e < 0 ? l.ground.road([x, y]) + 0.03 : l.ground.walk([x, y]), 0.12, `${x},${y}`); assert.equal(g.tag, e < 0 ? 'SmithRoad' : 'SmithGround'); assert.equal(g.surface, e < 0 ? 'Asphalt' : 'Pavement') }
+  for (const [x, y] of [[-28, 0], [0, 1], [25, -2.5], [10, 6], [-25, 5]]) { const g = w.groundAt(x, -y), e = l.ground.edge([x, y]); near(g.y, e < 0 ? l.ground.road([x, y]) + 0.03 : l.ground.walk([x, y]), 0.12, `${x},${y}`); assert.equal(g.tag, e < 0 ? 'road' : 'ground'); assert.equal(g.surface, e < 0 ? 'Asphalt' : 'Pavement') }
   assert.equal(w.groundAt(500, 500), null)
   const p = w.pushOut({ x: -10, z: -8.2 }, 0.35); near(p.z, -7.65, 0.05); near(p.x, -10, 0.01)
-  const lamp = read(out.main).json.nodes.filter(n => n.extras?.tag === 'SmithProp'); assert.equal(lamp.length, 1); assert.equal(lamp[0].extras.kind, 'lamp'); near(lamp[0].translation[1], l.ground.walk([-5, 5]), 0.01); assert.equal(lamp[0].extras.boxCenter[1] * 2, lamp[0].extras.box[1])
+  const lamp = read(out.main).json.nodes.filter(n => n.extras?.tag === 'prop' && n.extras.kind === 'lamp'); assert.equal(lamp.length, 1); assert.equal(lamp[0].extras.kind, 'lamp'); near(lamp[0].translation[1], l.ground.walk([-5, 5]), 0.01); assert.equal(lamp[0].extras.boxCenter[1] * 2, lamp[0].extras.box[1])
   assert.ok(b)
 })
 test('textures repeat without a seam', () => { const { tone, bumps } = surface('brick'); assert.equal(tone.readUInt16BE(0), 0xffd8); assert.equal(bumps.readUInt16BE(0), 0xffd8); assert.ok(tone.length + bumps.length < 400_000) })
 test('the page server shows only its own folder', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'streetsmith-')); await assert.rejects(serve(dir, 0), /build --for web/)
+  const dir = mkdtempSync(join(tmpdir(), 'cobblecat-')); await assert.rejects(serve(dir, 0), /build --for web/)
   writeFileSync(join(dir, 'index.html'), 'hi'); writeFileSync(join(dir, 'secret.json'), '{}')
   const url = await serve(dir, 0)
   assert.equal(await (await fetch(url)).text(), 'hi'); for (const p of ['secret.json', '..%2f..%2fetc%2fpasswd', '%2e%2e/x.js', '%zz']) assert.equal((await fetch(url + p)).status, 404)
   rmSync(dir, { recursive: true })
 })
 test('the packed command works without node_modules', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'streetsmith-'))
+  const dir = mkdtempSync(join(tmpdir(), 'cobblecat-'))
   try {
-    const cli = new URL('../dist/streetsmith.mjs', import.meta.url).pathname, run = (...a) => execFileSync(process.execPath, [cli, ...a, '--dir', dir], { encoding: 'utf8', cwd: dir })
+    const cli = new URL('../dist/cobblecat.mjs', import.meta.url).pathname, run = (...a) => execFileSync(process.execPath, [cli, ...a, '--dir', dir], { encoding: 'utf8', cwd: dir })
     writeFileSync(join(dir, 'map.json'), JSON.stringify(map()))
     assert.equal(run('list').trim().split('\n').length, 2)
-    assert.match(run('build', '--name', '../x y'), /3 buildings/); assert.equal(readFileSync(join(dir, '-x-y.glb')).toString('latin1', 0, 4), 'glTF'); assert.match(readFileSync(join(dir, '-x-y-data.rbxmx'), 'utf8'), /^<roblox version="4">/); assert.match(readFileSync(join(dir, 'setup.luau'), 'utf8'), /StreetsmithData/)
+    assert.match(run('build', '--name', '../x y', '--for', 'engine'), /3 buildings/); assert.equal(readFileSync(join(dir, 'engine', '-x-y.glb')).toString('latin1', 0, 4), 'glTF'); assert.equal(JSON.parse(readFileSync(join(dir, 'engine', '-x-y-places.json'))).format, 'cobblecat-places')
     assert.match(run('build', '--for', 'web', '--name', 'A"<b>'), /collision boxes/); const page = readFileSync(join(dir, 'web', 'index.html'), 'utf8'); assert.ok(!page.includes('<b>')); assert.match(page, /data-city="A-b-\.glb"/); assert.match(readFileSync(join(dir, 'web', 'city.js'), 'utf8'), /loadCity/)
+    const early = spawnSync(process.execPath, [cli, 'build', '--street', 'Próbna', '--dir', dir], { encoding: 'utf8' }); assert.equal(early.status, 1); assert.match(early.stderr, /has not been looked up/); assert.match(run('build', '--street', 'Próbna', '--draft'), /collision boxes/)
     const bad = spawnSync(process.execPath, [cli, 'fetch', '--at', 'x', '--dir', dir], { encoding: 'utf8' }); assert.equal(bad.status, 1); assert.match(bad.stderr, /--at/)
   } finally { rmSync(dir, { recursive: true }) }
+})
+
+const done = (l, now) => ({ street: { queries: ['a', 'b', 'c'], sources: ['https://example.org/x'], note: 'nothing changed', date: new Date(now).toISOString().slice(0, 10) }, buildings: Object.fromEntries(important(l).map(b => [b.id, { queries: ['a'], found: false }])) })
+test('a street counts as looked up only with searches, a source, a note and a fresh date', () => {
+  const now = Date.parse('2026-12-24'), l = plan({ ...map(), release: '2026-12-16.0' }, { street: 'Próbna' }), ok = done(l, now)
+  assert.equal(missing(l, null, { now }).length, 1); assert.deepEqual(missing(l, ok, { now }), [])
+  for (const [k, v] of [['queries', ['a', ' ', 'b']], ['sources', ['javascript:1']], ['note', ''], ['date', '2024-01-01'], ['date', 'x']]) assert.equal(missing(l, { ...ok, street: { ...ok.street, [k]: v } }, { now }).length, 1, k)
+  assert.equal(missing(l, { ...ok, buildings: {} }, { now }).length, important(l).length)
+  assert.equal(missing(l, { ...ok, buildings: { ...ok.buildings, a: { queries: ['x'] } } }, { now }).length, 1)
+  assert.ok(tasks(l, { street: 'Próbna', town: 'Miasto' }).buildings.find(b => b.id === 'a').queries.some(q => q.includes('Próbna Miasto 7')))
+})
+test('corrections remove and add houses, and must say how it is known', () => {
+  const l = plan(map(), { edits: { remove: { b: 'gone on the picture of 2026' }, add: [{ ring: [[2, 8], [16, 8], [16, 20], [2, 20]], floors: 6, source: 'https://example.org' }] } })
+  assert.ok(!get(l, 'b')); const n = l.buildings.find(b => b.id.startsWith('new-')); near(area(n.ring), 168, 1); assert.equal(n.style.floors, 6); assert.ok(n.street)
+  for (const e of [{ remove: { b: '' } }, { remove: { zz: 'x' } }, { add: [{ ring: [[0, 0], [1, 1]], source: 'x' }] }, { add: [{ ring: [[0, 0], [9, 0], [9, 9]] }] }]) assert.throws(() => plan(map(), { edits: e }), /edits.json/)
+})
+test('the list of places leads to doors that exist', () => {
+  const l = plan(hill()); city(l); const w = places(l, 'x'), shop = w.places.find(p => p.kind === 'bakery'), home = w.places.find(p => p.id === 'a/home')
+  assert.equal(shop.building, 'a'); assert.equal(shop.source, 'map'); assert.equal(home.address, 'ulica Próbna 7'); assert.ok(!w.places.some(p => p.kind === 'bank')); assert.ok(w.places.every(p => ['map', 'web', 'guess'].includes(p.source)))
+  for (const e of w.places.filter(p => ['a', 'b'].includes(p.building)).flatMap(p => p.entrances)) { near(e.at[2], -8, 0.6); near(e.facing[1], 1, 0.02); const up = e.at[1] - l.ground.walk([e.at[0], -e.at[2]]); assert.ok(up > -0.62 && up < 1.8, `door ${up}`) }
+  assert.ok(w.roads.length === 1 && w.roads[0].line.length > 1)
+})
+test('positions on satellite pictures: zone, square and metres', () => {
+  assert.deepEqual(square([19.4568, 51.768]), [34, 'U', 'CC']); assert.deepEqual(square([18.63, 49.75]), [34, 'U', 'CA'])
+  const p = utm([21, 52]); near(p.x, 500000, 0.01); near(p.y, 5760814, 400); assert.ok(utm([151.2, -33.87]).y > 6e6)
+})
+test('only a real difference between two pictures is reported', () => {
+  const w = 20, h = 20, px = (hit) => Uint8Array.from({ length: w * h * 3 }, (_, i) => { const n = Math.floor(i / 3), x = n % w, y = Math.floor(n / w); return hit && x > 4 && x < 9 && y > 4 && y < 9 ? 230 : 90 + ((n * 7) % 5) }), at = (u, v) => [u * 200, v * 200]
+  assert.deepEqual(changes({ now: { px: px(false), w, h }, then: { px: px(false), w, h } }, at), [])
+  const c = changes({ now: { px: px(true), w, h }, then: { px: px(false), w, h } }, at); assert.equal(c.length, 1); near(c[0].at[0], 70, 6); assert.deepEqual(changes({ now: { px: px(true), w, h }, then: null }, at), [])
+})
+test('roof colours come from the middle of the roof, and the drawing is a real PNG', () => {
+  const l = plan(map()), w = 200, h = 200, pixel = q => [q[0] + 100, 100 - q[1]], px = new Uint8Array(w * h * 3).fill(60), a = get(l, 'a')
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside([x - 99.5, 99.5 - y], a.ring)) px.set([200, 90, 60], (y * w + x) * 3)
+  const c = roofs({ px, w, h }, l.buildings, pixel).a.match(/[0-9a-f]{2}/g).map(v => parseInt(v, 16)); assert.ok(c[0] > c[1] * 1.8 && c[1] > c[2])
+  l.extent = [-100, -100, 100, 100]; const d = drawing({ px, w, h }, l, { up: 2, grid: 50, pixel, list: l.buildings.slice(0, 2) }); assert.equal(d.toString('latin1', 1, 4), 'PNG'); assert.equal(d.readUInt32BE(16), 400)
+  assert.equal(png({ px: new Uint8Array(16), W: 2, H: 2 }).readUInt32BE(20), 2); for (const n of ['windows', 'shops', 'marks']) assert.ok(picture(n).data.length > 5000)
+})
+test('the outline file for Google Earth is safe text in the right place', () => {
+  const m = map(); m.building[0].names = { primary: 'A & <B>' }; m.address = []
+  const k = outlines(plan(m)); assert.match(k, /A &amp; &lt;B&gt;/); const [lon, lat] = k.match(/<coordinates>([-\d.]+),([-\d.]+)/).slice(1).map(Number); near(lat, 50, 0.002); near(lon, 0, 0.002); assert.equal(k.match(/<Placemark>/g).length, 3)
+})
+test('a street picture is matched to the house in front of the camera', () => {
+  const l = plan(map()), shot = (id, x, y, facing, round = false) => ({ id, at: [x, y], facing, round, fov: 65, date: '2025-01-01' })
+  assert.deepEqual(match(l, [shot('n', -10, -6, 0), shot('s', -10, -6, 180), shot('none', -10, -6, null), shot('behind', -10, 26, 180)]).map(m => [m.building, m.picture.id]), [['a', 'n']])
+  assert.deepEqual(new Set(match(l, [shot('r', 0, -6, 200, true)]).map(m => m.building)), new Set(['a', 'b']))
+})
+test('a view cut from a round picture looks the right way', () => {
+  const width = 360, height = 180, data = new Uint8Array(width * height * 4).fill(255); for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) data.set([Math.abs(x - 270) < 12 ? 255 : 0, 0, 0], (y * width + x) * 4)
+  const mid = to => { const d = jpeg.decode(view({ width, height, data }, to, 0, 70, 80, 80), { useTArray: true }); return d.data[(40 * 80 + 40) * 4] }
+  assert.ok(mid(90) > 200); assert.ok(mid(0) < 60); assert.ok(mid(270) < 60)
 })

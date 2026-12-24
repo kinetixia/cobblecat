@@ -9,7 +9,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.5 : 2)); document.bo
 const size = () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix() }
 addEventListener('resize', size); size()
 try {
-  const city = await loadCity(document.body.dataset.city, { renderer, scene, camera, hour: Number(q.get('hour') ?? 10.5), detail: phone ? 45 : 70, shadow: phone ? 2048 : 4096, onProgress: e => { if (e.total) say.textContent = `${Math.round((e.loaded / e.total) * 100)}%` } })
+  const city = await loadCity(document.body.dataset.city, { renderer, scene, camera, hour: Number(q.get('hour') ?? 10.5), mirror: q.get('mirror') !== '0', detail: phone ? 45 : 70, shadow: phone ? 2048 : 4096, onProgress: e => { if (e.total) say.textContent = `${Math.round((e.loaded / e.total) * 100)}%` } })
   document.querySelector('#credit').textContent = city.info.credit
   const at = city.start.clone(), keys = new Set(), d = city.look.clone().sub(at), move = new THREE.Vector2(), stick = new THREE.Vector2()
   let yaw = Math.atan2(-d.x, -d.z), pitch = 0.06, y = city.groundAt(at.x, at.z)?.y ?? at.y, then = performance.now()
@@ -39,5 +39,5 @@ try {
     camera.updateMatrixWorld(); city.update(); renderer.render(scene, camera)
   }
   renderer.setAnimationLoop(frame)
-  window.streetsmith = { city, renderer, scene, camera, frame, at }
+  window.cobblecat = { city, renderer, scene, camera, frame, at }
 } catch (e) { say.textContent = `${pl ? 'Nie udało się wczytać ulicy' : 'The street did not load'}: ${e.message}`; throw e }

@@ -30,1709 +30,6 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __toBinaryNode = Uint8Array.fromBase64 || ((base64) => new Uint8Array(Buffer.from(base64, "base64")));
 
-// node_modules/splaytree/dist/splaytree.umd.cjs
-var require_splaytree_umd = __commonJS({
-  "node_modules/splaytree/dist/splaytree.umd.cjs"(exports, module) {
-    (function(e, t) {
-      typeof exports == `object` && typeof module < `u` ? module.exports = t() : typeof define == `function` && define.amd ? define([], t) : (e = typeof globalThis < `u` ? globalThis : e || self, e.SplayTree = t());
-    })(exports, function() {
-      var e = class {
-        constructor(e2, t2) {
-          this.next = null, this.key = e2, this.data = t2, this.left = null, this.right = null;
-        }
-      };
-      function t(e2, t2) {
-        return e2 > t2 ? 1 : e2 < t2 ? -1 : 0;
-      }
-      function n(t2, n2, r2) {
-        let i2 = new e(null, null), a2 = i2, o2 = i2;
-        for (; ; ) {
-          let e2 = r2(t2, n2.key);
-          if (e2 < 0) {
-            if (n2.left === null) break;
-            if (r2(t2, n2.left.key) < 0) {
-              let e3 = n2.left;
-              if (n2.left = e3.right, e3.right = n2, n2 = e3, n2.left === null) break;
-            }
-            o2.left = n2, o2 = n2, n2 = n2.left;
-          } else if (e2 > 0) {
-            if (n2.right === null) break;
-            if (r2(t2, n2.right.key) > 0) {
-              let e3 = n2.right;
-              if (n2.right = e3.left, e3.left = n2, n2 = e3, n2.right === null) break;
-            }
-            a2.right = n2, a2 = n2, n2 = n2.right;
-          } else break;
-        }
-        return a2.right = n2.left, o2.left = n2.right, n2.left = i2.right, n2.right = i2.left, n2;
-      }
-      function r(t2, r2, i2, a2) {
-        let o2 = new e(t2, r2);
-        if (i2 === null) return o2.left = o2.right = null, o2;
-        i2 = n(t2, i2, a2);
-        let s2 = a2(t2, i2.key);
-        return s2 < 0 ? (o2.left = i2.left, o2.right = i2, i2.left = null) : s2 >= 0 && (o2.right = i2.right, o2.left = i2, i2.right = null), o2;
-      }
-      function i(e2, t2, r2) {
-        let i2 = null, a2 = null;
-        if (t2) {
-          t2 = n(e2, t2, r2);
-          let o2 = r2(t2.key, e2);
-          o2 === 0 ? (i2 = t2.left, a2 = t2.right) : o2 < 0 ? (a2 = t2.right, t2.right = null, i2 = t2) : (i2 = t2.left, t2.left = null, a2 = t2);
-        }
-        return { left: i2, right: a2 };
-      }
-      function a(e2, t2, r2) {
-        return t2 === null ? e2 : e2 === null ? t2 : (t2 = n(e2.key, t2, r2), t2.left = e2, t2);
-      }
-      function o(e2, t2, n2, r2, i2) {
-        if (e2) {
-          r2(`${t2}${n2 ? `\u2514\u2500\u2500 ` : `\u251C\u2500\u2500 `}${i2(e2)}
-`);
-          let a2 = t2 + (n2 ? `    ` : `\u2502   `);
-          e2.left && o(e2.left, a2, false, r2, i2), e2.right && o(e2.right, a2, true, r2, i2);
-        }
-      }
-      var s = class {
-        constructor(e2 = t) {
-          this._root = null, this._size = 0, this._comparator = e2;
-        }
-        insert(e2, t2) {
-          return this._size++, this._root = r(e2, t2, this._root, this._comparator);
-        }
-        add(t2, r2) {
-          let i2 = new e(t2, r2);
-          this._root === null && (i2.left = i2.right = null, this._size++, this._root = i2);
-          let a2 = this._comparator, o2 = n(t2, this._root, a2), s2 = a2(t2, o2.key);
-          return s2 === 0 ? this._root = o2 : (s2 < 0 ? (i2.left = o2.left, i2.right = o2, o2.left = null) : s2 > 0 && (i2.right = o2.right, i2.left = o2, o2.right = null), this._size++, this._root = i2), this._root;
-        }
-        remove(e2) {
-          this._root = this._remove(e2, this._root, this._comparator);
-        }
-        _remove(e2, t2, r2) {
-          let i2;
-          return t2 === null ? null : (t2 = n(e2, t2, r2), r2(e2, t2.key) === 0 ? (t2.left === null ? i2 = t2.right : (i2 = n(e2, t2.left, r2), i2.right = t2.right), this._size--, i2) : t2);
-        }
-        pop() {
-          let e2 = this._root;
-          if (e2) {
-            for (; e2.left; ) e2 = e2.left;
-            return this._root = n(e2.key, this._root, this._comparator), this._root = this._remove(e2.key, this._root, this._comparator), { key: e2.key, data: e2.data };
-          }
-          return null;
-        }
-        findStatic(e2) {
-          let t2 = this._root, n2 = this._comparator;
-          for (; t2; ) {
-            let r2 = n2(e2, t2.key);
-            if (r2 === 0) return t2;
-            t2 = r2 < 0 ? t2.left : t2.right;
-          }
-          return null;
-        }
-        find(e2) {
-          return this._root && (this._root = n(e2, this._root, this._comparator), this._comparator(e2, this._root.key) !== 0) ? null : this._root;
-        }
-        contains(e2) {
-          let t2 = this._root, n2 = this._comparator;
-          for (; t2; ) {
-            let r2 = n2(e2, t2.key);
-            if (r2 === 0) return true;
-            t2 = r2 < 0 ? t2.left : t2.right;
-          }
-          return false;
-        }
-        forEach(e2, t2) {
-          let n2 = this._root, r2 = [], i2 = false;
-          for (; !i2; ) n2 === null ? r2.length === 0 ? i2 = true : (n2 = r2.pop(), e2.call(t2, n2), n2 = n2.right) : (r2.push(n2), n2 = n2.left);
-          return this;
-        }
-        range(e2, t2, n2, r2) {
-          let i2 = [], a2 = this._comparator, o2 = this._root, s2;
-          for (; i2.length !== 0 || o2; ) if (o2) i2.push(o2), o2 = o2.left;
-          else {
-            if (o2 = i2.pop(), s2 = a2(o2.key, t2), s2 > 0) break;
-            if (a2(o2.key, e2) >= 0 && n2.call(r2, o2)) return this;
-            o2 = o2.right;
-          }
-          return this;
-        }
-        keys() {
-          let e2 = [];
-          return this.forEach(({ key: t2 }) => {
-            e2.push(t2);
-          }), e2;
-        }
-        values() {
-          let e2 = [];
-          return this.forEach(({ data: t2 }) => {
-            e2.push(t2);
-          }), e2;
-        }
-        min() {
-          return this._root ? this.minNode(this._root).key : null;
-        }
-        max() {
-          return this._root ? this.maxNode(this._root).key : null;
-        }
-        minNode(e2 = this._root) {
-          if (e2) for (; e2.left; ) e2 = e2.left;
-          return e2;
-        }
-        maxNode(e2 = this._root) {
-          if (e2) for (; e2.right; ) e2 = e2.right;
-          return e2;
-        }
-        at(e2) {
-          let t2 = this._root, n2 = false, r2 = 0, i2 = [];
-          for (; !n2; ) if (t2) i2.push(t2), t2 = t2.left;
-          else if (i2.length > 0) {
-            if (t2 = i2.pop(), r2 === e2) return t2;
-            r2++, t2 = t2.right;
-          } else n2 = true;
-          return null;
-        }
-        next(e2) {
-          let t2 = this._root, n2 = null;
-          if (e2.right) {
-            for (n2 = e2.right; n2.left; ) n2 = n2.left;
-            return n2;
-          }
-          let r2 = this._comparator;
-          for (; t2; ) {
-            let i2 = r2(e2.key, t2.key);
-            if (i2 === 0) break;
-            i2 < 0 ? (n2 = t2, t2 = t2.left) : t2 = t2.right;
-          }
-          return n2;
-        }
-        prev(e2) {
-          let t2 = this._root, n2 = null;
-          if (e2.left !== null) {
-            for (n2 = e2.left; n2.right; ) n2 = n2.right;
-            return n2;
-          }
-          let r2 = this._comparator;
-          for (; t2; ) {
-            let i2 = r2(e2.key, t2.key);
-            if (i2 === 0) break;
-            i2 < 0 ? t2 = t2.left : (n2 = t2, t2 = t2.right);
-          }
-          return n2;
-        }
-        clear() {
-          return this._root = null, this._size = 0, this;
-        }
-        toList() {
-          return u(this._root);
-        }
-        load(e2, t2 = [], n2 = false) {
-          let r2 = e2.length, i2 = this._comparator;
-          if (n2 && p(e2, t2, 0, r2 - 1, i2), this._root === null) this._root = c(e2, t2, 0, r2), this._size = r2;
-          else {
-            let n3 = f(this.toList(), l(e2, t2), i2);
-            r2 = this._size + r2, this._root = d({ head: n3 }, 0, r2), this._size = r2;
-          }
-          return this;
-        }
-        isEmpty() {
-          return this._root === null;
-        }
-        get size() {
-          return this._size;
-        }
-        get root() {
-          return this._root;
-        }
-        toString(e2 = (e3) => String(e3.key)) {
-          let t2 = [];
-          return o(this._root, ``, true, (e3) => t2.push(e3), e2), t2.join(``);
-        }
-        update(e2, t2, o2) {
-          let s2 = this._comparator;
-          this._root === null ? this._size++ : (this._root = n(e2, this._root, s2), s2(e2, this._root.key) !== 0 && this._size++);
-          let { left: c2, right: l2 } = i(e2, this._root, s2);
-          s2(e2, t2) < 0 ? l2 = r(t2, o2, l2, s2) : c2 = r(t2, o2, c2, s2), this._root = a(c2, l2, s2);
-        }
-        split(e2) {
-          return i(e2, this._root, this._comparator);
-        }
-        *[Symbol.iterator]() {
-          let e2 = this._root, t2 = [], n2 = false;
-          for (; !n2; ) e2 === null ? t2.length === 0 ? n2 = true : (e2 = t2.pop(), yield e2, e2 = e2.right) : (t2.push(e2), e2 = e2.left);
-        }
-      };
-      function c(t2, n2, r2, i2) {
-        let a2 = i2 - r2;
-        if (a2 > 0) {
-          let o2 = r2 + Math.floor(a2 / 2), s2 = t2[o2], l2 = n2[o2], u2 = new e(s2, l2);
-          return u2.left = c(t2, n2, r2, o2), u2.right = c(t2, n2, o2 + 1, i2), u2;
-        }
-        return null;
-      }
-      function l(t2, n2) {
-        let r2 = new e(null, null), i2 = r2;
-        for (let r3 = 0; r3 < t2.length; r3++) i2 = i2.next = new e(t2[r3], n2[r3]);
-        return i2.next = null, r2.next;
-      }
-      function u(t2) {
-        let n2 = t2, r2 = [], i2 = false, a2 = new e(null, null), o2 = a2;
-        for (; !i2; ) n2 ? (r2.push(n2), n2 = n2.left) : r2.length > 0 ? (n2 = o2 = o2.next = r2.pop(), n2 = n2.right) : i2 = true;
-        return o2.next = null, a2.next;
-      }
-      function d(e2, t2, n2) {
-        let r2 = n2 - t2;
-        if (r2 > 0) {
-          let i2 = t2 + Math.floor(r2 / 2), a2 = d(e2, t2, i2), o2 = e2.head;
-          return o2.left = a2, e2.head = e2.head.next, o2.right = d(e2, i2 + 1, n2), o2;
-        }
-        return null;
-      }
-      function f(t2, n2, r2) {
-        let i2 = new e(null, null), a2 = i2, o2 = t2, s2 = n2;
-        for (; o2 !== null && s2 !== null; ) r2(o2.key, s2.key) < 0 ? (a2.next = o2, o2 = o2.next) : (a2.next = s2, s2 = s2.next), a2 = a2.next;
-        return o2 === null ? s2 !== null && (a2.next = s2) : a2.next = o2, i2.next;
-      }
-      function p(e2, t2, n2, r2, i2) {
-        if (n2 >= r2) return;
-        let a2 = e2[n2 + r2 >> 1], o2 = n2 - 1, s2 = r2 + 1;
-        for (; ; ) {
-          do
-            o2++;
-          while (i2(e2[o2], a2) < 0);
-          do
-            s2--;
-          while (i2(e2[s2], a2) > 0);
-          if (o2 >= s2) break;
-          let n3 = e2[o2];
-          e2[o2] = e2[s2], e2[s2] = n3, n3 = t2[o2], t2[o2] = t2[s2], t2[s2] = n3;
-        }
-        p(e2, t2, n2, s2, i2), p(e2, t2, s2 + 1, r2, i2);
-      }
-      return s;
-    });
-  }
-});
-
-// node_modules/polygon-clipping/dist/polygon-clipping.cjs.js
-var require_polygon_clipping_cjs = __commonJS({
-  "node_modules/polygon-clipping/dist/polygon-clipping.cjs.js"(exports, module) {
-    "use strict";
-    var SplayTree = require_splaytree_umd();
-    function _interopDefaultLegacy(e) {
-      return e && typeof e === "object" && "default" in e ? e : { "default": e };
-    }
-    var SplayTree__default = /* @__PURE__ */ _interopDefaultLegacy(SplayTree);
-    var isInBbox = (bbox, point) => {
-      return bbox.ll.x <= point.x && point.x <= bbox.ur.x && bbox.ll.y <= point.y && point.y <= bbox.ur.y;
-    };
-    var getBboxOverlap = (b1, b2) => {
-      if (b2.ur.x < b1.ll.x || b1.ur.x < b2.ll.x || b2.ur.y < b1.ll.y || b1.ur.y < b2.ll.y) return null;
-      const lowerX = b1.ll.x < b2.ll.x ? b2.ll.x : b1.ll.x;
-      const upperX = b1.ur.x < b2.ur.x ? b1.ur.x : b2.ur.x;
-      const lowerY = b1.ll.y < b2.ll.y ? b2.ll.y : b1.ll.y;
-      const upperY = b1.ur.y < b2.ur.y ? b1.ur.y : b2.ur.y;
-      return {
-        ll: {
-          x: lowerX,
-          y: lowerY
-        },
-        ur: {
-          x: upperX,
-          y: upperY
-        }
-      };
-    };
-    var epsilon$1 = Number.EPSILON;
-    if (epsilon$1 === void 0) epsilon$1 = Math.pow(2, -52);
-    var EPSILON_SQ = epsilon$1 * epsilon$1;
-    var cmp = (a, b) => {
-      if (-epsilon$1 < a && a < epsilon$1) {
-        if (-epsilon$1 < b && b < epsilon$1) {
-          return 0;
-        }
-      }
-      const ab2 = a - b;
-      if (ab2 * ab2 < EPSILON_SQ * a * b) {
-        return 0;
-      }
-      return a < b ? -1 : 1;
-    };
-    var PtRounder = class {
-      constructor() {
-        this.reset();
-      }
-      reset() {
-        this.xRounder = new CoordRounder();
-        this.yRounder = new CoordRounder();
-      }
-      round(x, y) {
-        return {
-          x: this.xRounder.round(x),
-          y: this.yRounder.round(y)
-        };
-      }
-    };
-    var CoordRounder = class {
-      constructor() {
-        this.tree = new SplayTree__default["default"]();
-        this.round(0);
-      }
-      // Note: this can rounds input values backwards or forwards.
-      //       You might ask, why not restrict this to just rounding
-      //       forwards? Wouldn't that allow left endpoints to always
-      //       remain left endpoints during splitting (never change to
-      //       right). No - it wouldn't, because we snap intersections
-      //       to endpoints (to establish independence from the segment
-      //       angle for t-intersections).
-      round(coord) {
-        const node = this.tree.add(coord);
-        const prevNode = this.tree.prev(node);
-        if (prevNode !== null && cmp(node.key, prevNode.key) === 0) {
-          this.tree.remove(coord);
-          return prevNode.key;
-        }
-        const nextNode = this.tree.next(node);
-        if (nextNode !== null && cmp(node.key, nextNode.key) === 0) {
-          this.tree.remove(coord);
-          return nextNode.key;
-        }
-        return coord;
-      }
-    };
-    var rounder = new PtRounder();
-    var epsilon = 11102230246251565e-32;
-    var splitter = 134217729;
-    var resulterrbound = (3 + 8 * epsilon) * epsilon;
-    function sum(elen, e, flen, f, h) {
-      let Q, Qnew, hh, bvirt;
-      let enow = e[0];
-      let fnow = f[0];
-      let eindex = 0;
-      let findex = 0;
-      if (fnow > enow === fnow > -enow) {
-        Q = enow;
-        enow = e[++eindex];
-      } else {
-        Q = fnow;
-        fnow = f[++findex];
-      }
-      let hindex = 0;
-      if (eindex < elen && findex < flen) {
-        if (fnow > enow === fnow > -enow) {
-          Qnew = enow + Q;
-          hh = Q - (Qnew - enow);
-          enow = e[++eindex];
-        } else {
-          Qnew = fnow + Q;
-          hh = Q - (Qnew - fnow);
-          fnow = f[++findex];
-        }
-        Q = Qnew;
-        if (hh !== 0) {
-          h[hindex++] = hh;
-        }
-        while (eindex < elen && findex < flen) {
-          if (fnow > enow === fnow > -enow) {
-            Qnew = Q + enow;
-            bvirt = Qnew - Q;
-            hh = Q - (Qnew - bvirt) + (enow - bvirt);
-            enow = e[++eindex];
-          } else {
-            Qnew = Q + fnow;
-            bvirt = Qnew - Q;
-            hh = Q - (Qnew - bvirt) + (fnow - bvirt);
-            fnow = f[++findex];
-          }
-          Q = Qnew;
-          if (hh !== 0) {
-            h[hindex++] = hh;
-          }
-        }
-      }
-      while (eindex < elen) {
-        Qnew = Q + enow;
-        bvirt = Qnew - Q;
-        hh = Q - (Qnew - bvirt) + (enow - bvirt);
-        enow = e[++eindex];
-        Q = Qnew;
-        if (hh !== 0) {
-          h[hindex++] = hh;
-        }
-      }
-      while (findex < flen) {
-        Qnew = Q + fnow;
-        bvirt = Qnew - Q;
-        hh = Q - (Qnew - bvirt) + (fnow - bvirt);
-        fnow = f[++findex];
-        Q = Qnew;
-        if (hh !== 0) {
-          h[hindex++] = hh;
-        }
-      }
-      if (Q !== 0 || hindex === 0) {
-        h[hindex++] = Q;
-      }
-      return hindex;
-    }
-    function estimate(elen, e) {
-      let Q = e[0];
-      for (let i = 1; i < elen; i++) Q += e[i];
-      return Q;
-    }
-    function vec(n) {
-      return new Float64Array(n);
-    }
-    var ccwerrboundA = (3 + 16 * epsilon) * epsilon;
-    var ccwerrboundB = (2 + 12 * epsilon) * epsilon;
-    var ccwerrboundC = (9 + 64 * epsilon) * epsilon * epsilon;
-    var B = vec(4);
-    var C1 = vec(8);
-    var C2 = vec(12);
-    var D = vec(16);
-    var u = vec(4);
-    function orient2dadapt(ax, ay, bx, by, cx, cy, detsum) {
-      let acxtail, acytail, bcxtail, bcytail;
-      let bvirt, c, ahi, alo, bhi, blo, _i, _j, _0, s1, s0, t1, t0, u3;
-      const acx = ax - cx;
-      const bcx = bx - cx;
-      const acy = ay - cy;
-      const bcy = by - cy;
-      s1 = acx * bcy;
-      c = splitter * acx;
-      ahi = c - (c - acx);
-      alo = acx - ahi;
-      c = splitter * bcy;
-      bhi = c - (c - bcy);
-      blo = bcy - bhi;
-      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
-      t1 = acy * bcx;
-      c = splitter * acy;
-      ahi = c - (c - acy);
-      alo = acy - ahi;
-      c = splitter * bcx;
-      bhi = c - (c - bcx);
-      blo = bcx - bhi;
-      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
-      _i = s0 - t0;
-      bvirt = s0 - _i;
-      B[0] = s0 - (_i + bvirt) + (bvirt - t0);
-      _j = s1 + _i;
-      bvirt = _j - s1;
-      _0 = s1 - (_j - bvirt) + (_i - bvirt);
-      _i = _0 - t1;
-      bvirt = _0 - _i;
-      B[1] = _0 - (_i + bvirt) + (bvirt - t1);
-      u3 = _j + _i;
-      bvirt = u3 - _j;
-      B[2] = _j - (u3 - bvirt) + (_i - bvirt);
-      B[3] = u3;
-      let det = estimate(4, B);
-      let errbound = ccwerrboundB * detsum;
-      if (det >= errbound || -det >= errbound) {
-        return det;
-      }
-      bvirt = ax - acx;
-      acxtail = ax - (acx + bvirt) + (bvirt - cx);
-      bvirt = bx - bcx;
-      bcxtail = bx - (bcx + bvirt) + (bvirt - cx);
-      bvirt = ay - acy;
-      acytail = ay - (acy + bvirt) + (bvirt - cy);
-      bvirt = by - bcy;
-      bcytail = by - (bcy + bvirt) + (bvirt - cy);
-      if (acxtail === 0 && acytail === 0 && bcxtail === 0 && bcytail === 0) {
-        return det;
-      }
-      errbound = ccwerrboundC * detsum + resulterrbound * Math.abs(det);
-      det += acx * bcytail + bcy * acxtail - (acy * bcxtail + bcx * acytail);
-      if (det >= errbound || -det >= errbound) return det;
-      s1 = acxtail * bcy;
-      c = splitter * acxtail;
-      ahi = c - (c - acxtail);
-      alo = acxtail - ahi;
-      c = splitter * bcy;
-      bhi = c - (c - bcy);
-      blo = bcy - bhi;
-      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
-      t1 = acytail * bcx;
-      c = splitter * acytail;
-      ahi = c - (c - acytail);
-      alo = acytail - ahi;
-      c = splitter * bcx;
-      bhi = c - (c - bcx);
-      blo = bcx - bhi;
-      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
-      _i = s0 - t0;
-      bvirt = s0 - _i;
-      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
-      _j = s1 + _i;
-      bvirt = _j - s1;
-      _0 = s1 - (_j - bvirt) + (_i - bvirt);
-      _i = _0 - t1;
-      bvirt = _0 - _i;
-      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
-      u3 = _j + _i;
-      bvirt = u3 - _j;
-      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
-      u[3] = u3;
-      const C1len = sum(4, B, 4, u, C1);
-      s1 = acx * bcytail;
-      c = splitter * acx;
-      ahi = c - (c - acx);
-      alo = acx - ahi;
-      c = splitter * bcytail;
-      bhi = c - (c - bcytail);
-      blo = bcytail - bhi;
-      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
-      t1 = acy * bcxtail;
-      c = splitter * acy;
-      ahi = c - (c - acy);
-      alo = acy - ahi;
-      c = splitter * bcxtail;
-      bhi = c - (c - bcxtail);
-      blo = bcxtail - bhi;
-      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
-      _i = s0 - t0;
-      bvirt = s0 - _i;
-      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
-      _j = s1 + _i;
-      bvirt = _j - s1;
-      _0 = s1 - (_j - bvirt) + (_i - bvirt);
-      _i = _0 - t1;
-      bvirt = _0 - _i;
-      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
-      u3 = _j + _i;
-      bvirt = u3 - _j;
-      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
-      u[3] = u3;
-      const C2len = sum(C1len, C1, 4, u, C2);
-      s1 = acxtail * bcytail;
-      c = splitter * acxtail;
-      ahi = c - (c - acxtail);
-      alo = acxtail - ahi;
-      c = splitter * bcytail;
-      bhi = c - (c - bcytail);
-      blo = bcytail - bhi;
-      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
-      t1 = acytail * bcxtail;
-      c = splitter * acytail;
-      ahi = c - (c - acytail);
-      alo = acytail - ahi;
-      c = splitter * bcxtail;
-      bhi = c - (c - bcxtail);
-      blo = bcxtail - bhi;
-      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
-      _i = s0 - t0;
-      bvirt = s0 - _i;
-      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
-      _j = s1 + _i;
-      bvirt = _j - s1;
-      _0 = s1 - (_j - bvirt) + (_i - bvirt);
-      _i = _0 - t1;
-      bvirt = _0 - _i;
-      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
-      u3 = _j + _i;
-      bvirt = u3 - _j;
-      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
-      u[3] = u3;
-      const Dlen = sum(C2len, C2, 4, u, D);
-      return D[Dlen - 1];
-    }
-    function orient2d(ax, ay, bx, by, cx, cy) {
-      const detleft = (ay - cy) * (bx - cx);
-      const detright = (ax - cx) * (by - cy);
-      const det = detleft - detright;
-      const detsum = Math.abs(detleft + detright);
-      if (Math.abs(det) >= ccwerrboundA * detsum) return det;
-      return -orient2dadapt(ax, ay, bx, by, cx, cy, detsum);
-    }
-    var crossProduct = (a, b) => a.x * b.y - a.y * b.x;
-    var dotProduct = (a, b) => a.x * b.x + a.y * b.y;
-    var compareVectorAngles = (basePt, endPt1, endPt2) => {
-      const res = orient2d(basePt.x, basePt.y, endPt1.x, endPt1.y, endPt2.x, endPt2.y);
-      if (res > 0) return -1;
-      if (res < 0) return 1;
-      return 0;
-    };
-    var length = (v) => Math.sqrt(dotProduct(v, v));
-    var sineOfAngle = (pShared, pBase, pAngle) => {
-      const vBase = {
-        x: pBase.x - pShared.x,
-        y: pBase.y - pShared.y
-      };
-      const vAngle = {
-        x: pAngle.x - pShared.x,
-        y: pAngle.y - pShared.y
-      };
-      return crossProduct(vAngle, vBase) / length(vAngle) / length(vBase);
-    };
-    var cosineOfAngle = (pShared, pBase, pAngle) => {
-      const vBase = {
-        x: pBase.x - pShared.x,
-        y: pBase.y - pShared.y
-      };
-      const vAngle = {
-        x: pAngle.x - pShared.x,
-        y: pAngle.y - pShared.y
-      };
-      return dotProduct(vAngle, vBase) / length(vAngle) / length(vBase);
-    };
-    var horizontalIntersection = (pt, v, y) => {
-      if (v.y === 0) return null;
-      return {
-        x: pt.x + v.x / v.y * (y - pt.y),
-        y
-      };
-    };
-    var verticalIntersection = (pt, v, x) => {
-      if (v.x === 0) return null;
-      return {
-        x,
-        y: pt.y + v.y / v.x * (x - pt.x)
-      };
-    };
-    var intersection$1 = (pt1, v1, pt2, v2) => {
-      if (v1.x === 0) return verticalIntersection(pt2, v2, pt1.x);
-      if (v2.x === 0) return verticalIntersection(pt1, v1, pt2.x);
-      if (v1.y === 0) return horizontalIntersection(pt2, v2, pt1.y);
-      if (v2.y === 0) return horizontalIntersection(pt1, v1, pt2.y);
-      const kross = crossProduct(v1, v2);
-      if (kross == 0) return null;
-      const ve = {
-        x: pt2.x - pt1.x,
-        y: pt2.y - pt1.y
-      };
-      const d1 = crossProduct(ve, v1) / kross;
-      const d2 = crossProduct(ve, v2) / kross;
-      const x1 = pt1.x + d2 * v1.x, x2 = pt2.x + d1 * v2.x;
-      const y1 = pt1.y + d2 * v1.y, y2 = pt2.y + d1 * v2.y;
-      const x = (x1 + x2) / 2;
-      const y = (y1 + y2) / 2;
-      return {
-        x,
-        y
-      };
-    };
-    var SweepEvent = class _SweepEvent {
-      // for ordering sweep events in the sweep event queue
-      static compare(a, b) {
-        const ptCmp = _SweepEvent.comparePoints(a.point, b.point);
-        if (ptCmp !== 0) return ptCmp;
-        if (a.point !== b.point) a.link(b);
-        if (a.isLeft !== b.isLeft) return a.isLeft ? 1 : -1;
-        return Segment.compare(a.segment, b.segment);
-      }
-      // for ordering points in sweep line order
-      static comparePoints(aPt, bPt) {
-        if (aPt.x < bPt.x) return -1;
-        if (aPt.x > bPt.x) return 1;
-        if (aPt.y < bPt.y) return -1;
-        if (aPt.y > bPt.y) return 1;
-        return 0;
-      }
-      // Warning: 'point' input will be modified and re-used (for performance)
-      constructor(point, isLeft) {
-        if (point.events === void 0) point.events = [this];
-        else point.events.push(this);
-        this.point = point;
-        this.isLeft = isLeft;
-      }
-      link(other) {
-        if (other.point === this.point) {
-          throw new Error("Tried to link already linked events");
-        }
-        const otherEvents = other.point.events;
-        for (let i = 0, iMax = otherEvents.length; i < iMax; i++) {
-          const evt = otherEvents[i];
-          this.point.events.push(evt);
-          evt.point = this.point;
-        }
-        this.checkForConsuming();
-      }
-      /* Do a pass over our linked events and check to see if any pair
-       * of segments match, and should be consumed. */
-      checkForConsuming() {
-        const numEvents = this.point.events.length;
-        for (let i = 0; i < numEvents; i++) {
-          const evt1 = this.point.events[i];
-          if (evt1.segment.consumedBy !== void 0) continue;
-          for (let j = i + 1; j < numEvents; j++) {
-            const evt2 = this.point.events[j];
-            if (evt2.consumedBy !== void 0) continue;
-            if (evt1.otherSE.point.events !== evt2.otherSE.point.events) continue;
-            evt1.segment.consume(evt2.segment);
-          }
-        }
-      }
-      getAvailableLinkedEvents() {
-        const events = [];
-        for (let i = 0, iMax = this.point.events.length; i < iMax; i++) {
-          const evt = this.point.events[i];
-          if (evt !== this && !evt.segment.ringOut && evt.segment.isInResult()) {
-            events.push(evt);
-          }
-        }
-        return events;
-      }
-      /**
-       * Returns a comparator function for sorting linked events that will
-       * favor the event that will give us the smallest left-side angle.
-       * All ring construction starts as low as possible heading to the right,
-       * so by always turning left as sharp as possible we'll get polygons
-       * without uncessary loops & holes.
-       *
-       * The comparator function has a compute cache such that it avoids
-       * re-computing already-computed values.
-       */
-      getLeftmostComparator(baseEvent) {
-        const cache3 = /* @__PURE__ */ new Map();
-        const fillCache = (linkedEvent) => {
-          const nextEvent = linkedEvent.otherSE;
-          cache3.set(linkedEvent, {
-            sine: sineOfAngle(this.point, baseEvent.point, nextEvent.point),
-            cosine: cosineOfAngle(this.point, baseEvent.point, nextEvent.point)
-          });
-        };
-        return (a, b) => {
-          if (!cache3.has(a)) fillCache(a);
-          if (!cache3.has(b)) fillCache(b);
-          const {
-            sine: asine,
-            cosine: acosine
-          } = cache3.get(a);
-          const {
-            sine: bsine,
-            cosine: bcosine
-          } = cache3.get(b);
-          if (asine >= 0 && bsine >= 0) {
-            if (acosine < bcosine) return 1;
-            if (acosine > bcosine) return -1;
-            return 0;
-          }
-          if (asine < 0 && bsine < 0) {
-            if (acosine < bcosine) return -1;
-            if (acosine > bcosine) return 1;
-            return 0;
-          }
-          if (bsine < asine) return -1;
-          if (bsine > asine) return 1;
-          return 0;
-        };
-      }
-    };
-    var segmentId = 0;
-    var Segment = class _Segment {
-      /* This compare() function is for ordering segments in the sweep
-       * line tree, and does so according to the following criteria:
-       *
-       * Consider the vertical line that lies an infinestimal step to the
-       * right of the right-more of the two left endpoints of the input
-       * segments. Imagine slowly moving a point up from negative infinity
-       * in the increasing y direction. Which of the two segments will that
-       * point intersect first? That segment comes 'before' the other one.
-       *
-       * If neither segment would be intersected by such a line, (if one
-       * or more of the segments are vertical) then the line to be considered
-       * is directly on the right-more of the two left inputs.
-       */
-      static compare(a, b) {
-        const alx = a.leftSE.point.x;
-        const blx = b.leftSE.point.x;
-        const arx = a.rightSE.point.x;
-        const brx = b.rightSE.point.x;
-        if (brx < alx) return 1;
-        if (arx < blx) return -1;
-        const aly = a.leftSE.point.y;
-        const bly = b.leftSE.point.y;
-        const ary = a.rightSE.point.y;
-        const bry = b.rightSE.point.y;
-        if (alx < blx) {
-          if (bly < aly && bly < ary) return 1;
-          if (bly > aly && bly > ary) return -1;
-          const aCmpBLeft = a.comparePoint(b.leftSE.point);
-          if (aCmpBLeft < 0) return 1;
-          if (aCmpBLeft > 0) return -1;
-          const bCmpARight = b.comparePoint(a.rightSE.point);
-          if (bCmpARight !== 0) return bCmpARight;
-          return -1;
-        }
-        if (alx > blx) {
-          if (aly < bly && aly < bry) return -1;
-          if (aly > bly && aly > bry) return 1;
-          const bCmpALeft = b.comparePoint(a.leftSE.point);
-          if (bCmpALeft !== 0) return bCmpALeft;
-          const aCmpBRight = a.comparePoint(b.rightSE.point);
-          if (aCmpBRight < 0) return 1;
-          if (aCmpBRight > 0) return -1;
-          return 1;
-        }
-        if (aly < bly) return -1;
-        if (aly > bly) return 1;
-        if (arx < brx) {
-          const bCmpARight = b.comparePoint(a.rightSE.point);
-          if (bCmpARight !== 0) return bCmpARight;
-        }
-        if (arx > brx) {
-          const aCmpBRight = a.comparePoint(b.rightSE.point);
-          if (aCmpBRight < 0) return 1;
-          if (aCmpBRight > 0) return -1;
-        }
-        if (arx !== brx) {
-          const ay = ary - aly;
-          const ax = arx - alx;
-          const by = bry - bly;
-          const bx = brx - blx;
-          if (ay > ax && by < bx) return 1;
-          if (ay < ax && by > bx) return -1;
-        }
-        if (arx > brx) return 1;
-        if (arx < brx) return -1;
-        if (ary < bry) return -1;
-        if (ary > bry) return 1;
-        if (a.id < b.id) return -1;
-        if (a.id > b.id) return 1;
-        return 0;
-      }
-      /* Warning: a reference to ringWindings input will be stored,
-       *  and possibly will be later modified */
-      constructor(leftSE, rightSE, rings, windings) {
-        this.id = ++segmentId;
-        this.leftSE = leftSE;
-        leftSE.segment = this;
-        leftSE.otherSE = rightSE;
-        this.rightSE = rightSE;
-        rightSE.segment = this;
-        rightSE.otherSE = leftSE;
-        this.rings = rings;
-        this.windings = windings;
-      }
-      static fromRing(pt1, pt2, ring) {
-        let leftPt, rightPt, winding;
-        const cmpPts = SweepEvent.comparePoints(pt1, pt2);
-        if (cmpPts < 0) {
-          leftPt = pt1;
-          rightPt = pt2;
-          winding = 1;
-        } else if (cmpPts > 0) {
-          leftPt = pt2;
-          rightPt = pt1;
-          winding = -1;
-        } else throw new Error(`Tried to create degenerate segment at [${pt1.x}, ${pt1.y}]`);
-        const leftSE = new SweepEvent(leftPt, true);
-        const rightSE = new SweepEvent(rightPt, false);
-        return new _Segment(leftSE, rightSE, [ring], [winding]);
-      }
-      /* When a segment is split, the rightSE is replaced with a new sweep event */
-      replaceRightSE(newRightSE) {
-        this.rightSE = newRightSE;
-        this.rightSE.segment = this;
-        this.rightSE.otherSE = this.leftSE;
-        this.leftSE.otherSE = this.rightSE;
-      }
-      bbox() {
-        const y1 = this.leftSE.point.y;
-        const y2 = this.rightSE.point.y;
-        return {
-          ll: {
-            x: this.leftSE.point.x,
-            y: y1 < y2 ? y1 : y2
-          },
-          ur: {
-            x: this.rightSE.point.x,
-            y: y1 > y2 ? y1 : y2
-          }
-        };
-      }
-      /* A vector from the left point to the right */
-      vector() {
-        return {
-          x: this.rightSE.point.x - this.leftSE.point.x,
-          y: this.rightSE.point.y - this.leftSE.point.y
-        };
-      }
-      isAnEndpoint(pt) {
-        return pt.x === this.leftSE.point.x && pt.y === this.leftSE.point.y || pt.x === this.rightSE.point.x && pt.y === this.rightSE.point.y;
-      }
-      /* Compare this segment with a point.
-       *
-       * A point P is considered to be colinear to a segment if there
-       * exists a distance D such that if we travel along the segment
-       * from one * endpoint towards the other a distance D, we find
-       * ourselves at point P.
-       *
-       * Return value indicates:
-       *
-       *   1: point lies above the segment (to the left of vertical)
-       *   0: point is colinear to segment
-       *  -1: point lies below the segment (to the right of vertical)
-       */
-      comparePoint(point) {
-        if (this.isAnEndpoint(point)) return 0;
-        const lPt = this.leftSE.point;
-        const rPt = this.rightSE.point;
-        const v = this.vector();
-        if (lPt.x === rPt.x) {
-          if (point.x === lPt.x) return 0;
-          return point.x < lPt.x ? 1 : -1;
-        }
-        const yDist = (point.y - lPt.y) / v.y;
-        const xFromYDist = lPt.x + yDist * v.x;
-        if (point.x === xFromYDist) return 0;
-        const xDist = (point.x - lPt.x) / v.x;
-        const yFromXDist = lPt.y + xDist * v.y;
-        if (point.y === yFromXDist) return 0;
-        return point.y < yFromXDist ? -1 : 1;
-      }
-      /**
-       * Given another segment, returns the first non-trivial intersection
-       * between the two segments (in terms of sweep line ordering), if it exists.
-       *
-       * A 'non-trivial' intersection is one that will cause one or both of the
-       * segments to be split(). As such, 'trivial' vs. 'non-trivial' intersection:
-       *
-       *   * endpoint of segA with endpoint of segB --> trivial
-       *   * endpoint of segA with point along segB --> non-trivial
-       *   * endpoint of segB with point along segA --> non-trivial
-       *   * point along segA with point along segB --> non-trivial
-       *
-       * If no non-trivial intersection exists, return null
-       * Else, return null.
-       */
-      getIntersection(other) {
-        const tBbox = this.bbox();
-        const oBbox = other.bbox();
-        const bboxOverlap = getBboxOverlap(tBbox, oBbox);
-        if (bboxOverlap === null) return null;
-        const tlp = this.leftSE.point;
-        const trp = this.rightSE.point;
-        const olp = other.leftSE.point;
-        const orp = other.rightSE.point;
-        const touchesOtherLSE = isInBbox(tBbox, olp) && this.comparePoint(olp) === 0;
-        const touchesThisLSE = isInBbox(oBbox, tlp) && other.comparePoint(tlp) === 0;
-        const touchesOtherRSE = isInBbox(tBbox, orp) && this.comparePoint(orp) === 0;
-        const touchesThisRSE = isInBbox(oBbox, trp) && other.comparePoint(trp) === 0;
-        if (touchesThisLSE && touchesOtherLSE) {
-          if (touchesThisRSE && !touchesOtherRSE) return trp;
-          if (!touchesThisRSE && touchesOtherRSE) return orp;
-          return null;
-        }
-        if (touchesThisLSE) {
-          if (touchesOtherRSE) {
-            if (tlp.x === orp.x && tlp.y === orp.y) return null;
-          }
-          return tlp;
-        }
-        if (touchesOtherLSE) {
-          if (touchesThisRSE) {
-            if (trp.x === olp.x && trp.y === olp.y) return null;
-          }
-          return olp;
-        }
-        if (touchesThisRSE && touchesOtherRSE) return null;
-        if (touchesThisRSE) return trp;
-        if (touchesOtherRSE) return orp;
-        const pt = intersection$1(tlp, this.vector(), olp, other.vector());
-        if (pt === null) return null;
-        if (!isInBbox(bboxOverlap, pt)) return null;
-        return rounder.round(pt.x, pt.y);
-      }
-      /**
-       * Split the given segment into multiple segments on the given points.
-       *  * Each existing segment will retain its leftSE and a new rightSE will be
-       *    generated for it.
-       *  * A new segment will be generated which will adopt the original segment's
-       *    rightSE, and a new leftSE will be generated for it.
-       *  * If there are more than two points given to split on, new segments
-       *    in the middle will be generated with new leftSE and rightSE's.
-       *  * An array of the newly generated SweepEvents will be returned.
-       *
-       * Warning: input array of points is modified
-       */
-      split(point) {
-        const newEvents = [];
-        const alreadyLinked = point.events !== void 0;
-        const newLeftSE = new SweepEvent(point, true);
-        const newRightSE = new SweepEvent(point, false);
-        const oldRightSE = this.rightSE;
-        this.replaceRightSE(newRightSE);
-        newEvents.push(newRightSE);
-        newEvents.push(newLeftSE);
-        const newSeg = new _Segment(newLeftSE, oldRightSE, this.rings.slice(), this.windings.slice());
-        if (SweepEvent.comparePoints(newSeg.leftSE.point, newSeg.rightSE.point) > 0) {
-          newSeg.swapEvents();
-        }
-        if (SweepEvent.comparePoints(this.leftSE.point, this.rightSE.point) > 0) {
-          this.swapEvents();
-        }
-        if (alreadyLinked) {
-          newLeftSE.checkForConsuming();
-          newRightSE.checkForConsuming();
-        }
-        return newEvents;
-      }
-      /* Swap which event is left and right */
-      swapEvents() {
-        const tmpEvt = this.rightSE;
-        this.rightSE = this.leftSE;
-        this.leftSE = tmpEvt;
-        this.leftSE.isLeft = true;
-        this.rightSE.isLeft = false;
-        for (let i = 0, iMax = this.windings.length; i < iMax; i++) {
-          this.windings[i] *= -1;
-        }
-      }
-      /* Consume another segment. We take their rings under our wing
-       * and mark them as consumed. Use for perfectly overlapping segments */
-      consume(other) {
-        let consumer = this;
-        let consumee = other;
-        while (consumer.consumedBy) consumer = consumer.consumedBy;
-        while (consumee.consumedBy) consumee = consumee.consumedBy;
-        const cmp2 = _Segment.compare(consumer, consumee);
-        if (cmp2 === 0) return;
-        if (cmp2 > 0) {
-          const tmp = consumer;
-          consumer = consumee;
-          consumee = tmp;
-        }
-        if (consumer.prev === consumee) {
-          const tmp = consumer;
-          consumer = consumee;
-          consumee = tmp;
-        }
-        for (let i = 0, iMax = consumee.rings.length; i < iMax; i++) {
-          const ring = consumee.rings[i];
-          const winding = consumee.windings[i];
-          const index2 = consumer.rings.indexOf(ring);
-          if (index2 === -1) {
-            consumer.rings.push(ring);
-            consumer.windings.push(winding);
-          } else consumer.windings[index2] += winding;
-        }
-        consumee.rings = null;
-        consumee.windings = null;
-        consumee.consumedBy = consumer;
-        consumee.leftSE.consumedBy = consumer.leftSE;
-        consumee.rightSE.consumedBy = consumer.rightSE;
-      }
-      /* The first segment previous segment chain that is in the result */
-      prevInResult() {
-        if (this._prevInResult !== void 0) return this._prevInResult;
-        if (!this.prev) this._prevInResult = null;
-        else if (this.prev.isInResult()) this._prevInResult = this.prev;
-        else this._prevInResult = this.prev.prevInResult();
-        return this._prevInResult;
-      }
-      beforeState() {
-        if (this._beforeState !== void 0) return this._beforeState;
-        if (!this.prev) this._beforeState = {
-          rings: [],
-          windings: [],
-          multiPolys: []
-        };
-        else {
-          const seg = this.prev.consumedBy || this.prev;
-          this._beforeState = seg.afterState();
-        }
-        return this._beforeState;
-      }
-      afterState() {
-        if (this._afterState !== void 0) return this._afterState;
-        const beforeState = this.beforeState();
-        this._afterState = {
-          rings: beforeState.rings.slice(0),
-          windings: beforeState.windings.slice(0),
-          multiPolys: []
-        };
-        const ringsAfter = this._afterState.rings;
-        const windingsAfter = this._afterState.windings;
-        const mpsAfter = this._afterState.multiPolys;
-        for (let i = 0, iMax = this.rings.length; i < iMax; i++) {
-          const ring = this.rings[i];
-          const winding = this.windings[i];
-          const index2 = ringsAfter.indexOf(ring);
-          if (index2 === -1) {
-            ringsAfter.push(ring);
-            windingsAfter.push(winding);
-          } else windingsAfter[index2] += winding;
-        }
-        const polysAfter = [];
-        const polysExclude = [];
-        for (let i = 0, iMax = ringsAfter.length; i < iMax; i++) {
-          if (windingsAfter[i] === 0) continue;
-          const ring = ringsAfter[i];
-          const poly = ring.poly;
-          if (polysExclude.indexOf(poly) !== -1) continue;
-          if (ring.isExterior) polysAfter.push(poly);
-          else {
-            if (polysExclude.indexOf(poly) === -1) polysExclude.push(poly);
-            const index2 = polysAfter.indexOf(ring.poly);
-            if (index2 !== -1) polysAfter.splice(index2, 1);
-          }
-        }
-        for (let i = 0, iMax = polysAfter.length; i < iMax; i++) {
-          const mp = polysAfter[i].multiPoly;
-          if (mpsAfter.indexOf(mp) === -1) mpsAfter.push(mp);
-        }
-        return this._afterState;
-      }
-      /* Is this segment part of the final result? */
-      isInResult() {
-        if (this.consumedBy) return false;
-        if (this._isInResult !== void 0) return this._isInResult;
-        const mpsBefore = this.beforeState().multiPolys;
-        const mpsAfter = this.afterState().multiPolys;
-        switch (operation.type) {
-          case "union": {
-            const noBefores = mpsBefore.length === 0;
-            const noAfters = mpsAfter.length === 0;
-            this._isInResult = noBefores !== noAfters;
-            break;
-          }
-          case "intersection": {
-            let least;
-            let most;
-            if (mpsBefore.length < mpsAfter.length) {
-              least = mpsBefore.length;
-              most = mpsAfter.length;
-            } else {
-              least = mpsAfter.length;
-              most = mpsBefore.length;
-            }
-            this._isInResult = most === operation.numMultiPolys && least < most;
-            break;
-          }
-          case "xor": {
-            const diff = Math.abs(mpsBefore.length - mpsAfter.length);
-            this._isInResult = diff % 2 === 1;
-            break;
-          }
-          case "difference": {
-            const isJustSubject = (mps) => mps.length === 1 && mps[0].isSubject;
-            this._isInResult = isJustSubject(mpsBefore) !== isJustSubject(mpsAfter);
-            break;
-          }
-          default:
-            throw new Error(`Unrecognized operation type found ${operation.type}`);
-        }
-        return this._isInResult;
-      }
-    };
-    var RingIn = class {
-      constructor(geomRing, poly, isExterior) {
-        if (!Array.isArray(geomRing) || geomRing.length === 0) {
-          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
-        }
-        this.poly = poly;
-        this.isExterior = isExterior;
-        this.segments = [];
-        if (typeof geomRing[0][0] !== "number" || typeof geomRing[0][1] !== "number") {
-          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
-        }
-        const firstPoint = rounder.round(geomRing[0][0], geomRing[0][1]);
-        this.bbox = {
-          ll: {
-            x: firstPoint.x,
-            y: firstPoint.y
-          },
-          ur: {
-            x: firstPoint.x,
-            y: firstPoint.y
-          }
-        };
-        let prevPoint = firstPoint;
-        for (let i = 1, iMax = geomRing.length; i < iMax; i++) {
-          if (typeof geomRing[i][0] !== "number" || typeof geomRing[i][1] !== "number") {
-            throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
-          }
-          let point = rounder.round(geomRing[i][0], geomRing[i][1]);
-          if (point.x === prevPoint.x && point.y === prevPoint.y) continue;
-          this.segments.push(Segment.fromRing(prevPoint, point, this));
-          if (point.x < this.bbox.ll.x) this.bbox.ll.x = point.x;
-          if (point.y < this.bbox.ll.y) this.bbox.ll.y = point.y;
-          if (point.x > this.bbox.ur.x) this.bbox.ur.x = point.x;
-          if (point.y > this.bbox.ur.y) this.bbox.ur.y = point.y;
-          prevPoint = point;
-        }
-        if (firstPoint.x !== prevPoint.x || firstPoint.y !== prevPoint.y) {
-          this.segments.push(Segment.fromRing(prevPoint, firstPoint, this));
-        }
-      }
-      getSweepEvents() {
-        const sweepEvents = [];
-        for (let i = 0, iMax = this.segments.length; i < iMax; i++) {
-          const segment = this.segments[i];
-          sweepEvents.push(segment.leftSE);
-          sweepEvents.push(segment.rightSE);
-        }
-        return sweepEvents;
-      }
-    };
-    var PolyIn = class {
-      constructor(geomPoly, multiPoly) {
-        if (!Array.isArray(geomPoly)) {
-          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
-        }
-        this.exteriorRing = new RingIn(geomPoly[0], this, true);
-        this.bbox = {
-          ll: {
-            x: this.exteriorRing.bbox.ll.x,
-            y: this.exteriorRing.bbox.ll.y
-          },
-          ur: {
-            x: this.exteriorRing.bbox.ur.x,
-            y: this.exteriorRing.bbox.ur.y
-          }
-        };
-        this.interiorRings = [];
-        for (let i = 1, iMax = geomPoly.length; i < iMax; i++) {
-          const ring = new RingIn(geomPoly[i], this, false);
-          if (ring.bbox.ll.x < this.bbox.ll.x) this.bbox.ll.x = ring.bbox.ll.x;
-          if (ring.bbox.ll.y < this.bbox.ll.y) this.bbox.ll.y = ring.bbox.ll.y;
-          if (ring.bbox.ur.x > this.bbox.ur.x) this.bbox.ur.x = ring.bbox.ur.x;
-          if (ring.bbox.ur.y > this.bbox.ur.y) this.bbox.ur.y = ring.bbox.ur.y;
-          this.interiorRings.push(ring);
-        }
-        this.multiPoly = multiPoly;
-      }
-      getSweepEvents() {
-        const sweepEvents = this.exteriorRing.getSweepEvents();
-        for (let i = 0, iMax = this.interiorRings.length; i < iMax; i++) {
-          const ringSweepEvents = this.interiorRings[i].getSweepEvents();
-          for (let j = 0, jMax = ringSweepEvents.length; j < jMax; j++) {
-            sweepEvents.push(ringSweepEvents[j]);
-          }
-        }
-        return sweepEvents;
-      }
-    };
-    var MultiPolyIn = class {
-      constructor(geom, isSubject) {
-        if (!Array.isArray(geom)) {
-          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
-        }
-        try {
-          if (typeof geom[0][0][0] === "number") geom = [geom];
-        } catch (ex) {
-        }
-        this.polys = [];
-        this.bbox = {
-          ll: {
-            x: Number.POSITIVE_INFINITY,
-            y: Number.POSITIVE_INFINITY
-          },
-          ur: {
-            x: Number.NEGATIVE_INFINITY,
-            y: Number.NEGATIVE_INFINITY
-          }
-        };
-        for (let i = 0, iMax = geom.length; i < iMax; i++) {
-          const poly = new PolyIn(geom[i], this);
-          if (poly.bbox.ll.x < this.bbox.ll.x) this.bbox.ll.x = poly.bbox.ll.x;
-          if (poly.bbox.ll.y < this.bbox.ll.y) this.bbox.ll.y = poly.bbox.ll.y;
-          if (poly.bbox.ur.x > this.bbox.ur.x) this.bbox.ur.x = poly.bbox.ur.x;
-          if (poly.bbox.ur.y > this.bbox.ur.y) this.bbox.ur.y = poly.bbox.ur.y;
-          this.polys.push(poly);
-        }
-        this.isSubject = isSubject;
-      }
-      getSweepEvents() {
-        const sweepEvents = [];
-        for (let i = 0, iMax = this.polys.length; i < iMax; i++) {
-          const polySweepEvents = this.polys[i].getSweepEvents();
-          for (let j = 0, jMax = polySweepEvents.length; j < jMax; j++) {
-            sweepEvents.push(polySweepEvents[j]);
-          }
-        }
-        return sweepEvents;
-      }
-    };
-    var RingOut = class _RingOut {
-      /* Given the segments from the sweep line pass, compute & return a series
-       * of closed rings from all the segments marked to be part of the result */
-      static factory(allSegments) {
-        const ringsOut = [];
-        for (let i = 0, iMax = allSegments.length; i < iMax; i++) {
-          const segment = allSegments[i];
-          if (!segment.isInResult() || segment.ringOut) continue;
-          let prevEvent = null;
-          let event = segment.leftSE;
-          let nextEvent = segment.rightSE;
-          const events = [event];
-          const startingPoint = event.point;
-          const intersectionLEs = [];
-          while (true) {
-            prevEvent = event;
-            event = nextEvent;
-            events.push(event);
-            if (event.point === startingPoint) break;
-            while (true) {
-              const availableLEs = event.getAvailableLinkedEvents();
-              if (availableLEs.length === 0) {
-                const firstPt = events[0].point;
-                const lastPt = events[events.length - 1].point;
-                throw new Error(`Unable to complete output ring starting at [${firstPt.x}, ${firstPt.y}]. Last matching segment found ends at [${lastPt.x}, ${lastPt.y}].`);
-              }
-              if (availableLEs.length === 1) {
-                nextEvent = availableLEs[0].otherSE;
-                break;
-              }
-              let indexLE = null;
-              for (let j = 0, jMax = intersectionLEs.length; j < jMax; j++) {
-                if (intersectionLEs[j].point === event.point) {
-                  indexLE = j;
-                  break;
-                }
-              }
-              if (indexLE !== null) {
-                const intersectionLE = intersectionLEs.splice(indexLE)[0];
-                const ringEvents = events.splice(intersectionLE.index);
-                ringEvents.unshift(ringEvents[0].otherSE);
-                ringsOut.push(new _RingOut(ringEvents.reverse()));
-                continue;
-              }
-              intersectionLEs.push({
-                index: events.length,
-                point: event.point
-              });
-              const comparator = event.getLeftmostComparator(prevEvent);
-              nextEvent = availableLEs.sort(comparator)[0].otherSE;
-              break;
-            }
-          }
-          ringsOut.push(new _RingOut(events));
-        }
-        return ringsOut;
-      }
-      constructor(events) {
-        this.events = events;
-        for (let i = 0, iMax = events.length; i < iMax; i++) {
-          events[i].segment.ringOut = this;
-        }
-        this.poly = null;
-      }
-      getGeom() {
-        let prevPt = this.events[0].point;
-        const points = [prevPt];
-        for (let i = 1, iMax = this.events.length - 1; i < iMax; i++) {
-          const pt2 = this.events[i].point;
-          const nextPt2 = this.events[i + 1].point;
-          if (compareVectorAngles(pt2, prevPt, nextPt2) === 0) continue;
-          points.push(pt2);
-          prevPt = pt2;
-        }
-        if (points.length === 1) return null;
-        const pt = points[0];
-        const nextPt = points[1];
-        if (compareVectorAngles(pt, prevPt, nextPt) === 0) points.shift();
-        points.push(points[0]);
-        const step = this.isExteriorRing() ? 1 : -1;
-        const iStart = this.isExteriorRing() ? 0 : points.length - 1;
-        const iEnd = this.isExteriorRing() ? points.length : -1;
-        const orderedPoints = [];
-        for (let i = iStart; i != iEnd; i += step) orderedPoints.push([points[i].x, points[i].y]);
-        return orderedPoints;
-      }
-      isExteriorRing() {
-        if (this._isExteriorRing === void 0) {
-          const enclosing = this.enclosingRing();
-          this._isExteriorRing = enclosing ? !enclosing.isExteriorRing() : true;
-        }
-        return this._isExteriorRing;
-      }
-      enclosingRing() {
-        if (this._enclosingRing === void 0) {
-          this._enclosingRing = this._calcEnclosingRing();
-        }
-        return this._enclosingRing;
-      }
-      /* Returns the ring that encloses this one, if any */
-      _calcEnclosingRing() {
-        let leftMostEvt = this.events[0];
-        for (let i = 1, iMax = this.events.length; i < iMax; i++) {
-          const evt = this.events[i];
-          if (SweepEvent.compare(leftMostEvt, evt) > 0) leftMostEvt = evt;
-        }
-        let prevSeg = leftMostEvt.segment.prevInResult();
-        let prevPrevSeg = prevSeg ? prevSeg.prevInResult() : null;
-        while (true) {
-          if (!prevSeg) return null;
-          if (!prevPrevSeg) return prevSeg.ringOut;
-          if (prevPrevSeg.ringOut !== prevSeg.ringOut) {
-            if (prevPrevSeg.ringOut.enclosingRing() !== prevSeg.ringOut) {
-              return prevSeg.ringOut;
-            } else return prevSeg.ringOut.enclosingRing();
-          }
-          prevSeg = prevPrevSeg.prevInResult();
-          prevPrevSeg = prevSeg ? prevSeg.prevInResult() : null;
-        }
-      }
-    };
-    var PolyOut = class {
-      constructor(exteriorRing) {
-        this.exteriorRing = exteriorRing;
-        exteriorRing.poly = this;
-        this.interiorRings = [];
-      }
-      addInterior(ring) {
-        this.interiorRings.push(ring);
-        ring.poly = this;
-      }
-      getGeom() {
-        const geom = [this.exteriorRing.getGeom()];
-        if (geom[0] === null) return null;
-        for (let i = 0, iMax = this.interiorRings.length; i < iMax; i++) {
-          const ringGeom = this.interiorRings[i].getGeom();
-          if (ringGeom === null) continue;
-          geom.push(ringGeom);
-        }
-        return geom;
-      }
-    };
-    var MultiPolyOut = class {
-      constructor(rings) {
-        this.rings = rings;
-        this.polys = this._composePolys(rings);
-      }
-      getGeom() {
-        const geom = [];
-        for (let i = 0, iMax = this.polys.length; i < iMax; i++) {
-          const polyGeom = this.polys[i].getGeom();
-          if (polyGeom === null) continue;
-          geom.push(polyGeom);
-        }
-        return geom;
-      }
-      _composePolys(rings) {
-        const polys = [];
-        for (let i = 0, iMax = rings.length; i < iMax; i++) {
-          const ring = rings[i];
-          if (ring.poly) continue;
-          if (ring.isExteriorRing()) polys.push(new PolyOut(ring));
-          else {
-            const enclosingRing = ring.enclosingRing();
-            if (!enclosingRing.poly) polys.push(new PolyOut(enclosingRing));
-            enclosingRing.poly.addInterior(ring);
-          }
-        }
-        return polys;
-      }
-    };
-    var SweepLine = class {
-      constructor(queue) {
-        let comparator = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : Segment.compare;
-        this.queue = queue;
-        this.tree = new SplayTree__default["default"](comparator);
-        this.segments = [];
-      }
-      process(event) {
-        const segment = event.segment;
-        const newEvents = [];
-        if (event.consumedBy) {
-          if (event.isLeft) this.queue.remove(event.otherSE);
-          else this.tree.remove(segment);
-          return newEvents;
-        }
-        const node = event.isLeft ? this.tree.add(segment) : this.tree.find(segment);
-        if (!node) throw new Error(`Unable to find segment #${segment.id} [${segment.leftSE.point.x}, ${segment.leftSE.point.y}] -> [${segment.rightSE.point.x}, ${segment.rightSE.point.y}] in SweepLine tree.`);
-        let prevNode = node;
-        let nextNode = node;
-        let prevSeg = void 0;
-        let nextSeg = void 0;
-        while (prevSeg === void 0) {
-          prevNode = this.tree.prev(prevNode);
-          if (prevNode === null) prevSeg = null;
-          else if (prevNode.key.consumedBy === void 0) prevSeg = prevNode.key;
-        }
-        while (nextSeg === void 0) {
-          nextNode = this.tree.next(nextNode);
-          if (nextNode === null) nextSeg = null;
-          else if (nextNode.key.consumedBy === void 0) nextSeg = nextNode.key;
-        }
-        if (event.isLeft) {
-          let prevMySplitter = null;
-          if (prevSeg) {
-            const prevInter = prevSeg.getIntersection(segment);
-            if (prevInter !== null) {
-              if (!segment.isAnEndpoint(prevInter)) prevMySplitter = prevInter;
-              if (!prevSeg.isAnEndpoint(prevInter)) {
-                const newEventsFromSplit = this._splitSafely(prevSeg, prevInter);
-                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
-                  newEvents.push(newEventsFromSplit[i]);
-                }
-              }
-            }
-          }
-          let nextMySplitter = null;
-          if (nextSeg) {
-            const nextInter = nextSeg.getIntersection(segment);
-            if (nextInter !== null) {
-              if (!segment.isAnEndpoint(nextInter)) nextMySplitter = nextInter;
-              if (!nextSeg.isAnEndpoint(nextInter)) {
-                const newEventsFromSplit = this._splitSafely(nextSeg, nextInter);
-                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
-                  newEvents.push(newEventsFromSplit[i]);
-                }
-              }
-            }
-          }
-          if (prevMySplitter !== null || nextMySplitter !== null) {
-            let mySplitter = null;
-            if (prevMySplitter === null) mySplitter = nextMySplitter;
-            else if (nextMySplitter === null) mySplitter = prevMySplitter;
-            else {
-              const cmpSplitters = SweepEvent.comparePoints(prevMySplitter, nextMySplitter);
-              mySplitter = cmpSplitters <= 0 ? prevMySplitter : nextMySplitter;
-            }
-            this.queue.remove(segment.rightSE);
-            newEvents.push(segment.rightSE);
-            const newEventsFromSplit = segment.split(mySplitter);
-            for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
-              newEvents.push(newEventsFromSplit[i]);
-            }
-          }
-          if (newEvents.length > 0) {
-            this.tree.remove(segment);
-            newEvents.push(event);
-          } else {
-            this.segments.push(segment);
-            segment.prev = prevSeg;
-          }
-        } else {
-          if (prevSeg && nextSeg) {
-            const inter = prevSeg.getIntersection(nextSeg);
-            if (inter !== null) {
-              if (!prevSeg.isAnEndpoint(inter)) {
-                const newEventsFromSplit = this._splitSafely(prevSeg, inter);
-                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
-                  newEvents.push(newEventsFromSplit[i]);
-                }
-              }
-              if (!nextSeg.isAnEndpoint(inter)) {
-                const newEventsFromSplit = this._splitSafely(nextSeg, inter);
-                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
-                  newEvents.push(newEventsFromSplit[i]);
-                }
-              }
-            }
-          }
-          this.tree.remove(segment);
-        }
-        return newEvents;
-      }
-      /* Safely split a segment that is currently in the datastructures
-       * IE - a segment other than the one that is currently being processed. */
-      _splitSafely(seg, pt) {
-        this.tree.remove(seg);
-        const rightSE = seg.rightSE;
-        this.queue.remove(rightSE);
-        const newEvents = seg.split(pt);
-        newEvents.push(rightSE);
-        if (seg.consumedBy === void 0) this.tree.add(seg);
-        return newEvents;
-      }
-    };
-    var POLYGON_CLIPPING_MAX_QUEUE_SIZE = typeof process !== "undefined" && process.env.POLYGON_CLIPPING_MAX_QUEUE_SIZE || 1e6;
-    var POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS = typeof process !== "undefined" && process.env.POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS || 1e6;
-    var Operation = class {
-      run(type, geom, moreGeoms) {
-        operation.type = type;
-        rounder.reset();
-        const multipolys = [new MultiPolyIn(geom, true)];
-        for (let i = 0, iMax = moreGeoms.length; i < iMax; i++) {
-          multipolys.push(new MultiPolyIn(moreGeoms[i], false));
-        }
-        operation.numMultiPolys = multipolys.length;
-        if (operation.type === "difference") {
-          const subject = multipolys[0];
-          let i = 1;
-          while (i < multipolys.length) {
-            if (getBboxOverlap(multipolys[i].bbox, subject.bbox) !== null) i++;
-            else multipolys.splice(i, 1);
-          }
-        }
-        if (operation.type === "intersection") {
-          for (let i = 0, iMax = multipolys.length; i < iMax; i++) {
-            const mpA = multipolys[i];
-            for (let j = i + 1, jMax = multipolys.length; j < jMax; j++) {
-              if (getBboxOverlap(mpA.bbox, multipolys[j].bbox) === null) return [];
-            }
-          }
-        }
-        const queue = new SplayTree__default["default"](SweepEvent.compare);
-        for (let i = 0, iMax = multipolys.length; i < iMax; i++) {
-          const sweepEvents = multipolys[i].getSweepEvents();
-          for (let j = 0, jMax = sweepEvents.length; j < jMax; j++) {
-            queue.insert(sweepEvents[j]);
-            if (queue.size > POLYGON_CLIPPING_MAX_QUEUE_SIZE) {
-              throw new Error("Infinite loop when putting segment endpoints in a priority queue (queue size too big).");
-            }
-          }
-        }
-        const sweepLine = new SweepLine(queue);
-        let prevQueueSize = queue.size;
-        let node = queue.pop();
-        while (node) {
-          const evt = node.key;
-          if (queue.size === prevQueueSize) {
-            const seg = evt.segment;
-            throw new Error(`Unable to pop() ${evt.isLeft ? "left" : "right"} SweepEvent [${evt.point.x}, ${evt.point.y}] from segment #${seg.id} [${seg.leftSE.point.x}, ${seg.leftSE.point.y}] -> [${seg.rightSE.point.x}, ${seg.rightSE.point.y}] from queue.`);
-          }
-          if (queue.size > POLYGON_CLIPPING_MAX_QUEUE_SIZE) {
-            throw new Error("Infinite loop when passing sweep line over endpoints (queue size too big).");
-          }
-          if (sweepLine.segments.length > POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS) {
-            throw new Error("Infinite loop when passing sweep line over endpoints (too many sweep line segments).");
-          }
-          const newEvents = sweepLine.process(evt);
-          for (let i = 0, iMax = newEvents.length; i < iMax; i++) {
-            const evt2 = newEvents[i];
-            if (evt2.consumedBy === void 0) queue.insert(evt2);
-          }
-          prevQueueSize = queue.size;
-          node = queue.pop();
-        }
-        rounder.reset();
-        const ringsOut = RingOut.factory(sweepLine.segments);
-        const result = new MultiPolyOut(ringsOut);
-        return result.getGeom();
-      }
-    };
-    var operation = new Operation();
-    var union = function(geom) {
-      for (var _len = arguments.length, moreGeoms = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
-        moreGeoms[_key - 1] = arguments[_key];
-      }
-      return operation.run("union", geom, moreGeoms);
-    };
-    var intersection = function(geom) {
-      for (var _len2 = arguments.length, moreGeoms = new Array(_len2 > 1 ? _len2 - 1 : 0), _key2 = 1; _key2 < _len2; _key2++) {
-        moreGeoms[_key2 - 1] = arguments[_key2];
-      }
-      return operation.run("intersection", geom, moreGeoms);
-    };
-    var xor = function(geom) {
-      for (var _len3 = arguments.length, moreGeoms = new Array(_len3 > 1 ? _len3 - 1 : 0), _key3 = 1; _key3 < _len3; _key3++) {
-        moreGeoms[_key3 - 1] = arguments[_key3];
-      }
-      return operation.run("xor", geom, moreGeoms);
-    };
-    var difference = function(subjectGeom) {
-      for (var _len4 = arguments.length, clippingGeoms = new Array(_len4 > 1 ? _len4 - 1 : 0), _key4 = 1; _key4 < _len4; _key4++) {
-        clippingGeoms[_key4 - 1] = arguments[_key4];
-      }
-      return operation.run("difference", subjectGeom, clippingGeoms);
-    };
-    var index = {
-      union,
-      intersection,
-      xor,
-      difference
-    };
-    module.exports = index;
-  }
-});
-
 // node_modules/jpeg-js/lib/encoder.js
 var require_encoder = __commonJS({
   "node_modules/jpeg-js/lib/encoder.js"(exports, module) {
@@ -2599,8 +896,8 @@ var require_encoder = __commonJS({
           writeByte(std_dc_chrominance_values[n]);
         }
         writeByte(17);
-        for (var o = 0; o < 16; o++) {
-          writeByte(std_ac_chrominance_nrcodes[o + 1]);
+        for (var o2 = 0; o2 < 16; o2++) {
+          writeByte(std_ac_chrominance_nrcodes[o2 + 1]);
         }
         for (var p = 0; p <= 161; p++) {
           writeByte(std_ac_chrominance_values[p]);
@@ -3884,6 +2181,1709 @@ var require_jpeg_js = __commonJS({
   }
 });
 
+// node_modules/splaytree/dist/splaytree.umd.cjs
+var require_splaytree_umd = __commonJS({
+  "node_modules/splaytree/dist/splaytree.umd.cjs"(exports, module) {
+    (function(e, t) {
+      typeof exports == `object` && typeof module < `u` ? module.exports = t() : typeof define == `function` && define.amd ? define([], t) : (e = typeof globalThis < `u` ? globalThis : e || self, e.SplayTree = t());
+    })(exports, function() {
+      var e = class {
+        constructor(e2, t2) {
+          this.next = null, this.key = e2, this.data = t2, this.left = null, this.right = null;
+        }
+      };
+      function t(e2, t2) {
+        return e2 > t2 ? 1 : e2 < t2 ? -1 : 0;
+      }
+      function n(t2, n2, r2) {
+        let i2 = new e(null, null), a2 = i2, o3 = i2;
+        for (; ; ) {
+          let e2 = r2(t2, n2.key);
+          if (e2 < 0) {
+            if (n2.left === null) break;
+            if (r2(t2, n2.left.key) < 0) {
+              let e3 = n2.left;
+              if (n2.left = e3.right, e3.right = n2, n2 = e3, n2.left === null) break;
+            }
+            o3.left = n2, o3 = n2, n2 = n2.left;
+          } else if (e2 > 0) {
+            if (n2.right === null) break;
+            if (r2(t2, n2.right.key) > 0) {
+              let e3 = n2.right;
+              if (n2.right = e3.left, e3.left = n2, n2 = e3, n2.right === null) break;
+            }
+            a2.right = n2, a2 = n2, n2 = n2.right;
+          } else break;
+        }
+        return a2.right = n2.left, o3.left = n2.right, n2.left = i2.right, n2.right = i2.left, n2;
+      }
+      function r(t2, r2, i2, a2) {
+        let o3 = new e(t2, r2);
+        if (i2 === null) return o3.left = o3.right = null, o3;
+        i2 = n(t2, i2, a2);
+        let s2 = a2(t2, i2.key);
+        return s2 < 0 ? (o3.left = i2.left, o3.right = i2, i2.left = null) : s2 >= 0 && (o3.right = i2.right, o3.left = i2, i2.right = null), o3;
+      }
+      function i(e2, t2, r2) {
+        let i2 = null, a2 = null;
+        if (t2) {
+          t2 = n(e2, t2, r2);
+          let o3 = r2(t2.key, e2);
+          o3 === 0 ? (i2 = t2.left, a2 = t2.right) : o3 < 0 ? (a2 = t2.right, t2.right = null, i2 = t2) : (i2 = t2.left, t2.left = null, a2 = t2);
+        }
+        return { left: i2, right: a2 };
+      }
+      function a(e2, t2, r2) {
+        return t2 === null ? e2 : e2 === null ? t2 : (t2 = n(e2.key, t2, r2), t2.left = e2, t2);
+      }
+      function o2(e2, t2, n2, r2, i2) {
+        if (e2) {
+          r2(`${t2}${n2 ? `\u2514\u2500\u2500 ` : `\u251C\u2500\u2500 `}${i2(e2)}
+`);
+          let a2 = t2 + (n2 ? `    ` : `\u2502   `);
+          e2.left && o2(e2.left, a2, false, r2, i2), e2.right && o2(e2.right, a2, true, r2, i2);
+        }
+      }
+      var s = class {
+        constructor(e2 = t) {
+          this._root = null, this._size = 0, this._comparator = e2;
+        }
+        insert(e2, t2) {
+          return this._size++, this._root = r(e2, t2, this._root, this._comparator);
+        }
+        add(t2, r2) {
+          let i2 = new e(t2, r2);
+          this._root === null && (i2.left = i2.right = null, this._size++, this._root = i2);
+          let a2 = this._comparator, o3 = n(t2, this._root, a2), s2 = a2(t2, o3.key);
+          return s2 === 0 ? this._root = o3 : (s2 < 0 ? (i2.left = o3.left, i2.right = o3, o3.left = null) : s2 > 0 && (i2.right = o3.right, i2.left = o3, o3.right = null), this._size++, this._root = i2), this._root;
+        }
+        remove(e2) {
+          this._root = this._remove(e2, this._root, this._comparator);
+        }
+        _remove(e2, t2, r2) {
+          let i2;
+          return t2 === null ? null : (t2 = n(e2, t2, r2), r2(e2, t2.key) === 0 ? (t2.left === null ? i2 = t2.right : (i2 = n(e2, t2.left, r2), i2.right = t2.right), this._size--, i2) : t2);
+        }
+        pop() {
+          let e2 = this._root;
+          if (e2) {
+            for (; e2.left; ) e2 = e2.left;
+            return this._root = n(e2.key, this._root, this._comparator), this._root = this._remove(e2.key, this._root, this._comparator), { key: e2.key, data: e2.data };
+          }
+          return null;
+        }
+        findStatic(e2) {
+          let t2 = this._root, n2 = this._comparator;
+          for (; t2; ) {
+            let r2 = n2(e2, t2.key);
+            if (r2 === 0) return t2;
+            t2 = r2 < 0 ? t2.left : t2.right;
+          }
+          return null;
+        }
+        find(e2) {
+          return this._root && (this._root = n(e2, this._root, this._comparator), this._comparator(e2, this._root.key) !== 0) ? null : this._root;
+        }
+        contains(e2) {
+          let t2 = this._root, n2 = this._comparator;
+          for (; t2; ) {
+            let r2 = n2(e2, t2.key);
+            if (r2 === 0) return true;
+            t2 = r2 < 0 ? t2.left : t2.right;
+          }
+          return false;
+        }
+        forEach(e2, t2) {
+          let n2 = this._root, r2 = [], i2 = false;
+          for (; !i2; ) n2 === null ? r2.length === 0 ? i2 = true : (n2 = r2.pop(), e2.call(t2, n2), n2 = n2.right) : (r2.push(n2), n2 = n2.left);
+          return this;
+        }
+        range(e2, t2, n2, r2) {
+          let i2 = [], a2 = this._comparator, o3 = this._root, s2;
+          for (; i2.length !== 0 || o3; ) if (o3) i2.push(o3), o3 = o3.left;
+          else {
+            if (o3 = i2.pop(), s2 = a2(o3.key, t2), s2 > 0) break;
+            if (a2(o3.key, e2) >= 0 && n2.call(r2, o3)) return this;
+            o3 = o3.right;
+          }
+          return this;
+        }
+        keys() {
+          let e2 = [];
+          return this.forEach(({ key: t2 }) => {
+            e2.push(t2);
+          }), e2;
+        }
+        values() {
+          let e2 = [];
+          return this.forEach(({ data: t2 }) => {
+            e2.push(t2);
+          }), e2;
+        }
+        min() {
+          return this._root ? this.minNode(this._root).key : null;
+        }
+        max() {
+          return this._root ? this.maxNode(this._root).key : null;
+        }
+        minNode(e2 = this._root) {
+          if (e2) for (; e2.left; ) e2 = e2.left;
+          return e2;
+        }
+        maxNode(e2 = this._root) {
+          if (e2) for (; e2.right; ) e2 = e2.right;
+          return e2;
+        }
+        at(e2) {
+          let t2 = this._root, n2 = false, r2 = 0, i2 = [];
+          for (; !n2; ) if (t2) i2.push(t2), t2 = t2.left;
+          else if (i2.length > 0) {
+            if (t2 = i2.pop(), r2 === e2) return t2;
+            r2++, t2 = t2.right;
+          } else n2 = true;
+          return null;
+        }
+        next(e2) {
+          let t2 = this._root, n2 = null;
+          if (e2.right) {
+            for (n2 = e2.right; n2.left; ) n2 = n2.left;
+            return n2;
+          }
+          let r2 = this._comparator;
+          for (; t2; ) {
+            let i2 = r2(e2.key, t2.key);
+            if (i2 === 0) break;
+            i2 < 0 ? (n2 = t2, t2 = t2.left) : t2 = t2.right;
+          }
+          return n2;
+        }
+        prev(e2) {
+          let t2 = this._root, n2 = null;
+          if (e2.left !== null) {
+            for (n2 = e2.left; n2.right; ) n2 = n2.right;
+            return n2;
+          }
+          let r2 = this._comparator;
+          for (; t2; ) {
+            let i2 = r2(e2.key, t2.key);
+            if (i2 === 0) break;
+            i2 < 0 ? t2 = t2.left : (n2 = t2, t2 = t2.right);
+          }
+          return n2;
+        }
+        clear() {
+          return this._root = null, this._size = 0, this;
+        }
+        toList() {
+          return u(this._root);
+        }
+        load(e2, t2 = [], n2 = false) {
+          let r2 = e2.length, i2 = this._comparator;
+          if (n2 && p(e2, t2, 0, r2 - 1, i2), this._root === null) this._root = c(e2, t2, 0, r2), this._size = r2;
+          else {
+            let n3 = f(this.toList(), l(e2, t2), i2);
+            r2 = this._size + r2, this._root = d({ head: n3 }, 0, r2), this._size = r2;
+          }
+          return this;
+        }
+        isEmpty() {
+          return this._root === null;
+        }
+        get size() {
+          return this._size;
+        }
+        get root() {
+          return this._root;
+        }
+        toString(e2 = (e3) => String(e3.key)) {
+          let t2 = [];
+          return o2(this._root, ``, true, (e3) => t2.push(e3), e2), t2.join(``);
+        }
+        update(e2, t2, o3) {
+          let s2 = this._comparator;
+          this._root === null ? this._size++ : (this._root = n(e2, this._root, s2), s2(e2, this._root.key) !== 0 && this._size++);
+          let { left: c2, right: l2 } = i(e2, this._root, s2);
+          s2(e2, t2) < 0 ? l2 = r(t2, o3, l2, s2) : c2 = r(t2, o3, c2, s2), this._root = a(c2, l2, s2);
+        }
+        split(e2) {
+          return i(e2, this._root, this._comparator);
+        }
+        *[Symbol.iterator]() {
+          let e2 = this._root, t2 = [], n2 = false;
+          for (; !n2; ) e2 === null ? t2.length === 0 ? n2 = true : (e2 = t2.pop(), yield e2, e2 = e2.right) : (t2.push(e2), e2 = e2.left);
+        }
+      };
+      function c(t2, n2, r2, i2) {
+        let a2 = i2 - r2;
+        if (a2 > 0) {
+          let o3 = r2 + Math.floor(a2 / 2), s2 = t2[o3], l2 = n2[o3], u2 = new e(s2, l2);
+          return u2.left = c(t2, n2, r2, o3), u2.right = c(t2, n2, o3 + 1, i2), u2;
+        }
+        return null;
+      }
+      function l(t2, n2) {
+        let r2 = new e(null, null), i2 = r2;
+        for (let r3 = 0; r3 < t2.length; r3++) i2 = i2.next = new e(t2[r3], n2[r3]);
+        return i2.next = null, r2.next;
+      }
+      function u(t2) {
+        let n2 = t2, r2 = [], i2 = false, a2 = new e(null, null), o3 = a2;
+        for (; !i2; ) n2 ? (r2.push(n2), n2 = n2.left) : r2.length > 0 ? (n2 = o3 = o3.next = r2.pop(), n2 = n2.right) : i2 = true;
+        return o3.next = null, a2.next;
+      }
+      function d(e2, t2, n2) {
+        let r2 = n2 - t2;
+        if (r2 > 0) {
+          let i2 = t2 + Math.floor(r2 / 2), a2 = d(e2, t2, i2), o3 = e2.head;
+          return o3.left = a2, e2.head = e2.head.next, o3.right = d(e2, i2 + 1, n2), o3;
+        }
+        return null;
+      }
+      function f(t2, n2, r2) {
+        let i2 = new e(null, null), a2 = i2, o3 = t2, s2 = n2;
+        for (; o3 !== null && s2 !== null; ) r2(o3.key, s2.key) < 0 ? (a2.next = o3, o3 = o3.next) : (a2.next = s2, s2 = s2.next), a2 = a2.next;
+        return o3 === null ? s2 !== null && (a2.next = s2) : a2.next = o3, i2.next;
+      }
+      function p(e2, t2, n2, r2, i2) {
+        if (n2 >= r2) return;
+        let a2 = e2[n2 + r2 >> 1], o3 = n2 - 1, s2 = r2 + 1;
+        for (; ; ) {
+          do
+            o3++;
+          while (i2(e2[o3], a2) < 0);
+          do
+            s2--;
+          while (i2(e2[s2], a2) > 0);
+          if (o3 >= s2) break;
+          let n3 = e2[o3];
+          e2[o3] = e2[s2], e2[s2] = n3, n3 = t2[o3], t2[o3] = t2[s2], t2[s2] = n3;
+        }
+        p(e2, t2, n2, s2, i2), p(e2, t2, s2 + 1, r2, i2);
+      }
+      return s;
+    });
+  }
+});
+
+// node_modules/polygon-clipping/dist/polygon-clipping.cjs.js
+var require_polygon_clipping_cjs = __commonJS({
+  "node_modules/polygon-clipping/dist/polygon-clipping.cjs.js"(exports, module) {
+    "use strict";
+    var SplayTree = require_splaytree_umd();
+    function _interopDefaultLegacy(e) {
+      return e && typeof e === "object" && "default" in e ? e : { "default": e };
+    }
+    var SplayTree__default = /* @__PURE__ */ _interopDefaultLegacy(SplayTree);
+    var isInBbox = (bbox, point) => {
+      return bbox.ll.x <= point.x && point.x <= bbox.ur.x && bbox.ll.y <= point.y && point.y <= bbox.ur.y;
+    };
+    var getBboxOverlap = (b1, b2) => {
+      if (b2.ur.x < b1.ll.x || b1.ur.x < b2.ll.x || b2.ur.y < b1.ll.y || b1.ur.y < b2.ll.y) return null;
+      const lowerX = b1.ll.x < b2.ll.x ? b2.ll.x : b1.ll.x;
+      const upperX = b1.ur.x < b2.ur.x ? b1.ur.x : b2.ur.x;
+      const lowerY = b1.ll.y < b2.ll.y ? b2.ll.y : b1.ll.y;
+      const upperY = b1.ur.y < b2.ur.y ? b1.ur.y : b2.ur.y;
+      return {
+        ll: {
+          x: lowerX,
+          y: lowerY
+        },
+        ur: {
+          x: upperX,
+          y: upperY
+        }
+      };
+    };
+    var epsilon$1 = Number.EPSILON;
+    if (epsilon$1 === void 0) epsilon$1 = Math.pow(2, -52);
+    var EPSILON_SQ = epsilon$1 * epsilon$1;
+    var cmp = (a, b) => {
+      if (-epsilon$1 < a && a < epsilon$1) {
+        if (-epsilon$1 < b && b < epsilon$1) {
+          return 0;
+        }
+      }
+      const ab2 = a - b;
+      if (ab2 * ab2 < EPSILON_SQ * a * b) {
+        return 0;
+      }
+      return a < b ? -1 : 1;
+    };
+    var PtRounder = class {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.xRounder = new CoordRounder();
+        this.yRounder = new CoordRounder();
+      }
+      round(x, y) {
+        return {
+          x: this.xRounder.round(x),
+          y: this.yRounder.round(y)
+        };
+      }
+    };
+    var CoordRounder = class {
+      constructor() {
+        this.tree = new SplayTree__default["default"]();
+        this.round(0);
+      }
+      // Note: this can rounds input values backwards or forwards.
+      //       You might ask, why not restrict this to just rounding
+      //       forwards? Wouldn't that allow left endpoints to always
+      //       remain left endpoints during splitting (never change to
+      //       right). No - it wouldn't, because we snap intersections
+      //       to endpoints (to establish independence from the segment
+      //       angle for t-intersections).
+      round(coord) {
+        const node = this.tree.add(coord);
+        const prevNode = this.tree.prev(node);
+        if (prevNode !== null && cmp(node.key, prevNode.key) === 0) {
+          this.tree.remove(coord);
+          return prevNode.key;
+        }
+        const nextNode = this.tree.next(node);
+        if (nextNode !== null && cmp(node.key, nextNode.key) === 0) {
+          this.tree.remove(coord);
+          return nextNode.key;
+        }
+        return coord;
+      }
+    };
+    var rounder = new PtRounder();
+    var epsilon = 11102230246251565e-32;
+    var splitter = 134217729;
+    var resulterrbound = (3 + 8 * epsilon) * epsilon;
+    function sum(elen, e, flen, f, h) {
+      let Q, Qnew, hh, bvirt;
+      let enow = e[0];
+      let fnow = f[0];
+      let eindex = 0;
+      let findex = 0;
+      if (fnow > enow === fnow > -enow) {
+        Q = enow;
+        enow = e[++eindex];
+      } else {
+        Q = fnow;
+        fnow = f[++findex];
+      }
+      let hindex = 0;
+      if (eindex < elen && findex < flen) {
+        if (fnow > enow === fnow > -enow) {
+          Qnew = enow + Q;
+          hh = Q - (Qnew - enow);
+          enow = e[++eindex];
+        } else {
+          Qnew = fnow + Q;
+          hh = Q - (Qnew - fnow);
+          fnow = f[++findex];
+        }
+        Q = Qnew;
+        if (hh !== 0) {
+          h[hindex++] = hh;
+        }
+        while (eindex < elen && findex < flen) {
+          if (fnow > enow === fnow > -enow) {
+            Qnew = Q + enow;
+            bvirt = Qnew - Q;
+            hh = Q - (Qnew - bvirt) + (enow - bvirt);
+            enow = e[++eindex];
+          } else {
+            Qnew = Q + fnow;
+            bvirt = Qnew - Q;
+            hh = Q - (Qnew - bvirt) + (fnow - bvirt);
+            fnow = f[++findex];
+          }
+          Q = Qnew;
+          if (hh !== 0) {
+            h[hindex++] = hh;
+          }
+        }
+      }
+      while (eindex < elen) {
+        Qnew = Q + enow;
+        bvirt = Qnew - Q;
+        hh = Q - (Qnew - bvirt) + (enow - bvirt);
+        enow = e[++eindex];
+        Q = Qnew;
+        if (hh !== 0) {
+          h[hindex++] = hh;
+        }
+      }
+      while (findex < flen) {
+        Qnew = Q + fnow;
+        bvirt = Qnew - Q;
+        hh = Q - (Qnew - bvirt) + (fnow - bvirt);
+        fnow = f[++findex];
+        Q = Qnew;
+        if (hh !== 0) {
+          h[hindex++] = hh;
+        }
+      }
+      if (Q !== 0 || hindex === 0) {
+        h[hindex++] = Q;
+      }
+      return hindex;
+    }
+    function estimate(elen, e) {
+      let Q = e[0];
+      for (let i = 1; i < elen; i++) Q += e[i];
+      return Q;
+    }
+    function vec(n) {
+      return new Float64Array(n);
+    }
+    var ccwerrboundA = (3 + 16 * epsilon) * epsilon;
+    var ccwerrboundB = (2 + 12 * epsilon) * epsilon;
+    var ccwerrboundC = (9 + 64 * epsilon) * epsilon * epsilon;
+    var B = vec(4);
+    var C1 = vec(8);
+    var C2 = vec(12);
+    var D = vec(16);
+    var u = vec(4);
+    function orient2dadapt(ax, ay, bx, by, cx, cy, detsum) {
+      let acxtail, acytail, bcxtail, bcytail;
+      let bvirt, c, ahi, alo, bhi, blo, _i, _j, _0, s1, s0, t1, t0, u3;
+      const acx = ax - cx;
+      const bcx = bx - cx;
+      const acy = ay - cy;
+      const bcy = by - cy;
+      s1 = acx * bcy;
+      c = splitter * acx;
+      ahi = c - (c - acx);
+      alo = acx - ahi;
+      c = splitter * bcy;
+      bhi = c - (c - bcy);
+      blo = bcy - bhi;
+      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
+      t1 = acy * bcx;
+      c = splitter * acy;
+      ahi = c - (c - acy);
+      alo = acy - ahi;
+      c = splitter * bcx;
+      bhi = c - (c - bcx);
+      blo = bcx - bhi;
+      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
+      _i = s0 - t0;
+      bvirt = s0 - _i;
+      B[0] = s0 - (_i + bvirt) + (bvirt - t0);
+      _j = s1 + _i;
+      bvirt = _j - s1;
+      _0 = s1 - (_j - bvirt) + (_i - bvirt);
+      _i = _0 - t1;
+      bvirt = _0 - _i;
+      B[1] = _0 - (_i + bvirt) + (bvirt - t1);
+      u3 = _j + _i;
+      bvirt = u3 - _j;
+      B[2] = _j - (u3 - bvirt) + (_i - bvirt);
+      B[3] = u3;
+      let det = estimate(4, B);
+      let errbound = ccwerrboundB * detsum;
+      if (det >= errbound || -det >= errbound) {
+        return det;
+      }
+      bvirt = ax - acx;
+      acxtail = ax - (acx + bvirt) + (bvirt - cx);
+      bvirt = bx - bcx;
+      bcxtail = bx - (bcx + bvirt) + (bvirt - cx);
+      bvirt = ay - acy;
+      acytail = ay - (acy + bvirt) + (bvirt - cy);
+      bvirt = by - bcy;
+      bcytail = by - (bcy + bvirt) + (bvirt - cy);
+      if (acxtail === 0 && acytail === 0 && bcxtail === 0 && bcytail === 0) {
+        return det;
+      }
+      errbound = ccwerrboundC * detsum + resulterrbound * Math.abs(det);
+      det += acx * bcytail + bcy * acxtail - (acy * bcxtail + bcx * acytail);
+      if (det >= errbound || -det >= errbound) return det;
+      s1 = acxtail * bcy;
+      c = splitter * acxtail;
+      ahi = c - (c - acxtail);
+      alo = acxtail - ahi;
+      c = splitter * bcy;
+      bhi = c - (c - bcy);
+      blo = bcy - bhi;
+      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
+      t1 = acytail * bcx;
+      c = splitter * acytail;
+      ahi = c - (c - acytail);
+      alo = acytail - ahi;
+      c = splitter * bcx;
+      bhi = c - (c - bcx);
+      blo = bcx - bhi;
+      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
+      _i = s0 - t0;
+      bvirt = s0 - _i;
+      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
+      _j = s1 + _i;
+      bvirt = _j - s1;
+      _0 = s1 - (_j - bvirt) + (_i - bvirt);
+      _i = _0 - t1;
+      bvirt = _0 - _i;
+      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
+      u3 = _j + _i;
+      bvirt = u3 - _j;
+      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
+      u[3] = u3;
+      const C1len = sum(4, B, 4, u, C1);
+      s1 = acx * bcytail;
+      c = splitter * acx;
+      ahi = c - (c - acx);
+      alo = acx - ahi;
+      c = splitter * bcytail;
+      bhi = c - (c - bcytail);
+      blo = bcytail - bhi;
+      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
+      t1 = acy * bcxtail;
+      c = splitter * acy;
+      ahi = c - (c - acy);
+      alo = acy - ahi;
+      c = splitter * bcxtail;
+      bhi = c - (c - bcxtail);
+      blo = bcxtail - bhi;
+      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
+      _i = s0 - t0;
+      bvirt = s0 - _i;
+      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
+      _j = s1 + _i;
+      bvirt = _j - s1;
+      _0 = s1 - (_j - bvirt) + (_i - bvirt);
+      _i = _0 - t1;
+      bvirt = _0 - _i;
+      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
+      u3 = _j + _i;
+      bvirt = u3 - _j;
+      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
+      u[3] = u3;
+      const C2len = sum(C1len, C1, 4, u, C2);
+      s1 = acxtail * bcytail;
+      c = splitter * acxtail;
+      ahi = c - (c - acxtail);
+      alo = acxtail - ahi;
+      c = splitter * bcytail;
+      bhi = c - (c - bcytail);
+      blo = bcytail - bhi;
+      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
+      t1 = acytail * bcxtail;
+      c = splitter * acytail;
+      ahi = c - (c - acytail);
+      alo = acytail - ahi;
+      c = splitter * bcxtail;
+      bhi = c - (c - bcxtail);
+      blo = bcxtail - bhi;
+      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
+      _i = s0 - t0;
+      bvirt = s0 - _i;
+      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
+      _j = s1 + _i;
+      bvirt = _j - s1;
+      _0 = s1 - (_j - bvirt) + (_i - bvirt);
+      _i = _0 - t1;
+      bvirt = _0 - _i;
+      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
+      u3 = _j + _i;
+      bvirt = u3 - _j;
+      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
+      u[3] = u3;
+      const Dlen = sum(C2len, C2, 4, u, D);
+      return D[Dlen - 1];
+    }
+    function orient2d(ax, ay, bx, by, cx, cy) {
+      const detleft = (ay - cy) * (bx - cx);
+      const detright = (ax - cx) * (by - cy);
+      const det = detleft - detright;
+      const detsum = Math.abs(detleft + detright);
+      if (Math.abs(det) >= ccwerrboundA * detsum) return det;
+      return -orient2dadapt(ax, ay, bx, by, cx, cy, detsum);
+    }
+    var crossProduct = (a, b) => a.x * b.y - a.y * b.x;
+    var dotProduct = (a, b) => a.x * b.x + a.y * b.y;
+    var compareVectorAngles = (basePt, endPt1, endPt2) => {
+      const res = orient2d(basePt.x, basePt.y, endPt1.x, endPt1.y, endPt2.x, endPt2.y);
+      if (res > 0) return -1;
+      if (res < 0) return 1;
+      return 0;
+    };
+    var length = (v) => Math.sqrt(dotProduct(v, v));
+    var sineOfAngle = (pShared, pBase, pAngle) => {
+      const vBase = {
+        x: pBase.x - pShared.x,
+        y: pBase.y - pShared.y
+      };
+      const vAngle = {
+        x: pAngle.x - pShared.x,
+        y: pAngle.y - pShared.y
+      };
+      return crossProduct(vAngle, vBase) / length(vAngle) / length(vBase);
+    };
+    var cosineOfAngle = (pShared, pBase, pAngle) => {
+      const vBase = {
+        x: pBase.x - pShared.x,
+        y: pBase.y - pShared.y
+      };
+      const vAngle = {
+        x: pAngle.x - pShared.x,
+        y: pAngle.y - pShared.y
+      };
+      return dotProduct(vAngle, vBase) / length(vAngle) / length(vBase);
+    };
+    var horizontalIntersection = (pt, v, y) => {
+      if (v.y === 0) return null;
+      return {
+        x: pt.x + v.x / v.y * (y - pt.y),
+        y
+      };
+    };
+    var verticalIntersection = (pt, v, x) => {
+      if (v.x === 0) return null;
+      return {
+        x,
+        y: pt.y + v.y / v.x * (x - pt.x)
+      };
+    };
+    var intersection$1 = (pt1, v1, pt2, v2) => {
+      if (v1.x === 0) return verticalIntersection(pt2, v2, pt1.x);
+      if (v2.x === 0) return verticalIntersection(pt1, v1, pt2.x);
+      if (v1.y === 0) return horizontalIntersection(pt2, v2, pt1.y);
+      if (v2.y === 0) return horizontalIntersection(pt1, v1, pt2.y);
+      const kross = crossProduct(v1, v2);
+      if (kross == 0) return null;
+      const ve = {
+        x: pt2.x - pt1.x,
+        y: pt2.y - pt1.y
+      };
+      const d1 = crossProduct(ve, v1) / kross;
+      const d2 = crossProduct(ve, v2) / kross;
+      const x1 = pt1.x + d2 * v1.x, x2 = pt2.x + d1 * v2.x;
+      const y1 = pt1.y + d2 * v1.y, y2 = pt2.y + d1 * v2.y;
+      const x = (x1 + x2) / 2;
+      const y = (y1 + y2) / 2;
+      return {
+        x,
+        y
+      };
+    };
+    var SweepEvent = class _SweepEvent {
+      // for ordering sweep events in the sweep event queue
+      static compare(a, b) {
+        const ptCmp = _SweepEvent.comparePoints(a.point, b.point);
+        if (ptCmp !== 0) return ptCmp;
+        if (a.point !== b.point) a.link(b);
+        if (a.isLeft !== b.isLeft) return a.isLeft ? 1 : -1;
+        return Segment.compare(a.segment, b.segment);
+      }
+      // for ordering points in sweep line order
+      static comparePoints(aPt, bPt) {
+        if (aPt.x < bPt.x) return -1;
+        if (aPt.x > bPt.x) return 1;
+        if (aPt.y < bPt.y) return -1;
+        if (aPt.y > bPt.y) return 1;
+        return 0;
+      }
+      // Warning: 'point' input will be modified and re-used (for performance)
+      constructor(point, isLeft) {
+        if (point.events === void 0) point.events = [this];
+        else point.events.push(this);
+        this.point = point;
+        this.isLeft = isLeft;
+      }
+      link(other) {
+        if (other.point === this.point) {
+          throw new Error("Tried to link already linked events");
+        }
+        const otherEvents = other.point.events;
+        for (let i = 0, iMax = otherEvents.length; i < iMax; i++) {
+          const evt = otherEvents[i];
+          this.point.events.push(evt);
+          evt.point = this.point;
+        }
+        this.checkForConsuming();
+      }
+      /* Do a pass over our linked events and check to see if any pair
+       * of segments match, and should be consumed. */
+      checkForConsuming() {
+        const numEvents = this.point.events.length;
+        for (let i = 0; i < numEvents; i++) {
+          const evt1 = this.point.events[i];
+          if (evt1.segment.consumedBy !== void 0) continue;
+          for (let j = i + 1; j < numEvents; j++) {
+            const evt2 = this.point.events[j];
+            if (evt2.consumedBy !== void 0) continue;
+            if (evt1.otherSE.point.events !== evt2.otherSE.point.events) continue;
+            evt1.segment.consume(evt2.segment);
+          }
+        }
+      }
+      getAvailableLinkedEvents() {
+        const events = [];
+        for (let i = 0, iMax = this.point.events.length; i < iMax; i++) {
+          const evt = this.point.events[i];
+          if (evt !== this && !evt.segment.ringOut && evt.segment.isInResult()) {
+            events.push(evt);
+          }
+        }
+        return events;
+      }
+      /**
+       * Returns a comparator function for sorting linked events that will
+       * favor the event that will give us the smallest left-side angle.
+       * All ring construction starts as low as possible heading to the right,
+       * so by always turning left as sharp as possible we'll get polygons
+       * without uncessary loops & holes.
+       *
+       * The comparator function has a compute cache such that it avoids
+       * re-computing already-computed values.
+       */
+      getLeftmostComparator(baseEvent) {
+        const cache4 = /* @__PURE__ */ new Map();
+        const fillCache = (linkedEvent) => {
+          const nextEvent = linkedEvent.otherSE;
+          cache4.set(linkedEvent, {
+            sine: sineOfAngle(this.point, baseEvent.point, nextEvent.point),
+            cosine: cosineOfAngle(this.point, baseEvent.point, nextEvent.point)
+          });
+        };
+        return (a, b) => {
+          if (!cache4.has(a)) fillCache(a);
+          if (!cache4.has(b)) fillCache(b);
+          const {
+            sine: asine,
+            cosine: acosine
+          } = cache4.get(a);
+          const {
+            sine: bsine,
+            cosine: bcosine
+          } = cache4.get(b);
+          if (asine >= 0 && bsine >= 0) {
+            if (acosine < bcosine) return 1;
+            if (acosine > bcosine) return -1;
+            return 0;
+          }
+          if (asine < 0 && bsine < 0) {
+            if (acosine < bcosine) return -1;
+            if (acosine > bcosine) return 1;
+            return 0;
+          }
+          if (bsine < asine) return -1;
+          if (bsine > asine) return 1;
+          return 0;
+        };
+      }
+    };
+    var segmentId = 0;
+    var Segment = class _Segment {
+      /* This compare() function is for ordering segments in the sweep
+       * line tree, and does so according to the following criteria:
+       *
+       * Consider the vertical line that lies an infinestimal step to the
+       * right of the right-more of the two left endpoints of the input
+       * segments. Imagine slowly moving a point up from negative infinity
+       * in the increasing y direction. Which of the two segments will that
+       * point intersect first? That segment comes 'before' the other one.
+       *
+       * If neither segment would be intersected by such a line, (if one
+       * or more of the segments are vertical) then the line to be considered
+       * is directly on the right-more of the two left inputs.
+       */
+      static compare(a, b) {
+        const alx = a.leftSE.point.x;
+        const blx = b.leftSE.point.x;
+        const arx = a.rightSE.point.x;
+        const brx = b.rightSE.point.x;
+        if (brx < alx) return 1;
+        if (arx < blx) return -1;
+        const aly = a.leftSE.point.y;
+        const bly = b.leftSE.point.y;
+        const ary = a.rightSE.point.y;
+        const bry = b.rightSE.point.y;
+        if (alx < blx) {
+          if (bly < aly && bly < ary) return 1;
+          if (bly > aly && bly > ary) return -1;
+          const aCmpBLeft = a.comparePoint(b.leftSE.point);
+          if (aCmpBLeft < 0) return 1;
+          if (aCmpBLeft > 0) return -1;
+          const bCmpARight = b.comparePoint(a.rightSE.point);
+          if (bCmpARight !== 0) return bCmpARight;
+          return -1;
+        }
+        if (alx > blx) {
+          if (aly < bly && aly < bry) return -1;
+          if (aly > bly && aly > bry) return 1;
+          const bCmpALeft = b.comparePoint(a.leftSE.point);
+          if (bCmpALeft !== 0) return bCmpALeft;
+          const aCmpBRight = a.comparePoint(b.rightSE.point);
+          if (aCmpBRight < 0) return 1;
+          if (aCmpBRight > 0) return -1;
+          return 1;
+        }
+        if (aly < bly) return -1;
+        if (aly > bly) return 1;
+        if (arx < brx) {
+          const bCmpARight = b.comparePoint(a.rightSE.point);
+          if (bCmpARight !== 0) return bCmpARight;
+        }
+        if (arx > brx) {
+          const aCmpBRight = a.comparePoint(b.rightSE.point);
+          if (aCmpBRight < 0) return 1;
+          if (aCmpBRight > 0) return -1;
+        }
+        if (arx !== brx) {
+          const ay = ary - aly;
+          const ax = arx - alx;
+          const by = bry - bly;
+          const bx = brx - blx;
+          if (ay > ax && by < bx) return 1;
+          if (ay < ax && by > bx) return -1;
+        }
+        if (arx > brx) return 1;
+        if (arx < brx) return -1;
+        if (ary < bry) return -1;
+        if (ary > bry) return 1;
+        if (a.id < b.id) return -1;
+        if (a.id > b.id) return 1;
+        return 0;
+      }
+      /* Warning: a reference to ringWindings input will be stored,
+       *  and possibly will be later modified */
+      constructor(leftSE, rightSE, rings, windings) {
+        this.id = ++segmentId;
+        this.leftSE = leftSE;
+        leftSE.segment = this;
+        leftSE.otherSE = rightSE;
+        this.rightSE = rightSE;
+        rightSE.segment = this;
+        rightSE.otherSE = leftSE;
+        this.rings = rings;
+        this.windings = windings;
+      }
+      static fromRing(pt1, pt2, ring) {
+        let leftPt, rightPt, winding;
+        const cmpPts = SweepEvent.comparePoints(pt1, pt2);
+        if (cmpPts < 0) {
+          leftPt = pt1;
+          rightPt = pt2;
+          winding = 1;
+        } else if (cmpPts > 0) {
+          leftPt = pt2;
+          rightPt = pt1;
+          winding = -1;
+        } else throw new Error(`Tried to create degenerate segment at [${pt1.x}, ${pt1.y}]`);
+        const leftSE = new SweepEvent(leftPt, true);
+        const rightSE = new SweepEvent(rightPt, false);
+        return new _Segment(leftSE, rightSE, [ring], [winding]);
+      }
+      /* When a segment is split, the rightSE is replaced with a new sweep event */
+      replaceRightSE(newRightSE) {
+        this.rightSE = newRightSE;
+        this.rightSE.segment = this;
+        this.rightSE.otherSE = this.leftSE;
+        this.leftSE.otherSE = this.rightSE;
+      }
+      bbox() {
+        const y1 = this.leftSE.point.y;
+        const y2 = this.rightSE.point.y;
+        return {
+          ll: {
+            x: this.leftSE.point.x,
+            y: y1 < y2 ? y1 : y2
+          },
+          ur: {
+            x: this.rightSE.point.x,
+            y: y1 > y2 ? y1 : y2
+          }
+        };
+      }
+      /* A vector from the left point to the right */
+      vector() {
+        return {
+          x: this.rightSE.point.x - this.leftSE.point.x,
+          y: this.rightSE.point.y - this.leftSE.point.y
+        };
+      }
+      isAnEndpoint(pt) {
+        return pt.x === this.leftSE.point.x && pt.y === this.leftSE.point.y || pt.x === this.rightSE.point.x && pt.y === this.rightSE.point.y;
+      }
+      /* Compare this segment with a point.
+       *
+       * A point P is considered to be colinear to a segment if there
+       * exists a distance D such that if we travel along the segment
+       * from one * endpoint towards the other a distance D, we find
+       * ourselves at point P.
+       *
+       * Return value indicates:
+       *
+       *   1: point lies above the segment (to the left of vertical)
+       *   0: point is colinear to segment
+       *  -1: point lies below the segment (to the right of vertical)
+       */
+      comparePoint(point) {
+        if (this.isAnEndpoint(point)) return 0;
+        const lPt = this.leftSE.point;
+        const rPt = this.rightSE.point;
+        const v = this.vector();
+        if (lPt.x === rPt.x) {
+          if (point.x === lPt.x) return 0;
+          return point.x < lPt.x ? 1 : -1;
+        }
+        const yDist = (point.y - lPt.y) / v.y;
+        const xFromYDist = lPt.x + yDist * v.x;
+        if (point.x === xFromYDist) return 0;
+        const xDist = (point.x - lPt.x) / v.x;
+        const yFromXDist = lPt.y + xDist * v.y;
+        if (point.y === yFromXDist) return 0;
+        return point.y < yFromXDist ? -1 : 1;
+      }
+      /**
+       * Given another segment, returns the first non-trivial intersection
+       * between the two segments (in terms of sweep line ordering), if it exists.
+       *
+       * A 'non-trivial' intersection is one that will cause one or both of the
+       * segments to be split(). As such, 'trivial' vs. 'non-trivial' intersection:
+       *
+       *   * endpoint of segA with endpoint of segB --> trivial
+       *   * endpoint of segA with point along segB --> non-trivial
+       *   * endpoint of segB with point along segA --> non-trivial
+       *   * point along segA with point along segB --> non-trivial
+       *
+       * If no non-trivial intersection exists, return null
+       * Else, return null.
+       */
+      getIntersection(other) {
+        const tBbox = this.bbox();
+        const oBbox = other.bbox();
+        const bboxOverlap = getBboxOverlap(tBbox, oBbox);
+        if (bboxOverlap === null) return null;
+        const tlp = this.leftSE.point;
+        const trp = this.rightSE.point;
+        const olp = other.leftSE.point;
+        const orp = other.rightSE.point;
+        const touchesOtherLSE = isInBbox(tBbox, olp) && this.comparePoint(olp) === 0;
+        const touchesThisLSE = isInBbox(oBbox, tlp) && other.comparePoint(tlp) === 0;
+        const touchesOtherRSE = isInBbox(tBbox, orp) && this.comparePoint(orp) === 0;
+        const touchesThisRSE = isInBbox(oBbox, trp) && other.comparePoint(trp) === 0;
+        if (touchesThisLSE && touchesOtherLSE) {
+          if (touchesThisRSE && !touchesOtherRSE) return trp;
+          if (!touchesThisRSE && touchesOtherRSE) return orp;
+          return null;
+        }
+        if (touchesThisLSE) {
+          if (touchesOtherRSE) {
+            if (tlp.x === orp.x && tlp.y === orp.y) return null;
+          }
+          return tlp;
+        }
+        if (touchesOtherLSE) {
+          if (touchesThisRSE) {
+            if (trp.x === olp.x && trp.y === olp.y) return null;
+          }
+          return olp;
+        }
+        if (touchesThisRSE && touchesOtherRSE) return null;
+        if (touchesThisRSE) return trp;
+        if (touchesOtherRSE) return orp;
+        const pt = intersection$1(tlp, this.vector(), olp, other.vector());
+        if (pt === null) return null;
+        if (!isInBbox(bboxOverlap, pt)) return null;
+        return rounder.round(pt.x, pt.y);
+      }
+      /**
+       * Split the given segment into multiple segments on the given points.
+       *  * Each existing segment will retain its leftSE and a new rightSE will be
+       *    generated for it.
+       *  * A new segment will be generated which will adopt the original segment's
+       *    rightSE, and a new leftSE will be generated for it.
+       *  * If there are more than two points given to split on, new segments
+       *    in the middle will be generated with new leftSE and rightSE's.
+       *  * An array of the newly generated SweepEvents will be returned.
+       *
+       * Warning: input array of points is modified
+       */
+      split(point) {
+        const newEvents = [];
+        const alreadyLinked = point.events !== void 0;
+        const newLeftSE = new SweepEvent(point, true);
+        const newRightSE = new SweepEvent(point, false);
+        const oldRightSE = this.rightSE;
+        this.replaceRightSE(newRightSE);
+        newEvents.push(newRightSE);
+        newEvents.push(newLeftSE);
+        const newSeg = new _Segment(newLeftSE, oldRightSE, this.rings.slice(), this.windings.slice());
+        if (SweepEvent.comparePoints(newSeg.leftSE.point, newSeg.rightSE.point) > 0) {
+          newSeg.swapEvents();
+        }
+        if (SweepEvent.comparePoints(this.leftSE.point, this.rightSE.point) > 0) {
+          this.swapEvents();
+        }
+        if (alreadyLinked) {
+          newLeftSE.checkForConsuming();
+          newRightSE.checkForConsuming();
+        }
+        return newEvents;
+      }
+      /* Swap which event is left and right */
+      swapEvents() {
+        const tmpEvt = this.rightSE;
+        this.rightSE = this.leftSE;
+        this.leftSE = tmpEvt;
+        this.leftSE.isLeft = true;
+        this.rightSE.isLeft = false;
+        for (let i = 0, iMax = this.windings.length; i < iMax; i++) {
+          this.windings[i] *= -1;
+        }
+      }
+      /* Consume another segment. We take their rings under our wing
+       * and mark them as consumed. Use for perfectly overlapping segments */
+      consume(other) {
+        let consumer = this;
+        let consumee = other;
+        while (consumer.consumedBy) consumer = consumer.consumedBy;
+        while (consumee.consumedBy) consumee = consumee.consumedBy;
+        const cmp2 = _Segment.compare(consumer, consumee);
+        if (cmp2 === 0) return;
+        if (cmp2 > 0) {
+          const tmp = consumer;
+          consumer = consumee;
+          consumee = tmp;
+        }
+        if (consumer.prev === consumee) {
+          const tmp = consumer;
+          consumer = consumee;
+          consumee = tmp;
+        }
+        for (let i = 0, iMax = consumee.rings.length; i < iMax; i++) {
+          const ring = consumee.rings[i];
+          const winding = consumee.windings[i];
+          const index2 = consumer.rings.indexOf(ring);
+          if (index2 === -1) {
+            consumer.rings.push(ring);
+            consumer.windings.push(winding);
+          } else consumer.windings[index2] += winding;
+        }
+        consumee.rings = null;
+        consumee.windings = null;
+        consumee.consumedBy = consumer;
+        consumee.leftSE.consumedBy = consumer.leftSE;
+        consumee.rightSE.consumedBy = consumer.rightSE;
+      }
+      /* The first segment previous segment chain that is in the result */
+      prevInResult() {
+        if (this._prevInResult !== void 0) return this._prevInResult;
+        if (!this.prev) this._prevInResult = null;
+        else if (this.prev.isInResult()) this._prevInResult = this.prev;
+        else this._prevInResult = this.prev.prevInResult();
+        return this._prevInResult;
+      }
+      beforeState() {
+        if (this._beforeState !== void 0) return this._beforeState;
+        if (!this.prev) this._beforeState = {
+          rings: [],
+          windings: [],
+          multiPolys: []
+        };
+        else {
+          const seg = this.prev.consumedBy || this.prev;
+          this._beforeState = seg.afterState();
+        }
+        return this._beforeState;
+      }
+      afterState() {
+        if (this._afterState !== void 0) return this._afterState;
+        const beforeState = this.beforeState();
+        this._afterState = {
+          rings: beforeState.rings.slice(0),
+          windings: beforeState.windings.slice(0),
+          multiPolys: []
+        };
+        const ringsAfter = this._afterState.rings;
+        const windingsAfter = this._afterState.windings;
+        const mpsAfter = this._afterState.multiPolys;
+        for (let i = 0, iMax = this.rings.length; i < iMax; i++) {
+          const ring = this.rings[i];
+          const winding = this.windings[i];
+          const index2 = ringsAfter.indexOf(ring);
+          if (index2 === -1) {
+            ringsAfter.push(ring);
+            windingsAfter.push(winding);
+          } else windingsAfter[index2] += winding;
+        }
+        const polysAfter = [];
+        const polysExclude = [];
+        for (let i = 0, iMax = ringsAfter.length; i < iMax; i++) {
+          if (windingsAfter[i] === 0) continue;
+          const ring = ringsAfter[i];
+          const poly = ring.poly;
+          if (polysExclude.indexOf(poly) !== -1) continue;
+          if (ring.isExterior) polysAfter.push(poly);
+          else {
+            if (polysExclude.indexOf(poly) === -1) polysExclude.push(poly);
+            const index2 = polysAfter.indexOf(ring.poly);
+            if (index2 !== -1) polysAfter.splice(index2, 1);
+          }
+        }
+        for (let i = 0, iMax = polysAfter.length; i < iMax; i++) {
+          const mp = polysAfter[i].multiPoly;
+          if (mpsAfter.indexOf(mp) === -1) mpsAfter.push(mp);
+        }
+        return this._afterState;
+      }
+      /* Is this segment part of the final result? */
+      isInResult() {
+        if (this.consumedBy) return false;
+        if (this._isInResult !== void 0) return this._isInResult;
+        const mpsBefore = this.beforeState().multiPolys;
+        const mpsAfter = this.afterState().multiPolys;
+        switch (operation.type) {
+          case "union": {
+            const noBefores = mpsBefore.length === 0;
+            const noAfters = mpsAfter.length === 0;
+            this._isInResult = noBefores !== noAfters;
+            break;
+          }
+          case "intersection": {
+            let least;
+            let most;
+            if (mpsBefore.length < mpsAfter.length) {
+              least = mpsBefore.length;
+              most = mpsAfter.length;
+            } else {
+              least = mpsAfter.length;
+              most = mpsBefore.length;
+            }
+            this._isInResult = most === operation.numMultiPolys && least < most;
+            break;
+          }
+          case "xor": {
+            const diff = Math.abs(mpsBefore.length - mpsAfter.length);
+            this._isInResult = diff % 2 === 1;
+            break;
+          }
+          case "difference": {
+            const isJustSubject = (mps) => mps.length === 1 && mps[0].isSubject;
+            this._isInResult = isJustSubject(mpsBefore) !== isJustSubject(mpsAfter);
+            break;
+          }
+          default:
+            throw new Error(`Unrecognized operation type found ${operation.type}`);
+        }
+        return this._isInResult;
+      }
+    };
+    var RingIn = class {
+      constructor(geomRing, poly, isExterior) {
+        if (!Array.isArray(geomRing) || geomRing.length === 0) {
+          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+        }
+        this.poly = poly;
+        this.isExterior = isExterior;
+        this.segments = [];
+        if (typeof geomRing[0][0] !== "number" || typeof geomRing[0][1] !== "number") {
+          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+        }
+        const firstPoint = rounder.round(geomRing[0][0], geomRing[0][1]);
+        this.bbox = {
+          ll: {
+            x: firstPoint.x,
+            y: firstPoint.y
+          },
+          ur: {
+            x: firstPoint.x,
+            y: firstPoint.y
+          }
+        };
+        let prevPoint = firstPoint;
+        for (let i = 1, iMax = geomRing.length; i < iMax; i++) {
+          if (typeof geomRing[i][0] !== "number" || typeof geomRing[i][1] !== "number") {
+            throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+          }
+          let point = rounder.round(geomRing[i][0], geomRing[i][1]);
+          if (point.x === prevPoint.x && point.y === prevPoint.y) continue;
+          this.segments.push(Segment.fromRing(prevPoint, point, this));
+          if (point.x < this.bbox.ll.x) this.bbox.ll.x = point.x;
+          if (point.y < this.bbox.ll.y) this.bbox.ll.y = point.y;
+          if (point.x > this.bbox.ur.x) this.bbox.ur.x = point.x;
+          if (point.y > this.bbox.ur.y) this.bbox.ur.y = point.y;
+          prevPoint = point;
+        }
+        if (firstPoint.x !== prevPoint.x || firstPoint.y !== prevPoint.y) {
+          this.segments.push(Segment.fromRing(prevPoint, firstPoint, this));
+        }
+      }
+      getSweepEvents() {
+        const sweepEvents = [];
+        for (let i = 0, iMax = this.segments.length; i < iMax; i++) {
+          const segment = this.segments[i];
+          sweepEvents.push(segment.leftSE);
+          sweepEvents.push(segment.rightSE);
+        }
+        return sweepEvents;
+      }
+    };
+    var PolyIn = class {
+      constructor(geomPoly, multiPoly) {
+        if (!Array.isArray(geomPoly)) {
+          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+        }
+        this.exteriorRing = new RingIn(geomPoly[0], this, true);
+        this.bbox = {
+          ll: {
+            x: this.exteriorRing.bbox.ll.x,
+            y: this.exteriorRing.bbox.ll.y
+          },
+          ur: {
+            x: this.exteriorRing.bbox.ur.x,
+            y: this.exteriorRing.bbox.ur.y
+          }
+        };
+        this.interiorRings = [];
+        for (let i = 1, iMax = geomPoly.length; i < iMax; i++) {
+          const ring = new RingIn(geomPoly[i], this, false);
+          if (ring.bbox.ll.x < this.bbox.ll.x) this.bbox.ll.x = ring.bbox.ll.x;
+          if (ring.bbox.ll.y < this.bbox.ll.y) this.bbox.ll.y = ring.bbox.ll.y;
+          if (ring.bbox.ur.x > this.bbox.ur.x) this.bbox.ur.x = ring.bbox.ur.x;
+          if (ring.bbox.ur.y > this.bbox.ur.y) this.bbox.ur.y = ring.bbox.ur.y;
+          this.interiorRings.push(ring);
+        }
+        this.multiPoly = multiPoly;
+      }
+      getSweepEvents() {
+        const sweepEvents = this.exteriorRing.getSweepEvents();
+        for (let i = 0, iMax = this.interiorRings.length; i < iMax; i++) {
+          const ringSweepEvents = this.interiorRings[i].getSweepEvents();
+          for (let j = 0, jMax = ringSweepEvents.length; j < jMax; j++) {
+            sweepEvents.push(ringSweepEvents[j]);
+          }
+        }
+        return sweepEvents;
+      }
+    };
+    var MultiPolyIn = class {
+      constructor(geom, isSubject) {
+        if (!Array.isArray(geom)) {
+          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+        }
+        try {
+          if (typeof geom[0][0][0] === "number") geom = [geom];
+        } catch (ex) {
+        }
+        this.polys = [];
+        this.bbox = {
+          ll: {
+            x: Number.POSITIVE_INFINITY,
+            y: Number.POSITIVE_INFINITY
+          },
+          ur: {
+            x: Number.NEGATIVE_INFINITY,
+            y: Number.NEGATIVE_INFINITY
+          }
+        };
+        for (let i = 0, iMax = geom.length; i < iMax; i++) {
+          const poly = new PolyIn(geom[i], this);
+          if (poly.bbox.ll.x < this.bbox.ll.x) this.bbox.ll.x = poly.bbox.ll.x;
+          if (poly.bbox.ll.y < this.bbox.ll.y) this.bbox.ll.y = poly.bbox.ll.y;
+          if (poly.bbox.ur.x > this.bbox.ur.x) this.bbox.ur.x = poly.bbox.ur.x;
+          if (poly.bbox.ur.y > this.bbox.ur.y) this.bbox.ur.y = poly.bbox.ur.y;
+          this.polys.push(poly);
+        }
+        this.isSubject = isSubject;
+      }
+      getSweepEvents() {
+        const sweepEvents = [];
+        for (let i = 0, iMax = this.polys.length; i < iMax; i++) {
+          const polySweepEvents = this.polys[i].getSweepEvents();
+          for (let j = 0, jMax = polySweepEvents.length; j < jMax; j++) {
+            sweepEvents.push(polySweepEvents[j]);
+          }
+        }
+        return sweepEvents;
+      }
+    };
+    var RingOut = class _RingOut {
+      /* Given the segments from the sweep line pass, compute & return a series
+       * of closed rings from all the segments marked to be part of the result */
+      static factory(allSegments) {
+        const ringsOut = [];
+        for (let i = 0, iMax = allSegments.length; i < iMax; i++) {
+          const segment = allSegments[i];
+          if (!segment.isInResult() || segment.ringOut) continue;
+          let prevEvent = null;
+          let event = segment.leftSE;
+          let nextEvent = segment.rightSE;
+          const events = [event];
+          const startingPoint = event.point;
+          const intersectionLEs = [];
+          while (true) {
+            prevEvent = event;
+            event = nextEvent;
+            events.push(event);
+            if (event.point === startingPoint) break;
+            while (true) {
+              const availableLEs = event.getAvailableLinkedEvents();
+              if (availableLEs.length === 0) {
+                const firstPt = events[0].point;
+                const lastPt = events[events.length - 1].point;
+                throw new Error(`Unable to complete output ring starting at [${firstPt.x}, ${firstPt.y}]. Last matching segment found ends at [${lastPt.x}, ${lastPt.y}].`);
+              }
+              if (availableLEs.length === 1) {
+                nextEvent = availableLEs[0].otherSE;
+                break;
+              }
+              let indexLE = null;
+              for (let j = 0, jMax = intersectionLEs.length; j < jMax; j++) {
+                if (intersectionLEs[j].point === event.point) {
+                  indexLE = j;
+                  break;
+                }
+              }
+              if (indexLE !== null) {
+                const intersectionLE = intersectionLEs.splice(indexLE)[0];
+                const ringEvents = events.splice(intersectionLE.index);
+                ringEvents.unshift(ringEvents[0].otherSE);
+                ringsOut.push(new _RingOut(ringEvents.reverse()));
+                continue;
+              }
+              intersectionLEs.push({
+                index: events.length,
+                point: event.point
+              });
+              const comparator = event.getLeftmostComparator(prevEvent);
+              nextEvent = availableLEs.sort(comparator)[0].otherSE;
+              break;
+            }
+          }
+          ringsOut.push(new _RingOut(events));
+        }
+        return ringsOut;
+      }
+      constructor(events) {
+        this.events = events;
+        for (let i = 0, iMax = events.length; i < iMax; i++) {
+          events[i].segment.ringOut = this;
+        }
+        this.poly = null;
+      }
+      getGeom() {
+        let prevPt = this.events[0].point;
+        const points = [prevPt];
+        for (let i = 1, iMax = this.events.length - 1; i < iMax; i++) {
+          const pt2 = this.events[i].point;
+          const nextPt2 = this.events[i + 1].point;
+          if (compareVectorAngles(pt2, prevPt, nextPt2) === 0) continue;
+          points.push(pt2);
+          prevPt = pt2;
+        }
+        if (points.length === 1) return null;
+        const pt = points[0];
+        const nextPt = points[1];
+        if (compareVectorAngles(pt, prevPt, nextPt) === 0) points.shift();
+        points.push(points[0]);
+        const step = this.isExteriorRing() ? 1 : -1;
+        const iStart = this.isExteriorRing() ? 0 : points.length - 1;
+        const iEnd = this.isExteriorRing() ? points.length : -1;
+        const orderedPoints = [];
+        for (let i = iStart; i != iEnd; i += step) orderedPoints.push([points[i].x, points[i].y]);
+        return orderedPoints;
+      }
+      isExteriorRing() {
+        if (this._isExteriorRing === void 0) {
+          const enclosing = this.enclosingRing();
+          this._isExteriorRing = enclosing ? !enclosing.isExteriorRing() : true;
+        }
+        return this._isExteriorRing;
+      }
+      enclosingRing() {
+        if (this._enclosingRing === void 0) {
+          this._enclosingRing = this._calcEnclosingRing();
+        }
+        return this._enclosingRing;
+      }
+      /* Returns the ring that encloses this one, if any */
+      _calcEnclosingRing() {
+        let leftMostEvt = this.events[0];
+        for (let i = 1, iMax = this.events.length; i < iMax; i++) {
+          const evt = this.events[i];
+          if (SweepEvent.compare(leftMostEvt, evt) > 0) leftMostEvt = evt;
+        }
+        let prevSeg = leftMostEvt.segment.prevInResult();
+        let prevPrevSeg = prevSeg ? prevSeg.prevInResult() : null;
+        while (true) {
+          if (!prevSeg) return null;
+          if (!prevPrevSeg) return prevSeg.ringOut;
+          if (prevPrevSeg.ringOut !== prevSeg.ringOut) {
+            if (prevPrevSeg.ringOut.enclosingRing() !== prevSeg.ringOut) {
+              return prevSeg.ringOut;
+            } else return prevSeg.ringOut.enclosingRing();
+          }
+          prevSeg = prevPrevSeg.prevInResult();
+          prevPrevSeg = prevSeg ? prevSeg.prevInResult() : null;
+        }
+      }
+    };
+    var PolyOut = class {
+      constructor(exteriorRing) {
+        this.exteriorRing = exteriorRing;
+        exteriorRing.poly = this;
+        this.interiorRings = [];
+      }
+      addInterior(ring) {
+        this.interiorRings.push(ring);
+        ring.poly = this;
+      }
+      getGeom() {
+        const geom = [this.exteriorRing.getGeom()];
+        if (geom[0] === null) return null;
+        for (let i = 0, iMax = this.interiorRings.length; i < iMax; i++) {
+          const ringGeom = this.interiorRings[i].getGeom();
+          if (ringGeom === null) continue;
+          geom.push(ringGeom);
+        }
+        return geom;
+      }
+    };
+    var MultiPolyOut = class {
+      constructor(rings) {
+        this.rings = rings;
+        this.polys = this._composePolys(rings);
+      }
+      getGeom() {
+        const geom = [];
+        for (let i = 0, iMax = this.polys.length; i < iMax; i++) {
+          const polyGeom = this.polys[i].getGeom();
+          if (polyGeom === null) continue;
+          geom.push(polyGeom);
+        }
+        return geom;
+      }
+      _composePolys(rings) {
+        const polys = [];
+        for (let i = 0, iMax = rings.length; i < iMax; i++) {
+          const ring = rings[i];
+          if (ring.poly) continue;
+          if (ring.isExteriorRing()) polys.push(new PolyOut(ring));
+          else {
+            const enclosingRing = ring.enclosingRing();
+            if (!enclosingRing.poly) polys.push(new PolyOut(enclosingRing));
+            enclosingRing.poly.addInterior(ring);
+          }
+        }
+        return polys;
+      }
+    };
+    var SweepLine = class {
+      constructor(queue) {
+        let comparator = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : Segment.compare;
+        this.queue = queue;
+        this.tree = new SplayTree__default["default"](comparator);
+        this.segments = [];
+      }
+      process(event) {
+        const segment = event.segment;
+        const newEvents = [];
+        if (event.consumedBy) {
+          if (event.isLeft) this.queue.remove(event.otherSE);
+          else this.tree.remove(segment);
+          return newEvents;
+        }
+        const node = event.isLeft ? this.tree.add(segment) : this.tree.find(segment);
+        if (!node) throw new Error(`Unable to find segment #${segment.id} [${segment.leftSE.point.x}, ${segment.leftSE.point.y}] -> [${segment.rightSE.point.x}, ${segment.rightSE.point.y}] in SweepLine tree.`);
+        let prevNode = node;
+        let nextNode = node;
+        let prevSeg = void 0;
+        let nextSeg = void 0;
+        while (prevSeg === void 0) {
+          prevNode = this.tree.prev(prevNode);
+          if (prevNode === null) prevSeg = null;
+          else if (prevNode.key.consumedBy === void 0) prevSeg = prevNode.key;
+        }
+        while (nextSeg === void 0) {
+          nextNode = this.tree.next(nextNode);
+          if (nextNode === null) nextSeg = null;
+          else if (nextNode.key.consumedBy === void 0) nextSeg = nextNode.key;
+        }
+        if (event.isLeft) {
+          let prevMySplitter = null;
+          if (prevSeg) {
+            const prevInter = prevSeg.getIntersection(segment);
+            if (prevInter !== null) {
+              if (!segment.isAnEndpoint(prevInter)) prevMySplitter = prevInter;
+              if (!prevSeg.isAnEndpoint(prevInter)) {
+                const newEventsFromSplit = this._splitSafely(prevSeg, prevInter);
+                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
+                  newEvents.push(newEventsFromSplit[i]);
+                }
+              }
+            }
+          }
+          let nextMySplitter = null;
+          if (nextSeg) {
+            const nextInter = nextSeg.getIntersection(segment);
+            if (nextInter !== null) {
+              if (!segment.isAnEndpoint(nextInter)) nextMySplitter = nextInter;
+              if (!nextSeg.isAnEndpoint(nextInter)) {
+                const newEventsFromSplit = this._splitSafely(nextSeg, nextInter);
+                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
+                  newEvents.push(newEventsFromSplit[i]);
+                }
+              }
+            }
+          }
+          if (prevMySplitter !== null || nextMySplitter !== null) {
+            let mySplitter = null;
+            if (prevMySplitter === null) mySplitter = nextMySplitter;
+            else if (nextMySplitter === null) mySplitter = prevMySplitter;
+            else {
+              const cmpSplitters = SweepEvent.comparePoints(prevMySplitter, nextMySplitter);
+              mySplitter = cmpSplitters <= 0 ? prevMySplitter : nextMySplitter;
+            }
+            this.queue.remove(segment.rightSE);
+            newEvents.push(segment.rightSE);
+            const newEventsFromSplit = segment.split(mySplitter);
+            for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
+              newEvents.push(newEventsFromSplit[i]);
+            }
+          }
+          if (newEvents.length > 0) {
+            this.tree.remove(segment);
+            newEvents.push(event);
+          } else {
+            this.segments.push(segment);
+            segment.prev = prevSeg;
+          }
+        } else {
+          if (prevSeg && nextSeg) {
+            const inter = prevSeg.getIntersection(nextSeg);
+            if (inter !== null) {
+              if (!prevSeg.isAnEndpoint(inter)) {
+                const newEventsFromSplit = this._splitSafely(prevSeg, inter);
+                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
+                  newEvents.push(newEventsFromSplit[i]);
+                }
+              }
+              if (!nextSeg.isAnEndpoint(inter)) {
+                const newEventsFromSplit = this._splitSafely(nextSeg, inter);
+                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
+                  newEvents.push(newEventsFromSplit[i]);
+                }
+              }
+            }
+          }
+          this.tree.remove(segment);
+        }
+        return newEvents;
+      }
+      /* Safely split a segment that is currently in the datastructures
+       * IE - a segment other than the one that is currently being processed. */
+      _splitSafely(seg, pt) {
+        this.tree.remove(seg);
+        const rightSE = seg.rightSE;
+        this.queue.remove(rightSE);
+        const newEvents = seg.split(pt);
+        newEvents.push(rightSE);
+        if (seg.consumedBy === void 0) this.tree.add(seg);
+        return newEvents;
+      }
+    };
+    var POLYGON_CLIPPING_MAX_QUEUE_SIZE = typeof process !== "undefined" && process.env.POLYGON_CLIPPING_MAX_QUEUE_SIZE || 1e6;
+    var POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS = typeof process !== "undefined" && process.env.POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS || 1e6;
+    var Operation = class {
+      run(type, geom, moreGeoms) {
+        operation.type = type;
+        rounder.reset();
+        const multipolys = [new MultiPolyIn(geom, true)];
+        for (let i = 0, iMax = moreGeoms.length; i < iMax; i++) {
+          multipolys.push(new MultiPolyIn(moreGeoms[i], false));
+        }
+        operation.numMultiPolys = multipolys.length;
+        if (operation.type === "difference") {
+          const subject = multipolys[0];
+          let i = 1;
+          while (i < multipolys.length) {
+            if (getBboxOverlap(multipolys[i].bbox, subject.bbox) !== null) i++;
+            else multipolys.splice(i, 1);
+          }
+        }
+        if (operation.type === "intersection") {
+          for (let i = 0, iMax = multipolys.length; i < iMax; i++) {
+            const mpA = multipolys[i];
+            for (let j = i + 1, jMax = multipolys.length; j < jMax; j++) {
+              if (getBboxOverlap(mpA.bbox, multipolys[j].bbox) === null) return [];
+            }
+          }
+        }
+        const queue = new SplayTree__default["default"](SweepEvent.compare);
+        for (let i = 0, iMax = multipolys.length; i < iMax; i++) {
+          const sweepEvents = multipolys[i].getSweepEvents();
+          for (let j = 0, jMax = sweepEvents.length; j < jMax; j++) {
+            queue.insert(sweepEvents[j]);
+            if (queue.size > POLYGON_CLIPPING_MAX_QUEUE_SIZE) {
+              throw new Error("Infinite loop when putting segment endpoints in a priority queue (queue size too big).");
+            }
+          }
+        }
+        const sweepLine = new SweepLine(queue);
+        let prevQueueSize = queue.size;
+        let node = queue.pop();
+        while (node) {
+          const evt = node.key;
+          if (queue.size === prevQueueSize) {
+            const seg = evt.segment;
+            throw new Error(`Unable to pop() ${evt.isLeft ? "left" : "right"} SweepEvent [${evt.point.x}, ${evt.point.y}] from segment #${seg.id} [${seg.leftSE.point.x}, ${seg.leftSE.point.y}] -> [${seg.rightSE.point.x}, ${seg.rightSE.point.y}] from queue.`);
+          }
+          if (queue.size > POLYGON_CLIPPING_MAX_QUEUE_SIZE) {
+            throw new Error("Infinite loop when passing sweep line over endpoints (queue size too big).");
+          }
+          if (sweepLine.segments.length > POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS) {
+            throw new Error("Infinite loop when passing sweep line over endpoints (too many sweep line segments).");
+          }
+          const newEvents = sweepLine.process(evt);
+          for (let i = 0, iMax = newEvents.length; i < iMax; i++) {
+            const evt2 = newEvents[i];
+            if (evt2.consumedBy === void 0) queue.insert(evt2);
+          }
+          prevQueueSize = queue.size;
+          node = queue.pop();
+        }
+        rounder.reset();
+        const ringsOut = RingOut.factory(sweepLine.segments);
+        const result = new MultiPolyOut(ringsOut);
+        return result.getGeom();
+      }
+    };
+    var operation = new Operation();
+    var union = function(geom) {
+      for (var _len = arguments.length, moreGeoms = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
+        moreGeoms[_key - 1] = arguments[_key];
+      }
+      return operation.run("union", geom, moreGeoms);
+    };
+    var intersection = function(geom) {
+      for (var _len2 = arguments.length, moreGeoms = new Array(_len2 > 1 ? _len2 - 1 : 0), _key2 = 1; _key2 < _len2; _key2++) {
+        moreGeoms[_key2 - 1] = arguments[_key2];
+      }
+      return operation.run("intersection", geom, moreGeoms);
+    };
+    var xor = function(geom) {
+      for (var _len3 = arguments.length, moreGeoms = new Array(_len3 > 1 ? _len3 - 1 : 0), _key3 = 1; _key3 < _len3; _key3++) {
+        moreGeoms[_key3 - 1] = arguments[_key3];
+      }
+      return operation.run("xor", geom, moreGeoms);
+    };
+    var difference = function(subjectGeom) {
+      for (var _len4 = arguments.length, clippingGeoms = new Array(_len4 > 1 ? _len4 - 1 : 0), _key4 = 1; _key4 < _len4; _key4++) {
+        clippingGeoms[_key4 - 1] = arguments[_key4];
+      }
+      return operation.run("difference", subjectGeom, clippingGeoms);
+    };
+    var index = {
+      union,
+      intersection,
+      xor,
+      difference
+    };
+    module.exports = index;
+  }
+});
+
 // src/cli.mjs
 import { mkdir, readFile as readFile3, writeFile } from "node:fs/promises";
 import { join as join2, resolve as resolve2 } from "node:path";
@@ -4012,15 +4012,15 @@ function wkbToGeojson(reader2) {
   }
 }
 function getFlags(reader2) {
-  const { view } = reader2;
-  const littleEndian = view.getUint8(reader2.offset++) === 1;
-  const rawType = view.getUint32(reader2.offset, littleEndian);
+  const { view: view2 } = reader2;
+  const littleEndian = view2.getUint8(reader2.offset++) === 1;
+  const rawType = view2.getUint32(reader2.offset, littleEndian);
   reader2.offset += 4;
   const type = rawType % 1e3;
   const flags = Math.floor(rawType / 1e3);
   let count = 0;
   if (type > 1 && type <= 7) {
-    count = view.getUint32(reader2.offset, littleEndian);
+    count = view2.getUint32(reader2.offset, littleEndian);
     reader2.offset += 4;
   }
   let dim = 2;
@@ -4045,10 +4045,10 @@ function readLine(reader2, flags) {
   return points;
 }
 function readPolygon(reader2, flags) {
-  const { view } = reader2;
+  const { view: view2 } = reader2;
   const rings = [];
   for (let r = 0; r < flags.count; r++) {
-    const count = view.getUint32(reader2.offset, flags.littleEndian);
+    const count = view2.getUint32(reader2.offset, flags.littleEndian);
     reader2.offset += 4;
     rings.push(readLine(reader2, { ...flags, count }));
   }
@@ -4089,8 +4089,8 @@ var DEFAULT_PARSERS = {
   },
   uuidFromBytes(bytes) {
     if (!bytes) return void 0;
-    const hex2 = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-    return hex2.slice(0, 8) + "-" + hex2.slice(8, 12) + "-" + hex2.slice(12, 16) + "-" + hex2.slice(16, 20) + "-" + hex2.slice(20, 32);
+    const hex3 = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    return hex3.slice(0, 8) + "-" + hex3.slice(8, 12) + "-" + hex3.slice(12, 16) + "-" + hex3.slice(16, 20) + "-" + hex3.slice(20, 32);
   }
 };
 function convertWithDictionary(data, dictionary2, encoding, columnDecoder) {
@@ -4410,11 +4410,11 @@ function readZigZag(reader2) {
   return zigzag >>> 1 ^ -(zigzag & 1);
 }
 function readZigZagBigInt(reader2) {
-  const { view } = reader2;
+  const { view: view2 } = reader2;
   let result = 0;
   let shift = 0;
   while (shift < 28) {
-    const byte = view.getUint8(reader2.offset++);
+    const byte = view2.getUint8(reader2.offset++);
     result |= (byte & 127) << shift;
     if (!(byte & 128)) return BigInt(result >>> 1 ^ -(result & 1));
     shift += 7;
@@ -4422,7 +4422,7 @@ function readZigZagBigInt(reader2) {
   let zigzag = BigInt(result);
   let bigShift = 28n;
   while (true) {
-    const byte = view.getUint8(reader2.offset++);
+    const byte = view2.getUint8(reader2.offset++);
     zigzag |= BigInt(byte & 127) << bigShift;
     if (!(byte & 128)) break;
     bigShift += 7n;
@@ -4485,28 +4485,28 @@ async function parquetMetadataAsync(asyncBuffer, { parsers, initialFetchSize = d
   }
 }
 function parquetMetadata(arrayBuffer, { parsers, geoparquet = true } = {}) {
-  let view;
+  let view2;
   if (arrayBuffer instanceof ArrayBuffer) {
-    view = new DataView(arrayBuffer);
+    view2 = new DataView(arrayBuffer);
   } else if (arrayBuffer instanceof Uint8Array) {
-    view = new DataView(arrayBuffer.buffer, arrayBuffer.byteOffset, arrayBuffer.byteLength);
+    view2 = new DataView(arrayBuffer.buffer, arrayBuffer.byteOffset, arrayBuffer.byteLength);
   } else {
     throw new Error("parquet expected ArrayBuffer or Uint8Array");
   }
   const allParsers = { ...DEFAULT_PARSERS, ...parsers };
-  if (view.byteLength < 8) {
+  if (view2.byteLength < 8) {
     throw new Error("parquet file is too short");
   }
-  if (view.getUint32(view.byteLength - 4, true) !== 827474256) {
+  if (view2.getUint32(view2.byteLength - 4, true) !== 827474256) {
     throw new Error("parquet file invalid (footer != PAR1)");
   }
-  const metadataLengthOffset = view.byteLength - 8;
-  const metadataLength = view.getUint32(metadataLengthOffset, true);
-  if (metadataLength > view.byteLength - 8) {
-    throw new Error(`parquet metadata length ${metadataLength} exceeds available buffer ${view.byteLength - 8}`);
+  const metadataLengthOffset = view2.byteLength - 8;
+  const metadataLength = view2.getUint32(metadataLengthOffset, true);
+  if (metadataLength > view2.byteLength - 8) {
+    throw new Error(`parquet metadata length ${metadataLength} exceeds available buffer ${view2.byteLength - 8}`);
   }
   const metadataOffset = metadataLengthOffset - metadataLength;
-  const reader2 = { view, offset: metadataOffset };
+  const reader2 = { view: view2, offset: metadataOffset };
   const metadata = deserializeTCompactProtocol(reader2);
   const version = metadata.field_1;
   const schema = metadata.field_2.map((field) => ({
@@ -4680,26 +4680,26 @@ function convertMetadata(value, schema, parsers) {
   const decimal = converted_type === "DECIMAL" || logical_type?.type === "DECIMAL";
   if (type === "BYTE_ARRAY" && !decimal) return parsers.stringFromBytes(value);
   if (!value.byteLength) return value;
-  const view = new DataView(value.buffer, value.byteOffset, value.byteLength);
-  if (type === "FLOAT" && view.byteLength === 4) return view.getFloat32(0, true);
-  if (type === "DOUBLE" && view.byteLength === 8) return view.getFloat64(0, true);
-  if (type === "INT32" && decimal && view.byteLength === 4) {
-    return view.getInt32(0, true) / 10 ** decimalScale(schema);
+  const view2 = new DataView(value.buffer, value.byteOffset, value.byteLength);
+  if (type === "FLOAT" && view2.byteLength === 4) return view2.getFloat32(0, true);
+  if (type === "DOUBLE" && view2.byteLength === 8) return view2.getFloat64(0, true);
+  if (type === "INT32" && decimal && view2.byteLength === 4) {
+    return view2.getInt32(0, true) / 10 ** decimalScale(schema);
   }
-  if (type === "INT64" && decimal && view.byteLength === 8) {
-    return Number(view.getBigInt64(0, true)) / 10 ** decimalScale(schema);
+  if (type === "INT64" && decimal && view2.byteLength === 8) {
+    return Number(view2.getBigInt64(0, true)) / 10 ** decimalScale(schema);
   }
-  if (type === "INT32" && (converted_type === "DATE" || logical_type?.type === "DATE")) return parsers.dateFromDays(view.getInt32(0, true));
-  if (type === "INT64" && converted_type === "TIMESTAMP_MILLIS") return parsers.timestampFromMilliseconds(view.getBigInt64(0, true));
-  if (type === "INT64" && converted_type === "TIMESTAMP_MICROS") return parsers.timestampFromMicroseconds(view.getBigInt64(0, true));
-  if (type === "INT64" && logical_type?.type === "TIMESTAMP" && logical_type?.unit === "NANOS") return parsers.timestampFromNanoseconds(view.getBigInt64(0, true));
-  if (type === "INT64" && logical_type?.type === "TIMESTAMP" && logical_type?.unit === "MICROS") return parsers.timestampFromMicroseconds(view.getBigInt64(0, true));
-  if (type === "INT64" && logical_type?.type === "TIMESTAMP") return parsers.timestampFromMilliseconds(view.getBigInt64(0, true));
+  if (type === "INT32" && (converted_type === "DATE" || logical_type?.type === "DATE")) return parsers.dateFromDays(view2.getInt32(0, true));
+  if (type === "INT64" && converted_type === "TIMESTAMP_MILLIS") return parsers.timestampFromMilliseconds(view2.getBigInt64(0, true));
+  if (type === "INT64" && converted_type === "TIMESTAMP_MICROS") return parsers.timestampFromMicroseconds(view2.getBigInt64(0, true));
+  if (type === "INT64" && logical_type?.type === "TIMESTAMP" && logical_type?.unit === "NANOS") return parsers.timestampFromNanoseconds(view2.getBigInt64(0, true));
+  if (type === "INT64" && logical_type?.type === "TIMESTAMP" && logical_type?.unit === "MICROS") return parsers.timestampFromMicroseconds(view2.getBigInt64(0, true));
+  if (type === "INT64" && logical_type?.type === "TIMESTAMP") return parsers.timestampFromMilliseconds(view2.getBigInt64(0, true));
   const unsigned = converted_type?.startsWith("UINT_") || logical_type?.type === "INTEGER" && !logical_type.isSigned;
-  if (type === "INT32" && unsigned && view.byteLength === 4) return view.getUint32(0, true);
-  if (type === "INT64" && unsigned && view.byteLength === 8) return view.getBigUint64(0, true);
-  if (type === "INT32" && view.byteLength === 4) return view.getInt32(0, true);
-  if (type === "INT64" && view.byteLength === 8) return view.getBigInt64(0, true);
+  if (type === "INT32" && unsigned && view2.byteLength === 4) return view2.getUint32(0, true);
+  if (type === "INT64" && unsigned && view2.byteLength === 8) return view2.getBigUint64(0, true);
+  if (type === "INT32" && view2.byteLength === 4) return view2.getInt32(0, true);
+  if (type === "INT64" && view2.byteLength === 8) return view2.getBigInt64(0, true);
   if (decimal) {
     const scale = decimalScale(schema);
     return scale > 308 ? parseDecimal(value) * 10 ** -scale : parseDecimal(value) / 10 ** scale;
@@ -4757,7 +4757,7 @@ function mergeRound(acc, val) {
   return acc * PRIME1 + PRIME4 & MASK;
 }
 function xxhash64(input, seed = 0n) {
-  const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+  const view2 = new DataView(input.buffer, input.byteOffset, input.byteLength);
   const len = input.byteLength;
   let offset = 0;
   let h64;
@@ -4767,13 +4767,13 @@ function xxhash64(input, seed = 0n) {
     let v3 = seed;
     let v4 = seed - PRIME1 & MASK;
     while (offset + 32 <= len) {
-      v1 = round(v1, view.getBigUint64(offset, true));
+      v1 = round(v1, view2.getBigUint64(offset, true));
       offset += 8;
-      v2 = round(v2, view.getBigUint64(offset, true));
+      v2 = round(v2, view2.getBigUint64(offset, true));
       offset += 8;
-      v3 = round(v3, view.getBigUint64(offset, true));
+      v3 = round(v3, view2.getBigUint64(offset, true));
       offset += 8;
-      v4 = round(v4, view.getBigUint64(offset, true));
+      v4 = round(v4, view2.getBigUint64(offset, true));
       offset += 8;
     }
     h64 = rotl64(v1, 1n) + rotl64(v2, 7n) + rotl64(v3, 12n) + rotl64(v4, 18n) & MASK;
@@ -4786,17 +4786,17 @@ function xxhash64(input, seed = 0n) {
   }
   h64 = h64 + BigInt(len) & MASK;
   while (offset + 8 <= len) {
-    h64 ^= round(0n, view.getBigUint64(offset, true));
+    h64 ^= round(0n, view2.getBigUint64(offset, true));
     h64 = rotl64(h64, 27n) * PRIME1 + PRIME4 & MASK;
     offset += 8;
   }
   if (offset + 4 <= len) {
-    h64 ^= BigInt(view.getUint32(offset, true)) * PRIME1 & MASK;
+    h64 ^= BigInt(view2.getUint32(offset, true)) * PRIME1 & MASK;
     h64 = rotl64(h64, 23n) * PRIME2 + PRIME3 & MASK;
     offset += 4;
   }
   while (offset < len) {
-    h64 ^= BigInt(view.getUint8(offset)) * PRIME5 & MASK;
+    h64 ^= BigInt(view2.getUint8(offset)) * PRIME5 & MASK;
     h64 = rotl64(h64, 11n) * PRIME1 & MASK;
     offset += 1;
   }
@@ -4846,13 +4846,13 @@ function readBloomFilter(reader2) {
   if (!header.field_2?.field_1) return void 0;
   if (!header.field_3?.field_1) return void 0;
   if (!header.field_4?.field_1) return void 0;
-  const { view, offset } = reader2;
-  if (offset + numBytes > view.byteLength) {
-    throw new Error(`parquet bloom filter truncated: need ${numBytes} bytes, have ${view.byteLength - offset}`);
+  const { view: view2, offset } = reader2;
+  if (offset + numBytes > view2.byteLength) {
+    throw new Error(`parquet bloom filter truncated: need ${numBytes} bytes, have ${view2.byteLength - offset}`);
   }
   const blocks2 = new Uint32Array(numBytes >> 2);
   for (let i = 0; i < blocks2.length; i++) {
-    blocks2[i] = view.getUint32(offset + i * 4, true);
+    blocks2[i] = view2.getUint32(offset + i * 4, true);
   }
   reader2.offset = offset + numBytes;
   return { numBytes, blocks: blocks2 };
@@ -5255,8 +5255,8 @@ function parquetPlanGroups({ metadata, rowStart = 0, rowEnd = Infinity, columns,
       const pageRanges = pageRangesByGroup?.[groupIndex];
       const pageLocations = pageLocationsByGroup?.[groupIndex];
       let ranges = pageRanges ? pageRanges.map(([start, end]) => {
-        const range = [Math.max(start, selectStart), Math.min(end, selectEnd)];
-        return range;
+        const range2 = [Math.max(start, selectStart), Math.min(end, selectEnd)];
+        return range2;
       }).filter(([start, end]) => start < end) : [[selectStart, selectEnd]];
       if (ranges.length > 1) {
         const canSplit = rowGroup.columns.every((chunk) => {
@@ -5323,16 +5323,16 @@ function parquetPlanGroup({ rowGroup, schemaTree: schemaTree2, groupStart, group
 function coalesceOverlappingPageRanges(ranges, rowGroup, columns, pageLocations) {
   const selectedPageLayouts = rowGroup.columns.filter((chunk) => !columns || columns.includes(chunk.meta_data?.path_in_schema[0] || "")).map((chunk) => pageLocations?.[chunk.meta_data?.path_in_schema.join(".") || ""]);
   const merged = [];
-  for (const range of ranges) {
+  for (const range2 of ranges) {
     const last = merged[merged.length - 1];
     const overlapsPage = last && selectedPageLayouts.some((pages) => {
       if (!pages) return true;
       const lastPages = pagesForRange(last, pages, Number(rowGroup.num_rows));
-      const rangePages = pagesForRange(range, pages, Number(rowGroup.num_rows));
+      const rangePages = pagesForRange(range2, pages, Number(rowGroup.num_rows));
       return lastPages[0] <= rangePages[1] && rangePages[0] <= lastPages[1];
     });
-    if (last && overlapsPage) last[1] = range[1];
-    else merged.push([...range]);
+    if (last && overlapsPage) last[1] = range2[1];
+    else merged.push([...range2]);
   }
   return merged;
 }
@@ -5494,12 +5494,12 @@ async function prefetchPageIndexes({ file, metadata, filter, filterStrict = true
 function coalesceByteRanges(ranges, maxGap = 0, maxSize = Infinity) {
   const sorted = ranges.slice().sort((a, b) => a.startByte - b.startByte || a.endByte - b.endByte);
   const merged = [];
-  for (const range of sorted) {
+  for (const range2 of sorted) {
     const last = merged[merged.length - 1];
-    if (last && range.startByte <= last.endByte + maxGap && Math.max(last.endByte, range.endByte) - last.startByte <= maxSize) {
-      last.endByte = Math.max(last.endByte, range.endByte);
+    if (last && range2.startByte <= last.endByte + maxGap && Math.max(last.endByte, range2.endByte) - last.startByte <= maxSize) {
+      last.endByte = Math.max(last.endByte, range2.endByte);
     } else {
-      merged.push({ ...range });
+      merged.push({ ...range2 });
     }
   }
   return merged;
@@ -5717,8 +5717,8 @@ function readVariantPrimitive(reader2, typeId, parsers) {
     case 20: {
       const bytes = new Uint8Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, 16);
       reader2.offset += 16;
-      const hex2 = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-      return `${hex2.slice(0, 8)}-${hex2.slice(8, 12)}-${hex2.slice(12, 16)}-${hex2.slice(16, 20)}-${hex2.slice(20)}`;
+      const hex3 = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      return `${hex3.slice(0, 8)}-${hex3.slice(8, 12)}-${hex3.slice(12, 16)}-${hex3.slice(16, 20)}-${hex3.slice(20)}`;
     }
     default:
       throw new Error(`parquet unsupported variant primitive type: ${typeId}`);
@@ -5968,21 +5968,21 @@ function alpDecode(reader2, count, type) {
   }
 }
 function readAlpHeader(reader2) {
-  const { view } = reader2;
-  const compressionMode = view.getUint8(reader2.offset++);
+  const { view: view2 } = reader2;
+  const compressionMode = view2.getUint8(reader2.offset++);
   if (compressionMode !== 0) {
     throw new Error(`ALP unsupported compression mode: ${compressionMode}`);
   }
-  const integerEncoding = view.getUint8(reader2.offset++);
+  const integerEncoding = view2.getUint8(reader2.offset++);
   if (integerEncoding !== 0) {
     throw new Error(`ALP unsupported integer encoding: ${integerEncoding}`);
   }
-  const logVectorSize = view.getUint8(reader2.offset++);
+  const logVectorSize = view2.getUint8(reader2.offset++);
   if (logVectorSize < 3 || logVectorSize > 15) {
     throw new Error(`ALP invalid log_vector_size: ${logVectorSize}`);
   }
   const vectorSize = 1 << logVectorSize;
-  const numElements = view.getInt32(reader2.offset, true);
+  const numElements = view2.getInt32(reader2.offset, true);
   reader2.offset += 4;
   const numVectors = Math.ceil(numElements / vectorSize);
   const offsetArrayStart = reader2.offset;
@@ -5990,7 +5990,7 @@ function readAlpHeader(reader2) {
   return { vectorSize, numElements, numVectors, offsetArrayStart };
 }
 function alpDecodeFloat(reader2, count) {
-  const { view } = reader2;
+  const { view: view2 } = reader2;
   const { vectorSize, numElements, numVectors, offsetArrayStart } = readAlpHeader(reader2);
   if (numElements !== count) {
     throw new Error(`ALP num_elements ${numElements} does not match expected ${count}`);
@@ -5998,16 +5998,16 @@ function alpDecodeFloat(reader2, count) {
   const output = new Float32Array(count);
   const outputBytes = new Uint8Array(output.buffer);
   for (let v = 0; v < numVectors; v++) {
-    reader2.offset = offsetArrayStart + view.getUint32(offsetArrayStart + v * 4, true);
+    reader2.offset = offsetArrayStart + view2.getUint32(offsetArrayStart + v * 4, true);
     const outputOffset = v * vectorSize;
     const n = Math.min(vectorSize, numElements - outputOffset);
-    const exponent = view.getUint8(reader2.offset++);
-    const factor = view.getUint8(reader2.offset++);
-    const numExceptions = view.getUint16(reader2.offset, true);
+    const exponent = view2.getUint8(reader2.offset++);
+    const factor = view2.getUint8(reader2.offset++);
+    const numExceptions = view2.getUint16(reader2.offset, true);
     reader2.offset += 2;
-    const frameOfReference = view.getInt32(reader2.offset, true);
+    const frameOfReference = view2.getInt32(reader2.offset, true);
     reader2.offset += 4;
-    const bitWidth2 = view.getUint8(reader2.offset++);
+    const bitWidth2 = view2.getUint8(reader2.offset++);
     const deltas = unpackBits(reader2, n, bitWidth2);
     const mulFactor = POW10F[factor];
     const mulExponent = POW10F_NEG[exponent];
@@ -6020,7 +6020,7 @@ function alpDecodeFloat(reader2, count) {
   return output;
 }
 function alpDecodeDouble(reader2, count) {
-  const { view } = reader2;
+  const { view: view2 } = reader2;
   const { vectorSize, numElements, numVectors, offsetArrayStart } = readAlpHeader(reader2);
   if (numElements !== count) {
     throw new Error(`ALP num_elements ${numElements} does not match expected ${count}`);
@@ -6028,16 +6028,16 @@ function alpDecodeDouble(reader2, count) {
   const output = new Float64Array(count);
   const outputBytes = new Uint8Array(output.buffer);
   for (let v = 0; v < numVectors; v++) {
-    reader2.offset = offsetArrayStart + view.getUint32(offsetArrayStart + v * 4, true);
+    reader2.offset = offsetArrayStart + view2.getUint32(offsetArrayStart + v * 4, true);
     const outputOffset = v * vectorSize;
     const n = Math.min(vectorSize, numElements - outputOffset);
-    const exponent = view.getUint8(reader2.offset++);
-    const factor = view.getUint8(reader2.offset++);
-    const numExceptions = view.getUint16(reader2.offset, true);
+    const exponent = view2.getUint8(reader2.offset++);
+    const factor = view2.getUint8(reader2.offset++);
+    const numExceptions = view2.getUint16(reader2.offset, true);
     reader2.offset += 2;
-    const frameOfReference = view.getBigInt64(reader2.offset, true);
+    const frameOfReference = view2.getBigInt64(reader2.offset, true);
     reader2.offset += 8;
-    const bitWidth2 = view.getUint8(reader2.offset++);
+    const bitWidth2 = view2.getUint8(reader2.offset++);
     const mulFactor = POW10[factor];
     const mulExponent = POW10_NEG[exponent];
     const forNumber = Number(frameOfReference);
@@ -6059,12 +6059,12 @@ function alpDecodeDouble(reader2, count) {
 }
 function patchExceptions(reader2, numExceptions, byteSize, outputBytes, outputOffset) {
   if (!numExceptions) return;
-  const { view } = reader2;
+  const { view: view2 } = reader2;
   const positionsStart = reader2.offset;
   const valuesStart = positionsStart + numExceptions * 2;
-  const source = new Uint8Array(view.buffer, view.byteOffset + valuesStart, numExceptions * byteSize);
+  const source = new Uint8Array(view2.buffer, view2.byteOffset + valuesStart, numExceptions * byteSize);
   for (let e = 0; e < numExceptions; e++) {
-    const pos = view.getUint16(positionsStart + e * 2, true);
+    const pos = view2.getUint16(positionsStart + e * 2, true);
     const dest = (outputOffset + pos) * byteSize;
     outputBytes.set(source.subarray(e * byteSize, (e + 1) * byteSize), dest);
   }
@@ -6073,17 +6073,17 @@ function patchExceptions(reader2, numExceptions, byteSize, outputBytes, outputOf
 function unpackBits(reader2, count, bitWidth2) {
   const output = new Uint32Array(count);
   if (!bitWidth2) return output;
-  const { view } = reader2;
+  const { view: view2 } = reader2;
   const start = reader2.offset;
   const modulus = 2 ** bitWidth2;
   let bitPos = 0;
   for (let i = 0; i < count; i++) {
     let byteIndex = start + (bitPos >>> 3);
     const shift = bitPos & 7;
-    let value = view.getUint8(byteIndex++) >>> shift;
+    let value = view2.getUint8(byteIndex++) >>> shift;
     let bits2 = 8 - shift;
     while (bits2 < bitWidth2) {
-      value += view.getUint8(byteIndex++) * 2 ** bits2;
+      value += view2.getUint8(byteIndex++) * 2 ** bits2;
       bits2 += 8;
     }
     output[i] = value % modulus;
@@ -6095,7 +6095,7 @@ function unpackBits(reader2, count, bitWidth2) {
 function unpackBitsBig(reader2, count, bitWidth2) {
   const output = new BigUint64Array(count);
   if (!bitWidth2) return output;
-  const { view } = reader2;
+  const { view: view2 } = reader2;
   const start = reader2.offset;
   const mask = (1n << BigInt(bitWidth2)) - 1n;
   let buffer = 0n;
@@ -6103,7 +6103,7 @@ function unpackBitsBig(reader2, count, bitWidth2) {
   let byteIndex = start;
   for (let i = 0; i < count; i++) {
     while (bitsInBuffer < bitWidth2) {
-      buffer |= BigInt(view.getUint8(byteIndex++)) << BigInt(bitsInBuffer);
+      buffer |= BigInt(view2.getUint8(byteIndex++)) << BigInt(bitsInBuffer);
       bitsInBuffer += 8;
     }
     output[i] = buffer & mask;
@@ -6174,13 +6174,13 @@ function deltaBinaryUnpackInt32(reader2, count, output) {
   let outputIndex = 0;
   output[outputIndex++] = value;
   const valuesPerMiniblock = blockSize / miniblockPerBlock;
-  const { view } = reader2;
+  const { view: view2 } = reader2;
   while (outputIndex < count) {
     const minDelta = readZigZagInt33(reader2);
     const bitWidthsOffset = reader2.offset;
     let offset = bitWidthsOffset + miniblockPerBlock;
     for (let i = 0; i < miniblockPerBlock && outputIndex < count; i++) {
-      const bitWidth2 = view.getUint8(bitWidthsOffset + i);
+      const bitWidth2 = view2.getUint8(bitWidthsOffset + i);
       const end = offset + valuesPerMiniblock * bitWidth2 / 8;
       let bitOffset = 0;
       for (let j = 0; j < valuesPerMiniblock && outputIndex < count; j++) {
@@ -6189,7 +6189,7 @@ function deltaBinaryUnpackInt32(reader2, count, output) {
         while (bitsRead < bitWidth2) {
           const bitsToRead = Math.min(8 - bitOffset, bitWidth2 - bitsRead);
           if (bitsRead < 32) {
-            residual |= (view.getUint8(offset) >>> bitOffset & (1 << bitsToRead) - 1) << bitsRead;
+            residual |= (view2.getUint8(offset) >>> bitOffset & (1 << bitsToRead) - 1) << bitsRead;
           }
           bitsRead += bitsToRead;
           bitOffset += bitsToRead;
@@ -6535,8 +6535,8 @@ function snappyUncompress(input, output) {
 
 // node_modules/hyparquet/src/datapage.js
 function readDataPage(bytes, daph, { type, element: element2, schemaPath }) {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const reader2 = { view, offset: 0 };
+  const view2 = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const reader2 = { view: view2, offset: 0 };
   let dataPage;
   const repetitionLevels = readRepetitionLevels(reader2, daph, schemaPath);
   const { definitionLevels, numNulls } = readDefinitionLevels(reader2, daph, schemaPath);
@@ -6544,14 +6544,14 @@ function readDataPage(bytes, daph, { type, element: element2, schemaPath }) {
   if (daph.encoding === "PLAIN") {
     dataPage = readPlain(reader2, type, nValues, element2.type_length);
   } else if (daph.encoding === "PLAIN_DICTIONARY" || daph.encoding === "RLE_DICTIONARY" || daph.encoding === "RLE") {
-    const bitWidth2 = type === "BOOLEAN" ? 1 : view.getUint8(reader2.offset++);
+    const bitWidth2 = type === "BOOLEAN" ? 1 : view2.getUint8(reader2.offset++);
     if (bitWidth2) {
       dataPage = new Array(nValues);
       if (type === "BOOLEAN") {
         readRleBitPackedHybrid(reader2, bitWidth2, dataPage);
         dataPage = dataPage.map((x) => !!x);
       } else {
-        readRleBitPackedHybrid(reader2, bitWidth2, dataPage, view.byteLength - reader2.offset);
+        readRleBitPackedHybrid(reader2, bitWidth2, dataPage, view2.byteLength - reader2.offset);
       }
     } else {
       dataPage = new Uint8Array(nValues);
@@ -6611,8 +6611,8 @@ function decompressPage(compressedBytes, uncompressed_page_size, codec, compress
   return page;
 }
 function readDataPageV2(compressedBytes, ph, columnDecoder) {
-  const view = new DataView(compressedBytes.buffer, compressedBytes.byteOffset, compressedBytes.byteLength);
-  const reader2 = { view, offset: 0 };
+  const view2 = new DataView(compressedBytes.buffer, compressedBytes.byteOffset, compressedBytes.byteLength);
+  const reader2 = { view: view2, offset: 0 };
   const { type, element: element2, schemaPath, codec, compressors: compressors2 } = columnDecoder;
   const daph2 = ph.data_page_header_v2;
   if (!daph2) throw new Error("parquet data page header v2 is undefined");
@@ -6984,7 +6984,7 @@ function selectedPageRanges(groupPlan, chunk, pages) {
   return { skipped, fetches: [dictionary2, { startByte, endByte }] };
 }
 async function readSelectedPages(options, groupPlan, { skipped, fetches }, columnDecoder) {
-  let view;
+  let view2;
   if (fetches.length > 1) {
     const [dictionary2, dataPages] = fetches;
     const dictLength = dictionary2.endByte - dictionary2.startByte;
@@ -6995,11 +6995,11 @@ async function readSelectedPages(options, groupPlan, { skipped, fetches }, colum
     const combined = new Uint8Array(dictLength + dataBuffer.byteLength);
     combined.set(new Uint8Array(dictBuffer, 0, dictLength));
     combined.set(new Uint8Array(dataBuffer), dictLength);
-    view = new DataView(combined.buffer);
+    view2 = new DataView(combined.buffer);
   } else {
-    view = new DataView(await options.file.slice(fetches[0].startByte, fetches[0].endByte));
+    view2 = new DataView(await options.file.slice(fetches[0].startByte, fetches[0].endByte));
   }
-  const reader2 = { view, offset: 0 };
+  const reader2 = { view: view2, offset: 0 };
   const adjustedGroupPlan = skipped ? {
     ...groupPlan,
     groupStart: groupPlan.groupStart + skipped,
@@ -7318,10 +7318,10 @@ var err = function(ind, msg, nt) {
   return e;
 };
 var rb = function(d, b, n) {
-  var i = 0, o = 0;
+  var i = 0, o2 = 0;
   for (; i < n; ++i)
-    o |= d[b++] << (i << 3);
-  return o;
+    o2 |= d[b++] << (i << 3);
+  return o2;
 };
 var b4 = function(d, b) {
   return (d[b] | d[b + 1] << 8 | d[b + 2] << 16 | d[b + 3] << 24) >>> 0;
@@ -10693,12 +10693,12 @@ var BrotliOutput = class {
 // node_modules/hyparquet-compressors/src/gzip.js
 var codeLengthIndexMap = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
 function bits(input, pos, mask) {
-  const o = pos / 8 | 0;
-  return (input[o] | input[o + 1] << 8) >> (pos & 7) & mask;
+  const o2 = pos / 8 | 0;
+  return (input[o2] | input[o2 + 1] << 8) >> (pos & 7) & mask;
 }
 function bits16(d, p) {
-  const o = p / 8 | 0;
-  return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p & 7);
+  const o2 = p / 8 | 0;
+  return (d[o2] | d[o2 + 1] << 8 | d[o2 + 2] << 16) >> (p & 7);
 }
 function shft(p) {
   return (p + 7) / 8 | 0;
@@ -12009,7 +12009,7 @@ function ToUpperCase(p, i) {
   p[i + 2] ^= 5;
   return 3;
 }
-function transformDictionaryWord(dst, idx, word, len, transform) {
+function transformDictionaryWord(dst, idx, word2, len, transform) {
   const dictionary2 = getDictionary();
   const { prefix: prefix2 } = kTransforms[transform];
   const { suffix } = kTransforms[transform];
@@ -12021,11 +12021,11 @@ function transformDictionaryWord(dst, idx, word, len, transform) {
   while (prefix_pos < prefix2.length) {
     dst[idx++] = prefix2[prefix_pos++];
   }
-  word += skip2;
+  word2 += skip2;
   len -= skip2;
   if (t <= kOmitLast9) len -= t;
   for (let i = 0; i < len; i++) {
-    dst[idx++] = dictionary2[word + i];
+    dst[idx++] = dictionary2[word2 + i];
   }
   let uppercase = idx - len;
   if (t === kUppercaseFirst) {
@@ -12401,16 +12401,16 @@ function decompressLz4(input, outputLength) {
   const output = new Uint8Array(outputLength);
   try {
     let i = 0;
-    let o = 0;
+    let o2 = 0;
     while (i < input.length - 8) {
       const expectedOutputLength = input[i++] << 24 | input[i++] << 16 | input[i++] << 8 | input[i++];
       const expectedInputLength = input[i++] << 24 | input[i++] << 16 | input[i++] << 8 | input[i++];
       if (input.length - i < expectedInputLength) throw new Error("lz4 not hadoop");
       if (output.length < expectedOutputLength) throw new Error("lz4 not hadoop");
-      const chunk = lz4basic(input.subarray(i, i + expectedInputLength), output, o);
+      const chunk = lz4basic(input.subarray(i, i + expectedInputLength), output, o2);
       if (chunk !== expectedOutputLength) throw new Error("lz4 not hadoop");
       i += expectedInputLength;
-      o += expectedOutputLength;
+      o2 += expectedOutputLength;
       if (i === input.length) return output;
     }
     if (i < input.length) throw new Error("lz4 not hadoop");
@@ -12467,7 +12467,7 @@ var compressors = {
 // src/overture.mjs
 var HOST = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/";
 var LAYERS = {
-  building: ["buildings", ["id", "geometry", "bbox", "names", "height", "num_floors", "facade_color", "facade_material", "roof_shape", "roof_color", "class", "subtype", "is_underground"]],
+  building: ["buildings", ["id", "geometry", "bbox", "names", "height", "num_floors", "facade_color", "facade_material", "roof_shape", "roof_color", "class", "subtype", "is_underground", "sources"]],
   segment: ["transportation", ["id", "geometry", "bbox", "names", "class", "subtype"]],
   infrastructure: ["base", ["id", "geometry", "bbox", "class"]],
   land: ["base", ["id", "geometry", "bbox", "subtype", "class", "height"]],
@@ -12476,18 +12476,20 @@ var LAYERS = {
   address: ["addresses", ["id", "geometry", "bbox", "street", "number"]]
 };
 async function get(url, headers) {
-  let last;
+  let last, wait = 0;
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
       const r = await fetch(url, { headers, signal: AbortSignal.timeout(9e4) });
       if (r.ok) return r;
       last = Object.assign(new Error(`The map server answered ${r.status}`), { status: r.status });
       if (r.status < 500 && r.status !== 429) break;
+      wait = Math.min(30, Number(r.headers.get("retry-after")) || 0) * 1e3;
     } catch (e) {
       last = e;
     }
-    await new Promise((r) => setTimeout(r, 400 * 2 ** attempt));
+    await new Promise((r) => setTimeout(r, Math.max(wait, 400 * 2 ** attempt)));
   }
+  if (last.message === "fetch failed") last = new Error(`${new URL(url).host} could not be reached (${last.cause?.code ?? "no answer"})${(process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_USE_ENV_PROXY ? ". This computer uses a proxy: set NODE_USE_ENV_PROXY=1 and try again" : ""}`, { cause: last });
   throw last;
 }
 async function list(prefix2) {
@@ -13154,8 +13156,8 @@ var Module = (() => {
       name = readLatin1String(name);
       registerType(rawType, { name, "fromWireType": function(wt) {
         return !!wt;
-      }, "toWireType": function(destructors, o) {
-        return o ? trueValue : falseValue;
+      }, "toWireType": function(destructors, o2) {
+        return o2 ? trueValue : falseValue;
       }, "argPackAdvance": 8, "readValueFromPointer": function(pointer) {
         var heap;
         if (size === 1) {
@@ -13717,7 +13719,7 @@ var Module = (() => {
       name = readLatin1String(name);
       registerType(rawType, { isVoid: true, name, "argPackAdvance": 0, "fromWireType": function() {
         return void 0;
-      }, "toWireType": function(destructors, o) {
+      }, "toWireType": function(destructors, o2) {
         return void 0;
       } });
     }
@@ -14063,15 +14065,34 @@ async function fetchHeight([w, s, e, n], { margin = 50, log = () => {
   return null;
 }
 
+// src/edits.mjs
+function applyEdits(map, edits, project) {
+  if (!edits) return map;
+  const bad = [], gone = new Map(Object.entries(edits.remove ?? {})), add = edits.add ?? [], known = new Set(map.building.map((b) => b.id));
+  for (const [id, why] of gone) if (!known.has(id)) bad.push(`remove ${id}: no such building`);
+  else if (typeof why !== "string" || !why.trim()) bad.push(`remove ${id}: say how you know`);
+  add.forEach((b, i) => {
+    if (!Array.isArray(b.ring) || b.ring.length < 3 || b.ring.length > 200 || !b.ring.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isFinite(v) && Math.abs(v) < 5e3))) bad.push(`add ${i}: ring must be a list of [east, north] in metres`);
+    if (typeof b.source !== "string" || !b.source.trim()) bad.push(`add ${i}: source (say how you know)`);
+    if (b.floors !== void 0 && !(Number.isInteger(b.floors) && b.floors > 0 && b.floors <= 60)) bad.push(`add ${i}: floors`);
+  });
+  if (bad.length) throw new Error(`edits.json: ${bad.join("; ")}`);
+  const back2 = project.back;
+  return { ...map, building: [...map.building.filter((b) => !gone.has(b.id)), ...add.map((b, i) => ({ id: b.id ?? `new-${i}-${b.ring[0].map(Math.round).join("_")}`, geometry: { type: "Polygon", coordinates: [[...b.ring, b.ring[0]].map(back2)] }, num_floors: b.floors ?? null, names: b.name ? { primary: b.name } : null, class: b.class ?? null, sources: [{ dataset: "edit", update_time: b.date ?? map.release }], fresh: true }))] };
+}
+
 // src/layout.mjs
 var sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 var dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 var cross = (a, b) => a[0] * b[1] - a[1] * b[0];
 var ROADS = /* @__PURE__ */ new Set(["pedestrian", "living_street", "residential", "unclassified", "tertiary", "secondary", "primary", "trunk"]);
-var WIDTH = { pedestrian: 7, living_street: 5, residential: 6, unclassified: 6, tertiary: 7, secondary: 9, primary: 11, trunk: 14 };
+var MINOR = /* @__PURE__ */ new Set(["service", "footway", "path", "steps", "track"]);
+var WIDTH = { pedestrian: 7, living_street: 5, residential: 6, unclassified: 6, tertiary: 7, secondary: 9, primary: 11, trunk: 14, service: 3.6, footway: 1.8, path: 1.6, steps: 2, track: 3 };
 function projector([lon0, lat0]) {
   const kx = 111320 * Math.cos(lat0 * Math.PI / 180);
-  return ([lon, lat]) => [(lon - lon0) * kx, (lat - lat0) * 111250];
+  const P = ([lon, lat]) => [(lon - lon0) * kx, (lat - lat0) * 111250];
+  P.back = ([x, y]) => [lon0 + x / kx, lat0 + y / 111250];
+  return P;
 }
 function crossing(p, d, a, b) {
   const e = sub(b, a), k = cross(d, e);
@@ -14117,11 +14138,11 @@ var lines = (g) => g.type === "LineString" ? [g.coordinates] : g.type === "Multi
 var polygons = (g) => g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
 function layout(map, { street } = {}) {
   const [w, s, e, n] = map.box, P = projector([(w + e) / 2, (s + n) / 2]);
-  const roads = [];
+  const roads = [], minor = [];
   for (const r of map.segment) {
-    if (!ROADS.has(r.class)) continue;
+    if (!ROADS.has(r.class) && !MINOR.has(r.class)) continue;
     const name = r.names?.primary ?? null;
-    for (const l of lines(r.geometry)) roads.push({ name, class: r.class, line: l.map(P) });
+    for (const l of lines(r.geometry)) (ROADS.has(r.class) ? roads : minor).push({ name, class: r.class, line: l.map(P) });
   }
   const wanted = street?.toLocaleLowerCase();
   const main2 = wanted ? roads.filter((r) => r.name?.toLocaleLowerCase().includes(wanted)) : roads;
@@ -14133,7 +14154,7 @@ function layout(map, { street } = {}) {
       const ring = clean(poly[0].map(P));
       if (ring.length < 3 || area(ring) < 12) return;
       const holes = poly.slice(1).map((h) => clean(h.map(P), false)).filter((h) => h.length > 2 && Math.abs(area(h)) > 6);
-      buildings.push({ holes, id: i ? `${b.id}-${i}` : b.id, ring, floors: b.num_floors ?? null, height: b.height ?? null, wall: b.facade_color ?? null, material: b.facade_material ?? null, roofShape: b.roof_shape ?? null, roofColor: b.roof_color ?? null, name: b.names?.primary ?? null, class: b.class ?? null, subtype: b.subtype ?? null });
+      buildings.push({ holes, id: i ? `${b.id}-${i}` : b.id, ring, floors: b.num_floors ?? null, height: b.height ?? null, wall: b.facade_color ?? null, material: b.facade_material ?? null, roofShape: b.roof_shape ?? null, roofColor: b.roof_color ?? null, name: b.names?.primary ?? null, class: b.class ?? null, fresh: !!b.fresh, seen: b.sources?.map((s2) => s2.update_time).filter(Boolean).sort().at(-1)?.toString().slice(0, 10) ?? null, subtype: b.subtype ?? null });
     });
   }
   const boxes = buildings.map((b) => [Math.min(...b.ring.map((p) => p[0])), Math.min(...b.ring.map((p) => p[1])), Math.max(...b.ring.map((p) => p[0])), Math.max(...b.ring.map((p) => p[1]))]);
@@ -14141,11 +14162,11 @@ function layout(map, { street } = {}) {
     let best = max;
     const q = [p[0] + d[0] * max, p[1] + d[1] * max];
     const bb = [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])];
-    buildings.forEach((o, j) => {
+    buildings.forEach((o2, j) => {
       if (j === skip2 || boxes[j][0] > bb[2] || boxes[j][2] < bb[0] || boxes[j][1] > bb[3] || boxes[j][3] < bb[1]) return;
-      if (inside(p, o.ring)) best = 0;
-      for (let i = 0; i < o.ring.length; i++) {
-        const t = crossing(p, d, o.ring[i], o.ring[(i + 1) % o.ring.length]);
+      if (inside(p, o2.ring)) best = 0;
+      for (let i = 0; i < o2.ring.length; i++) {
+        const t = crossing(p, d, o2.ring[i], o2.ring[(i + 1) % o2.ring.length]);
         if (t !== null && t < best) best = t;
       }
     });
@@ -14188,22 +14209,29 @@ function layout(map, { street } = {}) {
   }
   const points = (rows, pick) => rows.filter((r) => r.geometry?.type === "Point").map((r) => ({ at: P(r.geometry.coordinates), ...pick(r) }));
   const close = (p, max) => main2.some((r) => r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < max));
+  const barriers = map.infrastructure.filter((o2) => ["fence", "wall", "hedge", "retaining_wall"].includes(o2.class)).flatMap((o2) => (polygons(o2.geometry).length ? polygons(o2.geometry).map((p) => p[0]) : lines(o2.geometry)).map((l) => ({ kind: o2.class, line: l.map(P) })));
   const rails = map.segment.filter((r) => r.class === "tram").flatMap((r) => lines(r.geometry).map((l) => l.map(P)));
   const lawns = (map.land_use ?? []).filter((r) => ["grass", "garden", "flowerbed", "park", "village_green"].includes(r.class)).flatMap((r) => polygons(r.geometry).map((g) => ({ kind: r.class, ring: clean(g[0].map(P)), holes: g.slice(1).map((h) => clean(h.map(P), false)) }))).filter((g) => g.ring.length > 2 && area(g.ring) > 1);
   return {
     rails,
     lawns,
+    barriers,
     trees: points((map.land ?? []).filter((r) => r.class === "tree"), (r) => ({ height: r.height ?? null })).filter((t) => close(t.at, 60)),
-    crossings: points(map.infrastructure.filter((o) => o.class === "crossing"), () => ({})),
+    crossings: points(map.infrastructure.filter((o2) => o2.class === "crossing"), () => ({})),
     latitude: (s + n) / 2,
     release: map.release,
     box: map.box,
     buildings: near,
     roads,
+    drives: minor.filter((r) => r.class === "service"),
+    paths: minor.filter((r) => r.class !== "service"),
+    project: P,
+    parkings: map.infrastructure.filter((o2) => o2.class === "parking").flatMap((o2) => polygons(o2.geometry).map((p) => clean(p[0].map(P)))).filter((r) => r.length > 2),
+    squares: (map.land_use ?? []).filter((o2) => ["pedestrian", "plaza"].includes(o2.class)).flatMap((o2) => polygons(o2.geometry).map((p) => clean(p[0].map(P)))).filter((r) => r.length > 2),
     streets: main2,
-    places: points(map.place.filter((p) => p.operating_status !== "permanently_closed" && (p.confidence ?? 0) >= 0.5), (r) => ({ kind: r.basic_category })),
+    places: points(map.place.filter((p) => p.operating_status !== "permanently_closed" && (p.confidence ?? 0) >= 0.5), (r) => ({ id: r.id, kind: r.basic_category })),
     numbers: points(map.address, (r) => ({ street: r.street, number: r.number })),
-    objects: points(map.infrastructure.filter((o) => ["street_lamp", "bench", "waste_basket", "bollard"].includes(o.class)), (r) => ({ kind: r.class })).filter((o) => !wanted || main2.some((r) => r.line.some((p, q) => q && toSegment(o.at, r.line[q - 1], p) < 16)))
+    objects: points(map.infrastructure.filter((o2) => ["street_lamp", "bench", "waste_basket", "bollard", "traffic_signals", "bus_stop", "bicycle_parking", "fire_hydrant"].includes(o2.class)), (r) => ({ kind: r.class })).filter((o2) => !wanted || main2.some((r) => r.line.some((p, q) => q && toSegment(o2.at, r.line[q - 1], p) < 16)))
   };
 }
 
@@ -14217,7 +14245,7 @@ var ROOFS = ["#8a4c39", "#6f7376", "#7b5045"];
 var HEX = /^#[0-9a-f]{6}$/i;
 var num = (a, b) => (v) => typeof v === "number" && v >= a && v <= b;
 var int = (a, b) => (v) => Number.isInteger(v) && v >= a && v <= b;
-var one = (...o) => (v) => o.includes(v);
+var one = (...o2) => (v) => o2.includes(v);
 var hex = (v) => typeof v === "string" && HEX.test(v);
 var bool = (v) => typeof v === "boolean";
 var FIELDS = {
@@ -14242,7 +14270,8 @@ var FIELDS = {
   shops: bool,
   gate: int(-1, 60),
   balconies: (v) => Array.isArray(v) && v.length <= 300 && v.every((b) => Array.isArray(b) && b.length === 2 && b.every(int(0, 60))),
-  dormers: bool
+  dormers: bool,
+  condition: int(0, 2)
 };
 function checkCard(card, id = "") {
   const bad = [];
@@ -14285,7 +14314,7 @@ function style(b, card = {}, width = 20, size = 200, free = 0) {
   if (hex(b.roofColor)) map.roofColor = b.roofColor;
   if (b.roofShape) map.roof = b.roofShape === "flat" ? "flat" : "pitched";
   if (["brick", "concrete", "stone", "plaster"].includes(b.material)) map.wallMaterial = b.material;
-  const kind = card.style ?? kindOf(b, size, free), old = kind === "tenement", modern2 = !old, by = (o) => o[kind] ?? o.any, wall = r.pick(by({ panel: PANELS, modern: MODERN, any: WALLS }));
+  const kind = card.style ?? kindOf(b, size, free), old = kind === "tenement", modern2 = !old, by = (o2) => o2[kind] ?? o2.any, wall = r.pick(by({ panel: PANELS, modern: MODERN, any: WALLS }));
   const guess = {
     floors: b.height ? Math.max(1, Math.round(b.height / 3.6)) : by({ shed: 1, house: 2, panel: 5, any: 3 }),
     style: kind,
@@ -14305,7 +14334,8 @@ function style(b, card = {}, width = 20, size = 200, free = 0) {
     ornament: modern2 ? 0 : r.pick([1, 2, 2]),
     surround: !modern2,
     shops: old && r.next() < 0.75,
-    dormers: !modern2 && r.next() < 0.4
+    dormers: !modern2 && r.next() < 0.4,
+    condition: b.age === "new" ? 0 : r.pick([0, 1, 1, 1, 2])
   };
   const s = { ...guess, ...map, ...card };
   if (s.wallMaterial === "brick" && !card.wall && !map.wall) s.wall = r.pick(["#8e5140", "#9a5c46", "#7d4a3c"]);
@@ -14321,6 +14351,766 @@ function style(b, card = {}, width = 20, size = 200, free = 0) {
   const from = (k) => Object.hasOwn(card, k) ? "card" : Object.hasOwn(map, k) ? "map" : "guess";
   s.origin = Object.fromEntries(Object.keys(FIELDS).map((k) => [k, from(k)]));
   return s;
+}
+
+// src/signs.mjs
+var T = {
+  restaurant: ["RESTAURACJA", "RESTAURANT"],
+  casual_eatery: ["BISTRO", "BISTRO"],
+  fast_food_restaurant: ["BAR", "SNACK BAR"],
+  bar: ["PUB", "PUB"],
+  cafe: ["KAWIARNIA", "CAF\xC9"],
+  coffee_shop: ["KAWIARNIA", "COFFEE"],
+  personal_or_beauty_service: ["SALON URODY", "BEAUTY SALON"],
+  pharmacy_and_drug_store: ["APTEKA", "PHARMACY"],
+  fashion_and_apparel_store: ["ODZIE\u017B", "CLOTHING"],
+  electronics_store: ["ELEKTRONIKA", "ELECTRONICS"],
+  books_music_and_video_store: ["KSI\u0118GARNIA", "BOOKSHOP"],
+  art_gallery: ["GALERIA", "GALLERY"],
+  travel_service: ["BIURO PODR\xD3\u017BY", "TRAVEL"],
+  real_estate_service: ["NIERUCHOMO\u015ACI", "ESTATE AGENT"],
+  bank_or_credit_union: ["BANK", "BANK"],
+  hotel: ["HOTEL", "HOTEL"],
+  food_and_beverage_store: ["DELIKATESY", "DELICATESSEN"],
+  convenience_store: ["SKLEP", "SHOP"],
+  grocery_store: ["SPO\u017BYWCZY", "GROCERY"],
+  flowers_and_gifts_store: ["KWIATY", "FLOWERS"],
+  second_hand_store: ["ANTYKI", "ANTIQUES"],
+  printing_service: ["DRUKARNIA", "PRINTING"],
+  bakery: ["PIEKARNIA", "BAKERY"],
+  shopping: ["SKLEP", "SHOP"],
+  specialty_store: ["SKLEP", "SHOP"],
+  library: ["BIBLIOTEKA", "LIBRARY"],
+  hardware_home_and_garden_store: ["DOM I OGR\xD3D", "HOME & GARDEN"],
+  musical_instrument_and_pro_audio_store: ["MUZYCZNY", "MUSIC SHOP"],
+  arts_crafts_and_hobby_store: ["PLASTYCZNY", "ART SUPPLIES"],
+  shipping_or_delivery_service: ["PRZESY\u0141KI", "PARCELS"]
+};
+var signFor = (kind, lang = "pl") => Object.hasOwn(T, kind ?? "") ? T[kind][lang === "pl" ? 0 : 1] : null;
+
+// src/paint.mjs
+var import_jpeg_js2 = __toESM(require_jpeg_js(), 1);
+import { deflateSync } from "node:zlib";
+
+// src/textures.mjs
+var import_jpeg_js = __toESM(require_jpeg_js(), 1);
+var N = 512;
+var lattice = (x, y, s) => {
+  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 144665) | 0;
+  h = Math.imul(h ^ h >>> 13, 1274126177);
+  return ((h ^ h >>> 16) >>> 0) / 2 ** 32;
+};
+function noise(u, v, n, seed) {
+  const x = u * n, y = v * n, a = Math.floor(x), b = Math.floor(y), f = x - a, g = y - b, p = f * f * (3 - 2 * f), q = g * g * (3 - 2 * g), w = (k) => (k % n + n) % n, L = (i, j) => lattice(w(i), w(j), seed);
+  return (L(a, b) * (1 - p) + L(a + 1, b) * p) * (1 - q) + (L(a, b + 1) * (1 - p) + L(a + 1, b + 1) * p) * q;
+}
+var layers = (u, v, n, k, seed) => {
+  let s = 0, w = 0.5, t = 0;
+  for (let i = 0; i < k; i++) {
+    s += w * noise(u, v, n * 2 ** i, seed + i);
+    t += w;
+    w /= 2;
+  }
+  return s / t;
+};
+var edge = (d, w) => {
+  const x = Math.max(0, Math.min(1, d / w));
+  return x * x * (3 - 2 * x);
+};
+function blocks(u, v, across, rows, shift) {
+  const y = v * rows, j = Math.floor(y), x = u * across + j % 2 * shift, i = Math.floor(x), fx = x - i, fy = y - j, r = rows / across;
+  return { d: Math.min(fx * r, (1 - fx) * r, fy, 1 - fy), id: lattice((i % across + across) % across, j, 7), fx, fy };
+}
+var SURFACES = {
+  plaster: { size: [3, 3], bump: 2.2, rough: 0.92, f: (u, v) => {
+    const a = layers(u, v, 4, 4, 1), b = layers(u, v, 64, 3, 9);
+    return [0.84 + 0.2 * a - 0.05 * b, b * 0.6 + a * 0.5];
+  } },
+  concrete: { size: [3, 3], bump: 1.6, rough: 0.9, f: (u, v) => {
+    const a = layers(u, v, 5, 5, 21), b = noise(u, v, 90, 23), hole2 = edge(b - 0.06, 0.08);
+    return [(0.8 + 0.24 * a) * (0.8 + 0.2 * hole2), hole2 * 0.5 + a * 0.2];
+  } },
+  brick: { size: [1, 0.9], bump: 5, rough: 0.88, f: (u, v) => {
+    const b = blocks(u, v, 4, 12, 0.5), j = edge(b.d - 0.03, 0.09), g = layers(u, v, 48, 3, 31);
+    return [j * (0.78 + 0.22 * b.id + 0.08 * (g - 0.5)) + (1 - j) * (0.72 + 0.1 * g), j * (0.85 + 0.15 * b.id) + g * 0.18];
+  } },
+  stone: { size: [1.2, 1.2], bump: 5, rough: 0.8, f: (u, v) => {
+    const b = blocks(u, v, 8, 10, 0.5), g = layers(u, v, 32, 3, 41), j = edge(b.d - 0.02 - 0.05 * g, 0.2);
+    return [(0.5 + 0.5 * j) * (0.74 + 0.28 * b.id + 0.12 * (g - 0.5)), j * (0.8 + 0.2 * b.id) + g * 0.25];
+  } },
+  pavement: { size: [1.6, 1.6], bump: 3, rough: 0.86, f: (u, v) => {
+    const b = blocks(u, v, 4, 4, 0.5), g = layers(u, v, 64, 3, 51), a = layers(u, v, 6, 3, 57), j = edge(b.d - 0.012, 0.03);
+    return [(0.62 + 0.38 * j) * (0.86 + 0.12 * b.id + 0.1 * (g - 0.5) + 0.08 * (a - 0.5)), j * 0.9 + g * 0.14 + 0.06 * b.id];
+  } },
+  roof: { size: [1.32, 1.4], bump: 7, rough: 0.82, f: (u, v) => {
+    const x = u * 6, y = v * 4, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, id = lattice(i, j, 61), g = layers(u, v, 32, 3, 63), h = Math.sin(Math.PI * fx) ** 0.7 * 0.7 + fy * 0.5;
+    return [(0.7 + 0.2 * id + 0.12 * (g - 0.5)) * (0.7 + 0.32 * edge(fx * (1 - fx), 0.14)) * (0.72 + 0.28 * edge(1 - fy, 0.08)) + 0.06, h + g * 0.08];
+  } },
+  metal: { size: [1.2, 1.2], bump: 4, rough: 0.5, metal: 0.35, f: (u, v) => {
+    const x = Math.abs(u * 2 % 1 - 0.5), s = 1 - edge(x, 0.03), a = layers(u, v, 4, 4, 71);
+    return [0.82 + 0.2 * a - 0.15 * s, s + a * 0.12];
+  } },
+  asphalt: { size: [2, 2], bump: 2.4, rough: 0.93, f: (u, v) => {
+    const g = layers(u, v, 128, 2, 81), a = layers(u, v, 4, 4, 83);
+    return [0.68 + 0.26 * g + 0.2 * (a - 0.3), g];
+  } },
+  grass: { size: [2, 2], bump: 5, rough: 0.97, f: (u, v) => {
+    const g = layers(u, v, 96, 2, 91), a = layers(u, v, 6, 4, 93);
+    return [0.55 + 0.4 * g + 0.25 * (a - 0.4), g + a * 0.4];
+  } },
+  wood: { size: [0.6, 0.6], bump: 2, rough: 0.7, f: (u, v) => {
+    const g = noise(u, v * 24, 6, 95), a = Math.sin((noise(u, v, 4, 97) + v * 14) * 6.28) * 0.5 + 0.5;
+    return [0.76 + 0.14 * g + 0.12 * a, a * 0.5 + g * 0.3];
+  } }
+};
+var cache = /* @__PURE__ */ new Map();
+function surface(name) {
+  if (cache.has(name)) return cache.get(name);
+  const { f, bump } = SURFACES[name], tone = Buffer.alloc(N * N * 4), bumps = Buffer.alloc(N * N * 4), h = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const [t, z] = f((i + 0.5) / N, (j + 0.5) / N), o2 = (j * N + i) * 4, c = Math.max(0, Math.min(255, Math.round(t * 255)));
+    h[j * N + i] = z;
+    tone[o2] = tone[o2 + 1] = tone[o2 + 2] = c;
+    tone[o2 + 3] = 255;
+  }
+  const at = (i, j) => h[(j + N) % N * N + (i + N) % N];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = -(at(i + 1, j) - at(i - 1, j)) * bump * 0.5, y = (at(i, j + 1) - at(i, j - 1)) * bump * 0.5, l = Math.hypot(x, y, 1), o2 = (j * N + i) * 4;
+    bumps[o2] = Math.round((x / l * 0.5 + 0.5) * 255);
+    bumps[o2 + 1] = Math.round((y / l * 0.5 + 0.5) * 255);
+    bumps[o2 + 2] = Math.round((1 / l * 0.5 + 0.5) * 255);
+    bumps[o2 + 3] = 255;
+  }
+  const pack2 = (data, q) => import_jpeg_js.default.encode({ data, width: N, height: N }, q).data, out = { tone: pack2(tone, 82), bumps: pack2(bumps, 88) };
+  cache.set(name, out);
+  return out;
+}
+
+// src/paint.mjs
+var hex2 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+var clamp = (v) => Math.max(0, Math.min(1, v));
+var soft = (a, b, x) => {
+  const t = clamp((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+var Sheet = class {
+  constructor(cols, rows, w, h) {
+    Object.assign(this, { cols, rows, w, h, W: cols * w, H: rows * h });
+    this.px = new Uint8Array(this.W * this.H * 4);
+  }
+  cell(n) {
+    this.ox = n % this.cols * this.w;
+    this.oy = Math.floor(n / this.cols) * this.h;
+    return this;
+  }
+  // f(u, v) returns [r, g, b, a] with a from 0 to 1, or null to leave the point alone.
+  fill(f, x0 = 0, y0 = 0, x1 = 1, y1 = 1) {
+    const { w, h, px, W } = this;
+    for (let j = Math.max(0, Math.floor(y0 * h)); j < Math.min(h, Math.ceil(y1 * h)); j++) for (let i = Math.max(0, Math.floor(x0 * w)); i < Math.min(w, Math.ceil(x1 * w)); i++) {
+      const c = f((i + 0.5) / w, (j + 0.5) / h);
+      if (!c) continue;
+      const o2 = ((this.oy + j) * W + this.ox + i) * 4, a = c[3] ?? 1, b = px[o2 + 3] / 255, t = a + b * (1 - a);
+      if (t <= 0) continue;
+      for (let k = 0; k < 3; k++) px[o2 + k] = Math.max(0, Math.min(255, Math.round((c[k] * a + px[o2 + k] * b * (1 - a)) / t)));
+      px[o2 + 3] = Math.round(t * 255);
+    }
+    return this;
+  }
+  rect(c, x0, y0, x1, y1, a = 1, shade = () => 1) {
+    const [r, g, b] = hex2(c);
+    return this.fill((u, v) => {
+      const s = shade((u - x0) / (x1 - x0), (v - y0) / (y1 - y0));
+      return [r * s, g * s, b * s, a];
+    }, x0, y0, x1, y1);
+  }
+  oval(c, x, y, rx, ry, a = 1, blur2 = 0.08, shade = () => 1) {
+    const [r, g, b] = hex2(c);
+    return this.fill((u, v) => {
+      const d = Math.hypot((u - x) / rx, (v - y) / ry), k = 1 - soft(1 - blur2, 1, d);
+      if (k <= 0) return null;
+      const s = shade((u - x) / rx, (v - y) / ry);
+      return [r * s, g * s, b * s, a * k];
+    }, x - rx, y - ry, x + rx, y + ry);
+  }
+  stroke(c, pts, r, a = 1) {
+    const col = hex2(c), q = this.h / this.w;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], dx = x1 - x0, dy = (y1 - y0) * q, l = dx * dx + dy * dy || 1e-9;
+      this.fill((u, v) => {
+        const px = u - x0, py = (v - y0) * q, t = clamp((px * dx + py * dy) / l), d = Math.hypot(px - dx * t, py - dy * t), k = 1 - soft(r * 0.75, r, d);
+        return k > 0 ? [...col, a * k] : null;
+      }, Math.min(x0, x1) - r, Math.min(y0, y1) - r / q, Math.max(x0, x1) + r, Math.max(y0, y1) + r / q);
+    }
+    return this;
+  }
+};
+var cellAt = ({ cols, rows, trim = 0.012 }, n) => {
+  const c = n % cols, r = Math.floor(n / cols);
+  return [(c + trim) / cols, (r + trim) / rows, (c + 1 - trim) / cols, (r + 1 - trim) / rows];
+};
+var WINDOWS = { cols: 8, rows: 2, dark: 12, lit: 4 };
+function windows() {
+  const S = new Sheet(8, 2, 256, 512), folds = (n, d = 0.16) => (u, v) => 1 - d + d * Math.sin(u * n * 6.283 + Math.sin(v * 3 + u * 9) * 0.5);
+  const room = (r, lamp) => {
+    const w = lamp ? hex2(r.pick(["#b98f52", "#a98a5a", "#c09a5e"])) : [26, 30, 33], cx = r.range(0.3, 0.7);
+    S.fill((u, v) => {
+      const back2 = u > 0.14 && u < 0.86 && v > 0.12 && v < 0.8, l = lamp ? 0.45 + 0.75 * Math.exp(-6 * ((u - cx) ** 2 + (v - 0.18) ** 2)) : 0.8 + 0.5 * (1 - v);
+      const k = l * (back2 ? 1 : v >= 0.8 ? 0.6 : 0.78);
+      return [w[0] * k, w[1] * k, w[2] * k];
+    });
+    for (let i = 0; i < 2; i++) {
+      const x = r.range(0.12, 0.7), y = r.range(0.45, 0.62);
+      S.rect(lamp ? "#5a3f26" : "#15191b", x, y, x + r.range(0.12, 0.3), 0.8, 0.85);
+    }
+    if (r.next() < 0.6) S.rect(lamp ? "#7d6a4a" : "#2c3335", 0.36, 0.3, 0.6, 0.44, 0.9);
+    if (lamp) {
+      S.rect("#3a2b1c", cx - 8e-3, 0, cx + 8e-3, 0.14);
+      S.oval("#fff0c8", cx, 0.17, 0.1, 0.035, 1, 0.4);
+    }
+  };
+  const net = (a, y0 = 0, y1 = 1, c = "#cfd0cb", k = 14) => S.rect(c, 0, y0, 1, y1, a, folds(k)), drapes = (c, w, a = 1) => {
+    S.rect(c, 0, 0, w, 1, a, folds(3.2, 0.3));
+    S.rect(c, 1 - w, 0, 1, 1, a, folds(3.2, 0.3));
+  };
+  const plants = (r) => {
+    for (let i = 0; i < 3; i++) {
+      const x = 0.18 + i * 0.3 + r.range(-0.05, 0.05), p = r.pick(["#8a4a30", "#c9c4b8", "#5a6266"]);
+      S.rect(p, x - 0.06, 0.88, x + 0.06, 1, 1, (u) => 1.1 - 0.5 * Math.abs(u - 0.4));
+      for (let q = 0; q < 26; q++) S.oval(r.pick(["#3d5a2c", "#547238", "#2f4823"]), x + r.range(-0.1, 0.1), 0.86 - Math.abs(r.range(-0.12, 0.12)), 0.035, 0.012, 0.95, 0.3);
+    }
+  };
+  const blind = (c, y1) => {
+    S.rect(c, 0, 0, 1, y1, 1, (u, v) => 0.86 + 0.14 * v);
+    S.rect(c, 0, y1 - 0.018, 1, y1, 1, () => 0.6);
+  };
+  const scene = [
+    () => {
+    },
+    (r) => plants(r),
+    () => net(0.72),
+    () => drapes("#8c8272", 0.24),
+    () => {
+      net(0.8, 0.5);
+    },
+    () => blind("#b9b3a3", 0.52),
+    () => {
+      for (let i = 0; i < 40; i++) S.rect("#c6c6c0", 0, i / 40, 1, (i + 0.62) / 40, 0.92, (u, v) => 0.7 + 0.35 * v);
+    },
+    (r) => {
+      net(0.6);
+      drapes("#6f4a44", 0.17);
+      plants(r);
+    },
+    () => {
+      net(0.45);
+      drapes("#a9a08c", 0.2);
+    },
+    () => blind("#d3cfc4", 0.97),
+    (r) => {
+      net(0.66, 0.42);
+      plants(r);
+    },
+    () => {
+      drapes("#53606a", 0.3);
+    },
+    () => net(0.4, 0, 1, "#e6cf9d"),
+    () => drapes("#8a5a3a", 0.2),
+    (r) => {
+      drapes("#a08a62", 0.16);
+      plants(r);
+    },
+    () => blind("#e0bf80", 0.62)
+  ];
+  scene.forEach((f, n) => {
+    const r = dice(`window${n}`);
+    S.cell(n);
+    room(r, n >= WINDOWS.dark);
+    f(r);
+    S.fill((u, v) => [150, 172, 192, (n >= WINDOWS.dark ? 0.06 : 0.2) * soft(0.75, 0, v + u * 0.25)]);
+  });
+  return S;
+}
+var SHOPS = { cols: 4, rows: 3 };
+var ROOM = { clothes: 0, food: 1, bakery: 2, books: 3, pharmacy: 4, tables: 5, cafe: 6, office: 7, beauty: 8, electronics: 9, flowers: 10, plain: 11 };
+var OF = { fashion_and_apparel_store: "clothes", second_hand_store: "clothes", food_and_beverage_store: "food", convenience_store: "food", grocery_store: "food", shopping: "food", bakery: "bakery", books_music_and_video_store: "books", library: "books", printing_service: "books", pharmacy_and_drug_store: "pharmacy", restaurant: "tables", casual_eatery: "tables", bar: "tables", fast_food_restaurant: "tables", cafe: "cafe", coffee_shop: "cafe", bank_or_credit_union: "office", real_estate_service: "office", travel_service: "office", financial_service: "office", personal_or_beauty_service: "beauty", wellness_service: "beauty", electronics_store: "electronics", flowers_and_gifts_store: "flowers" };
+var roomOf = (kind) => Object.hasOwn(OF, kind ?? "") ? OF[kind] : "plain";
+var shopCell = (room) => cellAt({ ...SHOPS, trim: 6e-3 }, ROOM[room]);
+function shops() {
+  const S = new Sheet(4, 3, 512, 384), wall = (c, floor2 = "#6d5a45") => {
+    S.rect(c, 0, 0, 1, 0.86, 1, (u, v) => 1.08 - 0.25 * v - 0.25 * Math.abs(u - 0.5));
+    S.rect(floor2, 0, 0.86, 1, 1, 1, (u, v) => 0.6 + 0.4 * v);
+    for (let i = 0; i < 5; i++) S.oval("#fff6de", 0.1 + i * 0.2, 0.03, 0.05, 0.02, 0.95, 0.6);
+  };
+  const shelves = (r, rows, item, x0 = 0.03, x1 = 0.97, y0 = 0.14, y1 = 0.84, wood = "#8f7a5c") => {
+    S.rect("#2b241d", x0, y0, x1, y1, 0.55);
+    const h = (y1 - y0) / rows;
+    for (let i = 0; i < rows; i++) {
+      const y = y0 + (i + 1) * h;
+      for (let x = x0 + 8e-3; x < x1 - 0.02; ) x += item(r, x, y, h);
+      S.rect(wood, x0, y - 0.012, x1, y + 8e-3);
+    }
+    for (let x = x0; x <= x1 + 1e-3; x += (x1 - x0) / 4) S.rect(wood, x - 5e-3, y0, x + 5e-3, y1, 1, () => 0.8);
+  };
+  const GOODS = ["#a63c2e", "#d0a63a", "#3d6a8c", "#e0dccf", "#4c7a44", "#c96f2f", "#6a3f63", "#22384f", "#c9c2b0", "#8c2f3b"], box = (r, x, y, h) => {
+    const w = r.range(0.014, 0.034), k = r.range(0.45, 0.86) * h, c = r.pick(GOODS);
+    if (r.next() < 0.06) return w;
+    S.rect(c, x, y - k - 0.012, x + w, y - 0.012, 1, (u) => 1.1 - 0.35 * u);
+    S.rect("#efe9da", x + w * 0.2, y - k * 0.65, x + w * 0.8, y - k * 0.4, 0.6);
+    return w + 3e-3;
+  };
+  const book = (r, x, y, h) => {
+    const w = r.range(6e-3, 0.013), k = r.range(0.62, 0.88) * h;
+    S.rect(r.pick(GOODS), x, y - k - 0.012, x + w, y - 0.012, 1, (u) => 1 - 0.3 * Math.abs(u - 0.5));
+    return w + 15e-4;
+  };
+  const table = (x, c = "#4b3524") => {
+    S.rect(c, x - 0.07, 0.68, x + 0.07, 0.7);
+    S.rect(c, x - 8e-3, 0.7, x + 8e-3, 0.88);
+    for (const d of [-0.1, 0.1]) {
+      S.rect("#2f251d", x + d - 0.028, 0.6, x + d + 0.028, 0.9, 1, (u) => 0.8 + 0.4 * u);
+    }
+    S.oval("#e9e2cf", x, 0.67, 0.02, 0.014);
+  };
+  const draw = {
+    clothes: (r) => {
+      wall("#cfc8bb", "#8a7a66");
+      for (const y of [0.2, 0.52]) {
+        S.rect("#3a3a3c", 0.05, y, 0.95, y + 8e-3);
+        for (let x = 0.06; x < 0.93; x += r.range(0.012, 0.022)) {
+          const c = r.pick(["#2c2f36", "#7c8791", "#a8937b", "#5a3036", "#c9c1b4", "#37473d", "#8c6f52", "#1e2f49", "#b7a7a0"]), k = r.range(0.17, 0.26);
+          S.rect(c, x, y + 0.02, x + 0.016, y + k, 1, (u) => 1.1 - 0.5 * u);
+        }
+      }
+    },
+    food: (r) => {
+      wall("#d8d6cc", "#9a9488");
+      shelves(r, 6, box);
+    },
+    bakery: (r) => {
+      wall("#c9ab7c", "#7a6248");
+      const loaf = (q, x, y, h) => {
+        const w = q.range(0.035, 0.06);
+        S.oval(q.pick(["#a8672c", "#c08a44", "#8a4f22", "#d0a05c"]), x + w / 2, y - 0.012 - h * 0.22, w / 2, h * 0.24, 1, 0.2, (a, b) => 1 - 0.35 * b);
+        return w + 4e-3;
+      };
+      shelves(r, 5, loaf, 0.06, 0.94, 0.12, 0.62, "#6d4a2a");
+      S.rect("#5b3d26", 0, 0.68, 1, 0.98);
+      S.rect("#cfd6d3", 0, 0.62, 1, 0.69, 0.45);
+    },
+    books: (r) => {
+      wall("#b7a88e", "#5c4632");
+      shelves(r, 7, book, 0.02, 0.98, 0.08, 0.86, "#5a4028");
+    },
+    pharmacy: (r) => {
+      wall("#e4ebe6", "#b9beb9");
+      shelves(r, 7, (q, x, y, h) => {
+        const w = q.range(0.012, 0.024);
+        S.rect(q.pick(["#f1f3f1", "#dfe9e4", "#8fb7a4", "#c8d8e4", "#4f8d74", "#d9b8a8"]), x, y - h * 0.62, x + w, y - 0.012, 1, (u) => 1.05 - 0.2 * u);
+        return w + 3e-3;
+      }, 0.04, 0.96, 0.12, 0.66, "#e8eeea");
+      S.rect("#f0f2ef", 0.1, 0.7, 0.9, 0.98, 1, (u, v) => 1 - 0.25 * v);
+      S.rect("#3f8a68", 0.1, 0.7, 0.9, 0.72);
+    },
+    tables: (r) => {
+      wall("#7a4b36", "#4a3728");
+      S.rect("#3b2a20", 0, 0.55, 1, 0.86, 0.7);
+      for (let i = 0; i < 4; i++) S.rect(r.pick(["#c9b089", "#3d4a4a", "#93735a"]), 0.08 + i * 0.24, 0.2, 0.2 + i * 0.24, 0.42, 1, (u, v) => 0.8 + 0.4 * Math.sin(u * 5 + v * 7));
+      for (let i = 0; i < 4; i++) {
+        S.rect("#1f1a16", 0.139 + i * 0.24, 0, 0.142 + i * 0.24, 0.42);
+        S.oval("#ffd894", 0.14 + i * 0.24, 0.45, 0.026, 0.03, 1, 0.5);
+        table(0.14 + i * 0.24);
+      }
+    },
+    cafe: (r) => {
+      wall("#8d9a8d", "#8a6a48");
+      S.rect("#23282a", 0.08, 0.1, 0.5, 0.34);
+      for (let i = 0; i < 6; i++) S.rect("#d9d6cc", 0.11, 0.14 + i * 0.03, 0.11 + r.range(0.14, 0.34), 0.147 + i * 0.03, 0.8);
+      shelves(r, 3, (q, x, y, h) => {
+        S.rect(q.pick(["#e6dfd0", "#8a5a3a", "#40544c", "#c9a56a"]), x, y - h * 0.5, x + 0.02, y - 0.012);
+        return 0.027;
+      }, 0.56, 0.95, 0.1, 0.5);
+      S.rect("#6b4a30", 0, 0.6, 1, 0.98, 1, (u, v) => 1 - 0.2 * v);
+      S.rect("#d8d2c4", 0, 0.585, 1, 0.605);
+      S.rect("#9aa0a2", 0.62, 0.48, 0.76, 0.59);
+    },
+    office: (r) => {
+      wall("#c3c9cd", "#6b7076");
+      for (let i = 0; i < 3; i++) {
+        S.rect(["#2d5f8c", "#8fa7b5", "#d9dcdc"][i], 0.08 + i * 0.3, 0.16, 0.3 + i * 0.3, 0.46, 1, (u, v) => 1 - 0.3 * v);
+        S.rect("#e8e6df", 0.05 + i * 0.32, 0.66, 0.3 + i * 0.32, 0.69);
+        S.rect("#5b6166", 0.05 + i * 0.32, 0.69, 0.3 + i * 0.32, 0.88, 0.8);
+        S.rect("#14181b", 0.14 + i * 0.32, 0.55, 0.22 + i * 0.32, 0.65);
+      }
+    },
+    beauty: (r) => {
+      wall("#dccfca", "#a59a90");
+      for (let i = 0; i < 4; i++) {
+        S.rect("#f7efe2", 0.05 + i * 0.24, 0.14, 0.21 + i * 0.24, 0.56);
+        S.rect("#93a3a8", 0.065 + i * 0.24, 0.165, 0.195 + i * 0.24, 0.535, 1, (u, v) => 0.8 + 0.4 * u * v);
+        S.rect("#3a3334", 0.09 + i * 0.24, 0.62, 0.17 + i * 0.24, 0.8);
+        S.rect("#8a8d90", 0.125 + i * 0.24, 0.8, 0.135 + i * 0.24, 0.92);
+      }
+    },
+    electronics: (r) => {
+      wall("#3a4046", "#4a4d50");
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) {
+        S.rect("#0d0f11", 0.04 + i * 0.24, 0.12 + j * 0.3, 0.24 + i * 0.24, 0.36 + j * 0.3);
+        const c = r.pick(["#2f6fa8", "#b9582f", "#3f8a5a", "#7a4a96", "#c9a53f"]);
+        S.rect(c, 0.048 + i * 0.24, 0.132 + j * 0.3, 0.232 + i * 0.24, 0.348 + j * 0.3, 1, (u, v) => 0.5 + 0.9 * Math.abs(Math.sin(u * 3 + v * 4 + i)));
+      }
+      S.rect("#c9ccce", 0, 0.76, 1, 0.79);
+    },
+    flowers: (r) => {
+      wall("#a9b39a", "#6a6a5c");
+      for (let j = 0; j < 3; j++) {
+        const y = 0.42 + j * 0.2;
+        for (let x = 0.05; x < 0.96; x += 0.075) {
+          const c = r.pick(["#c23b4e", "#e3b23c", "#e8e2d6", "#a8579a", "#e07a3c"]);
+          S.rect("#5f666a", x - 0.022, y, x + 0.022, y + 0.09);
+          for (let q = 0; q < 16; q++) S.oval(q < 7 ? "#3f6130" : c, x + r.range(-0.035, 0.035), y - r.range(0, 0.13), 0.012, 0.015, 1, 0.3);
+        }
+      }
+    },
+    plain: (r) => {
+      wall("#b9b4a8", "#7a6a56");
+      shelves(r, 4, box, 0.08, 0.44, 0.2, 0.8);
+      S.rect("#8a745a", 0.56, 0.62, 0.92, 0.9, 1, (u, v) => 1 - 0.3 * v);
+      S.rect("#d9d2c2", 0.62, 0.2, 0.86, 0.48);
+    }
+  };
+  for (const [name, n] of Object.entries(ROOM)) {
+    S.cell(n);
+    draw[name](dice(`shop ${name}`));
+  }
+  return S;
+}
+var MARKS = { cols: 4, rows: 4, trim: 0.02 };
+var MARK = { streak: [0, 1, 2], splash: [3, 4], damp: [5], bare: [6], crack: [7], tag: [8, 9], posters: [10], manhole: [11], drain: [12], stain: [13], patch: [14], leaves: [15] };
+var markCell = (kind, r) => cellAt(MARKS, r.pick(MARK[kind]));
+function marks() {
+  const S = new Sheet(4, 4, 256, 256), brim = (u, v, w = 0.08) => Math.min(soft(0, w, u), soft(0, w, 1 - u), soft(0, w, v), soft(0, w, 1 - v));
+  for (const n of MARK.streak) S.cell(n).fill((u, v) => {
+    const a = noise(u, v * 0.08, 28, 200 + n), b = noise(u, v * 0.2, 9, 210 + n), side2 = 1 + 1.4 * (soft(0.22, 0, u) + soft(0.78, 1, u)), k = soft(0.5, 0.95, a * 0.6 + b * 0.5) * side2 * (1 - v) ** 1.5 * soft(0, 0.03, u) * soft(0, 0.03, 1 - u);
+    return [46, 42, 36, clamp(k * 0.75)];
+  });
+  for (const n of MARK.splash) S.cell(n).fill((u, v) => {
+    const a = layers(u, v, 5, 4, 220 + n), h = 1 - v, k = soft(0.25 + 0.7 * a, 0, h);
+    return [52, 47, 39, clamp(k * 0.62)];
+  });
+  S.cell(5).fill((u, v) => {
+    const a = layers(u, v, 3, 4, 231), d = Math.hypot(u - 0.5, v - 0.5) * 2, k = soft(1, 0.35, d + (a - 0.5) * 1.1);
+    return [70, 66, 54, clamp(k * 0.42 * (0.6 + 0.8 * layers(u, v, 14, 2, 233)))];
+  });
+  S.cell(6).fill((u, v) => {
+    const a = layers(u, v, 4, 4, 241), d = Math.hypot(u - 0.5, v - 0.5) * 2.1 + (a - 0.5) * 1.3, k = 1 - soft(0.7, 0.73, d);
+    if (k <= 0) return null;
+    const y = v * 13, j = Math.floor(y), x = u * 4 + j % 2 / 2, gap = Math.min(x % 1 * 3.2, (1 - x % 1) * 3.2, y % 1, 1 - y % 1) < 0.09, id = dice(`${j},${Math.floor(x)}`).next(), s = (d > 0.62 ? 0.55 : 0.8) * (0.8 + 0.3 * id), c = gap ? [150, 142, 128] : [146, 82, 62];
+    return [c[0] * s, c[1] * s, c[2] * s, k];
+  });
+  {
+    const r = dice("crack");
+    S.cell(7);
+    for (let q = 0; q < 3; q++) {
+      let x = r.range(0.35, 0.65), y = 0.03, w = 8e-3;
+      const p = [[x, y]];
+      while (y < 0.95 && w > 2e-3) {
+        x = Math.max(0.05, Math.min(0.95, x + r.range(-0.07, 0.07)));
+        y += r.range(0.03, 0.08);
+        w *= 0.95;
+        p.push([x, y]);
+      }
+      S.stroke("#2b2722", p, q ? 4e-3 : 7e-3, 0.8);
+    }
+  }
+  for (const n of MARK.tag) {
+    const r = dice(`tag${n}`), c = n === 8 ? "#23262e" : "#7d2f3c", pts = [];
+    S.cell(n);
+    let x = 0.08;
+    while (x < 0.9) {
+      const h = r.range(0.12, 0.26);
+      for (let q = 0; q <= 8; q++) {
+        const a = q / 8 * 6.283 * r.range(0.7, 1);
+        pts.push([x + 0.055 * Math.sin(a) + q * 0.012, 0.5 - h * Math.cos(a) * 0.8 + r.range(-0.02, 0.02)]);
+      }
+      x += 0.15;
+    }
+    S.stroke(c, pts, 0.014, 0.88);
+    S.stroke(c, [[0.1, 0.8], [0.5, 0.77], [0.92, 0.82]], 0.011, 0.85);
+    for (let q = 0; q < 5; q++) {
+      const [a, b] = r.pick(pts);
+      S.stroke(c, [[a, b], [a, Math.min(0.97, b + r.range(0.08, 0.22))]], 5e-3, 0.7);
+    }
+  }
+  {
+    const r = dice("posters");
+    S.cell(10);
+    for (let q = 0; q < 6; q++) {
+      const x = 0.05 + q % 3 * 0.31 + r.range(-0.02, 0.02), y = 0.05 + Math.floor(q / 3) * 0.47 + r.range(-0.02, 0.02), c = r.pick(["#c9a53f", "#a8392f", "#2f4f70", "#d9d4c6", "#40624c", "#1f2226"]), w = 0.27, h = 0.42;
+      S.rect(c, x, y, x + w, y + h, 0.96, (u, v) => 0.85 + 0.2 * noise(u, v, 5, 250 + q));
+      S.oval(r.pick(["#e8dfc9", "#1c1e22", "#d06a3a"]), x + w / 2, y + h * 0.36, w * 0.32, h * 0.2, 0.9, 0.05);
+      for (let t = 0; t < 4; t++) S.rect(c === "#d9d4c6" ? "#33363a" : "#efe9db", x + 0.03, y + h * (0.64 + t * 0.075), x + 0.03 + r.range(0.1, 0.21), y + h * (0.675 + t * 0.075), 0.85);
+      if (r.next() < 0.5) S.fill((u, v) => u + v > x + w + y + h - 0.12 + 0.05 * noise(u, v, 20, 3) ? [176, 168, 152, 1] : null, x + w * 0.4, y + h * 0.5, x + w, y + h);
+    }
+  }
+  S.cell(11).fill((u, v) => {
+    const d = Math.hypot(u - 0.5, v - 0.5) * 2, k = 1 - soft(0.95, 0.99, d);
+    if (k <= 0) return null;
+    const x = u * 14 % 1, y = v * 14 % 1, s = d > 0.86 ? 0.75 : d > 0.8 ? 0.35 : (Math.floor(u * 14) + Math.floor(v * 14)) % 2 ? Math.abs(x - 0.5) < 0.3 ? 0.95 : 0.6 : Math.abs(y - 0.5) < 0.3 ? 0.95 : 0.6;
+    return [92 * s, 88 * s, 84 * s, k];
+  });
+  S.cell(12).fill((u, v) => {
+    const s = brim(u, v, 0.01) < 1 ? 0.8 : u < 0.08 || u > 0.92 || v < 0.08 || v > 0.92 || Math.abs(v - 0.5) < 0.03 ? 0.85 : u * 9 % 1 < 0.5 ? 0.12 : 0.8;
+    return [86 * s, 84 * s, 82 * s, 1];
+  });
+  S.cell(13).fill((u, v) => {
+    const a = layers(u, v, 4, 4, 261), d = Math.hypot(u - 0.5, v - 0.5) * 2, k = soft(0.95, 0.2, d + (a - 0.5) * 1.2);
+    return [24, 23, 22, clamp(k * 0.5)];
+  });
+  S.cell(14).fill((u, v) => {
+    const w = 0.02 * noise(u, v, 12, 271), b = Math.min(u, 1 - u, v, 1 - v) - w;
+    if (b < 0) return null;
+    const g = layers(u, v, 60, 2, 273), s = b < 0.02 ? 0.35 : 0.72 + 0.35 * g;
+    return [62 * s, 62 * s, 64 * s, 0.92];
+  });
+  {
+    const r = dice("leaves");
+    S.cell(15);
+    for (let q = 0; q < 60; q++) {
+      const x = 0.5 + r.range(-0.45, 0.45) * r.next() ** 0.5, y = 0.5 + r.range(-0.45, 0.45) * r.next() ** 0.5, a = r.range(0, 3.14), l = r.range(0.012, 0.024);
+      S.stroke(r.pick(["#8a6a34", "#6d5a2c", "#9a7a3c", "#5c4a2a", "#747a3a"]), [[x - l * Math.cos(a), y - l * Math.sin(a)], [x + l * Math.cos(a), y + l * Math.sin(a)]], 0.011, 0.95);
+    }
+  }
+  return S;
+}
+function png({ px, W, H }) {
+  const table = Array.from({ length: 256 }, (_, n) => {
+    for (let k = 0; k < 8; k++) n = n & 1 ? 3988292384 ^ n >>> 1 : n >>> 1;
+    return n >>> 0;
+  }), crc = (b) => {
+    let c = 4294967295;
+    for (const v of b) c = table[(c ^ v) & 255] ^ c >>> 8;
+    return (c ^ 4294967295) >>> 0;
+  };
+  const part = (type, data) => {
+    const b = Buffer.concat([Buffer.from(type), data]), n = Buffer.alloc(4), e = Buffer.alloc(4);
+    n.writeUInt32BE(data.length);
+    e.writeUInt32BE(crc(b));
+    return Buffer.concat([n, b, e]);
+  }, head = Buffer.alloc(13), raw = Buffer.alloc((W * 4 + 1) * H);
+  head.writeUInt32BE(W, 0);
+  head.writeUInt32BE(H, 4);
+  head[8] = 8;
+  head[9] = 6;
+  for (let y = 0; y < H; y++) {
+    const o2 = y * (W * 4 + 1);
+    raw[o2] = 1;
+    for (let x = 0; x < W * 4; x++) {
+      const i = y * W * 4 + x;
+      raw[o2 + 1 + x] = px[i] - (x < 4 ? 0 : px[i - 4]) & 255;
+    }
+  }
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part("IHDR", head), part("IDAT", deflateSync(raw, { level: 9 })), part("IEND", Buffer.alloc(0))]);
+}
+var cache2 = /* @__PURE__ */ new Map();
+function picture(name) {
+  if (!cache2.has(name)) {
+    const S = { windows, shops, marks }[name]();
+    if (name === "marks") {
+      for (let i = 0; i < S.px.length; i++) if (i % 4 < 3) S.px[i] &= 248;
+      else if (S.px[i] < 250) S.px[i] &= 248;
+    }
+    cache2.set(name, name === "marks" ? { type: "image/png", data: png(S), sheet: S } : { type: "image/jpeg", data: import_jpeg_js2.default.encode({ data: S.px, width: S.W, height: S.H }, 86).data, sheet: S });
+  }
+  return cache2.get(name);
+}
+
+// src/terrain.mjs
+var smooth = (t) => {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
+};
+function blur(v, w, h, sigma) {
+  const r = Math.ceil(sigma * 2.5), k = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sigma * sigma))), sum = k.reduce((a, b) => a + b), t = new Float32Array(v.length), out = new Float32Array(v.length), at = (q, n) => q < 0 ? 0 : q >= n ? n - 1 : q;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let i = -r; i <= r; i++) s += k[i + r] * v[y * w + at(x + i, w)];
+    t[y * w + x] = s / sum;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let i = -r; i <= r; i++) s += k[i + r] * t[at(y + i, h) * w + x];
+    out[y * w + x] = s / sum;
+  }
+  return out;
+}
+function median(v, w, h, r) {
+  const out = new Float32Array(v.length), near = new Float32Array(9);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let n = 0;
+    for (const j of [-r, 0, r]) for (const i of [-r, 0, r]) near[n++] = v[Math.max(0, Math.min(h - 1, y + j)) * w + Math.max(0, Math.min(w - 1, x + i))];
+    near.sort();
+    out[y * w + x] = near[4];
+  }
+  return out;
+}
+var FLAT = { sea: 0, natural: () => 0, soft: () => 0 };
+function surface2(map) {
+  const g = map.height;
+  if (!g) return FLAT;
+  const raw = Buffer.from(g.cm, "base64"), cm = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), m = Float32Array.from(cm, (q) => q / 100);
+  const coarse = g.zoom < 13, first = coarse ? m : median(m, g.w, g.h, Math.round(2 / g.step)), fine = blur(first, g.w, g.h, (coarse ? 14 : 1.2) / g.step), wide = blur(fine, g.w, g.h, (coarse ? 6 : 3) / g.step);
+  const pick = (v) => ([x, y]) => {
+    const a = Math.max(0, Math.min(g.w - 1.001, (x - g.x0) / g.step)), b = Math.max(0, Math.min(g.h - 1.001, (y - g.y0) / g.step)), i = Math.floor(a), j = Math.floor(b), p = a - i, q = b - j, o2 = j * g.w + i;
+    return (v[o2] * (1 - p) + v[o2 + 1] * p) * (1 - q) + (v[o2 + g.w] * (1 - p) + v[o2 + g.w + 1] * p) * q;
+  };
+  return { sea: g.base, natural: pick(fine), soft: pick(wide) };
+}
+function terrain(map, roads) {
+  const s = surface2(map), CELL2 = 16, REACH2 = 9, grid = /* @__PURE__ */ new Map();
+  for (const r of roads) for (let i = 1; i < r.line.length; i++) {
+    const a = r.line[i - 1], b = r.line[i], half = WIDTH[r.class] / 2, m = half + REACH2, seg = { a, b, half, foot: r.class === "pedestrian" };
+    for (let x = Math.floor((Math.min(a[0], b[0]) - m) / CELL2); x <= Math.floor((Math.max(a[0], b[0]) + m) / CELL2); x++) for (let y = Math.floor((Math.min(a[1], b[1]) - m) / CELL2); y <= Math.floor((Math.max(a[1], b[1]) + m) / CELL2); y++) {
+      const k = `${x},${y}`;
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push(seg);
+    }
+  }
+  const segments = (p) => grid.get(`${Math.floor(p[0] / CELL2)},${Math.floor(p[1] / CELL2)}`) ?? [];
+  const edge2 = (p) => {
+    let d = REACH2;
+    for (const q of segments(p)) {
+      const x = toSegment(p, q.a, q.b) - q.half;
+      if (x < d) d = x;
+    }
+    return d;
+  };
+  const low = s === FLAT ? 0 : null;
+  let shift = low ?? s.soft([0, 0]);
+  const road = (p) => {
+    let sum = 0, total = 0, most = 0;
+    for (const q of segments(p)) {
+      const d = [q.b[0] - q.a[0], q.b[1] - q.a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - q.a[0]) * d[0] + (p[1] - q.a[1]) * d[1]) / l)) : 0, c = [q.a[0] + d[0] * t, q.a[1] + d[1] * t], away2 = dist(p, c);
+      const w = 1 - smooth((away2 - q.half) / 6);
+      if (w <= 0) continue;
+      const k = w / (0.3 + away2) ** 2;
+      sum += k * s.soft(c);
+      total += k;
+      most = Math.max(most, w);
+    }
+    const n = most < 1 ? s.natural(p) : 0;
+    return (total ? sum / total * most + n * (1 - most) : n) - shift;
+  };
+  const raise = (p) => {
+    let car2 = 40, foot = 40;
+    for (const q of segments(p)) {
+      const x = toSegment(p, q.a, q.b) - q.half;
+      if (q.foot) foot = Math.min(foot, x);
+      else car2 = Math.min(car2, x);
+    }
+    return 0.03 + 0.08 * smooth((foot - car2 + 3) / 6);
+  };
+  return { real: s !== FLAT, zero: s.sea + shift, edge: edge2, road, raise, walk: (p) => road(p) + raise(p) };
+}
+function pieces(points, ok = () => true) {
+  const out = [];
+  let a = 0;
+  const fits = (i, j) => {
+    const A = points[i], B = points[j], L = dist(A, B) || 1;
+    for (let q = i + 1; q < j; q++) {
+      const P = points[q], t = dist(A, P) / L;
+      if (toSegment(P, A, B) > 0.2 || Math.abs(A[2] + (B[2] - A[2]) * t - P[2]) > 0.025) return false;
+    }
+    return true;
+  };
+  for (let i = 1; i < points.length; i++) {
+    if (!ok(points[i - 1], points[i])) {
+      if (i - 1 > a) out.push([points[a], points[i - 1]]);
+      a = i;
+      continue;
+    }
+    if (!fits(a, i)) {
+      out.push([points[a], points[i - 1]]);
+      a = i - 1;
+    }
+  }
+  if (a < points.length - 1) out.push([points[a], points.at(-1)]);
+  return out;
+}
+
+// src/plan.mjs
+var CREDIT = "\xA9 OpenStreetMap contributors, Overture Maps Foundation, \xA9 Mapterhorn";
+var away = (p, b) => inside(p, b.ring) ? 0 : Math.min(...b.ring.map((q, i) => toSegment(p, q, b.ring[(i + 1) % b.ring.length])));
+var front = (b) => [...b.edges].filter((e) => e.street !== null).sort((x, y) => y.main - x.main || y.L - x.L)[0];
+function floor(b, g) {
+  const f = front(b), walls = f ? [f] : b.edges, z = walls.flatMap((e) => Array.from({ length: Math.ceil(e.L) + 1 }, (_, i) => {
+    const u = Math.min(i, e.L);
+    return g.walk([e.a[0] + e.t[0] * u + e.out[0] * 0.15, e.a[1] + e.t[1] * u + e.out[1] * 0.15]);
+  })).sort((x, y) => x - y);
+  return Math.max(z[Math.floor((z.length - 1) * 0.7)], z.at(-1) - 0.6) + 0.01;
+}
+function plan(map, { street, cards = {}, edits, roofs: roofs2 = {}, research } = {}) {
+  const [w, s, e, n] = map.box, l = layout(applyEdits(map, edits, projector([(w + e) / 2, (s + n) / 2])), { street });
+  const near = (p, max) => {
+    let best, d = max;
+    for (const b of l.buildings) {
+      const q = away(p, b);
+      if (q < d) {
+        d = q;
+        best = b;
+      }
+    }
+    return best;
+  };
+  for (const b of l.buildings) {
+    b.kinds = [];
+    b.places = [];
+    b.number = null;
+    if (!b.roofColor && roofs2[b.id]) b.roofColor = roofs2[b.id];
+  }
+  for (const p of l.places) {
+    const b = near(p.at, 4), hours = research?.places?.[p.id]?.hours;
+    if (b) {
+      b.kinds.push(p.kind);
+      b.places.push({ id: p.id, category: p.kind, at: p.at, ...typeof hours === "string" && { hours } });
+    }
+  }
+  for (const n2 of l.numbers) {
+    const b = near(n2.at, 4), on = b && front(b)?.street;
+    if (b && !b.number && n2.number && (!on || !n2.street || n2.street.toLocaleLowerCase().includes(on.toLocaleLowerCase().replace(/^(ulica|ul\.)\s+/, "")))) b.number = n2.number;
+  }
+  for (const b of l.buildings) {
+    const round2 = b.edges.reduce((s2, e2) => s2 + e2.L, 0), free = b.edges.reduce((s2, e2) => s2 + (e2.free > 2.5 ? e2.L : 0), 0) / round2;
+    b.card = checkCard(cards[b.id] ?? {}, b.id);
+    b.style = style(b, b.card, front(b)?.L ?? Math.max(...b.edges.map((e2) => e2.L)), area(b.ring), free);
+  }
+  l.ground = terrain(map, l.roads);
+  for (const b of l.buildings) b.base = floor(b, l.ground);
+  l.buildings.forEach((b, i) => {
+    const c = b.style.origin.wall === "guess" && l.buildings.slice(0, i).some((o2) => o2.style.wall === b.style.wall && dist(o2.ring[0], b.ring[0]) < 45);
+    if (c) b.style = { ...b.style, wall: style({ ...b, id: `${b.id}#2` }, { ...b.card, style: b.style.style }).wall };
+  });
+  return l;
+}
+function collision(b, height) {
+  let best = null;
+  for (const e of b.edges) {
+    const u = b.ring.map((p) => (p[0] - e.a[0]) * e.t[0] + (p[1] - e.a[1]) * e.t[1]), v = b.ring.map((p) => (p[0] - e.a[0]) * e.out[0] + (p[1] - e.a[1]) * e.out[1]), r = { u0: Math.min(...u), u1: Math.max(...u), v0: Math.min(...v), v1: Math.max(...v), e };
+    r.area = (r.u1 - r.u0) * (r.v1 - r.v0);
+    if (!best || r.area < best.area) best = r;
+  }
+  const box = (e, u0, u1, v0, v1) => {
+    const u = (u0 + u1) / 2, v = (v0 + v1) / 2;
+    return { at: [e.a[0] + e.t[0] * u + e.out[0] * v, e.a[1] + e.t[1] * u + e.out[1] * v], size: [u1 - u0, height, v1 - v0], turn: Math.atan2(e.t[1], e.t[0]) * 180 / Math.PI };
+  };
+  if (!b.holes.length && area(b.ring) / best.area > 0.93) return [box(best.e, best.u0, best.u1, best.v0, best.v1)];
+  return [...b.edges, ...b.inner].filter((e) => e.L > 0.4).map((e) => box(e, 0, e.L, -0.6, 0));
+}
+var facade = (b, l, lang) => ({ street: front(b)?.street || "Building", signs: [...new Map(b.kinds.map((q) => [signFor(q, lang), { text: signFor(q, lang), room: roomOf(q), category: q }])).values()].filter((q) => q.text), number: b.number, below: (p) => l.ground.walk(p) - b.base });
+function extent(l) {
+  const pts = l.buildings.flatMap((b) => b.ring);
+  if (!pts.length) throw new Error("No buildings were found here");
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  return [Math.min(...xs) - 12, Math.min(...ys) - 12, Math.max(...xs) + 12, Math.max(...ys) + 12];
 }
 
 // node_modules/earcut/src/earcut.js
@@ -14873,10 +15663,10 @@ var lin = Array.from({ length: 256 }, (_, i) => {
   const c = i / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 });
-var cache = /* @__PURE__ */ new Map();
-function rgb(hex2) {
-  let c = cache.get(hex2);
-  if (!c) cache.set(hex2, c = [1, 3, 5].map((i) => lin[parseInt(hex2.slice(i, i + 2), 16)]));
+var cache3 = /* @__PURE__ */ new Map();
+function rgb(hex3) {
+  let c = cache3.get(hex3);
+  if (!c) cache3.set(hex3, c = [1, 3, 5].map((i) => lin[parseInt(hex3.slice(i, i + 2), 16)]));
   return c;
 }
 var darker2 = (h, k) => "#" + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k))).toString(16).padStart(2, "0")).join("");
@@ -14886,6 +15676,7 @@ var Buffer3 = class {
     this.nor = [];
     this.col = [];
     this.idx = [];
+    this.uv = [];
   }
   get triangles() {
     return this.idx.length / 3;
@@ -14893,7 +15684,7 @@ var Buffer3 = class {
 };
 function append(b, a) {
   const n = b.pos.length / 3;
-  for (const k of ["pos", "nor", "col"]) for (const v of a[k]) b[k].push(v);
+  for (const k of ["pos", "nor", "col", "uv"]) for (const v of a[k]) b[k].push(v);
   for (const i of a.idx) b.idx.push(i + n);
 }
 var Mesh = class {
@@ -14911,7 +15702,8 @@ var Mesh = class {
   lift(z) {
     for (const g of Object.values(this.groups)) for (let i = 2; i < g.pos.length; i += 3) g.pos[i] += z;
   }
-  face(group, points, color, shade = 1) {
+  // uv gives every point a place in a painted picture. Without it the surface is laid over the wall by size.
+  face(group, points, color, shade = 1, uv = null) {
     const g = this.groups[group] ??= new Buffer3(), n = g.pos.length / 3, c = rgb(color);
     let nx = 0, ny = 0, nz = 0;
     for (let i = 0; i < points.length; i++) {
@@ -14928,7 +15720,26 @@ var Mesh = class {
       g.nor.push(nx / l, ny / l, nz / l);
       g.col.push(Math.min(1, c[0] * s), Math.min(1, c[1] * s), Math.min(1, c[2] * s));
     });
+    if (uv) for (const q of uv) g.uv.push(q[0], q[1]);
     for (let i = 2; i < points.length; i++) g.idx.push(n, n + i - 1, n + i);
+  }
+  // A rounded skin over rows of points. Neighbouring faces share their light, so it looks smooth.
+  // Points run counter-clockwise when seen from outside: along a row first, then to the next row.
+  skin(group, rows, color, shade = () => 1) {
+    const g = this.groups[group] ??= new Buffer3(), n = g.pos.length / 3, w = rows[0].length, c = rgb(color), N2 = rows.map((r) => r.map(() => [0, 0, 0])), tri = [];
+    for (let j = 1; j < rows.length; j++) for (let i = 1; i < w; i++) for (const t of [[[j - 1, i - 1], [j - 1, i], [j, i]], [[j - 1, i - 1], [j, i], [j, i - 1]]]) {
+      const [a, b, d] = t.map(([y, x2]) => rows[y][x2]), u = [0, 1, 2].map((k) => b[k] - a[k]), v = [0, 1, 2].map((k) => d[k] - a[k]), x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      if (Math.hypot(...x) < 1e-9) continue;
+      for (const [y, q] of t) for (let k = 0; k < 3; k++) N2[y][q][k] += x[k];
+      tri.push(...t.map(([y, q]) => n + y * w + q));
+    }
+    rows.forEach((r, j) => r.forEach((p, i) => {
+      const l = Math.hypot(...N2[j][i]) || 1, s = shade(p, j, i);
+      g.pos.push(...p);
+      g.nor.push(...N2[j][i].map((v) => v / l));
+      g.col.push(...c.map((v) => Math.min(1, v * s)));
+    }));
+    g.idx.push(...tri);
   }
   // Any flat outline, with holes, lying on height z.
   flat(group, ring, holes, z, color, shade = 1, down = false) {
@@ -14960,6 +15771,10 @@ var Side = class {
   wall(g, c, u0, u1, z0, z1, { d = 0, s0 = 1, s1 = 1 } = {}) {
     if (u1 - u0 > 2e-3 && z1 - z0 > 2e-3) this.m.face(g, [this.at(u0, d, z0), this.at(u1, d, z0), this.at(u1, d, z1), this.at(u0, d, z1)], c, [s0, s0, s1, s1]);
   }
+  // The same with a cell [left, top, right, bottom] of a painted picture on it.
+  card(g, c, u0, u1, z0, z1, [l, t, r, b], { d = 0, s0 = 1, s1 = 1 } = {}) {
+    this.m.face(g, [this.at(u0, d, z0), this.at(u1, d, z0), this.at(u1, d, z1), this.at(u0, d, z1)], c, [s0, s0, s1, s1], [[l, b], [r, b], [r, t], [l, t]]);
+  }
   // A block stuck to something: only the listed faces. f front, l left, r right, t top, b bottom, k back.
   box(g, c, u0, u1, d0, d1, z0, z1, faces = "flrtb", k = 1) {
     if (u1 - u0 < 2e-3 || z1 - z0 < 2e-3 || d1 - d0 < 2e-3) return;
@@ -14980,13 +15795,13 @@ var Side = class {
     this.m.face(g, [p(u1, d1, z), p(u1, d0, z), p(m, d0, z + h), p(m, d1, z + h)], c, 0.95);
   }
   // A sloped sheet from the line (d0,z0) up to (d1,z1), with its lower edge visible.
-  slope(g, c, u0, u1, [d0, z0], [d1, z1], thick, back = false) {
-    const p = (u, d, z) => this.at(u, d, z), q = back ? [p(u1, d0, z0), p(u0, d0, z0), p(u0, d1, z1), p(u1, d1, z1)] : [p(u0, d0, z0), p(u1, d0, z0), p(u1, d1, z1), p(u0, d1, z1)];
+  slope(g, c, u0, u1, [d0, z0], [d1, z1], thick, back2 = false) {
+    const p = (u, d, z) => this.at(u, d, z), q = back2 ? [p(u1, d0, z0), p(u0, d0, z0), p(u0, d1, z1), p(u1, d1, z1)] : [p(u0, d0, z0), p(u1, d0, z0), p(u1, d1, z1), p(u0, d1, z1)];
     this.m.face(g, q, c, [0.9, 0.9, 1, 1]);
     if (!thick) return;
-    this.m.face(g, back ? [p(u1, d0, z0 - thick), p(u0, d0, z0 - thick), p(u0, d0, z0), p(u1, d0, z0)] : [p(u0, d0, z0 - thick), p(u1, d0, z0 - thick), p(u1, d0, z0), p(u0, d0, z0)], c, 0.7);
-    this.m.face(g, back ? [p(u0, d0, z0 - thick), p(u1, d0, z0 - thick), p(u1, d1, z1 - thick), p(u0, d1, z1 - thick)] : [p(u1, d0, z0 - thick), p(u0, d0, z0 - thick), p(u0, d1, z1 - thick), p(u1, d1, z1 - thick)], c, 0.45);
-    for (const u of [u0, u1]) this.m.face(g, u === u0 !== back ? [p(u, d1, z1 - thick), p(u, d0, z0 - thick), p(u, d0, z0), p(u, d1, z1)] : [p(u, d0, z0 - thick), p(u, d1, z1 - thick), p(u, d1, z1), p(u, d0, z0)], c, 0.8);
+    this.m.face(g, back2 ? [p(u1, d0, z0 - thick), p(u0, d0, z0 - thick), p(u0, d0, z0), p(u1, d0, z0)] : [p(u0, d0, z0 - thick), p(u1, d0, z0 - thick), p(u1, d0, z0), p(u0, d0, z0)], c, 0.7);
+    this.m.face(g, back2 ? [p(u0, d0, z0 - thick), p(u1, d0, z0 - thick), p(u1, d1, z1 - thick), p(u0, d1, z1 - thick)] : [p(u1, d0, z0 - thick), p(u0, d0, z0 - thick), p(u0, d1, z1 - thick), p(u1, d1, z1 - thick)], c, 0.45);
+    for (const u of [u0, u1]) this.m.face(g, u === u0 !== back2 ? [p(u, d1, z1 - thick), p(u, d0, z0 - thick), p(u, d0, z0), p(u, d1, z1)] : [p(u, d0, z0 - thick), p(u, d1, z1 - thick), p(u, d1, z1), p(u, d0, z0)], c, 0.8);
   }
 };
 function tube(m, g, c, [x, y], r0, r1, z0, z1, n = 8, cap = false, s0 = 1, s1 = 1) {
@@ -15002,9 +15817,10 @@ function tube(m, g, c, [x, y], r0, r1, z0, z1, n = 8, cap = false, s0 = 1, s1 = 
 var DEP = 0.24;
 var IRON = "#25272a";
 var STONE = "#6a6763";
-var GLASS = ["#1b242b", "#1f2a31", "#18211f", "#2a2f33"];
-var CURTAIN = ["#8f897c", "#a39c8d", "#776f63", "#9aa0a0"];
-var LIT = "#a58a5c";
+var pane = (r) => {
+  const lit = r.next() < 0.13, n = lit ? WINDOWS.dark + Math.floor(r.next() * WINDOWS.lit) : Math.floor(r.next() * WINDOWS.dark);
+  return { group: lit ? "lit" : "window", cell: cellAt(WINDOWS, n) };
+};
 var ramp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 function top(a, b, z, rise) {
   if (rise < 0.03) return [[a, z], [b, z]];
@@ -15018,22 +15834,27 @@ var inset = (line, a, b, w) => {
   const c = (a + b) / 2, k = (b - a - 2 * w) / (b - a);
   return line.map(([u, z]) => [c + (u - c) * k, z - w]);
 };
-function opening(F, o, look, r, { bars = "cross", glass, dep = DEP } = {}) {
-  const { a, b, z0 } = o, line = o.line, zs = line[0][1], p = (u, d2, z) => F.at(u, d2, z), face = (g2, q2, c2, s) => F.m.face(g2, q2, c2, s), wall = o.color;
+function opening(F, o2, look2, r, { bars = "cross", glass, dep = DEP, clear = false } = {}) {
+  const { a, b, z0 } = o2, line = o2.line, zs = line[0][1], p = (u, d2, z) => F.at(u, d2, z), face = (g, q2, c2, s) => F.m.face(g, q2, c2, s), wall = o2.color;
   face("wall", [p(a, 0, z0), p(a, -dep, z0), p(a, -dep, zs), p(a, 0, zs)], wall, [0.9, 0.55, 0.5, 0.85]);
   face("wall", [p(b, -dep, z0), p(b, 0, z0), p(b, 0, zs), p(b, -dep, zs)], wall, [0.55, 0.9, 0.85, 0.5]);
   for (let i = 1; i < line.length; i++) {
     const [u, y] = line[i - 1], [v, z] = line[i];
     face("wall", [p(u, -dep, y), p(v, -dep, z), p(v, 0, z), p(u, 0, y)], wall, [0.42, 0.42, 0.7, 0.7]);
   }
-  if (z0 > 0.02) face("wall", [p(a, 0, z0), p(b, 0, z0), p(b, -dep, z0), p(a, -dep, z0)], look.trim, [0.95, 0.95, 0.7, 0.7]);
-  const w = 0.07, fr = look.frame, d = -dep + 0.04, inn = inset(line, a, b, w), q = (u, z) => p(u, d, z);
+  if (z0 > 0.02) face("wall", [p(a, 0, z0), p(b, 0, z0), p(b, -dep, z0), p(a, -dep, z0)], look2.trim, [0.95, 0.95, 0.7, 0.7]);
+  const w = 0.07, fr = look2.frame, d = -dep + 0.04, inn = inset(line, a, b, w), q = (u, z) => p(u, d, z);
   face("trim", [q(a, z0), q(a + w, z0 + w), inn[0].length && q(...inn[0]), q(...line[0])], fr, [0.85, 0.85, 0.75, 0.6]);
   face("trim", [q(b - w, z0 + w), q(b, z0), q(...line.at(-1)), q(...inn.at(-1))], fr, [0.85, 0.85, 0.6, 0.75]);
   face("trim", [q(a, z0), q(b, z0), q(b - w, z0 + w), q(a + w, z0 + w)], fr, 0.9);
   for (let i = 1; i < line.length; i++) face("trim", [q(...inn[i - 1]), q(...inn[i]), q(...line[i]), q(...line[i - 1])], fr, 0.6);
-  const g = glass ?? (r.next() < 0.68 ? r.pick(GLASS) : r.next() < 0.2 ? LIT : r.pick(CURTAIN)), gd = d - 0.025, zt = inn[0][1], lo = r.range(0.75, 1.1);
-  face("glass", [p(a + w, gd, z0 + w), p(b - w, gd, z0 + w), ...[...inn].reverse().map(([u, z]) => p(u, gd, z))], g, [lo, lo, ...inn.map(() => lo * 0.7)]);
+  const gd = d - 0.025, zt = inn[0][1], lo = r.range(0.8, 1.1), flat = [[a + w, z0 + w], [b - w, z0 + w], ...[...inn].reverse()], pts = flat.map(([u, z]) => p(u, gd, z));
+  if (clear) face("pane", pts, "#ffffff");
+  else if (glass) face("glass", pts, glass, [lo, lo, ...inn.map(() => lo * 0.7)]);
+  else {
+    const { group, cell: [l, t, e, s] } = pane(r), hi = Math.max(...inn.map((k) => k[1]));
+    F.m.face(group, pts, "#ffffff", [lo, lo, ...inn.map(() => lo * 0.75)], flat.map(([u, z]) => [l + (u - a - w) / (b - a - 2 * w) * (e - l), s + (z - z0 - w) / (hi - z0 - w) * (t - s)]));
+  }
   const bar = (u0, u1, y0, y1) => F.box("trim", fr, u0, u1, d - 0.02, d + 0.02, y0, y1, "f", 0.88), c = (a + b) / 2, crown = Math.max(...inn.map((k) => k[1]));
   if (bars === "cross" || bars === "half") {
     bar(c - 0.035, c + 0.035, z0 + w, crown);
@@ -15047,24 +15868,25 @@ function opening(F, o, look, r, { bars = "cross", glass, dep = DEP } = {}) {
     bar(u - 0.035, u + 0.035, z0 + w, zt);
   }
 }
-function simple(F, o, look, r) {
-  const { a, b, z0 } = o, z1 = o.line[0][1], d = -0.14, p = (u, e, z) => F.at(u, e, z), c = (a + b) / 2;
-  F.m.face("wall", [p(a, 0, z0), p(a, d, z0), p(a, d, z1), p(a, 0, z1)], o.color, 0.65);
-  F.m.face("wall", [p(b, d, z0), p(b, 0, z0), p(b, 0, z1), p(b, d, z1)], o.color, 0.65);
-  F.m.face("wall", [p(a, d, z1), p(b, d, z1), p(b, 0, z1), p(a, 0, z1)], o.color, 0.5);
-  F.m.face("trim", [p(a, 0, z0), p(b, 0, z0), p(b, d, z0), p(a, d, z0)], look.trim, 0.85);
-  F.wall("trim", look.frame, a, b, z0, z1, { d, s0: 0.85, s1: 0.65 });
-  const g = r.next() < 0.7 ? r.pick(GLASS) : r.pick(CURTAIN);
-  for (const [u, v] of [[a + 0.08, c - 0.04], [c + 0.04, b - 0.08]]) F.wall("glass", g, u, v, z0 + 0.08, z1 - 0.08, { d: d + 0.03, s0: 1, s1: 0.75 });
+function simple(F, o2, look2, r) {
+  const { a, b, z0 } = o2, z1 = o2.line[0][1], d = -0.14, p = (u, e2, z) => F.at(u, e2, z), c = (a + b) / 2;
+  F.m.face("wall", [p(a, 0, z0), p(a, d, z0), p(a, d, z1), p(a, 0, z1)], o2.color, 0.65);
+  F.m.face("wall", [p(b, d, z0), p(b, 0, z0), p(b, 0, z1), p(b, d, z1)], o2.color, 0.65);
+  F.m.face("wall", [p(a, d, z1), p(b, d, z1), p(b, 0, z1), p(a, 0, z1)], o2.color, 0.5);
+  F.m.face("trim", [p(a, 0, z0), p(b, 0, z0), p(b, d, z0), p(a, d, z0)], look2.trim, 0.85);
+  F.wall("trim", look2.frame, a, b, z0, z1, { d, s0: 0.85, s1: 0.65 });
+  const { group, cell: [l, t, e, s] } = pane(r), m = (l + e) / 2;
+  F.card(group, "#ffffff", a + 0.08, c - 0.04, z0 + 0.08, z1 - 0.08, [l, t, m, s], { d: d + 0.03, s1: 0.75 });
+  F.card(group, "#ffffff", c + 0.04, b - 0.08, z0 + 0.08, z1 - 0.08, [m, t, e, s], { d: d + 0.03, s1: 0.75 });
 }
-function above(F, o, z, s1) {
-  for (let i = 1; i < o.line.length; i++) {
-    const [u, y] = o.line[i - 1], [v, x] = o.line[i];
-    if (z - Math.min(x, y) > 4e-3) F.m.face("wall", [F.at(u, 0, y), F.at(v, 0, x), F.at(v, 0, z), F.at(u, 0, z)], o.color, [0.95, 0.95, s1, s1]);
+function above(F, o2, z, s1) {
+  for (let i = 1; i < o2.line.length; i++) {
+    const [u, y] = o2.line[i - 1], [v, x] = o2.line[i];
+    if (z - Math.min(x, y) > 4e-3) F.m.face("wall", [F.at(u, 0, y), F.at(v, 0, x), F.at(v, 0, z), F.at(u, 0, z)], o2.color, [0.95, 0.95, s1, s1]);
   }
 }
-function surround(F, o, c, t, d) {
-  const { a, b, z0, line } = o, zs = line[0][1];
+function surround(F, o2, c, t, d) {
+  const { a, b, z0, line } = o2, zs = line[0][1];
   F.box("trim", c, a - t, a, 0, d, z0, zs, "flr");
   F.box("trim", c, b, b + t, 0, d, z0, zs, "flr");
   const m = (a + b) / 2, k = (b - a + 2 * t) / (b - a), out = line.length === 2 ? [[a - t, line[0][1] + t], [b + t, line[1][1] + t]] : line.map(([u, z]) => [m + (u - m) * k, z + t * (0.25 + 0.75 * Math.min(1, (z - zs) / 0.2))]);
@@ -15085,23 +15907,23 @@ function railing(F, u0, u1, d, z, h = 1, solid = null) {
     return;
   }
   const n = Math.max(2, Math.round((u1 - u0) / 0.17)), k = 0.011;
-  const post = (u, e) => {
+  const post2 = (u, e) => {
     F.box("trim", IRON, u - k, u + k, e - k, e + k, z, z + h, "flr");
   };
-  for (let i = 0; i <= n; i++) post(u0 + 0.02 + (u1 - u0 - 0.04) * i / n, d - 0.02);
+  for (let i = 0; i <= n; i++) post2(u0 + 0.02 + (u1 - u0 - 0.04) * i / n, d - 0.02);
   F.box("trim", IRON, u0, u1, d - 0.05, d + 0.01, z + h, z + h + 0.05, "flrtk");
   F.box("trim", IRON, u0, u1, d - 0.03, d - 0.01, z + 0.1, z + 0.13, "ft");
   for (const u of [u0, u1]) {
     const m = Math.max(1, Math.round(d / 0.2));
-    for (let i = 1; i < m; i++) post(u, d * i / m);
+    for (let i = 1; i < m; i++) post2(u, d * i / m);
     F.box("trim", IRON, u - 0.03, u + 0.03, 0, d, z + h, z + h + 0.05, "lrt");
   }
 }
-function balcony(F, look, a, b, z, low) {
+function balcony(F, look2, a, b, z, low) {
   const u0 = a - 0.42, u1 = b + 0.42;
-  F.box("trim", look.trim, u0, u1, 0, 0.95, z - 0.12, z + 0.02);
+  F.box("trim", look2.trim, u0, u1, 0, 0.95, z - 0.12, z + 0.02);
   for (const u of [a - 0.2, b + 0.06]) {
-    const h = low ? 0.16 : 0.42, p = (x, d, y) => F.at(x, d, y), c = look.trim;
+    const h = low ? 0.16 : 0.42, p = (x, d, y) => F.at(x, d, y), c = look2.trim;
     for (const [v, s] of [[u, 1], [u + 0.14, 0]]) F.m.face("trim", s ? [p(v, 0, z - 0.12 - h), p(v, 0.62, z - 0.12), p(v, 0, z - 0.12)] : [p(v, 0, z - 0.12 - h), p(v, 0, z - 0.12), p(v, 0.62, z - 0.12)], c, 0.75);
     F.m.face("trim", [p(u, 0, z - 0.12 - h), p(u + 0.14, 0, z - 0.12 - h), p(u + 0.14, 0.62, z - 0.12), p(u, 0.62, z - 0.12)], c, 0.7);
   }
@@ -15125,10 +15947,11 @@ function pier(F, c, u0, u1, z0, z1, H, { courses = 0, s = 1 } = {}) {
     F.wall("wall", c, u0, u1, y + h - 0.035, y + h, { s0: 0.5 * tone(y), s1: 0.62 * tone(y) });
   }
 }
-function row(F, L, holes, c, z0, z1, H, o = {}) {
+function row(F, L, holes, c, z0, z1, H, o2 = {}) {
+  F.holes?.push(...holes);
   let u = 0;
   for (const h of holes) {
-    pier(F, c, u, h.a, z0, z1, H, o);
+    pier(F, c, u, h.a, z0, z1, H, o2);
     u = h.b;
     if (h.z0 > z0 + 4e-3) {
       const sill = h.sill !== false, m = Math.max(z0, h.z0 - 0.7);
@@ -15137,21 +15960,73 @@ function row(F, L, holes, c, z0, z1, H, o = {}) {
     }
     above(F, h, z1, ramp(0.8, 1, (H - z1) / 0.9));
   }
-  pier(F, c, u, L, z0, z1, H, o);
+  pier(F, c, u, L, z0, z1, H, o2);
 }
 var hole = (a, b, z0, z1, rise, color, more) => ({ a, b, z0, line: top(a, b, z1, rise), color, ...more });
-function shopFront(F, look, h, r, signs) {
-  opening(F, h, { ...look, frame: look.shopFrame }, r, { bars: h.b - h.a > 1.9 ? "side" : "none", glass: r.pick(["#3b3630", "#2c3133", "#4a4033", "#33383a"]), dep: 0.2 });
-  const zt = h.line[0][1], text = signs.shift(), board = r.pick(["#1f2528", "#21352c", "#4f2023", "#1d2c3f", "#3c342b", "#b9ae94"]);
-  F.box("trim", board, h.a - 0.05, h.b + 0.05, 0, 0.09, zt + 0.1, zt + 0.6);
-  if (text) F.texts.push({ text, at: F.at((h.a + h.b) / 2, 0.1, zt + 0.35), t: F.t, n: F.n, w: h.b - h.a, h: 0.42, dark: board === "#b9ae94" });
+function shopRoom(F, h, room, r) {
+  const deep = Math.max(0.9, Math.min(2.6, (F.deep ?? 3) - 0.5)), { a, b, z0 } = h, zt = h.line[0][1], f = Math.min(z0, 0.05), top2 = zt + 0.25, d0 = -0.24, d1 = -deep, p = (u, d, z) => F.at(u, d, z), [l, t, e, s] = shopCell(room), g = (q2, k, uv) => F.m.face("shop", q2, "#ffffff", k, uv), flip = r.next() < 0.5, [x0, x1] = flip ? [e, l] : [l, e], wide = Math.min(1, (b - a) / 4.5), m0 = x0 + (x1 - x0) * r.range(0, 1 - wide), m1 = m0 + (x1 - x0) * wide, q = (x1 - x0) * 0.3;
+  g([p(a, d1, f), p(b, d1, f), p(b, d1, top2), p(a, d1, top2)], [0.8, 0.8, 1, 1], [[m0, s], [m1, s], [m1, t], [m0, t]]);
+  g([p(a, d0, f), p(a, d1, f), p(a, d1, top2), p(a, d0, top2)], [0.6, 0.75, 0.9, 0.7], [[x0 + q, s], [x0, s], [x0, t], [x0 + q, t]]);
+  g([p(b, d1, f), p(b, d0, f), p(b, d0, top2), p(b, d1, top2)], [0.75, 0.6, 0.7, 0.9], [[x1, s], [x1 - q, s], [x1 - q, t], [x1, t]]);
+  const floor2 = s - (s - t) * 0.04;
+  g([p(a, d0, f), p(b, d0, f), p(b, d1, f), p(a, d1, f)], [0.8, 0.8, 0.9, 0.9], [[l, floor2], [e, floor2], [e, floor2], [l, floor2]]);
+  g([p(a, d1, top2), p(b, d1, top2), p(b, d0, top2), p(a, d0, top2)], 0.85, [[x0, t + (s - t) * 0.07], [x1, t + (s - t) * 0.07], [x1, t], [x0, t]]);
+  const y = Math.max(z0, 0.3), c = r.pick(["#8c7a62", "#d6d0c4", "#4a4540"]);
+  F.box("trim", c, a + 0.06, b - 0.06, -0.85, -0.27, f, y, "fkt", 0.8);
+  const at = (u) => p(u, -0.56, 0), tone = r.pick(["#33363d", "#7a4a3c", "#c8bda8", "#3c5a56", "#a88a5a"]);
+  for (let u = a + 0.45; u < b - 0.3; u += room === "clothes" ? r.range(0.75, 1) : r.range(0.32, 0.6)) {
+    const o2 = at(u);
+    if (room === "clothes") {
+      const w = r.pick(["#2c3038", "#8a5a48", "#c9c0b0", "#4a6258", tone]);
+      tube(F.m, "trim", "#ddd6c8", o2, 0.05, 0.06, y, y + 0.75, 6);
+      tube(F.m, "trim", darker2(w, 0.7), o2, 0.15, 0.13, y + 0.42, y + 0.85, 8);
+      tube(F.m, "trim", w, o2, 0.12, 0.19, y + 0.85, y + 1.32, 8);
+      tube(F.m, "trim", w, o2, 0.19, 0.05, y + 1.32, y + 1.42, 8);
+      tube(F.m, "trim", "#ddd6c8", o2, 0.05, 0.09, y + 1.42, y + 1.56, 7);
+      tube(F.m, "trim", "#ddd6c8", o2, 0.09, 0.03, y + 1.56, y + 1.68, 7);
+    } else if (["tables", "cafe", "flowers"].includes(room)) {
+      if (r.next() < 0.6) {
+        tube(F.m, "trim", r.pick(["#8a4a30", "#d3ccbd", "#4a5256"]), o2, 0.08, 0.12, y, y + 0.2, 8, true);
+        for (let i = 0; i < 9; i++) {
+          const x = i * 2.4, k = r.range(0.1, 0.24), v = [o2[0] + Math.cos(x) * k, o2[1] + Math.sin(x) * k, y + r.range(0.32, 0.62)], n = [Math.sin(x) * 0.05, -Math.cos(x) * 0.05];
+          for (const w of [1, -1]) F.m.face("trim", [[o2[0] - n[0] * w, o2[1] - n[1] * w, y + 0.2], [o2[0] + n[0] * w, o2[1] + n[1] * w, y + 0.2], v], room === "flowers" && i % 2 ? r.pick(["#c23b4e", "#e3b23c", "#d9d2c4"]) : "#4a6a34", 0.9);
+        }
+      }
+    } else {
+      const w = r.range(0.1, 0.2), k = r.range(0.15, 0.42);
+      F.box("trim", r.pick(["#a63c2e", "#d0a63a", "#3d6a8c", "#dcd6c8", "#4c7a44", "#22384f", tone]), u - w, u + w, -0.7, -0.44, y, y + k, "flrt");
+      if (r.next() < 0.5) F.box("trim", "#e6e0d2", u - w * 0.6, u + w * 0.6, -0.66, -0.48, y + k, y + k + 0.16, "flrt");
+    }
+  }
+}
+function shopFront(F, look2, h, r, signs) {
+  if (h.door) {
+    opening(F, { ...h, z0: 0.02 }, { ...look2, frame: look2.shopFrame }, r, { bars: "none", dep: 0.3, clear: true });
+    steps(F, h.a, h.b);
+    const u = h.hinge ? h.a + 0.2 : h.b - 0.24;
+    F.box("trim", "#9a9c9d", u, u + 0.04, -0.24, -0.19, 0.95, 1.35, "flrt");
+    return;
+  }
+  opening(F, h, { ...look2, frame: look2.shopFrame }, r, { bars: h.b - h.a > 1.9 ? "side" : "none", dep: 0.2, clear: true });
+  const zt = h.line[0][1], sign = signs.shift(), text = sign?.text, board = r.pick(["#1f2528", "#21352c", "#4f2023", "#1d2c3f", "#3c342b", "#b9ae94"]);
+  const room = sign?.room ?? r.pick(["plain", "clothes", "food", "office", "books"]), span = h.span ?? h, dr = h.door0 ?? { a: h.a, b: h.b };
+  F.doors.push({ kind: "shop", u: (dr.a + dr.b) / 2, room, category: sign?.category ?? null });
+  shopRoom(F, { ...h, a: span.a, b: span.b }, room, r);
+  F.box("trim", board, span.a - 0.05, span.b + 0.05, 0, 0.09, zt + 0.1, zt + 0.6);
+  if (text) F.texts.push({ text, at: F.at((span.a + span.b) / 2, 0.1, zt + 0.35), t: F.t, n: F.n, w: span.b - span.a, h: 0.42, dark: board === "#b9ae94" });
   if (r.next() < 0.28) {
     const c = r.pick(["#5f2022", "#2b4436", "#a89c7f", "#2d3e55"]);
     F.slope("trim", c, h.a, h.b, [1.15, zt - 0.42], [0.02, zt + 0.08], 0.02);
     F.box("trim", c, h.a, h.b, 1.13, 1.15, zt - 0.62, zt - 0.42, "fk");
   }
 }
-function gateway(F, s, look, h, number) {
+function shopHoles(a, b, z1, color, left) {
+  if (b - a < 2.3) return [hole(a, b, 0.45, z1, 0, color, { kind: "shop", sill: false })];
+  const door = left ? { a, b: a + 1.05 } : { a: b - 1.05, b }, win = left ? { a: a + 1.25, b } : { a, b: b - 1.25 }, D = hole(door.a, door.b, 0, z1, 0, color, { kind: "shop", door: true, hinge: left, sill: false }), W = hole(win.a, win.b, 0.45, z1, 0, color, { kind: "shop", sill: false, span: { a, b }, door0: door });
+  return left ? [D, W] : [W, D];
+}
+function gateway(F, s, look2, h, number) {
+  F.doors.push({ kind: "gate", u: (h.a + h.b) / 2 });
   const d = -0.42, { a, b, line } = h, zs = line[0][1], c = (a + b) / 2, p = (u, e, z) => F.at(u, e, z);
   F.m.face("wall", [p(a, 0, 0), p(a, d, 0), p(a, d, zs), p(a, 0, zs)], h.color, [0.65, 0.4, 0.45, 0.8]);
   F.m.face("wall", [p(b, d, 0), p(b, 0, 0), p(b, 0, zs), p(b, d, zs)], h.color, [0.4, 0.65, 0.8, 0.45]);
@@ -15209,14 +16084,14 @@ var pipe = (F, u, z0, z1) => {
   for (const z of [1.9, 5.2, 8.5]) if (z < z1) F.box("trim", "#5d6164", u - 0.02, u + 0.12, 0, 0.17, z, z + 0.05, "flrtb");
 };
 function tenement(F, L, s, r, signs, number) {
-  const { bays: n, groundHeight: gh, floorHeight: fh, floors, windowWidth: ww, windowHeight: wh } = s, bw = L / n, H = heightOf(s), balc = new Set(s.balconies.map((b) => b.join())), look = { trim: s.trim, frame: s.frame, shopFrame: "#202225" }, courses = s.ornament > 0 && !s.shops ? 0.42 : s.ornament > 1 ? 0.42 : 0;
+  const { bays: n, groundHeight: gh, floorHeight: fh, floors, windowWidth: ww, windowHeight: wh } = s, bw = L / n, H = heightOf(s), balc = new Set(s.balconies.map((b) => b.join())), look2 = { trim: s.trim, frame: s.frame, shopFrame: "#202225" }, courses = s.ornament > 0 && !s.shops ? 0.42 : s.ornament > 1 ? 0.42 : 0;
   const holes = [];
   for (let i = 0; i < n; ) {
     const gate = i === s.gate, wide = !gate && s.shops && i + 1 < n && i + 1 !== s.gate && bw < 3.4 ? 2 : 1, u0 = i * bw, u1 = (i + wide) * bw, c = (u0 + u1) / 2;
     if (gate) {
       const w = Math.min(2.7, bw * 0.86) / 2, z = Math.min(gh - 0.55, 3.7);
       holes.push(hole(c - w, c + w, 0, z, s.arches ? Math.min(w, 0.9) : 0.25, s.ground, { kind: "gate" }));
-    } else if (s.shops) holes.push(hole(u0 + 0.3, u1 - 0.3, 0.45, gh - 0.95, 0, s.ground, { kind: "shop", sill: false }));
+    } else if (s.shops) holes.push(...shopHoles(u0 + 0.3, u1 - 0.3, gh - 0.95, s.ground, i % 2 === 0));
     else {
       const w = Math.min(ww, bw * 0.8) / 2;
       holes.push(hole(c - w, c + w, 1.1, Math.min(gh - 0.55, 1.1 + wh), s.arches ? 0.2 : 0, s.ground, { kind: "window" }));
@@ -15226,11 +16101,11 @@ function tenement(F, L, s, r, signs, number) {
   row(F, L, holes, s.ground, 0, floors > 1 ? gh : H, floors > 1 ? 99 : H, { courses });
   for (const h of holes) {
     if (h.kind === "gate") {
-      gateway(F, s, look, h, number);
+      gateway(F, s, look2, h, number);
       steps(F, h.a, h.b);
-    } else if (h.kind === "shop") shopFront(F, look, h, r, signs);
+    } else if (h.kind === "shop") shopFront(F, look2, h, r, signs);
     else {
-      opening(F, h, look, r);
+      opening(F, h, look2, r);
       F.box("trim", s.trim, h.a - 0.1, h.b + 0.1, 0, 0.1, h.z0 - 0.09, h.z0);
       if (s.ornament > 1) {
         const c = (h.a + h.b) / 2, z = h.line[0][1];
@@ -15254,9 +16129,9 @@ function tenement(F, L, s, r, signs, number) {
       }
       row(F, L, line, s.wall, z, z + fh, H);
       for (const h of line) {
-        opening(F, h, look, r);
+        opening(F, h, look2, r);
         const { a, b, i } = h, zt = h.line[0][1], hi = Math.max(...h.line.map((q) => q[1])), c = (a + b) / 2, t = 0.13;
-        if (h.door) balcony(F, look, a, b, z + 0.02, f === 1);
+        if (h.door) balcony(F, look2, a, b, z + 0.02, f === 1);
         else {
           F.box("trim", s.trim, a - 0.15, b + 0.15, 0, 0.13, h.z0 - 0.09, h.z0);
           if (s.ornament > 1 && f === 1) F.box("trim", s.trim, a, b, 0, 0.03, z + 0.18, h.z0 - 0.2, "flrtb");
@@ -15279,7 +16154,7 @@ function tenement(F, L, s, r, signs, number) {
   pipe(F, L - 0.22, 0.1, H - 0.18);
 }
 function panel(F, L, s, r, signs, number) {
-  const { floors, floorHeight: fh, groundHeight: gh } = s, n = Math.max(1, Math.round(L / 3)), bw = L / n, H = heightOf(s), look = { trim: s.trim, frame: s.frame }, loggia = (i) => L > 9 && i % 4 === 1, entry = (i) => L > 9 && i % 8 === 3, accent = s.ground;
+  const { floors, floorHeight: fh, groundHeight: gh } = s, n = Math.max(1, Math.round(L / 3)), bw = L / n, H = heightOf(s), look2 = { trim: s.trim, frame: s.frame }, loggia = (i) => L > 9 && i % 4 === 1, entry = (i) => L > 9 && i % 8 === 3, accent = s.ground;
   for (let f = 0; f < floors; f++) {
     const z = f ? gh + fh * (f - 1) : 0, h = f ? fh : gh, line = [];
     for (let i = 0; i < n; i++) {
@@ -15294,12 +16169,13 @@ function panel(F, L, s, r, signs, number) {
     row(F, L, line, s.wall, z, z + h, H);
     for (const q of line) {
       if (q.kind === "entry") {
+        F.doors.push({ kind: "door", u: (q.a + q.b) / 2 });
         steps(F, q.a - 0.2, q.b + 0.2);
-        opening(F, q, { ...look, frame: s.door }, r, { bars: "half", glass: "#2b3338" });
+        opening(F, q, { ...look2, frame: s.door }, r, { bars: "half", glass: "#2b3338" });
         F.box("trim", s.trim, q.a - 0.5, q.b + 0.5, 0, 1.4, 2.55, 2.7);
         if (number) F.texts.push({ text: number, at: F.at(q.b + 0.4, 0.01, 2.1), t: F.t, n: F.n, w: 0.4, h: 0.3, dark: true });
       } else {
-        opening(F, q, look, r, { bars: q.kind ? "side" : "half" });
+        opening(F, q, look2, r, { bars: q.kind ? "side" : "half" });
         if (q.kind) {
           F.box("trim", s.trim, q.a - 0.1, q.b + 0.1, 0, 1.05, z - 0.1, z + 0.02);
           railing(F, q.a - 0.1, q.b + 0.1, 1.05, z + 0.02, 1, r.next() < 0.85 ? accent : darker2(accent, 0.8));
@@ -15313,22 +16189,22 @@ function panel(F, L, s, r, signs, number) {
   F.box("trim", "#7b7f82", 0, L, 0, 0.08, H - 0.05, H + 0.12);
 }
 function modern(F, L, s, r, signs, number) {
-  const { floors, floorHeight: fh, groundHeight: gh } = s, n = Math.max(1, Math.round(L / 3.2)), bw = L / n, H = heightOf(s), look = { trim: s.trim, frame: s.frame, shopFrame: "#1d2023" };
+  const { floors, floorHeight: fh, groundHeight: gh } = s, n = Math.max(1, Math.round(L / 3.2)), bw = L / n, H = heightOf(s), look2 = { trim: s.trim, frame: s.frame, shopFrame: "#1d2023" };
   for (let f = 0; f < floors; f++) {
     const z = f ? gh + fh * (f - 1) : 0, h = f ? fh : gh, line = [], m = (i) => f ? 0.2 : i === Math.floor(n / 2) ? 0.5 : 0.2;
-    for (let i = 0; i < n; i++) line.push(hole(i * bw + m(i), (i + 1) * bw - m(i), f ? z + 0.55 : 0.12, f ? z + h - 0.3 : h - 0.95, 0, s.wall, { sill: false }));
+    for (let i = 0; i < n; i++) line.push(...f ? [hole(i * bw + m(i), (i + 1) * bw - m(i), z + 0.55, z + h - 0.3, 0, s.wall, { sill: false })] : shopHoles(i * bw + m(i), (i + 1) * bw - m(i), h - 0.95, s.wall, i % 2 === 0));
     row(F, L, line, s.wall, z, z + h, H);
     for (const q of line) if (f) {
-      opening(F, q, look, r, { bars: "half", dep: 0.3 });
+      opening(F, q, look2, r, { bars: "half", dep: 0.3 });
       F.box("trim", s.trim, q.a, q.b, 0, 0.05, q.z0 - 0.05, q.z0, "ftb");
-    } else shopFront(F, look, q, r, signs);
+    } else shopFront(F, look2, q, r, signs);
     if (f) F.box("trim", s.trim, 0, L, 0, 0.06, z - 0.12, z + 0.08);
   }
   if (number) F.texts.push({ text: number, at: F.at(0.6, 0.02, 2.3), t: F.t, n: F.n, w: 0.4, h: 0.3 });
   F.box("trim", s.trim, 0, L, 0, 0.1, H - 0.08, H + 0.18);
 }
 function cottage(F, L, s, r, signs, number) {
-  const n = Math.max(1, Math.round(L / 3.1)), bw = L / n, H = heightOf(s), door = Math.floor(n / 2), look = { trim: s.trim, frame: s.frame };
+  const n = Math.max(1, Math.round(L / 3.1)), bw = L / n, H = heightOf(s), door = Math.floor(n / 2), look2 = { trim: s.trim, frame: s.frame };
   for (let f = 0; f < s.floors; f++) {
     const z = f ? s.groundHeight + s.floorHeight * (f - 1) : 0, h = f ? s.floorHeight : s.groundHeight, line = [];
     for (let i = 0; i < n; i++) {
@@ -15338,13 +16214,14 @@ function cottage(F, L, s, r, signs, number) {
     row(F, L, line, s.wall, z, z + h, H);
     for (const q of line) {
       if (q.d) {
+        F.doors.push({ kind: "door", u: (q.a + q.b) / 2 });
         steps(F, q.a - 0.3, q.b + 0.3);
-        opening(F, q, { ...look, frame: s.door }, r, { bars: "none", glass: darker2(s.door, 0.8) });
+        opening(F, q, { ...look2, frame: s.door }, r, { bars: "none", glass: darker2(s.door, 0.8) });
         F.box("wall", STONE, q.a - 0.3, q.b + 0.3, 0, 0.9, 0, 0.15);
         F.slope("roof", s.roofColor, q.a - 0.4, q.b + 0.4, [1.1, 2.45], [0, 2.85], 0.06);
         if (number) F.texts.push({ text: number, at: F.at(q.b + 0.35, 0.01, 1.8), t: F.t, n: F.n, w: 0.35, h: 0.28, dark: true });
       } else {
-        opening(F, q, look, r, { bars: "half" });
+        opening(F, q, look2, r, { bars: "half" });
         F.box("trim", s.trim, q.a - 0.08, q.b + 0.08, 0, 0.12, q.z0 - 0.06, q.z0);
         surround(F, q, s.trim, 0.09, 0.03);
       }
@@ -15361,6 +16238,7 @@ function shed(F, L, s, r) {
   }
   row(F, L, line, s.wall, 0, H, H);
   for (const q of line) {
+    F.doors.push({ kind: "door", u: (q.a + q.b) / 2 });
     const p = (u, z2) => F.at(u, -0.12, z2), z = q.line[0][1];
     F.m.face("trim", [p(q.a, 0), p(q.b, 0), p(q.b, z), p(q.a, z)], s.door, [0.7, 0.7, 0.95, 0.95]);
     for (let y = 0.5; y < z - 0.2; y += 0.5) F.wall("trim", s.door, q.a, q.b, y, y + 0.03, { d: -0.115, s0: 0.5, s1: 0.5 });
@@ -15369,7 +16247,7 @@ function shed(F, L, s, r) {
   F.box("trim", s.trim, 0, L, 0, 0.12, H - 0.1, H + 0.06);
 }
 function plain(F, L, s, r) {
-  const H = heightOf(s), n = Math.max(1, Math.floor(L / 3.4)), bw = L / n, w = Math.min(1.1, s.windowWidth, L * 0.5) / 2, look = { trim: s.trim, frame: s.frame };
+  const H = heightOf(s), n = Math.max(1, Math.floor(L / 3.4)), bw = L / n, w = Math.min(1.1, s.windowWidth, L * 0.5) / 2, look2 = { trim: s.trim, frame: s.frame };
   for (let f = 0; f < s.floors; f++) {
     const z = f ? s.groundHeight + s.floorHeight * (f - 1) : 0, h = f ? s.floorHeight : s.groundHeight, line = [];
     for (let i = 0; i < n; i++) {
@@ -15377,7 +16255,7 @@ function plain(F, L, s, r) {
       line.push(hole(c - w, c + w, z + 0.95, z + 0.95 + Math.min(1.5, h - 1.3), 0, s.wall, {}));
     }
     row(F, L, line, s.wall, z, z + h, H);
-    for (const q of line) simple(F, q, look, r);
+    for (const q of line) simple(F, q, look2, r);
   }
   F.box("trim", s.trim, 0, L, 0, 0.12, H - 0.08, H + 0.04, "flrb");
 }
@@ -15390,11 +16268,13 @@ function distant(F, L, s, r) {
   for (let f = 0; f < s.floors; f++) for (let i = 0; i < n; i++) {
     const z = (f ? s.groundHeight + s.floorHeight * (f - 1) : 0) + (F.street ? 0.8 : 0.95), c = (i + 0.5) * bw;
     if (!f && shop) {
-      F.wall("glass", "#2c3133", c - bw / 2 + 0.25, c + bw / 2 - 0.25, 0.45, gh - 0.95, { d: 0.04, s0: 1, s1: 0.8 });
+      const [l, t, e, v] = shopCell(r.pick(["plain", "clothes", "food", "office"])), k = (e - l) * 0.55, x = l + (e - l - k) * r.next();
+      F.card("shop", "#ffffff", c - bw / 2 + 0.25, c + bw / 2 - 0.25, 0.45, gh - 0.95, [x, t, x + k, v], { d: 0.04, s0: 0.5, s1: 0.4 });
       continue;
     }
     F.wall("trim", F.street && s.surround ? s.trim : s.frame, c - w - 0.1, c + w + 0.1, z - 0.1, z + h + 0.1, { d: 0.02, s0: 0.95, s1: 0.85 });
-    F.wall("glass", r.next() < 0.7 ? r.pick(GLASS) : r.pick(CURTAIN), c - w, c + w, z, z + h, { d: 0.04, s0: 1, s1: 0.75 });
+    const q = pane(r);
+    F.card(q.group, "#ffffff", c - w, c + w, z, z + h, q.cell, { d: 0.04, s1: 0.75 });
   }
   F.box("trim", s.trim, 0, L, 0, F.street && s.ornament ? 0.4 : 0.12, H - 0.12, H + 0.04, "flrb");
 }
@@ -15421,27 +16301,26 @@ function roof(F, b, L, s, r, depth) {
     }
     return;
   }
-  const gable = depth < 17, run = gable ? depth / 2 : 4.2, h = gable ? Math.min(4.6, run * 0.66) : 2.6, over = s.style === "house" ? 0.45 : 0.5, side = s.style === "house" ? 0.35 : 0.04, z = H + 0.05, fall = h / run * over, c = s.roofColor;
-  F.slope("roof", c, -side, L + side, [over, z - (s.style === "house" ? fall : 0)], [-run, H + h], 0.12);
-  if (gable) F.slope("roof", c, -side, L + side, [-depth - 0.35, z - (s.style === "house" ? fall : 0)], [-run, H + h], 0.12, true);
-  const p = (u, d, q) => F.at(u, d, q), end = gable ? [-depth, H] : [-run, H];
+  const gable = depth < 17, run = gable ? depth / 2 : 4.2, h = gable ? Math.min(4.6, run * 0.66) : 2.6, over = s.style === "house" ? 0.45 : 0.5, side2 = s.style === "house" ? 0.35 : 0.04, z = H + 0.05, fall = h / run * over, c = s.roofColor, back2 = gable ? depth : 2 * run;
+  F.slope("roof", c, -side2, L + side2, [over, z - (s.style === "house" ? fall : 0)], [-run, H + h], 0.12);
+  F.slope("roof", c, -side2, L + side2, [-back2 - 0.35, z - (s.style === "house" ? fall : 0)], [-run, H + h], 0.12, true);
+  const p = (u, d, q) => F.at(u, d, q), end = [-back2, H];
   for (const u of [0, L]) {
     const q = [p(u, 0, H), p(u, -run, H + h - 0.1), p(u, ...end)];
     F.m.face("wall", u ? [q[0], q[2], q[1]] : [q[0], q[1], q[2]], s.wall, [0.85, 0.95, 0.85]);
   }
-  if (!gable) F.m.face("wall", [p(L, -run, H), p(0, -run, H), p(0, -run, H + h), p(L, -run, H + h)], s.wall, 0.9);
-  F.box("roof", darker2(c, 0.85), -side, L + side, -run - 0.13, -run + 0.13, H + h - 0.06, H + h + 0.09, "flrtk");
+  F.box("roof", darker2(c, 0.85), -side2, L + side2, -run - 0.13, -run + 0.13, H + h - 0.06, H + h + 0.09, "flrtk");
   if (s.dormers && L > 9 && run > 3) {
     const n = Math.floor(L / 5);
     for (let i = 0; i < n; i++) {
-      const m = (i + 0.5) * L / n, d1 = -0.9, y = H + 0.05 + h * 0.9 / run + 0.05, k = 0.62, back = -run * 0.85, q = hole(m - 0.4, m + 0.4, y + 0.2, y + 1.15, 0, s.wall, {}), G = new Side(F.m, { a: p(0, d1, 0), t: F.t, out: F.n });
+      const m = (i + 0.5) * L / n, d1 = -0.9, y = H + 0.05 + h * 0.9 / run + 0.05, k = 0.62, end2 = -run * 0.85, q = hole(m - 0.4, m + 0.4, y + 0.2, y + 1.15, 0, s.wall, {}), G = new Side(F.m, { a: p(0, d1, 0), t: F.t, out: F.n });
       G.wall("wall", s.wall, m - k, q.a, y - 0.3, y + 1.3);
       G.wall("wall", s.wall, q.b, m + k, y - 0.3, y + 1.3);
       G.wall("wall", s.wall, q.a, q.b, y - 0.3, q.z0);
       G.wall("wall", s.wall, q.a, q.b, y + 1.15, y + 1.3);
       opening(G, q, { trim: s.trim, frame: s.frame }, r, { bars: "half", dep: 0.1 });
-      F.box("wall", s.wall, m - k, m + k, back, d1, y - 0.3, y + 1.3, "lr", 0.85);
-      F.gable("roof", c, m - k - 0.12, m + k + 0.12, back - 0.4, d1 + 0.18, y + 1.3, 0.48);
+      F.box("wall", s.wall, m - k, m + k, end2, d1, y - 0.3, y + 1.3, "lr", 0.85);
+      F.gable("roof", c, m - k - 0.12, m + k + 0.12, end2 - 0.4, d1 + 0.18, y + 1.3, 0.48);
     }
   }
   for (let q = 0, k = 1 + Math.floor(r.next() * 2); q < k; q++) {
@@ -15451,194 +16330,290 @@ function roof(F, b, L, s, r, depth) {
     for (const v of [0.12, 0.52]) F.box("trim", "#8a4b3a", u + v, u + v + 0.24, -run - 0.82, -run - 0.58, t + 0.1, t + 0.42, "flrtk");
   }
 }
+function weather(F, L, s, r, front2) {
+  const wear = s.condition ?? 1, H = heightOf(s), D = 7e-3, free = (a, b, z0, z1) => a > 0.05 && b < L - 0.05 && z0 >= 0 && z1 < H && !F.holes.some((h2) => h2.a < b && h2.b > a && h2.z0 < z1 && Math.max(...h2.line.map((q) => q[1])) > z0), put = (kind, a, b, z0, z1, k = 1) => F.card("mark", "#ffffff", a, b, z0, z1, markCell(kind, r), { d: D, s0: k, s1: k });
+  if (!wear || !F.holes.length) return;
+  for (const h2 of F.holes) if (h2.z0 > 1 && h2.sill !== false && r.next() < 0.3 + 0.3 * wear) {
+    const l = r.range(0.45, 0.7) * wear, z = h2.z0 - 0.08;
+    put("streak", h2.a - 0.12, h2.b + 0.12, Math.max(0.05, z - l - 0.3), z);
+  }
+  const n = Math.max(1, Math.round(L / 2.2)), w = L / n, h = 0.35 + 0.35 * wear;
+  for (let i = 0; i < n; i++) if (free(Math.max(0.06, i * w), Math.min(L - 0.06, (i + 1) * w), 0.01, h)) put("splash", i * w, (i + 1) * w, 5e-3, h);
+  for (let i = 0; i < Math.ceil(L * s.floors * wear / 22); i++) {
+    const k = r.next() < 0.45 ? "damp" : r.next() < 0.5 ? "crack" : "bare", q = k === "damp" ? r.range(0.9, 2) : r.range(0.5, 1.1), u = r.range(0.2, Math.max(0.3, L - q - 0.2)), z = r.next() < 0.6 ? r.range(0.05, 1.4) : r.range(0.3, H - q - 0.8);
+    if ((k !== "bare" || wear > 1 && s.wallMaterial === "plaster") && free(u, u + q, z, z + q)) put(k, u, u + q, z, z + q);
+  }
+  for (let i = 0, k = front2 ? 0.12 * wear : 0.35 * wear; i < Math.ceil(L / 8); i++) if (r.next() < k) {
+    const post2 = front2 && r.next() < 0.5, q = post2 ? 1.1 : r.range(1.1, 1.9), z = post2 ? 1 : r.range(0.5, 0.9), u = r.range(0.1, Math.max(0.2, L - q - 0.1));
+    if (free(u, u + q, z, z + q * (post2 ? 1 : 0.7))) put(post2 ? "posters" : "tag", u, u + q, z, z + q * (post2 ? 1 : 0.7));
+  }
+}
 var KIND = { tenement, panel, modern, house: cottage, shed };
 function house(b, s, { signs = [], number = null, below = () => 0, far = b.far } = {}) {
-  const m = new Mesh(), texts = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter((e2) => e2.street !== null).sort((x, y) => y.main - x.main || y.L - x.L), main2 = fronts[0], H = heightOf(s);
-  const side = (e2) => {
+  const m = new Mesh(), texts = [], doors = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter((e2) => e2.street !== null).sort((x, y) => y.main - x.main || y.L - x.L), main2 = fronts[0], H = heightOf(s);
+  const side2 = (e2) => {
     const F = new Side(m, e2);
     F.texts = texts;
+    F.holes = [];
+    F.doors = [];
+    F.deep = 3;
     F.below = (u) => below([e2.a[0] + e2.t[0] * u + e2.out[0] * 0.15, e2.a[1] + e2.t[1] * u + e2.out[1] * 0.15]);
     return F;
   };
   for (const e2 of b.edges) {
     if (far) {
-      const F2 = side(e2);
+      const F2 = side2(e2);
       F2.street = e2.street !== null && !b.far;
       F2.front = main2?.L ?? e2.L;
       if ((F2.street || e2.free > 2.5) && e2.L > 2) distant(F2, e2.L, s, r);
       else pier(F2, s.wall, 0, e2.L, 0, H, H);
       continue;
     }
-    const F = side(e2), around = ["house", "panel"].includes(s.style) && e2.free > 2.5 && e2.L > 3;
+    const F = side2(e2), around = ["house", "panel"].includes(s.style) && e2.free > 2.5 && e2.L > 3;
     if (e2 === main2 || around || e2.street !== null && e2.L >= 1.8) {
       const q = e2 === main2 ? s : { ...s, bays: Math.max(1, Math.round(s.bays * e2.L / (main2?.L ?? e2.L))), gate: -1, balconies: [], shops: s.shops && e2.street !== null };
       q.windowWidth = Math.min(s.windowWidth, e2.L / q.bays * 0.8);
+      F.deep = depthOf(b, e2);
       KIND[s.style](F, e2.L, q, r, e2 === main2 ? [...signs] : [], e2 === main2 ? number : null);
-    } else if (e2.free > 3 && e2.L > 2.4 && s.style !== "shed") plain(F, e2.L, s, r);
-    else pier(F, s.wall, 0, e2.L, 0, H, H);
+      for (const d of F.doors) doors.push({ ...d, at: F.at(d.u, 0, 0), n: F.n });
+      weather(F, e2.L, q, dice(`${b.id}/wear${b.edges.indexOf(e2)}`), true);
+    } else if (e2.free > 3 && e2.L > 2.4 && s.style !== "shed") {
+      plain(F, e2.L, s, r);
+      weather(F, e2.L, s, dice(`${b.id}/wear${b.edges.indexOf(e2)}`), false);
+    } else pier(F, s.wall, 0, e2.L, 0, H, H);
   }
-  for (const e2 of b.inner) e2.L > 2.4 && e2.free > 3 && !far ? plain(side(e2), e2.L, s, r) : pier(side(e2), s.wall, 0, e2.L, 0, H, H);
+  for (const e2 of b.inner) e2.L > 2.4 && e2.free > 3 && !far ? plain(side2(e2), e2.L, s, r) : pier(side2(e2), s.wall, 0, e2.L, 0, H, H);
   for (const e2 of [...b.edges, ...b.inner]) {
-    const F = side(e2), n = Math.ceil(e2.L / 4);
+    const F = side2(e2), n = Math.ceil(e2.L / 4);
     for (let i = 0; i < n; i++) {
       const u = e2.L * i / n, v = e2.L * (i + 1) / n, y = F.below(u), z = F.below(v);
       if (Math.min(y, z) < -0.02) m.face("wall", [F.at(u, 0.01, Math.min(0, y) - 0.25), F.at(v, 0.01, Math.min(0, z) - 0.25), F.at(v, 0.01, 0.02), F.at(u, 0.01, 0.02)], STONE, [0.7, 0.7, 0.95, 0.95]);
     }
   }
   const e = main2 ?? [...b.edges].sort((x, y) => y.L - x.L)[0];
-  roof(side(e), b, e.L, far ? { ...s, dormers: false } : s, dice(`${b.id}/roof`), depthOf(b, e));
+  roof(side2(e), b, e.L, far ? { ...s, dormers: false } : s, dice(`${b.id}/roof`), depthOf(b, e));
   if (far) m.merge("trim", "wall");
-  return { mesh: m, texts, height: H };
+  return { mesh: m, texts, doors, height: H };
 }
-
-// src/signs.mjs
-var T = {
-  restaurant: ["RESTAURACJA", "RESTAURANT"],
-  casual_eatery: ["BISTRO", "BISTRO"],
-  fast_food_restaurant: ["BAR", "SNACK BAR"],
-  bar: ["PUB", "PUB"],
-  cafe: ["KAWIARNIA", "CAF\xC9"],
-  coffee_shop: ["KAWIARNIA", "COFFEE"],
-  personal_or_beauty_service: ["SALON URODY", "BEAUTY SALON"],
-  pharmacy_and_drug_store: ["APTEKA", "PHARMACY"],
-  fashion_and_apparel_store: ["ODZIE\u017B", "CLOTHING"],
-  electronics_store: ["ELEKTRONIKA", "ELECTRONICS"],
-  books_music_and_video_store: ["KSI\u0118GARNIA", "BOOKSHOP"],
-  art_gallery: ["GALERIA", "GALLERY"],
-  travel_service: ["BIURO PODR\xD3\u017BY", "TRAVEL"],
-  real_estate_service: ["NIERUCHOMO\u015ACI", "ESTATE AGENT"],
-  bank_or_credit_union: ["BANK", "BANK"],
-  hotel: ["HOTEL", "HOTEL"],
-  food_and_beverage_store: ["DELIKATESY", "DELICATESSEN"],
-  convenience_store: ["SKLEP", "SHOP"],
-  grocery_store: ["SPO\u017BYWCZY", "GROCERY"],
-  flowers_and_gifts_store: ["KWIATY", "FLOWERS"],
-  second_hand_store: ["ANTYKI", "ANTIQUES"],
-  printing_service: ["DRUKARNIA", "PRINTING"],
-  bakery: ["PIEKARNIA", "BAKERY"],
-  shopping: ["SKLEP", "SHOP"],
-  specialty_store: ["SKLEP", "SHOP"],
-  library: ["BIBLIOTEKA", "LIBRARY"],
-  hardware_home_and_garden_store: ["DOM I OGR\xD3D", "HOME & GARDEN"],
-  musical_instrument_and_pro_audio_store: ["MUZYCZNY", "MUSIC SHOP"],
-  arts_crafts_and_hobby_store: ["PLASTYCZNY", "ART SUPPLIES"],
-  shipping_or_delivery_service: ["PRZESY\u0141KI", "PARCELS"]
-};
-var signFor = (kind, lang = "pl") => Object.hasOwn(T, kind ?? "") ? T[kind][lang === "pl" ? 0 : 1] : null;
 
 // src/street.mjs
 var import_polygon_clipping = __toESM(require_polygon_clipping_cjs(), 1);
 
-// src/terrain.mjs
-var smooth = (t) => {
-  const x = Math.max(0, Math.min(1, t));
-  return x * x * (3 - 2 * x);
+// src/things.mjs
+var o = [0, 0];
+var I = "#26292c";
+var side = (m) => new Side(m, { a: [0, 0], t: [1, 0], out: [0, -1] });
+var CARS = [
+  { long: 4.15, half: 0.88, hood: 0.94, belt: 0.98, roof: 1.47, front: 0.98, a: 0.32, b: -1.55, back: -1.98, tail: 1, wheel: 0.315, axle: [1.28, -1.28] },
+  { long: 4.68, half: 0.91, hood: 0.92, belt: 0.97, roof: 1.45, front: 1, a: 0.3, b: -1.05, back: -1.75, tail: 1.03, wheel: 0.33, axle: [1.42, -1.38] },
+  { long: 4.9, half: 0.95, hood: 1.16, belt: 1.2, roof: 1.92, front: 1.42, a: 0.86, b: -2.28, back: -2.42, tail: 1.2, wheel: 0.34, axle: [1.55, -1.5] }
+];
+var PAINT = ["#7d8286", "#1d2023", "#b9bcbd", "#5a1f22", "#22364f", "#d8d8d4"];
+var mix = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+function car(m, c, paint, far) {
+  const e = c.long / 2, F = side(m), top2 = (x) => x > c.front ? mix(c.hood, c.hood - 0.2, ((x - c.front) / (e - c.front)) ** 2.2) : x < c.back ? mix(c.tail, c.tail - 0.08, (c.back - x) / (e + c.back)) : c.belt, half = (x) => c.half * (1 - 0.13 * Math.max(0, (Math.abs(x) - e + 0.75) / 0.75) ** 2), low = (x) => 0.2 + 0.12 * Math.max(0, (Math.abs(x) - e + 0.6) / 0.6);
+  const n = far ? 6 : 18, rows = Array.from({ length: n + 1 }, (_, i) => {
+    const x = -e + c.long * i / n, w = half(x), t = top2(x), b = low(x);
+    return [[x, -w * 0.9, b], [x, -w, b + 0.16], [x, -w * 1.005, (b + t) / 2 + 0.05], [x, -w * 0.985, t - 0.1], [x, -w * 0.93, t - 0.02], [x, -w * 0.6, t + 0.025], [x, 0, t + 0.035], [x, w * 0.6, t + 0.025], [x, w * 0.93, t - 0.02], [x, w * 0.985, t - 0.1], [x, w * 1.005, (b + t) / 2 + 0.05], [x, w, b + 0.16], [x, w * 0.9, b]];
+  });
+  m.skin("carpaint", rows.map((r) => [...r].reverse()), paint, (p) => mix(0.55, 1, (p[2] - 0.2) / 0.45));
+  for (const [r, f] of [[rows[0], 1], [rows.at(-1), 0]]) {
+    const q = f ? [...r].reverse() : r;
+    m.face("carpaint", q, paint, q.map((p) => mix(0.55, 0.95, (p[2] - 0.2) / 0.45)));
+  }
+  const w0 = c.half * 0.93, w1 = c.half * 0.74, z0 = c.belt - 0.03, z1 = c.roof - 0.05, S = (x, z, s) => [x, s * mix(w0, w1, (z - z0) / (z1 - z0)), z];
+  const roof2 = Array.from({ length: far ? 2 : 5 }, (_, i, k = far ? 1 : 4) => {
+    const x = mix(c.b, c.a, i / k), d = Math.abs(i / k - 0.5) * 2, z = z1 + 0.05 - 0.035 * d * d;
+    return [[x, w1, z1], [x, w1 * 0.86, z - 5e-3], [x, 0, z + 0.02], [x, -w1 * 0.86, z - 5e-3], [x, -w1, z1]];
+  });
+  m.skin("carpaint", roof2, paint);
+  const G = "#14181b", D = "#1a1c1e";
+  for (const s of [1, -1]) {
+    const q = (pts, g, col, k, out = 0) => {
+      const P = pts.map(([x, z]) => {
+        const p = S(x, z, s);
+        return [p[0], p[1] + s * out, p[2] + out * 0.3];
+      });
+      m.face(g, s > 0 ? [...P].reverse() : P, col, k);
+    };
+    q([[c.back, z0], [c.front, z0], [c.a, z1], [c.b, z1]], "carpaint", paint, 0.92);
+    const y0 = z0 + 0.06, y1 = z1 - 0.045, L = (x, z) => mix(c.front, c.a, (z - z0) / (z1 - z0)) - x, R = (x, z) => mix(c.back, c.b, (z - z0) / (z1 - z0)) + x, mid = (c.a + c.b) / 2 + 0.12;
+    q([[mid + 0.04, y0], [L(0.16, y0), y0], [L(0.1, y1), y1], [mid + 0.04, y1]], "glass", G, [0.8, 0.8, 1.2, 1.2], 8e-3);
+    if (c !== CARS[2]) q([[R(0.3, y0), y0], [mid - 0.04, y0], [mid - 0.04, y1], [R(0.16, y1), y1]], "glass", G, [0.8, 0.8, 1.2, 1.2], 8e-3);
+    for (const x of c.axle) {
+      const r = c.wheel, k = far ? 8 : 16, y = s * (half(x) + 0.012), ring = (rad, d, z = r) => Array.from({ length: k }, (_, i) => [x + rad * Math.cos(6.2832 * i / k), y + s * d, z + rad * Math.sin(6.2832 * i / k)]), put = (pts, g, col, sh = 1) => m.face(g, s > 0 ? [...pts].reverse() : pts, col, sh);
+      put(ring(r + 0.055, -2e-3).map((p) => [p[0], p[1], Math.max(p[2], 0.2)]), "carpaint", "#08090a", 1);
+      put(ring(r, 4e-3), "cloth", "#15161a", 1);
+      put(ring(r * 0.66, 0.012), "carpaint", "#5c6064", 0.6);
+      if (!far) {
+        for (let i = 0; i < 5; i++) {
+          const a = i * 6.2832 / 5 + 0.3, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]], P = (l, t) => [x + (u[0] * l + v[0] * t) * r, y + s * 0.02, r + (u[1] * l + v[1] * t) * r];
+          put([P(0.08, -0.09), P(0.64, -0.06), P(0.64, 0.06), P(0.08, 0.09)], "carpaint", "#a3a7aa");
+        }
+      }
+    }
+    if (far) continue;
+    const Y = (x) => half(x) * 1.006 + 4e-3, line = (x0, z00, x1, z11, t = 7e-3, col = D) => {
+      const P = [[x0 - t, z00], [x0 + t, z00], [x1 + t, z11], [x1 - t, z11]].map(([x, z]) => [x, s * Y(x), z]);
+      m.face("carpaint", s > 0 ? [...P].reverse() : P, col);
+    };
+    const door = (c.a + c.b) / 2 + 0.12;
+    line(c.front - 0.18, 0.4, c.front - 0.12, c.belt - 0.12);
+    line(door, 0.36, door, c.belt - 0.12);
+    if (c !== CARS[2]) line(c.back + 0.45, 0.62, c.back + 0.32, c.belt - 0.12);
+    for (const x of [door + 0.2, c.back + 0.62]) {
+      const P = [[x - 0.1, c.belt - 0.2], [x + 0.1, c.belt - 0.2], [x + 0.1, c.belt - 0.17], [x - 0.1, c.belt - 0.17]].map(([a, z]) => [a, s * (Y(a) + 0.012), z]);
+      m.face("carpaint", s > 0 ? [...P].reverse() : P, darker2(paint, 0.8));
+    }
+    const sill = [[-e + 0.55, 0.25], [e - 0.6, 0.25], [e - 0.6, 0.36], [-e + 0.55, 0.36]].map(([x, z]) => [x, s * Y(x), z]);
+    m.face("carpaint", s > 0 ? [...sill].reverse() : sill, D, 0.9);
+    const mx = c.front - 0.2, my = c.half + 0.02;
+    F.box("carpaint", paint, mx - 0.09, mx + 0.07, s > 0 ? -my - 0.17 : my - 0.03, s > 0 ? -my + 0.03 : my + 0.17, c.belt + 0.02, c.belt + 0.15, "flrtbk");
+  }
+  const screen = (x0, x1, z00, fwd) => {
+    const P = [[x0, -w0 * 0.93, z00], [x0, w0 * 0.93, z00], [x1, w1 * 0.93, z1 - 0.01], [x1, -w1 * 0.93, z1 - 0.01]], Q = [[x0, -w0, z0], [x0, w0, z0], [x1, w1, z1], [x1, -w1, z1]], f = (q) => fwd ? q : [...q].reverse();
+    m.face("carpaint", f(Q), D, 0.8);
+    m.face("glass", f(P.map((p) => [p[0] + (fwd ? 0.012 : -0.012), p[1], p[2] + 0.012])), G, fwd ? [0.8, 0.8, 1.3, 1.3] : [1.3, 1.3, 0.8, 0.8]);
+  };
+  screen(c.front, c.a, z0 + 0.05, true);
+  screen(c.back, c.b, z0 + 0.05, false);
+  for (const [end, lamp, z] of [[1, "#dfe4e6", c.hood - 0.27], [-1, "#7c1216", c.tail - 0.24]]) {
+    const y = half(e) * 0.93, X = end * (e + 0.012), put = (y0, y1, a, b, g, col, k = 1) => {
+      const P = [[X, y0, a], [X, y1, a], [X, y1, b], [X, y0, b]];
+      m.face(g, end > 0 ? P : [...P].reverse(), col, k);
+    };
+    for (const s of [1, -1]) put(Math.min(s * y, s * y * 0.55), Math.max(s * y, s * y * 0.55), z - 0.05, z + 0.09, "glass", lamp, 1);
+    if (far) continue;
+    put(-y * 0.95, y * 0.95, 0.34, 0.46, "carpaint", D);
+    if (end > 0) put(-y * 0.5, y * 0.5, z - 0.05, z + 0.06, "carpaint", "#0c0d0e");
+    put(-0.26, 0.26, 0.48, 0.59, "sign", "#e4e4de", 0.9);
+  }
+  m.face("mark", [[-e, -c.half, 0.012], [e, -c.half, 0.012], [e, c.half, 0.012], [-e, c.half, 0.012]], "#ffffff", 1, SHADE);
+}
+var SHADE = [[0.27, 0.99], [0.48, 0.99], [0.48, 0.77], [0.27, 0.77]].map(([u, v]) => [mix(0.27, 0.48, (u - 0.27) / 0.21), v]);
+function post(m, h) {
+  tube(m, "metal", "#8b8f92", o, 0.03, 0.03, 0, h, 6, true);
+}
+var disc = (r, z, d, n = 20) => Array.from({ length: n }, (_, i) => [r * Math.cos(6.2832 * i / n), -d, z + r * Math.sin(6.2832 * i / n)]);
+var plate = (m, pts, c) => m.face("sign", pts, c);
+var back = (m, pts) => m.face("metal", [...pts].reverse().map((p) => [p[0], 0.028, p[2]]), "#8b8f92", 0.8);
+var quad = (x0, z0, x1, z1, d) => [[x0, -d, z0], [x1, -d, z0], [x1, -d, z1], [x0, -d, z1]];
+var THINGS = {
+  sign_walk: { body: [0.1, 2.8, 0.1], make: (m) => {
+    post(m, 2.85);
+    const z = 2.45;
+    plate(m, quad(-0.3, z - 0.3, 0.3, z + 0.3, 0.035), "#1f4f94");
+    back(m, quad(-0.3, z - 0.3, 0.3, z + 0.3, 0));
+    plate(m, [[-0.24, -0.038, z - 0.2], [0.24, -0.038, z - 0.2], [0, -0.038, z + 0.24]], "#eceae4");
+    plate(m, disc(0.035, z + 0.09, 0.041, 8), "#15171a");
+    m.face("sign", [[-0.02, -0.041, z - 0.08], [0.05, -0.041, z - 0.08], [0.03, -0.041, z + 0.05], [-0.02, -0.041, z + 0.05]], "#15171a");
+    for (const s of [1, -1]) m.face("sign", s > 0 ? [[0.07, -0.041, z - 0.17], [0.11, -0.041, z - 0.17], [0.03, -0.041, z - 0.06], [0, -0.041, z - 0.06]] : [[-0.1, -0.041, z - 0.17], [-0.06, -0.041, z - 0.17], [0.02, -0.041, z - 0.06], [-0.01, -0.041, z - 0.06]], "#15171a");
+  } },
+  sign_no: { body: [0.1, 2.7, 0.1], make: (m) => {
+    post(m, 2.75);
+    const z = 2.4;
+    plate(m, disc(0.3, z, 0.035), "#a8252a");
+    back(m, disc(0.3, z, 0));
+    plate(m, disc(0.235, z, 0.038), "#1f4f94");
+    const k = 0.035, r = 0.22;
+    m.face("sign", [[-r * 0.7 - k, -0.041, z + r * 0.7 - k], [r * 0.7 - k, -0.041, z - r * 0.7 - k], [r * 0.7 + k, -0.041, z - r * 0.7 + k], [-r * 0.7 + k, -0.041, z + r * 0.7 + k]], "#a8252a");
+  } },
+  sign_park: { body: [0.1, 2.7, 0.1], make: (m) => {
+    post(m, 2.75);
+    const z = 2.38;
+    plate(m, quad(-0.28, z - 0.28, 0.28, z + 0.28, 0.035), "#1f4f94");
+    back(m, quad(-0.28, z - 0.28, 0.28, z + 0.28, 0));
+    plate(m, quad(-0.1, z - 0.18, -0.03, z + 0.18, 0.038), "#eceae4");
+    const p = Array.from({ length: 9 }, (_, i) => {
+      const a = -1.571 + i / 8 * 3.1416;
+      return [0.01 + 0.1 * Math.cos(a), z + 0.08 + 0.1 * Math.sin(a)];
+    });
+    for (let i = 1; i < p.length; i++) m.face("sign", [[p[i - 1][0], p[i - 1][1]], [p[i][0], p[i][1]], [0.01 + (p[i][0] - 0.01) * 0.4, z + 0.08 + (p[i][1] - z - 0.08) * 0.4], [0.01 + (p[i - 1][0] - 0.01) * 0.4, z + 0.08 + (p[i - 1][1] - z - 0.08) * 0.4]].map((q) => [q[0], -0.038, q[1]]), "#eceae4");
+  } },
+  signal: { body: [0.2, 3.3, 0.2], make: (m, F) => {
+    tube(m, "metal", "#3a3d40", o, 0.06, 0.05, 0, 3.3, 8, true);
+    F.box("metal", "#17191b", -0.15, 0.15, 0.05, 0.27, 2.35, 3.2, "flrtbk");
+    [["#5a1412", 3.04], ["#5a4312", 2.78], ["#2fae62", 2.5]].forEach(([c, z]) => plate(m, disc(0.095, z, 0.275, 12), c));
+  } },
+  shelter: { body: [3.6, 2.5, 1.3], make: (m, F) => {
+    for (const u of [-1.75, 0, 1.7]) F.box("metal", "#3c4144", u, u + 0.06, -0.62, -0.56, 0, 2.4, "flrk");
+    for (const u of [-1.75, 1.7]) F.box("metal", "#3c4144", u, u + 0.06, 0.5, 0.56, 0, 2.4, "flrk");
+    F.box("metal", "#4a4f52", -1.9, 1.9, -0.75, 0.75, 2.4, 2.5);
+    const P = (x, y, z) => [x, y, z];
+    for (const f of [0, 1]) {
+      const q = [P(-1.72, 0.59, 0.25), P(1.72, 0.59, 0.25), P(1.72, 0.59, 2.3), P(-1.72, 0.59, 2.3)];
+      m.face("pane", f ? q : [...q].reverse(), "#ffffff");
+      const s = [P(-1.72, 0.55, 0.25), P(-1.72, -0.5, 0.25), P(-1.72, -0.5, 2.3), P(-1.72, 0.55, 2.3)];
+      m.face("pane", f ? s : [...s].reverse(), "#ffffff");
+    }
+    F.box("wood", "#7a5232", -1.3, 1.1, -0.5, -0.15, 0.44, 0.49);
+    for (const u of [-1.2, 0.95]) F.box("metal", "#3c4144", u, u + 0.05, -0.45, -0.2, 0, 0.44, "flrk");
+  } },
+  rack: { body: [1.6, 0.8, 0.7], make: (m) => {
+    for (const x of [-0.8, 0, 0.8]) {
+      for (const y of [-0.35, 0.35]) tube(m, "metal", "#85898c", [x, y], 0.024, 0.024, 0, 0.78, 6);
+      const q = side(m);
+      q.box("metal", "#85898c", x - 0.024, x + 0.024, -0.36, 0.36, 0.76, 0.81);
+    }
+  } },
+  hydrant: { body: [0.3, 0.95, 0.3], make: (m) => {
+    const R = "#8f2420";
+    tube(m, "metal", R, o, 0.12, 0.12, 0, 0.08, 10, true);
+    tube(m, "metal", R, o, 0.08, 0.075, 0.08, 0.75, 10);
+    tube(m, "metal", R, o, 0.11, 0.1, 0.72, 0.86, 10);
+    tube(m, "metal", R, o, 0.1, 0.02, 0.86, 0.95, 10, true);
+    const F = side(m);
+    F.box("metal", R, -0.17, 0.17, -0.04, 0.04, 0.56, 0.64);
+  } },
+  planter: { body: [0.9, 0.95, 0.5], make: (m, F) => {
+    const r = dice("planter");
+    F.box("concrete", "#a39c90", -0.45, 0.45, -0.25, 0.25, 0, 0.45, "flrk");
+    m.face("grass", [[-0.42, -0.22, 0.42], [0.42, -0.22, 0.42], [0.42, 0.22, 0.42], [-0.42, 0.22, 0.42]], "#4a3c2c");
+    for (let i = 0; i < 90; i++) {
+      const x = r.range(-0.4, 0.4), y = r.range(-0.2, 0.2), z = 0.42 + r.range(0.05, 0.5) * (1 - Math.abs(x)), a = r.range(0, 3.14), l = r.range(0.06, 0.12), c = Math.cos(a) * l, s = Math.sin(a) * l;
+      m.face("leaf", [[x - c, y - s, z], [x, y, z - 0.03], [x + c, y + s, z + 0.05], [x, y, z + 0.09]], r.pick(["#4b6a2c", "#557633", "#6d8a42", i % 5 ? "#3f5c27" : "#b8455a"]), r.range(0.7, 1));
+    }
+  } },
+  cabinet: { body: [0.8, 1.2, 0.35], make: (m, F) => {
+    F.box("trim", "#8f9488", -0.4, 0.4, -0.16, 0.16, 0.1, 1.2);
+    F.box("trim", "#5c5f5a", -0.42, 0.42, -0.18, 0.18, 0, 0.1);
+    F.box("trim", "#5c5f5a", -3e-3, 3e-3, 0.16, 0.163, 0.14, 1.16, "f");
+    F.box("sign", "#d9b22e", -0.27, -0.13, 0.16, 0.164, 0.82, 0.96, "f");
+  } }
 };
-function blur(v, w, h, sigma) {
-  const r = Math.ceil(sigma * 2.5), k = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sigma * sigma))), sum = k.reduce((a, b) => a + b), t = new Float32Array(v.length), out = new Float32Array(v.length), at = (q, n) => q < 0 ? 0 : q >= n ? n - 1 : q;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let s = 0;
-    for (let i = -r; i <= r; i++) s += k[i + r] * v[y * w + at(x + i, w)];
-    t[y * w + x] = s / sum;
+var cafe = (v) => ({ body: [1.7, 0.75, 1.7], make: (m) => {
+  const r = dice(`cafe${v}`), C = ["#c9bfa6", "#34493d", "#6b2a2c", ""][v], E = ["#c9bfa6", "#34493d", "#c9bfa6", ""][v];
+  if (C) {
+    tube(m, "metal", "#5a5d60", o, 0.025, 0.025, 0, 2.6, 6);
+    tube(m, "metal", "#3a3d40", o, 0.28, 0.26, 0, 0.07, 12, true);
+    for (let i = 0; i < 8; i++) {
+      const a = i * 6.2832 / 8 + 0.39, b = a + 0.7854, p = (q, k, z) => [Math.cos(q) * k, Math.sin(q) * k, z], c = i % 2 ? C : E;
+      m.face("cloth", [p(a, 1.45, 2.12), p(b, 1.45, 2.12), [0, 0, 2.62]], c, [0.95, 0.95, 1]);
+      m.face("cloth", [p(a, 1.45, 1.96), p(b, 1.45, 1.96), p(b, 1.45, 2.12), p(a, 1.45, 2.12)], c, 0.85);
+    }
   }
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let s = 0;
-    for (let i = -r; i <= r; i++) s += k[i + r] * t[at(y + i, h) * w + x];
-    out[y * w + x] = s / sum;
+  tube(m, "metal", "#c8c6c0", o, 0.36, 0.36, 0.71, 0.74, 14, true);
+  tube(m, "trim", "#e8e4d8", [0.16, 0.1], 0.035, 0.04, 0.74, 0.82, 7);
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.1 + r.range(-0.2, 0.2), F = new Side(m, { a: [Math.cos(a) * 0.72, Math.sin(a) * 0.72], t: [-Math.sin(a), Math.cos(a)], out: [Math.cos(a), Math.sin(a)] }), w = "#6b4a2e";
+    F.box("wood", w, -0.2, 0.2, -0.2, 0.2, 0.43, 0.46);
+    F.box("wood", w, -0.2, 0.2, 0.18, 0.21, 0.6, 0.86);
+    for (const u of [-0.19, 0.16]) for (const d of [-0.19, 0.17]) F.box("metal", I, u, u + 0.03, d, d + 0.03, 0, d > 0 ? 0.86 : 0.43, "flrk");
   }
-  return out;
+} });
+for (let i = 0; i < 4; i++) THINGS[`cafe${i}`] = cafe(i);
+for (let i = 0; i < 6; i++) {
+  const c = CARS[[0, 1, 0, 2, 1, 0][i]];
+  THINGS[`car${i}`] = { body: [c.long, c.roof, c.half * 2], make: (m, F, far) => car(m, c, PAINT[i], far) };
 }
-function median(v, w, h, r) {
-  const out = new Float32Array(v.length), near = new Float32Array(9);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let n = 0;
-    for (const j of [-r, 0, r]) for (const i of [-r, 0, r]) near[n++] = v[Math.max(0, Math.min(h - 1, y + j)) * w + Math.max(0, Math.min(w - 1, x + i))];
-    near.sort();
-    out[y * w + x] = near[4];
+function things(names, far) {
+  const out = {};
+  for (const n of names) if (THINGS[n]) {
+    const m = new Mesh(), into = n.startsWith("car") ? "carpaint" : n.startsWith("cafe") ? "cloth" : n === "planter" ? "leaf" : "sign";
+    THINGS[n].make(m, side(m), far);
+    for (const k of Object.keys(m.groups)) if (!["glass", "pane", "mark", into].includes(k)) m.merge(k, into);
+    out[n] = m;
   }
-  return out;
-}
-var FLAT = { sea: 0, natural: () => 0, soft: () => 0 };
-function surface(map) {
-  const g = map.height;
-  if (!g) return FLAT;
-  const raw = Buffer.from(g.cm, "base64"), cm = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), m = Float32Array.from(cm, (q) => q / 100);
-  const coarse = g.zoom < 13, first = coarse ? m : median(m, g.w, g.h, Math.round(2 / g.step)), fine = blur(first, g.w, g.h, (coarse ? 14 : 1.2) / g.step), wide = blur(fine, g.w, g.h, (coarse ? 6 : 3) / g.step);
-  const pick = (v) => ([x, y]) => {
-    const a = Math.max(0, Math.min(g.w - 1.001, (x - g.x0) / g.step)), b = Math.max(0, Math.min(g.h - 1.001, (y - g.y0) / g.step)), i = Math.floor(a), j = Math.floor(b), p = a - i, q = b - j, o = j * g.w + i;
-    return (v[o] * (1 - p) + v[o + 1] * p) * (1 - q) + (v[o + g.w] * (1 - p) + v[o + g.w + 1] * p) * q;
-  };
-  return { sea: g.base, natural: pick(fine), soft: pick(wide) };
-}
-function terrain(map, roads) {
-  const s = surface(map), CELL2 = 16, REACH = 9, grid = /* @__PURE__ */ new Map();
-  for (const r of roads) for (let i = 1; i < r.line.length; i++) {
-    const a = r.line[i - 1], b = r.line[i], half = WIDTH[r.class] / 2, m = half + REACH, seg = { a, b, half, foot: r.class === "pedestrian" };
-    for (let x = Math.floor((Math.min(a[0], b[0]) - m) / CELL2); x <= Math.floor((Math.max(a[0], b[0]) + m) / CELL2); x++) for (let y = Math.floor((Math.min(a[1], b[1]) - m) / CELL2); y <= Math.floor((Math.max(a[1], b[1]) + m) / CELL2); y++) {
-      const k = `${x},${y}`;
-      if (!grid.has(k)) grid.set(k, []);
-      grid.get(k).push(seg);
-    }
-  }
-  const segments = (p) => grid.get(`${Math.floor(p[0] / CELL2)},${Math.floor(p[1] / CELL2)}`) ?? [];
-  const edge2 = (p) => {
-    let d = REACH;
-    for (const q of segments(p)) {
-      const x = toSegment(p, q.a, q.b) - q.half;
-      if (x < d) d = x;
-    }
-    return d;
-  };
-  const low = s === FLAT ? 0 : null;
-  let shift = low ?? s.soft([0, 0]);
-  const road = (p) => {
-    let sum = 0, total = 0, most = 0;
-    for (const q of segments(p)) {
-      const d = [q.b[0] - q.a[0], q.b[1] - q.a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - q.a[0]) * d[0] + (p[1] - q.a[1]) * d[1]) / l)) : 0, c = [q.a[0] + d[0] * t, q.a[1] + d[1] * t], away2 = dist(p, c);
-      const w = 1 - smooth((away2 - q.half) / 6);
-      if (w <= 0) continue;
-      const k = w / (0.3 + away2) ** 2;
-      sum += k * s.soft(c);
-      total += k;
-      most = Math.max(most, w);
-    }
-    const n = most < 1 ? s.natural(p) : 0;
-    return (total ? sum / total * most + n * (1 - most) : n) - shift;
-  };
-  const raise = (p) => {
-    let car = 40, foot = 40;
-    for (const q of segments(p)) {
-      const x = toSegment(p, q.a, q.b) - q.half;
-      if (q.foot) foot = Math.min(foot, x);
-      else car = Math.min(car, x);
-    }
-    return 0.03 + 0.08 * smooth((foot - car + 3) / 6);
-  };
-  return { real: s !== FLAT, zero: s.sea + shift, edge: edge2, road, raise, walk: (p) => road(p) + raise(p) };
-}
-function pieces(points, ok = () => true) {
-  const out = [];
-  let a = 0;
-  const fits = (i, j) => {
-    const A = points[i], B = points[j], L = dist(A, B) || 1;
-    for (let q = i + 1; q < j; q++) {
-      const P = points[q], t = dist(A, P) / L;
-      if (toSegment(P, A, B) > 0.2 || Math.abs(A[2] + (B[2] - A[2]) * t - P[2]) > 0.025) return false;
-    }
-    return true;
-  };
-  for (let i = 1; i < points.length; i++) {
-    if (!ok(points[i - 1], points[i])) {
-      if (i - 1 > a) out.push([points[a], points[i - 1]]);
-      a = i;
-      continue;
-    }
-    if (!fits(a, i)) {
-      out.push([points[a], points[i - 1]]);
-      a = i - 1;
-    }
-  }
-  if (a < points.length - 1) out.push([points[a], points.at(-1)]);
   return out;
 }
 
@@ -15675,30 +16650,45 @@ function ground(l, box) {
     if (!tiles.has(k)) tiles.set(k, new Mesh());
     return tiles.get(k);
   };
-  const roads = l.roads.map((r, i) => ({ ...r, i, half: WIDTH[r.class] / 2, line: even(r.line) })).filter((r) => r.line.length > 1);
+  const roads = [...l.roads, ...l.drives].map((r, i) => ({ ...r, i, half: WIDTH[r.class] / 2, line: even(r.line) })).filter((r) => r.line.length > 1);
   const near = (r) => r.line.some(ok), drawn = roads.filter(near), inRoad = (p, skip2) => drawn.some((r) => r.i !== skip2 && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half - 0.1));
+  const drives = (p) => drawn.some((r) => r.class === "service" && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 0.3));
   drawn.forEach((r) => {
-    const [L, R] = ribbon(r.line, r.half), [kind, c] = SURFACE[r.class] ?? ["asphalt", "#4c4d50"], z = 0.01 + r.i % 6 * 3e-3, n = r.line.length;
+    const [L, R] = ribbon(r.line, r.half), [kind, c] = SURFACE[r.class] ?? ["asphalt", r.class === "service" ? "#5a5a5a" : "#4c4d50"], z = (r.class === "service" ? 2e-3 : 0.01) + r.i % 6 * 3e-3, n = r.line.length;
     const [KL, KR] = ribbon(r.line, r.half + 0.16), d = dice(`road${r.i}`);
     for (let i = 1; i < n; i++) {
       if (!ok(r.line[i - 1]) || !ok(r.line[i])) continue;
       const M0 = r.line[i - 1], M1 = r.line[i], s = d.range(0.93, 1.05), m = at(M0);
       m.face(kind, [on(R[i - 1], z), on(R[i], z), on(M1, z + 0.03), on(M0, z + 0.03)], c, [0.72, 0.72, s, s]);
       m.face(kind, [on(M0, z + 0.03), on(M1, z + 0.03), on(L[i], z), on(L[i - 1], z)], c, [s, s, 0.72, 0.72]);
+      if (r.class === "service") continue;
+      const lie = (kind2, v, half, long, along = 0.5) => {
+        const t = [M1[0] - M0[0], M1[1] - M0[1]], l2 = Math.hypot(...t) || 1, u = t.map((q) => q / l2), c2 = [M0[0] + t[0] * along - u[1] * v, M0[1] + t[1] * along + u[0] * v], [x0, y0, x1, y1] = markCell(kind2, d), p = (a, b) => on([c2[0] + u[0] * a - u[1] * b, c2[1] + u[1] * a + u[0] * b], z + 0.03 * Math.max(0, 1 - Math.abs(v) / r.half) + 0.014);
+        m.face("mark", [p(-long, -half), p(long, -half), p(long, half), p(-long, half)], "#ffffff", 1, [[x0, y1], [x1, y1], [x1, y0], [x0, y0]]);
+      };
+      if (i % 11 === 4) lie("manhole", d.range(-0.8, 0.8), 0.34, 0.34);
+      if (i % 9 === 2) for (const q of [1, -1]) lie("drain", q * (r.half - 0.24), 0.2, 0.3);
+      if (d.next() < 0.16) {
+        const k = d.range(0.4, 0.9);
+        lie("stain", d.range(-r.half + 1, r.half - 1), k, k * d.range(0.8, 1.6));
+      }
+      if (kind === "asphalt" && d.next() < 0.07) lie("patch", d.range(-r.half + 1.2, r.half - 1.2), d.range(0.4, 0.9), d.range(0.6, 1.2));
+      if (d.next() < 0.1) lie("leaves", (d.next() < 0.5 ? 1 : -1) * (r.half - 0.45), 0.4, 0.5);
       for (const [A, B, flip] of [[L, KL, false], [R, KR, true]]) {
         const a = A[i - 1], b = A[i], e = B[i - 1], f = B[i];
         if (inRoad(a, r.i) || inRoad(b, r.i)) continue;
+        const dip = drives(a) || drives(b);
         const put = (q, k) => m.face("kerb", flip ? [...q].reverse() : q, "#8f8c86", k), lift = (p) => {
           const [x, y, h] = up(p);
-          return [x, y, h + 4e-3];
+          return [x, y, dip ? g.road(p) + 0.03 : h + 4e-3];
         };
         put([lift(a), lift(b), lift(f), lift(e)], 1);
         put([on(a, 0), on(b, 0), lift(b), lift(a)], 0.7);
       }
     }
   });
-  for (const line of l.rails) for (const o of [-0.72, 0.72]) {
-    const e = even(line), [, C] = ribbon(e, o), [A] = ribbon(C, 0.035), [, B] = ribbon(C, 0.035);
+  for (const line of l.rails) for (const o2 of [-0.72, 0.72]) {
+    const e = even(line), [, C] = ribbon(e, o2), [A] = ribbon(C, 0.035), [, B] = ribbon(C, 0.035);
     for (let i = 1; i < C.length; i++) if (ok(C[i - 1]) && ok(C[i])) at(C[i]).face("metal", [on(B[i - 1], 0.06), on(B[i], 0.06), on(A[i], 0.06), on(A[i - 1], 0.06)], "#6d6f71");
   }
   for (const c of l.crossings) {
@@ -15714,8 +16704,23 @@ function ground(l, box) {
       at(c.at).face("paint", [p(-1.7, d + 0.5), p(1.7, d + 0.5), p(1.7, d), p(-1.7, d)], "#d9d7d0", 0.95);
     }
   }
+  for (const { kind, line } of l.barriers) {
+    const e = even(line), [h, w, c] = { fence: [1.5, 0.02, "#2e3436"], wall: [2, 0.12, "#a79c8a"], retaining_wall: [1.1, 0.15, "#8f897e"], hedge: [1.3, 0.35, "#46622c"] }[kind];
+    for (let i = 1; i < e.length; i++) {
+      const [a, b] = [e[i - 1], e[i]], L = dist(a, b), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], z = Math.min(g.walk(a), g.walk(b)), F = new Side(at(a), { a, t, out: [t[1], -t[0]] });
+      if (!ok(a) || !ok(b) || l.buildings.some((q) => inside([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q.ring))) continue;
+      if (kind === "fence") {
+        F.box("metal", c, 0, 0.05, -0.025, 0.025, z, z + h + 0.05, "flrkt");
+        for (const q of [0.15, h - 0.1]) F.box("metal", c, 0, L, -0.015, 0.015, z + q, z + q + 0.035, "fkt");
+        for (let u = 0.17; u < L; u += 0.17) F.box("metal", c, u, u + 0.016, -8e-3, 8e-3, z + 0.05, z + h, "fk");
+      } else {
+        F.box(kind === "hedge" ? "grass" : "wall", c, 0, L, -w, w, z - 0.3, z + h, "fkt" + (i === 1 ? "l" : "") + (i === e.length - 1 ? "r" : ""));
+        if (kind === "wall") F.box("trim", "#8d8780", 0, L, -w - 0.04, w + 0.04, z + h, z + h + 0.06, "fkt");
+      }
+    }
+  }
   const quads = drawn.flatMap((r) => {
-    const [L, R] = ribbon(r.line, r.half + 0.16);
+    const [L, R] = ribbon(r.line, r.half + (r.class === "service" ? 0 : 0.16));
     return r.line.slice(1).map((_, i) => [[R[i], R[i + 1], L[i + 1], L[i], R[i]]]);
   }).filter((q) => q[0].some(ok)), lawns = l.lawns.map((g2) => [[...g2.ring, g2.ring[0]], ...g2.holes.map((h) => [...h, h[0]])]);
   const bound = (q) => {
@@ -15727,13 +16732,13 @@ function ground(l, box) {
   for (let x = box[0]; x < box[2]; x += CELL) for (let y = box[1]; y < box[3]; y += CELL) {
     const c = [x, y, Math.min(x + CELL, box[2]), Math.min(y + CELL, box[3])], corners = [[c[0], c[1]], [c[2], c[1]], [c[2], c[3]], [c[0], c[3]]], mid = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];
     if (houses.some(({ b, box: h }) => h[0] < c[0] && h[2] > c[2] && h[1] < c[1] && h[3] > c[3] && [...corners, mid].every((p) => inside(p, b.ring) && !b.holes.some((q) => inside(p, q))) && ![b.ring, ...b.holes].some((r) => r.some((p) => p[0] > c[0] && p[0] < c[2] && p[1] > c[1] && p[1] < c[3])))) continue;
-    const m = at(mid), R = hit(quads, roadBoxes, c), G = hit(lawns, lawnBoxes, c), square = [[...corners, corners[0]]], s = dice(`${Math.round(x)},${Math.round(y)}`).range(0.95, 1.04), color = darker2("#a09b92", s);
+    const m = at(mid), R = hit(quads, roadBoxes, c), G = hit(lawns, lawnBoxes, c), square2 = [[...corners, corners[0]]], s = dice(`${Math.round(x)},${Math.round(y)}`).range(0.95, 1.04), color = darker2("#a09b92", s);
     if (!R.length && !G.length) {
       m.face("pavement", [corners[0], corners[1], corners[2]].map(up), color);
       m.face("pavement", [corners[0], corners[2], corners[3]].map(up), color);
       continue;
     }
-    const rest = R.length ? import_polygon_clipping.default.difference(square, ...R) : [square];
+    const rest = R.length ? import_polygon_clipping.default.difference(square2, ...R) : [square2];
     if (!rest.length) continue;
     for (const p of G.length ? import_polygon_clipping.default.difference(rest, ...G) : rest) draw(m, "pavement", p, color);
     if (G.length) for (const p of import_polygon_clipping.default.intersection(rest, import_polygon_clipping.default.union(...G))) draw(m, "grass", p, darker2("#5d7a3a", s));
@@ -15750,7 +16755,7 @@ function footing(l, box) {
     const line = even(r.line), half = WIDTH[r.class] / 2;
     if (line.length < 2) continue;
     for (const p of pieces(line.map((p2) => [...p2, g.road(p2) + 0.03]), (a, b) => ok(a) && ok(b))) roads.push({ ...slab(p, half * 2), stone: r.class in SURFACE });
-    for (const [off, width] of [[0.9, 1.76], [2.9, 2.3]]) for (const side of ribbon(line, half + off)) for (const p of pieces(side.map((p2) => [...p2, g.walk(p2)]), (a, b) => ok(a) && ok(b) && g.edge(a) > off - 0.2 && g.edge(b) > off - 0.2)) tiles.push(slab(p, width));
+    for (const [off, width] of [[0.9, 1.76], [2.9, 2.3]]) for (const side2 of ribbon(line, half + off)) for (const p of pieces(side2.map((p2) => [...p2, g.walk(p2)]), (a, b) => ok(a) && ok(b) && g.edge(a) > off - 0.2 && g.edge(b) > off - 0.2)) tiles.push(slab(p, width));
   }
   const houses = l.buildings.map((b) => ({ b, x: b.ring.map((p) => p[0]), y: b.ring.map((p) => p[1]) })).map(({ b, x, y }) => ({ b, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] }));
   const tile = (x, y, w, d) => {
@@ -15771,49 +16776,49 @@ function footing(l, box) {
   for (let x = box[0]; x < box[2]; x += 32) for (let y = box[1]; y < box[3]; y += 32) tile(x, y, 32, 32);
   return { roads, tiles };
 }
-var BODY = { lamp: [0.26, 5, 0.26], bench: [1.8, 0.95, 0.56], bin: [0.45, 0.95, 0.45], bollard: [0.18, 0.98, 0.18], tree0: [0.4, 2.5, 0.4], tree1: [0.4, 2.8, 0.4], tree2: [0.4, 3.1, 0.4] };
-function kit({ far = false } = {}) {
-  const out = {}, make = (name, f) => {
+var BODY = { lamp: [0.26, 5, 0.26], bench: [1.8, 0.95, 0.56], bin: [0.45, 0.95, 0.45], bollard: [0.18, 0.98, 0.18], tree0: [0.4, 2.5, 0.4], tree1: [0.4, 2.8, 0.4], tree2: [0.4, 3.1, 0.4], ...Object.fromEntries(Object.entries(THINGS).map(([k, t]) => [k, t.body])) };
+function kit({ far = false, names = Object.keys(THINGS) } = {}) {
+  const out = things(names, far), make = (name, f) => {
     const m = new Mesh(), F = new Side(m, { a: [0, 0], t: [1, 0], out: [0, -1] });
     f(m, F);
     out[name] = m;
-  }, I = "#26292c", o = [0, 0];
+  }, I2 = "#26292c", o2 = [0, 0];
   make("lamp", (m) => {
-    tube(m, "metal", I, o, 0.19, 0.17, 0, 0.18, 8);
-    tube(m, "metal", I, o, 0.17, 0.12, 0.18, 0.3);
-    tube(m, "metal", I, o, 0.115, 0.1, 0.3, 0.95);
-    tube(m, "metal", I, o, 0.13, 0.05, 0.95, 1.1);
-    tube(m, "metal", I, o, 0.05, 0.038, 1.1, 4.1, 8);
-    tube(m, "metal", I, o, 0.04, 0.16, 4.1, 4.25);
-    tube(m, "metal", I, o, 0, 0.16, 4.24, 4.25);
-    tube(m, "light", "#ffeecb", o, 0.13, 0.19, 4.25, 4.75, 6);
-    tube(m, "metal", I, o, 0.25, 0.09, 4.75, 4.95, 6);
-    tube(m, "metal", I, o, 0.09, 0, 4.95, 5.12, 6);
+    tube(m, "metal", I2, o2, 0.19, 0.17, 0, 0.18, 8);
+    tube(m, "metal", I2, o2, 0.17, 0.12, 0.18, 0.3);
+    tube(m, "metal", I2, o2, 0.115, 0.1, 0.3, 0.95);
+    tube(m, "metal", I2, o2, 0.13, 0.05, 0.95, 1.1);
+    tube(m, "metal", I2, o2, 0.05, 0.038, 1.1, 4.1, 8);
+    tube(m, "metal", I2, o2, 0.04, 0.16, 4.1, 4.25);
+    tube(m, "metal", I2, o2, 0, 0.16, 4.24, 4.25);
+    tube(m, "light", "#ffeecb", o2, 0.13, 0.19, 4.25, 4.75, 6);
+    tube(m, "metal", I2, o2, 0.25, 0.09, 4.75, 4.95, 6);
+    tube(m, "metal", I2, o2, 0.09, 0, 4.95, 5.12, 6);
   });
   make("bench", (m, F) => {
     const W = "#7a5232";
     for (let q = 0; q < 4; q++) F.box("wood", darker2(W, [1, 0.94, 1.05, 0.97][q]), -0.9, 0.9, -0.25 + q * 0.13, -0.14 + q * 0.13, 0.43, 0.47, "flrtk");
     for (let q = 0; q < 3; q++) F.box("wood", darker2(W, [0.96, 1.04, 1][q]), -0.9, 0.9, -0.31, -0.28, 0.56 + q * 0.13, 0.66 + q * 0.13, "flrtbk");
     for (const u of [-0.72, 0.67]) {
-      F.box("metal", I, u, u + 0.05, 0.18, 0.23, 0, 0.43, "flrk");
-      F.box("metal", I, u, u + 0.05, -0.34, -0.29, 0, 0.95, "flrkt");
-      F.box("metal", I, u, u + 0.05, -0.29, 0.23, 0.38, 0.43, "lrb");
+      F.box("metal", I2, u, u + 0.05, 0.18, 0.23, 0, 0.43, "flrk");
+      F.box("metal", I2, u, u + 0.05, -0.34, -0.29, 0, 0.95, "flrkt");
+      F.box("metal", I2, u, u + 0.05, -0.29, 0.23, 0.38, 0.43, "lrb");
     }
   });
   make("bin", (m) => {
-    tube(m, "metal", I, o, 0.2, 0.23, 0.08, 0.85, 10);
-    tube(m, "metal", I, o, 0.25, 0.25, 0.85, 0.9, 10);
-    tube(m, "metal", "#17191b", o, 0.25, 0, 0.9, 0.96, 10);
+    tube(m, "metal", I2, o2, 0.2, 0.23, 0.08, 0.85, 10);
+    tube(m, "metal", I2, o2, 0.25, 0.25, 0.85, 0.9, 10);
+    tube(m, "metal", "#17191b", o2, 0.25, 0, 0.9, 0.96, 10);
   });
   make("bollard", (m) => {
-    tube(m, "metal", I, o, 0.085, 0.075, 0, 0.8);
-    tube(m, "metal", I, o, 0.095, 0.095, 0.8, 0.86);
-    tube(m, "metal", I, o, 0.075, 0, 0.86, 0.98);
+    tube(m, "metal", I2, o2, 0.085, 0.075, 0, 0.8);
+    tube(m, "metal", I2, o2, 0.095, 0.095, 0.8, 0.86);
+    tube(m, "metal", I2, o2, 0.075, 0, 0.86, 0.98);
   });
   for (const v of [0, 1, 2]) make(`tree${v}`, (m) => {
     const r = dice(`tree${v}`), B = "#5a4a3a", H = 2.4 + v * 0.3;
-    tube(m, "wood", B, o, 0.2, 0.15, 0, 0.5, 7, false, 0.7, 0.9);
-    tube(m, "wood", B, o, 0.15, 0.11, 0.5, H, 7);
+    tube(m, "wood", B, o2, 0.2, 0.15, 0, 0.5, 7, false, 0.7, 0.9);
+    tube(m, "wood", B, o2, 0.15, 0.11, 0.5, H, 7);
     for (let i = 0; i < 5; i++) {
       const a = i * 1.26 + r.next(), e = [Math.cos(a) * 1.1, Math.sin(a) * 1.1, H + 1.3 + r.next()];
       for (let q = 0; q < 3; q++) {
@@ -15837,7 +16842,7 @@ function kit({ far = false } = {}) {
       if (far) continue;
       for (let i = 0, n = Math.round(R * 150); i < n; i++) {
         const w = 1 - 2 * (i + 0.5) / n, a = i * 2.39996 + r.next() * 0.4, q = Math.sqrt(1 - w * w), N2 = [q * Math.cos(a), q * Math.sin(a), w], k = R * r.range(0.82, 1.1), c = [x + N2[0] * k, y + N2[1] * k, z + N2[2] * k * 0.85];
-        const tilt = [N2[0] + r.range(-0.7, 0.7), N2[1] + r.range(-0.7, 0.7), N2[2] + r.range(-0.3, 0.7)], l = Math.hypot(...tilt), T2 = tilt.map((e) => e / l), turn = r.next() * Math.PI, U0 = Math.abs(T2[2]) > 0.9 ? [1, 0, 0] : [-T2[1], T2[0], 0], ul = Math.hypot(...U0), u0 = U0.map((e) => e / ul), v0 = [T2[1] * u0[2] - T2[2] * u0[1], T2[2] * u0[0] - T2[0] * u0[2], T2[0] * u0[1] - T2[1] * u0[0]], u = u0.map((e, j) => e * Math.cos(turn) + v0[j] * Math.sin(turn)), v2 = v0.map((e, j) => e * Math.cos(turn) - u0[j] * Math.sin(turn)), s = r.range(0.1, 0.17);
+        const tilt = [N2[0] + r.range(-0.7, 0.7), N2[1] + r.range(-0.7, 0.7), N2[2] + r.range(-0.3, 0.7)], l = Math.hypot(...tilt), T2 = tilt.map((e) => e / l), turn2 = r.next() * Math.PI, U0 = Math.abs(T2[2]) > 0.9 ? [1, 0, 0] : [-T2[1], T2[0], 0], ul = Math.hypot(...U0), u0 = U0.map((e) => e / ul), v0 = [T2[1] * u0[2] - T2[2] * u0[1], T2[2] * u0[0] - T2[0] * u0[2], T2[0] * u0[1] - T2[1] * u0[0]], u = u0.map((e, j) => e * Math.cos(turn2) + v0[j] * Math.sin(turn2)), v2 = v0.map((e, j) => e * Math.cos(turn2) - u0[j] * Math.sin(turn2)), s = r.range(0.1, 0.17);
         const at = (e, f) => c.map((h, j) => h + u[j] * e * s + v2[j] * f * s), tone = 0.5 + 0.5 * Math.max(0, Math.min(1, (c[2] - H) / 3.4)) + r.range(-0.1, 0.12);
         m.face("leaf", [at(-1.4, 0), at(-0.1, -0.62), at(1.4, 0), at(0.1, 0.62)], r.pick(G), tone);
       }
@@ -15845,22 +16850,67 @@ function kit({ far = false } = {}) {
   });
   return out;
 }
-function placements(l, box, buildings) {
-  const kind = { street_lamp: "lamp", bench: "bench", waste_basket: "bin", bollard: "bollard" }, out = [];
-  const put = (k, p, turn, size) => {
-    if (p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3] && !buildings.some((b) => inside(p, b.ring))) out.push([k, p[0], p[1], l.ground.edge(p) < 0 ? l.ground.road(p) + 0.02 : l.ground.walk(p), turn, size]);
+function placements(l, box, buildings, { cars = 0.45 } = {}) {
+  const kind = { street_lamp: "lamp", bench: "bench", waste_basket: "bin", bollard: "bollard", traffic_signals: "signal", bus_stop: "shelter", bicycle_parking: "rack", fire_hydrant: "hydrant" }, out = [];
+  const put = (k, p, turn2, size) => {
+    if (p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3] && !buildings.some((b) => inside(p, b.ring))) out.push([k, p[0], p[1], l.ground.edge(p) < 0 ? l.ground.road(p) + 0.02 : l.ground.walk(p), turn2, size]);
   };
-  for (const o of l.objects) {
-    let best = Infinity, turn = 0;
+  for (const o2 of l.objects) {
+    let best = Infinity, turn2 = 0;
     for (const r of l.roads) r.line.forEach((q, i) => {
-      const p = r.line[i - 1], d = p ? toSegment(o.at, p, q) : Infinity;
+      const p = r.line[i - 1], d = p ? toSegment(o2.at, p, q) : Infinity;
       if (d < best) {
         best = d;
-        const side = (q[0] - p[0]) * (o.at[1] - p[1]) - (q[1] - p[1]) * (o.at[0] - p[0]) > 0 ? 0 : 180;
-        turn = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI + side;
+        const side2 = (q[0] - p[0]) * (o2.at[1] - p[1]) - (q[1] - p[1]) * (o2.at[0] - p[0]) > 0 ? 0 : 180;
+        turn2 = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI + side2;
       }
     });
-    put(kind[o.kind], o.at, turn, 1);
+    if (["signal", "shelter", "hydrant"].includes(kind[o2.kind]) && l.ground.edge(o2.at) < (o2.kind === "bus_stop" ? 1.2 : 0.4)) {
+      const a = (turn2 - 90) * Math.PI / 180, k = (o2.kind === "bus_stop" ? 1.2 : 0.4) - l.ground.edge(o2.at);
+      put(kind[o2.kind], [o2.at[0] - Math.cos(a) * k, o2.at[1] - Math.sin(a) * k], turn2, 1);
+      continue;
+    }
+    put(kind[o2.kind], o2.at, turn2, 1);
+  }
+  const clear = (p, r) => !out.some((q) => Math.hypot(q[1] - p[0], q[2] - p[1]) < r) && !buildings.some((b) => inside(p, b.ring)), kerb = (a, b, u, v) => {
+    const L = dist(a, b), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+    return [a[0] + t[0] * u - t[1] * v, a[1] + t[1] * u + t[0] * v];
+  }, angle = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+  for (const c of l.crossings) {
+    let q;
+    for (const r of l.roads) if (r.class !== "pedestrian") r.line.forEach((p, i) => {
+      const a = r.line[i - 1], d = a ? toSegment(c.at, a, p) : 9;
+      if (d < 3 && (!q || d < q.d)) q = { d, a, b: p, half: WIDTH[r.class] / 2 };
+    });
+    if (q) for (const s of [1, -1]) {
+      const L = dist(q.a, q.b), t = [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L], p = [c.at[0] + s * (t[1] * (q.half + 0.45) - t[0] * 2.1), c.at[1] + s * (-t[0] * (q.half + 0.45) - t[1] * 2.1)];
+      if (clear(p, 1.5)) put("sign_walk", p, angle(q.a, q.b) + (s > 0 ? -90 : 90), 1);
+    }
+  }
+  l.roads.forEach((r, k) => {
+    const d = dice(`cars${k}${r.name}`), half = WIDTH[r.class] / 2;
+    if (!cars || ["pedestrian", "secondary", "primary", "trunk"].includes(r.class)) return;
+    const line = even(r.line), long = line.slice(1).reduce((s, p, i) => s + dist(line[i], p), 0), at = (u) => {
+      for (let i = 1; i < line.length; i++) {
+        const q = dist(line[i - 1], line[i]);
+        if (u <= q || i === line.length - 1) return [line[i - 1], line[i], u];
+        u -= q;
+      }
+    };
+    for (const s of r.class === "living_street" ? [d.next() < 0.5 ? 1 : -1] : [1, -1]) for (let u = 9; u < long - 9; u += d.range(5.4, 6.4)) {
+      const [a, b, v] = at(u), p = kerb(a, b, v, s * (half - 0.72)), other = l.roads.some((o2, q) => q !== k && o2.line.some((w, i) => i && toSegment(p, o2.line[i - 1], w) < WIDTH[o2.class] / 2 + 4));
+      if (d.next() > cars * (r.class === "living_street" ? 0.6 : 1) || other || l.crossings.some((c) => dist(c.at, p) < 7) || l.drives.some((o2) => o2.line.some((w, i) => i && toSegment(p, o2.line[i - 1], w) < 4)) || !clear(p, 2.6)) continue;
+      put(`car${Math.floor(d.next() * 6)}`, p, angle(a, b) + (s > 0 ? 180 : 0) + d.range(-1.2, 1.2), 1);
+      if (d.next() < 0.08) put(d.next() < 0.5 ? "sign_park" : "sign_no", kerb(a, b, v + 2.8, s * (half + 0.4)), angle(a, b) + (s > 0 ? 90 : -90), 1);
+    }
+  });
+  for (const b of buildings) if (!b.far) for (const e of b.edges.filter((e2) => e2.main && e2.L > 6)) {
+    const d = dice(`${b.id}/front`), eat = b.kinds?.some((k) => /restaurant|cafe|coffee|bar$|eatery|pub/.test(k ?? "")), at = (u, v) => [e.a[0] + e.t[0] * u + e.out[0] * v, e.a[1] + e.t[1] * u + e.out[1] * v], face = Math.atan2(e.t[1], e.t[0]) * 180 / Math.PI, room = (u, v) => l.ground.edge(at(u, v));
+    if (eat && d.next() < 0.6) {
+      for (let u = d.range(1.8, Math.max(2, e.L - 6)), n = 0, k = `cafe${Math.floor(d.next() * 4)}`; n < 3 && u < e.L - 1.6; u += d.range(3, 3.5), n++) if (room(u, 2.3) > 1.2 && clear(at(u, 2.3), 1.9)) put(k, at(u, d.range(2.1, 2.5)), d.range(0, 360), 1);
+    }
+    if (d.next() < 0.3 && room(0.9, 0.5) > 1.4 && clear(at(0.9, 0.45), 1)) put("planter", at(0.9, 0.45), face, 1);
+    if (d.next() < 0.14 && room(e.L - 0.8, 0.3) > 1.2 && clear(at(e.L - 0.8, 0.3), 1)) put("cabinet", at(e.L - 0.8, 0.3), face, 1);
   }
   l.trees.forEach((t, i) => {
     const r = dice(`t${i}`);
@@ -15870,71 +16920,6 @@ function placements(l, box, buildings) {
 }
 
 // src/glb.mjs
-var LIMIT = 19500;
-var Glb = class {
-  constructor(scale) {
-    this.k = scale;
-    this.bin = [];
-    this.size = 0;
-    this.nodes = [];
-    this.meshes = [];
-    this.views = [];
-    this.acc = [];
-    this.triangles = 0;
-  }
-  view(typed, target) {
-    const b = Buffer.from(typed.buffer, typed.byteOffset, typed.byteLength), pad = (4 - b.length % 4) % 4;
-    this.views.push({ buffer: 0, byteOffset: this.size, byteLength: b.length, target });
-    this.bin.push(b, Buffer.alloc(pad));
-    this.size += b.length + pad;
-    return this.views.length - 1;
-  }
-  accessor(o) {
-    this.acc.push(o);
-    return this.acc.length - 1;
-  }
-  // Adds one group of faces. Its own middle becomes the pivot. Returns name, middle and size in studs for the setup script.
-  add(name, g) {
-    const out = [];
-    for (let from = 0, part = 0; from < g.idx.length; from += LIMIT * 3, part++) {
-      const idx = g.idx.slice(from, from + LIMIT * 3), map = /* @__PURE__ */ new Map(), P = [], N2 = [], C = [], I = [];
-      for (const i of idx) {
-        let j = map.get(i);
-        if (j === void 0) {
-          map.set(i, j = P.length / 3);
-          P.push(g.pos[i * 3] * this.k, g.pos[i * 3 + 2] * this.k, -g.pos[i * 3 + 1] * this.k);
-          N2.push(g.nor[i * 3], g.nor[i * 3 + 2], -g.nor[i * 3 + 1]);
-          C.push(...[0, 1, 2].map((q) => Math.round(g.col[i * 3 + q] * 65535)), 65535);
-        }
-        I.push(j);
-      }
-      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-      P.forEach((v, i) => {
-        lo[i % 3] = Math.min(lo[i % 3], v);
-        hi[i % 3] = Math.max(hi[i % 3], v);
-      });
-      const mid = lo.map((v, i) => (v + hi[i]) / 2), n = P.length / 3, pos = Float32Array.from(P, (v, i) => v - mid[i % 3]), a = [Infinity, Infinity, Infinity], b = [-Infinity, -Infinity, -Infinity];
-      pos.forEach((v, i) => {
-        a[i % 3] = Math.min(a[i % 3], v);
-        b[i % 3] = Math.max(b[i % 3], v);
-      });
-      const attributes = {
-        POSITION: this.accessor({ bufferView: this.view(pos, 34962), componentType: 5126, count: n, type: "VEC3", min: a, max: b }),
-        NORMAL: this.accessor({ bufferView: this.view(Float32Array.from(N2), 34962), componentType: 5126, count: n, type: "VEC3" }),
-        COLOR_0: this.accessor({ bufferView: this.view(Uint16Array.from(C), 34962), componentType: 5123, normalized: true, count: n, type: "VEC4" })
-      };
-      const wide = n > 65535, indices = this.accessor({ bufferView: this.view(wide ? Uint32Array.from(I) : Uint16Array.from(I), 34963), componentType: wide ? 5125 : 5123, count: I.length, type: "SCALAR" }), full = part ? `${name}_p${part + 1}` : name;
-      this.meshes.push({ name: full, primitives: [{ attributes, indices, material: 0 }] });
-      this.nodes.push({ name: full, mesh: this.meshes.length - 1, translation: mid });
-      this.triangles += I.length / 3;
-      out.push({ name: full, mid, size: hi.map((v, i) => v - lo[i]) });
-    }
-    return out;
-  }
-  toBuffer(copyright) {
-    return pack({ asset: { version: "2.0", generator: "streetsmith", copyright }, scene: 0, scenes: [{ nodes: this.nodes.map((_, i) => i) }], nodes: this.nodes, meshes: this.meshes, materials: [{ name: "vertex", pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.9 } }], accessors: this.acc, bufferViews: this.views, buffers: [{ byteLength: this.size }] }, this.bin, this.size);
-  }
-};
 function pack(content, bin, size) {
   const json2 = Buffer.from(JSON.stringify(content)), j = Buffer.concat([json2, Buffer.alloc((4 - json2.length % 4) % 4, 32)]), head = Buffer.alloc(20), mid = Buffer.alloc(8), total = 20 + j.length + (size ? 8 + size : 0);
   head.writeUInt32LE(1179937895, 0);
@@ -15945,209 +16930,6 @@ function pack(content, bin, size) {
   mid.writeUInt32LE(size, 0);
   mid.writeUInt32LE(5130562, 4);
   return Buffer.concat(size ? [head, j, mid, ...bin] : [head, j]);
-}
-
-// src/build.mjs
-var STUDS = 1 / 0.28;
-var CREDIT = "\xA9 OpenStreetMap contributors, Overture Maps Foundation, \xA9 Mapterhorn";
-var WALLS2 = { plaster: "wall", brick: "brick", concrete: "concrete", stone: "limestone" };
-var away = (p, b) => inside(p, b.ring) ? 0 : Math.min(...b.ring.map((q, i) => toSegment(p, q, b.ring[(i + 1) % b.ring.length])));
-var front = (b) => [...b.edges].filter((e) => e.street !== null).sort((x, y) => y.main - x.main || y.L - x.L)[0];
-function floor(b, g) {
-  const f = front(b), walls = f ? [f] : b.edges, z = walls.flatMap((e) => Array.from({ length: Math.ceil(e.L) + 1 }, (_, i) => {
-    const u = Math.min(i, e.L);
-    return g.walk([e.a[0] + e.t[0] * u + e.out[0] * 0.15, e.a[1] + e.t[1] * u + e.out[1] * 0.15]);
-  })).sort((x, y) => x - y);
-  return Math.max(z[Math.floor((z.length - 1) * 0.7)], z.at(-1) - 0.6) + 0.01;
-}
-function plan(map, { street, cards = {} } = {}) {
-  const l = layout(map, { street });
-  const near = (p, max) => {
-    let best, d = max;
-    for (const b of l.buildings) {
-      const q = away(p, b);
-      if (q < d) {
-        d = q;
-        best = b;
-      }
-    }
-    return best;
-  };
-  for (const b of l.buildings) {
-    b.kinds = [];
-    b.number = null;
-  }
-  for (const p of l.places) near(p.at, 4)?.kinds.push(p.kind);
-  for (const n of l.numbers) {
-    const b = near(n.at, 4), on = b && front(b)?.street;
-    if (b && !b.number && n.number && (!on || !n.street || n.street.toLocaleLowerCase().includes(on.toLocaleLowerCase().replace(/^(ulica|ul\.)\s+/, "")))) b.number = n.number;
-  }
-  for (const b of l.buildings) {
-    const round2 = b.edges.reduce((s, e) => s + e.L, 0), free = b.edges.reduce((s, e) => s + (e.free > 2.5 ? e.L : 0), 0) / round2;
-    b.card = checkCard(cards[b.id] ?? {}, b.id);
-    b.style = style(b, b.card, front(b)?.L ?? Math.max(...b.edges.map((e) => e.L)), area(b.ring), free);
-  }
-  l.ground = terrain(map, l.roads);
-  for (const b of l.buildings) b.base = floor(b, l.ground);
-  l.buildings.forEach((b, i) => {
-    const c = b.style.origin.wall === "guess" && l.buildings.slice(0, i).some((o) => o.style.wall === b.style.wall && dist(o.ring[0], b.ring[0]) < 45);
-    if (c) b.style = { ...b.style, wall: style({ ...b, id: `${b.id}#2` }, { ...b.card, style: b.style.style }).wall };
-  });
-  return l;
-}
-function collision(b, height) {
-  let best = null;
-  for (const e of b.edges) {
-    const u = b.ring.map((p) => (p[0] - e.a[0]) * e.t[0] + (p[1] - e.a[1]) * e.t[1]), v = b.ring.map((p) => (p[0] - e.a[0]) * e.out[0] + (p[1] - e.a[1]) * e.out[1]), r = { u0: Math.min(...u), u1: Math.max(...u), v0: Math.min(...v), v1: Math.max(...v), e };
-    r.area = (r.u1 - r.u0) * (r.v1 - r.v0);
-    if (!best || r.area < best.area) best = r;
-  }
-  const box = (e, u0, u1, v0, v1) => {
-    const u = (u0 + u1) / 2, v = (v0 + v1) / 2;
-    return { at: [e.a[0] + e.t[0] * u + e.out[0] * v, e.a[1] + e.t[1] * u + e.out[1] * v], size: [u1 - u0, height, v1 - v0], turn: Math.atan2(e.t[1], e.t[0]) * 180 / Math.PI };
-  };
-  if (!b.holes.length && area(b.ring) / best.area > 0.93) return [box(best.e, best.u0, best.u1, best.v0, best.v1)];
-  return [...b.edges, ...b.inner].filter((e) => e.L > 0.4).map((e) => box(e, 0, e.L, -0.6, 0));
-}
-var facade = (b, l, lang) => ({ street: front(b)?.street || "Building", signs: [...new Set(b.kinds.map((q) => signFor(q, lang)).filter(Boolean))], number: b.number, below: (p) => l.ground.walk(p) - b.base });
-function extent(l) {
-  const pts = l.buildings.flatMap((b) => b.ring);
-  if (!pts.length) throw new Error("No buildings were found here");
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  return [Math.min(...xs) - 12, Math.min(...ys) - 12, Math.max(...xs) + 12, Math.max(...ys) + 12];
-}
-function build(l, { scale = STUDS, lang = "pl", name = "City" } = {}) {
-  const G = new Glb(scale), r2 = (v) => Math.round(v * 100) / 100, k = scale, data = { name, credit: CREDIT, latitude: r2(l.latitude), sea: r2(l.ground.zero), mid: {}, buildings: [], street: [], kit: {}, places: [], roads: [], body: {}, ground: [], signs: [] };
-  const put = (id, mesh, walls) => Object.entries(mesh.groups).flatMap(([g, buf]) => {
-    const kind = g === "wall" && walls ? walls : g;
-    return G.add(`${id}_${kind}`, buf).map((o) => {
-      data.mid[o.name] = o.mid.map(r2);
-      return [o.name, kind];
-    });
-  });
-  const deg = (n) => r2(Math.atan2(n[1], n[0]) * 180 / Math.PI);
-  l.buildings.forEach((b, i) => {
-    const by = (q) => Object.keys(b.style.origin).filter((f) => b.style.origin[f] === q && f in b.style).join(", ") || "-", h = house(b, b.style, facade(b, l, lang)), deep = Math.max(0, ...b.ring.map((p) => b.base - l.ground.walk(p))) + 0.5;
-    h.mesh.lift(b.base);
-    data.buildings.push({ name: b.number ? `${front(b)?.street ?? "Building"} ${b.number}` : `Building ${b.id.slice(0, 8)}`, info: { MapId: b.id, FromMap: by("map"), FromCard: by("card"), Guessed: by("guess"), ...b.card.source && { CardSource: b.card.source } }, parts: put(`b${String(i).padStart(3, "0")}`, h.mesh, WALLS2[b.style.wallMaterial]), boxes: collision(b, h.height + deep).map((c) => [r2(c.at[0] * k), r2((b.base + (h.height - deep) / 2) * k), r2(-c.at[1] * k), ...c.size.map((q) => r2(q * k)), r2(c.turn)]) });
-    for (const t of h.texts) data.signs.push([t.text, r2((t.at[0] + t.n[0] * 0.02) * k), r2((t.at[2] + b.base) * k), r2(-(t.at[1] + t.n[1] * 0.02) * k), r2(t.w * 0.94 * k), r2(t.h * k), deg(t.t), !!t.dark]);
-  });
-  const box = extent(l);
-  for (const [id, mesh] of ground(l, box)) data.street.push(...put(`street_${id}`, mesh));
-  const feet = footing(l, box), row2 = (c) => [r2(c.at[0] * k), r2(c.at[2] * k), r2(-c.at[1] * k), r2(c.size[0] * k), r2(c.size[1] * k), r2(c.turn), +c.climb[0].toFixed(4), +c.climb[1].toFixed(4)];
-  data.roads = feet.roads.map((c) => [...row2(c), c.stone]);
-  data.ground = feet.tiles.map(row2);
-  data.places = placements(l, box, l.buildings).map(([a, x, y, z, t, s]) => [a, r2(x * k), r2(z * k), r2(-y * k), r2(t), r2(s)]);
-  const used = new Set(data.places.map((p) => p[0]));
-  for (const [n, m] of Object.entries(kit())) if (used.has(n)) {
-    data.kit[n] = put(`kit_${n}`, m);
-    data.body[n] = BODY[n].map((q) => r2(q * k));
-  }
-  const own = Object.keys(data.mid).filter((n) => !n.startsWith("kit_")), far = (n, from) => own.reduce((a, c) => Math.hypot(data.mid[c][0] - data.mid[from][0], data.mid[c][2] - data.mid[from][2]) > Math.hypot(data.mid[a][0] - data.mid[from][0], data.mid[a][2] - data.mid[from][2]) ? c : a, n), one2 = far(own[0], own[0]);
-  data.probe = [one2, far(own[0], one2)];
-  const copies = data.places.reduce((s, p) => s + data.kit[p[0]].length, 0), fixed = data.buildings.reduce((s, b) => s + b.parts.length, 0) + data.street.length;
-  return { glb: G.toBuffer(CREDIT), data, stats: { buildings: l.buildings.length, meshes: fixed, copies, unique: Object.keys(data.mid).length, triangles: G.triangles, blocks: data.buildings.reduce((s, b) => s + b.boxes.length, 0) + data.roads.length + data.ground.length + data.places.length, signs: data.signs.length, objects: data.places.length } };
-}
-function dataFile(data) {
-  const text = JSON.stringify(data), esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""), out = [];
-  for (let i = 0; i * 1e5 < text.length; i++) out.push(`<Item class="StringValue" referent="V${i}"><Properties><string name="Name">${i + 1}</string><string name="Value">${esc(text.slice(i * 1e5, (i + 1) * 1e5))}</string></Properties></Item>`);
-  const attr = Buffer.concat([Buffer.from([1, 0, 0, 0, 15, 0, 0, 0]), Buffer.from("StreetsmithData"), Buffer.from([3, 1])]).toString("base64");
-  return `<roblox version="4"><Item class="Folder" referent="F"><Properties><string name="Name">${esc(data.name)} data</string><BinaryString name="AttributesSerialize">${attr}</BinaryString></Properties>${out.join("")}</Item></roblox>
-`;
-}
-
-// src/textures.mjs
-var import_jpeg_js = __toESM(require_jpeg_js(), 1);
-var N = 512;
-var lattice = (x, y, s) => {
-  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 144665) | 0;
-  h = Math.imul(h ^ h >>> 13, 1274126177);
-  return ((h ^ h >>> 16) >>> 0) / 2 ** 32;
-};
-function noise(u, v, n, seed) {
-  const x = u * n, y = v * n, a = Math.floor(x), b = Math.floor(y), f = x - a, g = y - b, p = f * f * (3 - 2 * f), q = g * g * (3 - 2 * g), w = (k) => (k % n + n) % n, L = (i, j) => lattice(w(i), w(j), seed);
-  return (L(a, b) * (1 - p) + L(a + 1, b) * p) * (1 - q) + (L(a, b + 1) * (1 - p) + L(a + 1, b + 1) * p) * q;
-}
-var layers = (u, v, n, k, seed) => {
-  let s = 0, w = 0.5, t = 0;
-  for (let i = 0; i < k; i++) {
-    s += w * noise(u, v, n * 2 ** i, seed + i);
-    t += w;
-    w /= 2;
-  }
-  return s / t;
-};
-var edge = (d, w) => {
-  const x = Math.max(0, Math.min(1, d / w));
-  return x * x * (3 - 2 * x);
-};
-function blocks(u, v, across, rows, shift) {
-  const y = v * rows, j = Math.floor(y), x = u * across + j % 2 * shift, i = Math.floor(x), fx = x - i, fy = y - j, r = rows / across;
-  return { d: Math.min(fx * r, (1 - fx) * r, fy, 1 - fy), id: lattice((i % across + across) % across, j, 7), fx, fy };
-}
-var SURFACES = {
-  plaster: { size: [3, 3], bump: 2.2, rough: 0.92, f: (u, v) => {
-    const a = layers(u, v, 4, 4, 1), b = layers(u, v, 64, 3, 9);
-    return [0.84 + 0.2 * a - 0.05 * b, b * 0.6 + a * 0.5];
-  } },
-  concrete: { size: [3, 3], bump: 1.6, rough: 0.9, f: (u, v) => {
-    const a = layers(u, v, 5, 5, 21), b = noise(u, v, 90, 23), hole2 = edge(b - 0.06, 0.08);
-    return [(0.8 + 0.24 * a) * (0.8 + 0.2 * hole2), hole2 * 0.5 + a * 0.2];
-  } },
-  brick: { size: [1, 0.9], bump: 5, rough: 0.88, f: (u, v) => {
-    const b = blocks(u, v, 4, 12, 0.5), j = edge(b.d - 0.03, 0.09), g = layers(u, v, 48, 3, 31);
-    return [j * (0.78 + 0.22 * b.id + 0.08 * (g - 0.5)) + (1 - j) * (0.72 + 0.1 * g), j * (0.85 + 0.15 * b.id) + g * 0.18];
-  } },
-  stone: { size: [1.2, 1.2], bump: 5, rough: 0.8, f: (u, v) => {
-    const b = blocks(u, v, 8, 10, 0.5), g = layers(u, v, 32, 3, 41), j = edge(b.d - 0.02 - 0.05 * g, 0.2);
-    return [(0.5 + 0.5 * j) * (0.74 + 0.28 * b.id + 0.12 * (g - 0.5)), j * (0.8 + 0.2 * b.id) + g * 0.25];
-  } },
-  pavement: { size: [1.6, 1.6], bump: 3, rough: 0.86, f: (u, v) => {
-    const b = blocks(u, v, 4, 4, 0.5), g = layers(u, v, 64, 3, 51), a = layers(u, v, 6, 3, 57), j = edge(b.d - 0.012, 0.03);
-    return [(0.62 + 0.38 * j) * (0.86 + 0.12 * b.id + 0.1 * (g - 0.5) + 0.08 * (a - 0.5)), j * 0.9 + g * 0.14 + 0.06 * b.id];
-  } },
-  roof: { size: [1.32, 1.4], bump: 7, rough: 0.82, f: (u, v) => {
-    const x = u * 6, y = v * 4, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, id = lattice(i, j, 61), g = layers(u, v, 32, 3, 63), h = Math.sin(Math.PI * fx) ** 0.7 * 0.7 + fy * 0.5;
-    return [(0.7 + 0.2 * id + 0.12 * (g - 0.5)) * (0.7 + 0.32 * edge(fx * (1 - fx), 0.14)) * (0.72 + 0.28 * edge(1 - fy, 0.08)) + 0.06, h + g * 0.08];
-  } },
-  metal: { size: [1.2, 1.2], bump: 4, rough: 0.5, metal: 0.35, f: (u, v) => {
-    const x = Math.abs(u * 2 % 1 - 0.5), s = 1 - edge(x, 0.03), a = layers(u, v, 4, 4, 71);
-    return [0.82 + 0.2 * a - 0.15 * s, s + a * 0.12];
-  } },
-  asphalt: { size: [2, 2], bump: 2.4, rough: 0.93, f: (u, v) => {
-    const g = layers(u, v, 128, 2, 81), a = layers(u, v, 4, 4, 83);
-    return [0.68 + 0.26 * g + 0.2 * (a - 0.3), g];
-  } },
-  grass: { size: [2, 2], bump: 5, rough: 0.97, f: (u, v) => {
-    const g = layers(u, v, 96, 2, 91), a = layers(u, v, 6, 4, 93);
-    return [0.55 + 0.4 * g + 0.25 * (a - 0.4), g + a * 0.4];
-  } },
-  wood: { size: [0.6, 0.6], bump: 2, rough: 0.7, f: (u, v) => {
-    const g = noise(u, v * 24, 6, 95), a = Math.sin((noise(u, v, 4, 97) + v * 14) * 6.28) * 0.5 + 0.5;
-    return [0.76 + 0.14 * g + 0.12 * a, a * 0.5 + g * 0.3];
-  } }
-};
-var cache2 = /* @__PURE__ */ new Map();
-function surface2(name) {
-  if (cache2.has(name)) return cache2.get(name);
-  const { f, bump } = SURFACES[name], tone = Buffer.alloc(N * N * 4), bumps = Buffer.alloc(N * N * 4), h = new Float32Array(N * N);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const [t, z] = f((i + 0.5) / N, (j + 0.5) / N), o = (j * N + i) * 4, c = Math.max(0, Math.min(255, Math.round(t * 255)));
-    h[j * N + i] = z;
-    tone[o] = tone[o + 1] = tone[o + 2] = c;
-    tone[o + 3] = 255;
-  }
-  const at = (i, j) => h[(j + N) % N * N + (i + N) % N];
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = -(at(i + 1, j) - at(i - 1, j)) * bump * 0.5, y = (at(i, j + 1) - at(i, j - 1)) * bump * 0.5, l = Math.hypot(x, y, 1), o = (j * N + i) * 4;
-    bumps[o] = Math.round((x / l * 0.5 + 0.5) * 255);
-    bumps[o + 1] = Math.round((y / l * 0.5 + 0.5) * 255);
-    bumps[o + 2] = Math.round((1 / l * 0.5 + 0.5) * 255);
-    bumps[o + 3] = 255;
-  }
-  const pack2 = (data, q) => import_jpeg_js.default.encode({ data, width: N, height: N }, q).data, out = { tone: pack2(tone, 82), bumps: pack2(bumps, 88) };
-  cache2.set(name, out);
-  return out;
 }
 
 // src/letters.json
@@ -16173,7 +16955,14 @@ var LOOK = {
   grass: ["grass"],
   leaf: [null, { roughnessFactor: 0.75 }, { doubleSided: true }],
   light: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [0.5, 0.42, 0.28] }],
-  sign: [null, { roughnessFactor: 0.6 }]
+  sign: [null, { roughnessFactor: 0.6 }],
+  window: ["/windows", { roughnessFactor: 0.08, metallicFactor: 0.2 }],
+  lit: ["/windows", { roughnessFactor: 0.08, metallicFactor: 0.2 }, { emissiveFactor: [0.35, 0.35, 0.35] }],
+  shop: ["/shops", { roughnessFactor: 0.8 }, { emissiveFactor: [0.3, 0.3, 0.3] }],
+  mark: ["/marks", { roughnessFactor: 0.95 }, { alphaMode: "BLEND" }],
+  pane: [null, { roughnessFactor: 0.04, metallicFactor: 0.9, baseColorFactor: [0.75, 0.8, 0.82, 0.16] }, { alphaMode: "BLEND" }],
+  carpaint: [null, { roughnessFactor: 0.32, metallicFactor: 0.25 }],
+  cloth: [null, { roughnessFactor: 0.9 }, { doubleSided: true }]
 };
 var UNIT = 512;
 var Gltf = class {
@@ -16199,23 +16988,31 @@ var Gltf = class {
     this.size += b.length + pad;
     return this.views.length - 1;
   }
-  picture(jpg) {
-    this.images.push({ bufferView: this.view(jpg), mimeType: "image/jpeg" });
+  picture(data, mimeType = "image/jpeg") {
+    this.images.push({ bufferView: this.view(data), mimeType });
     this.textures.push({ source: this.images.length - 1, sampler: 0 });
     return this.textures.length - 1;
   }
   material(kind) {
     if (this.known.has(kind)) return this.known.get(kind);
-    const [name, pbr = {}, more = {}] = LOOK[kind], s = name && SURFACES[name], m = { name: kind, ...more, pbrMetallicRoughness: { metallicFactor: s?.metal ?? 0, roughnessFactor: s?.rough ?? 0.9, ...pbr } };
+    const [name, pbr = {}, more = {}] = LOOK[kind], s = name && SURFACES[name], drawn = name?.[0] === "/", m = { name: kind, ...more, pbrMetallicRoughness: { metallicFactor: s?.metal ?? 0, roughnessFactor: s?.rough ?? 0.9, ...pbr } };
     if (s) {
       let t = this.known.get(`/${name}`);
       if (!t) {
-        const { tone, bumps } = surface2(name);
+        const { tone, bumps } = surface(name);
         this.known.set(`/${name}`, t = [this.picture(tone), this.picture(bumps)]);
       }
       const scale = this.light ? { extensions: { KHR_texture_transform: { scale: [1 / UNIT, 1 / UNIT] } } } : {};
       m.pbrMetallicRoughness.baseColorTexture = { index: t[0], ...scale };
       m.normalTexture = { index: t[1], ...scale };
+    }
+    if (drawn) {
+      if (!this.known.has(name)) {
+        const p = picture(name.slice(1));
+        this.known.set(name, this.picture(p.data, p.type));
+      }
+      m.pbrMetallicRoughness.baseColorTexture = { index: this.known.get(name) };
+      if (more.emissiveFactor) m.emissiveTexture = { index: this.known.get(name) };
     }
     this.materials.push(m);
     this.known.set(kind, this.materials.length - 1);
@@ -16229,7 +17026,7 @@ var Gltf = class {
   }
   // One mesh of one material. Returns its node, whose place is the middle of the mesh.
   mesh(name, kind, g) {
-    const n = g.pos.length / 3, P = new Float32Array(n * 3), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], tex = LOOK[kind][0] && SURFACES[LOOK[kind][0]].size;
+    const n = g.pos.length / 3, P = new Float32Array(n * 3), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], tex = SURFACES[LOOK[kind][0]]?.size;
     for (let i = 0; i < n; i++) {
       P[i * 3] = g.pos[i * 3];
       P[i * 3 + 1] = g.pos[i * 3 + 2];
@@ -16279,7 +17076,8 @@ var Gltf = class {
       attributes.NORMAL = this.acc.push({ bufferView: this.view(N2, 34962), componentType: 5126, count: n, type: "VEC3" }) - 1;
       attributes.COLOR_0 = this.acc.push({ bufferView: this.view(c, 34962), componentType: 5123, normalized: true, count: n, type: "VEC4" }) - 1;
     }
-    if (tex) {
+    if (g.uv.length) attributes.TEXCOORD_0 = this.acc.push({ bufferView: this.view(Uint16Array.from(g.uv, (v) => Math.round(v * 65535)), 34962), componentType: 5123, normalized: true, count: n, type: "VEC2" }) - 1;
+    else if (tex) {
       const T2 = new Float32Array(n * 2);
       for (let i = 0; i < n; i++) {
         const x = g.pos[i * 3], y = g.pos[i * 3 + 1], z = g.pos[i * 3 + 2], a = g.nor[i * 3], b = g.nor[i * 3 + 1], c = g.nor[i * 3 + 2], l = Math.hypot(a, b);
@@ -16320,7 +17118,7 @@ var Gltf = class {
   }
   toBuffer(extras) {
     const child = new Set(this.nodes.flatMap((n) => n.children ?? [])), used = this.light && this.meshes.length ? ["KHR_mesh_quantization", ...this.textures.length ? ["KHR_texture_transform"] : []] : [], some = (k, v) => v.length && { [k]: v };
-    return pack({ asset: { version: "2.0", generator: "streetsmith", copyright: CREDIT }, ...used.length && { extensionsUsed: used, extensionsRequired: used }, scene: 0, scenes: [{ nodes: this.nodes.map((_, i) => i).filter((i) => !child.has(i)), extras }], ...some("nodes", this.nodes), ...some("meshes", this.meshes), ...some("materials", this.materials), ...some("textures", this.textures), ...some("images", this.images), ...this.textures.length && { samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }] }, ...some("accessors", this.acc), ...some("bufferViews", this.views), ...this.size && { buffers: [{ byteLength: this.size }] } }, this.bin, this.size);
+    return pack({ asset: { version: "2.0", generator: "cobblecat", copyright: CREDIT }, ...used.length && { extensionsUsed: used, extensionsRequired: used }, scene: 0, scenes: [{ nodes: this.nodes.map((_, i) => i).filter((i) => !child.has(i)), extras }], ...some("nodes", this.nodes), ...some("meshes", this.meshes), ...some("materials", this.materials), ...some("textures", this.textures), ...some("images", this.images), ...this.textures.length && { samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }] }, ...some("accessors", this.acc), ...some("bufferViews", this.views), ...this.size && { buffers: [{ byteLength: this.size }] } }, this.bin, this.size);
   }
 };
 function write(m, { text, at, t, w, h, dark }) {
@@ -16336,9 +17134,9 @@ function write(m, { text, at, t, w, h, dark }) {
       for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
       return c;
     };
-    for (const o of R.filter((q) => Math.sign(q.a) === outer)) {
-      const holes = R.filter((q) => Math.sign(q.a) !== outer && within(q.r[0], o.r)), pts = [o, ...holes].flatMap((q) => q.r), starts = [];
-      let n = o.r.length;
+    for (const o2 of R.filter((q) => Math.sign(q.a) === outer)) {
+      const holes = R.filter((q) => Math.sign(q.a) !== outer && within(q.r[0], o2.r)), pts = [o2, ...holes].flatMap((q) => q.r), starts = [];
+      let n = o2.r.length;
       for (const q of holes) {
         starts.push(n);
         n += q.r.length;
@@ -16355,17 +17153,17 @@ function write(m, { text, at, t, w, h, dark }) {
     x += step * k;
   }
 }
-var WALLS3 = { plaster: "wall", brick: "brick", concrete: "concrete", stone: "limestone" };
+var WALLS2 = { plaster: "wall", brick: "brick", concrete: "concrete", stone: "limestone" };
 var TILE2 = 64;
-function city(l, { lang = "pl", name = "City", light = true } = {}) {
+function city(l, { lang = "pl", name = "City", light = true, cars, draft = false } = {}) {
   const box = extent(l), G = new Gltf({ light }), F = new Gltf({ light }), S = new Gltf({ light }), r3 = (v) => Math.round(v * 1e3) / 1e3, near = /* @__PURE__ */ new Map(), far = /* @__PURE__ */ new Map(), Y = (p2) => [r3(p2[0]), r3(p2[2]), r3(-p2[1])];
   const spin = (deg) => {
     const a = deg * Math.PI / 360;
     return [0, r3(Math.sin(a)), 0, r3(Math.cos(a))];
   };
   for (const b of l.buildings) {
-    const at = [0, 1].map((k) => b.ring.reduce((s, p2) => s + p2[k], 0) / b.ring.length), key = at.map((v, k) => Math.floor((v - box[k]) / TILE2)).join("_"), o = facade(b, l, lang), rename = (m) => {
-      const w = WALLS3[b.style.wallMaterial];
+    const at = [0, 1].map((k) => b.ring.reduce((s, p2) => s + p2[k], 0) / b.ring.length), key = at.map((v, k) => Math.floor((v - box[k]) / TILE2)).join("_"), o2 = facade(b, l, lang), rename = (m) => {
+      const w = WALLS2[b.style.wallMaterial];
       if (w !== "wall" && m.groups.wall) {
         m.groups[w] = m.groups.wall;
         delete m.groups.wall;
@@ -16376,26 +17174,27 @@ function city(l, { lang = "pl", name = "City", light = true } = {}) {
     const add = (map, h2) => {
       if (!map.has(key)) map.set(key, new Mesh());
       map.get(key).join(h2);
-    }, h = house(b, b.style, o);
+    }, h = house(b, b.style, o2);
+    b.doors = h.doors;
     for (const t of h.texts) write(h.mesh, { ...t, at: t.at.map((v, k) => v + (t.n[k] ?? 0) * 0.02) });
     add(near, rename(h.mesh));
-    add(far, rename(house(b, b.style, { ...o, far: true }).mesh));
-    const deep = Math.max(0, ...b.ring.map((p2) => b.base - l.ground.walk(p2))) + 0.5, id = b.number ? `${o.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`;
-    collision(b, h.height + deep).forEach((c) => S.node({ name: id, translation: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), extras: { tag: "SmithBuilding", surface: { plaster: "Plaster", brick: "Brick", concrete: "Concrete", stone: "Limestone" }[b.style.wallMaterial], box: c.size.map(r3) } }));
+    add(far, rename(house(b, b.style, { ...o2, far: true }).mesh));
+    const deep = Math.max(0, ...b.ring.map((p2) => b.base - l.ground.walk(p2))) + 0.5, id = b.number ? `${o2.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`;
+    collision(b, h.height + deep).forEach((c) => S.node({ name: id, translation: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), extras: { tag: "building", surface: { plaster: "Plaster", brick: "Brick", concrete: "Concrete", stone: "Limestone" }[b.style.wallMaterial], box: c.size.map(r3) } }));
   }
   const list2 = (m) => [...m].sort((a, b) => a[0] < b[0] ? -1 : 1);
   for (const [k, m] of list2(near)) G.group(`near_${k}`, m, { solid: false });
   for (const [k, m] of ground(l, box)) G.group(`ground_${k}`, m, { solid: false });
   for (const [k, m] of list2(far)) F.group(`near_${k}`, m, { solid: false });
-  const places = placements(l, box, l.buildings), used = new Set(places.map((p2) => p2[0]));
+  const places2 = placements(l, box, l.buildings, { cars }), used = new Set(places2.map((p2) => p2[0]));
   for (const [g, low] of [[G, false], [F, true]]) {
     const parts = {};
-    for (const [n, m] of Object.entries(kit({ far: low }))) if (used.has(n)) parts[n] = Object.entries(m.groups).map(([k, q2]) => g.mesh(`${n}_${k}`, k, q2));
+    for (const [n, m] of Object.entries(kit({ far: low, names: [...used] }))) if (used.has(n)) parts[n] = Object.entries(m.groups).map(([k, q2]) => g.mesh(`${n}_${k}`, k, q2));
     const once = /* @__PURE__ */ new Set();
-    for (const [n, x, y, z, turn, size] of places) {
+    for (const [n, x, y, z, turn2, size] of places2) {
       if (low && once.has(n)) continue;
       once.add(n);
-      const b = BODY[n].map(r3), i2 = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn), ...size !== 1 && { scale: [size, size, size].map(r3) }, extras: { tag: "SmithProp", kind: n.replace(/\d/, ""), surface: n.startsWith("tree") || n === "bench" ? "Wood" : "Metal", box: b, boxCenter: [0, r3(b[1] / 2), 0] } });
+      const b = BODY[n].map(r3), i2 = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn2), ...size !== 1 && { scale: [size, size, size].map(r3) }, extras: { tag: "prop", kind: n.replace(/\d|_.*/, ""), surface: n.startsWith("tree") || n === "bench" || n.startsWith("cafe") || n === "cafe" ? "Wood" : "Metal", box: b, boxCenter: [0, r3(b[1] / 2), 0] } });
       for (const p2 of parts[n]) g.node({ ...p2 }, i2);
     }
   }
@@ -16403,15 +17202,15 @@ function city(l, { lang = "pl", name = "City", light = true } = {}) {
     const a = c.turn * Math.PI / 180, R = [Math.cos(a), c.climb[0], -Math.sin(a)], B = [Math.sin(a), c.climb[1], Math.cos(a)], unit = (v) => {
       const q2 = Math.hypot(...v);
       return v.map((e) => e / q2);
-    }, cross2 = (p2, q2) => [p2[1] * q2[2] - p2[2] * q2[1], p2[2] * q2[0] - p2[0] * q2[2], p2[0] * q2[1] - p2[1] * q2[0]], x = unit(R), y = unit(cross2(B, R)), z = cross2(x, y), top2 = [c.at[0], c.at[2], -c.at[1]];
-    S.node({ name: tag.slice(5), translation: top2.map((v, k) => r3(v - y[k] * thick / 2)), rotation: quaternion(x, y, z).map((v) => +v.toFixed(5)), extras: { tag, surface: surf, box: [r3(c.size[0]), thick, r3(c.size[1])] } });
+    }, cross3 = (p2, q2) => [p2[1] * q2[2] - p2[2] * q2[1], p2[2] * q2[0] - p2[0] * q2[2], p2[0] * q2[1] - p2[1] * q2[0]], x = unit(R), y = unit(cross3(B, R)), z = cross3(x, y), top2 = [c.at[0], c.at[2], -c.at[1]];
+    S.node({ name: tag, translation: top2.map((v, k) => r3(v - y[k] * thick / 2)), rotation: quaternion(x, y, z).map((v) => +v.toFixed(5)), extras: { tag, surface: surf, box: [r3(c.size[0]), thick, r3(c.size[1])] } });
   };
   const feet = footing(l, box);
-  for (const c of feet.roads) slab(c, "SmithRoad", c.stone ? "Cobblestone" : "Asphalt", 1);
-  for (const c of feet.tiles) slab(c, "SmithGround", "Pavement", 1);
+  for (const c of feet.roads) slab(c, "road", c.stone ? "Cobblestone" : "Asphalt", 1);
+  for (const c of feet.tiles) slab(c, "ground", "Pavement", 1);
   const line = [...l.streets].sort((a, b) => Math.hypot(...a.line.at(-1).map((v, k) => v - a.line[0][k])) < Math.hypot(...b.line.at(-1).map((v, k) => v - b.line[0][k])) ? 1 : -1)[0].line, i = Math.max(1, Math.floor(line.length / 2)), p = [0, 1].map((k) => (line[i - 1][k] + line[i][k]) / 2), q = line[i];
-  const extras = { name, credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] };
-  return { main: G.toBuffer(extras), far: F.toBuffer(extras), solid: S.toBuffer(extras), stats: { buildings: l.buildings.length, triangles: G.triangles, far: F.triangles, meshes: G.meshes.length, props: places.length, solids: S.nodes.length } };
+  const extras = { name, ...draft && { draft }, credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] };
+  return { main: G.toBuffer(extras), far: F.toBuffer(extras), solid: S.toBuffer(extras), stats: { buildings: l.buildings.length, triangles: G.triangles, far: F.triangles, meshes: G.meshes.length, props: places2.length, solids: S.nodes.length } };
 }
 function quaternion(x, y, z) {
   const t = x[0] + y[1] + z[2];
@@ -16429,6 +17228,401 @@ function quaternion(x, y, z) {
   }
   const s = Math.sqrt(1 + z[2] - x[0] - y[1]) * 2;
   return [(z[0] + x[2]) / s, (z[1] + y[2]) / s, s / 4, (x[1] - y[0]) / s];
+}
+
+// src/places.mjs
+var KIND2 = {
+  supermarket: ["supermarket", "grocery_store", "food_and_beverage_store"],
+  shop: ["convenience_store", "shopping", "specialty_store", "hardware_home_and_garden_store", "arts_crafts_and_hobby_store", "books_music_and_video_store", "flowers_and_gifts_store", "musical_instrument_and_pro_audio_store", "printing_service"],
+  clothes: ["fashion_and_apparel_store", "second_hand_store"],
+  electronics: ["electronics_store"],
+  bakery: ["bakery"],
+  bank: ["bank_or_credit_union", "financial_service"],
+  atm: ["atm"],
+  pharmacy: ["pharmacy_and_drug_store"],
+  fuel: ["gas_station", "fuel_station", "ev_charging_station"],
+  restaurant: ["restaurant", "casual_eatery", "fast_food_restaurant"],
+  cafe: ["cafe", "coffee_shop"],
+  bar: ["bar", "pub"],
+  club: ["dance_club", "music_venue"],
+  hotel: ["hotel", "lodging"],
+  salon: ["personal_or_beauty_service", "wellness_service"],
+  hospital: ["hospital"],
+  clinic: ["physical_medicine_and_rehabilitation", "behavioral_or_mental_health_clinic", "complementary_and_alternative_medicine", "doctor", "dentist"],
+  police: ["police_station", "law_enforcement"],
+  fire_station: ["fire_station"],
+  school: ["education", "specialty_school", "college_university", "school", "kindergarten"],
+  church: ["religious_organization", "place_of_worship", "church"],
+  office: ["professional_service", "real_estate_service", "travel_service", "attorney_or_law_firm", "corporate_or_business_office", "design_service", "media_service", "government_office", "civic_organization", "social_or_community_service"],
+  gallery: ["art_gallery"],
+  library: ["library"],
+  museum: ["museum", "historic_site"],
+  gym: ["sport_or_fitness_facility"],
+  parking: ["parking"],
+  garage: ["auto_repair", "vehicle_service"],
+  jeweller: ["jewelry_store"]
+};
+var SIMPLE = new Map(Object.entries(KIND2).flatMap(([k, l]) => l.map((c) => [c, k])));
+var kindOfPlace = (c) => SIMPLE.get(c) ?? c ?? "unknown";
+function places(l, name) {
+  const r2 = (v) => Math.round(v * 100) / 100, Y = (p, z) => [r2(p[0]), r2(z), r2(-p[1])], flat = (p) => [r2(p[0]), r2(-p[1])], list2 = [];
+  for (const b of l.buildings) {
+    const doors = b.doors ?? [], door = (d) => ({ at: Y(d.at, d.at[2] + b.base), facing: flat(d.n) }), shops2 = doors.filter((d) => d.kind === "shop"), main2 = doors.filter((d) => d.kind !== "shop"), mid = [0, 1].map((k) => b.ring.reduce((s, p) => s + p[k], 0) / b.ring.length), size = Math.round(area(b.ring)), rooms = /* @__PURE__ */ new Map();
+    let next = 0;
+    for (const p of b.places ?? []) {
+      let own = shops2.filter((d) => d.room && d.category === p.category);
+      if (!own.length && !main2.length) own = shops2.slice(next++ % Math.max(1, shops2.length)).slice(0, 1);
+      list2.push({ id: p.id, kind: kindOfPlace(p.category), category: p.category, building: b.id, at: Y(p.at, b.base), entrances: (own.length ? own.slice(0, 1) : main2).map(door), area: Math.round(size / Math.max(1, b.places.length)), ...p.hours && { hours: p.hours }, source: p.source ?? "map" });
+      rooms.set(p.category, true);
+    }
+    for (const [i, d] of shops2.entries()) if (!d.category) list2.push({ id: `${b.id}/front${i}`, kind: d.room === "plain" ? "shop" : { food: "supermarket", tables: "restaurant", beauty: "salon", books: "shop", flowers: "shop" }[d.room] ?? d.room, building: b.id, at: Y(mid, b.base), entrances: [door(d)], source: "guess" });
+    if (!b.far && (b.street || main2.length)) list2.push({ id: `${b.id}/home`, kind: ["shed"].includes(b.style.style) ? "garage" : "home", building: b.id, ...b.number && { address: `${b.edges.find((e) => e.main)?.street ?? ""} ${b.number}`.trim() }, at: Y(mid, b.base), entrances: main2.map(door), area: size, floors: b.style.floors, source: "map" });
+  }
+  const road = (r, foot) => ({ ...r.name && { name: r.name }, line: r.line.map((p) => Y(p, l.ground.road(p))), width: WIDTH[r.class], class: r.class, foot });
+  const areas = [...l.parkings.map((p) => ({ kind: "parking", ring: p.map(flat) })), ...l.lawns.filter((g) => ["park", "garden"].includes(g.kind)).map((g) => ({ kind: "park", ring: g.ring.map(flat) })), ...l.squares.map((r) => ({ kind: "square", ring: r.map(flat) })), ...l.buildings.flatMap((b) => b.holes.filter((h) => Math.abs(area(h)) > 25).map((h) => ({ kind: "courtyard", building: b.id, ring: h.map(flat) })))];
+  return { format: "cobblecat-places", version: 1, name, places: list2, roads: [...l.roads.map((r) => road(r, ["pedestrian", "living_street"].includes(r.class))), ...l.drives.map((r) => road(r, false)), ...l.paths.map((r) => road(r, true))], areas };
+}
+
+// src/research.mjs
+var YEAR = 365 * 864e5;
+var word = (s) => typeof s === "string" ? s.trim() : "";
+var links = (l) => (Array.isArray(l) ? l : []).filter((u) => {
+  try {
+    return ["http:", "https:"].includes(new URL(u).protocol);
+  } catch {
+    return false;
+  }
+});
+function important(l, max = 8) {
+  const now = /* @__PURE__ */ new Date(`${l.release.slice(0, 10)}T00:00:00Z`), score = (b) => (b.name ? 4 : 0) + Math.min(3, Math.max(...b.edges.filter((e) => e.main).map((e) => e.L)) / 12) + (b.edges.filter((e) => e.street !== null && e.L > 5).length > 1 ? 1.5 : 0) + (b.places.some((p) => /historic|museum|theat|hotel|library|bank|church|religious/.test(p.category ?? "")) ? 1.5 : 0) + (b.seen && now - new Date(b.seen) > 4 * YEAR ? 1 : 0) + (b.floors ? 0 : 0.5);
+  return l.buildings.filter((b) => b.street && !b.far).map((b) => ({ b, s: score(b) })).sort((x, y) => y.s - x.s || (x.b.id < y.b.id ? -1 : 1)).slice(0, max).map((q) => q.b);
+}
+function tasks(l, { street, town = "" }) {
+  const place = [street, town].filter(Boolean).join(" "), year = l.release.slice(0, 4);
+  return {
+    street: [`${place} remont przebudowa ${year}`, `${place} nowe budynki ${Number(year) - 1} ${year}`, `${place} zabytki kamienice opis elewacji`, `${place} street architecture facades`],
+    buildings: important(l).map((b) => {
+      const no = b.number ? `${place} ${b.number}` : null;
+      return { id: b.id, address: b.number ? `${street} ${b.number}` : null, name: b.name, mapDate: b.seen, queries: [b.name && `${b.name} ${town} elewacja kolor historia`, no && `${no} kamienica elewacja`, no && `${no} remont ${year}`].filter(Boolean) };
+    })
+  };
+}
+function missing(l, done, { now = Date.now() } = {}) {
+  const out = [], fresh = (d) => {
+    const t = Date.parse(d);
+    return t <= now + 864e5 && now - t < YEAR;
+  }, S = done?.street;
+  if (!S) return ["The street has not been looked up yet"];
+  if ((S.queries ?? []).filter(word).length < 3) out.push("The street needs at least 3 searches");
+  if (!links(S.sources).length) out.push("The street needs at least one page that was read");
+  if (!word(S.note)) out.push('Write in "note" what changed on the street in the last years');
+  if (!fresh(S.date)) out.push("The search for the street has no date or is older than a year");
+  for (const b of important(l)) {
+    const r = done.buildings?.[b.id], who = `${b.number ? `number ${b.number}` : b.name ?? "a house"} (${b.id})`;
+    if (!r || !(r.queries ?? []).filter(word).length) out.push(`${who} has not been looked up`);
+    else if (!links(r.sources).length && r.found !== false) out.push(`${who} needs a source, or "found": false`);
+  }
+  return out;
+}
+
+// src/air.mjs
+var import_jpeg_js3 = __toESM(require_jpeg_js(), 1);
+import { inflateSync } from "node:zlib";
+var S2 = "https://sentinel-cogs.s3.us-west-2.amazonaws.com/";
+function utm([lon, lat]) {
+  const zone = Math.floor((lon + 180) / 6) + 1, r = Math.PI / 180, f = lat * r, l = (lon - (zone * 6 - 183)) * r, a = 6378137, e2 = 0.00669437999014, p2 = e2 / (1 - e2), s = Math.sin(f), c = Math.cos(f), N2 = a / Math.sqrt(1 - e2 * s * s), T2 = Math.tan(f) ** 2, C = p2 * c * c, A = c * l;
+  const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * f - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * f) + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * f) - 35 * e2 ** 3 / 3072 * Math.sin(6 * f));
+  const x = 5e5 + 0.9996 * N2 * (A + (1 - T2 + C) * A ** 3 / 6 + (5 - 18 * T2 + T2 * T2 + 72 * C - 58 * p2) * A ** 5 / 120), y = 0.9996 * (M + N2 * Math.tan(f) * (A * A / 2 + (5 - T2 + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T2 + T2 * T2 + 600 * C - 330 * p2) * A ** 6 / 720));
+  return { zone, x, y: lat < 0 ? y + 1e7 : y };
+}
+function square([lon, lat]) {
+  const { zone, x, y } = utm([lon, lat]);
+  return [zone, "CDEFGHJKLMNPQRSTUVWXX"[Math.floor((lat + 80) / 8)], ["ABCDEFGH", "JKLMNPQR", "STUVWXYZ"][(zone - 1) % 3][Math.floor(x / 1e5) - 1] + "ABCDEFGHJKLMNPQRSTUV"[(Math.floor(y / 1e5) + (zone % 2 ? 0 : 5)) % 20]];
+}
+var range = async (url, a, n) => Buffer.from(await (await get(url, { Range: `bytes=${a}-${a + n - 1}` })).arrayBuffer());
+async function crop(url, x0, y0, x1, y1) {
+  const h = await range(url, 0, 65536), at = h.readUInt32LE(4), T2 = {}, size = { 1: 1, 2: 1, 3: 2, 4: 4, 12: 8 };
+  if (h.toString("latin1", 0, 2) !== "II" || h.readUInt16LE(2) !== 42) throw new Error("Not the kind of picture that was expected");
+  for (let i = 0; i < h.readUInt16LE(at); i++) {
+    const o2 = at + 2 + i * 12, type = h.readUInt16LE(o2 + 2), n2 = h.readUInt32LE(o2 + 4), long = n2 * (size[type] ?? 1) > 4, from = long ? h.readUInt32LE(o2 + 8) : o2 + 8, need = from + n2 * size[type], b = need <= h.length ? h : null, src = b ?? await range(url, from, n2 * size[type]), z = b ? from : 0;
+    if (size[type]) T2[h.readUInt16LE(o2)] = Array.from({ length: n2 }, (_, k) => {
+      const q = z + k * size[type];
+      return type === 3 ? src.readUInt16LE(q) : type === 4 ? src.readUInt32LE(q) : type === 12 ? src.readDoubleLE(q) : src[q];
+    });
+  }
+  const [W, H, tw, th, m] = [T2[256][0], T2[257][0], T2[322][0], T2[323][0], T2[33550][0]], X = T2[33922][3], Y = T2[33922][4], c0 = Math.max(0, Math.floor((x0 - X) / m)), c1 = Math.min(W, Math.ceil((x1 - X) / m)), r0 = Math.max(0, Math.floor((Y - y1) / m)), r1 = Math.min(H, Math.ceil((Y - y0) / m)), n = T2[277][0], out = { w: c1 - c0, h: r1 - r0, x: X + c0 * m, y: Y - r0 * m, m };
+  if (out.w <= 0 || out.h <= 0) return null;
+  if (![8, 32946].includes(T2[259][0]) || (T2[284]?.[0] ?? 1) !== 1) throw new Error("Not the kind of picture that was expected");
+  out.px = new Uint8Array(out.w * out.h * 3);
+  for (let ty = Math.floor(r0 / th); ty * th < r1; ty++) for (let tx = Math.floor(c0 / tw); tx * tw < c1; tx++) {
+    const i = ty * Math.ceil(W / tw) + tx, d = inflateSync(await range(url, T2[324][i], T2[325][i]));
+    if (T2[317]?.[0] === 2) for (let y = 0; y < th; y++) for (let x = n; x < tw * n; x++) d[y * tw * n + x] = d[y * tw * n + x] + d[y * tw * n + x - n] & 255;
+    for (let y = Math.max(r0, ty * th); y < Math.min(r1, (ty + 1) * th); y++) for (let x = Math.max(c0, tx * tw); x < Math.min(c1, (tx + 1) * tw); x++) for (let k = 0; k < 3; k++) out.px[((y - r0) * out.w + x - c0) * 3 + k] = d[((y - ty * th) * tw + x - tx * tw) * n + k];
+  }
+  return out;
+}
+async function summer(box, year, months) {
+  const mid = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], [zone, band, sq] = square(mid), a = utm([box[0], box[1]]), b = utm([box[2], box[3]]), found = [];
+  const lists = await Promise.all(months.map(async (m) => [...(await (await get(`${S2}?list-type=2&delimiter=/&prefix=sentinel-s2-l2a-cogs/${zone}/${band}/${sq}/${year}/${m}/`)).text()).matchAll(/<Prefix>([^<]+_L2A\/)<\/Prefix>/g)].map((q) => q[1])));
+  await Promise.all(lists.flat().map(async (p) => {
+    try {
+      const id = p.split("/").at(-2), info = await (await get(`${S2}${p}${id}.json`)).json();
+      found.push({ url: `${S2}${p}TCI.tif`, id, cloud: info.properties["eo:cloud_cover"], date: info.properties.datetime.slice(0, 10) });
+    } catch {
+    }
+  }));
+  for (const s of found.filter((s2) => s2.cloud < 40).sort((x, y) => x.cloud - y.cloud).slice(0, 5)) {
+    const p = await crop(s.url, a.x, a.y, b.x, b.y);
+    if (!p) continue;
+    let bad = 0;
+    for (let i = 0; i < p.px.length; i += 3) if (Math.min(p.px[i], p.px[i + 1], p.px[i + 2]) > 225 || p.px[i] + p.px[i + 1] + p.px[i + 2] === 0) bad++;
+    if (bad * 3 / p.px.length < 0.03) return { ...p, ...s };
+  }
+  return null;
+}
+async function satellite(box, then, { log = () => {
+}, now = /* @__PURE__ */ new Date() } = {}) {
+  const months = box[1] < 0 ? [1, 2, 12] : [6, 7, 8], last = now.getUTCMonth() > 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1, from = Math.max(2018, Math.min(last - 1, then)), [a, b] = await Promise.all([summer(box, from, months), summer(box, last, months)]);
+  if (!b) throw new Error("No clear satellite picture was found");
+  log(`satellite: ${b.date}${a ? ` and ${a.date}` : ""}`);
+  return { now: b, then: a };
+}
+function changes({ now, then }, project) {
+  if (!then || now.w !== then.w || now.h !== then.h) return [];
+  const n = now.w * now.h, mean = (p) => [0, 1, 2].map((k) => {
+    let s = 0;
+    for (let i = 0; i < n; i++) s += p.px[i * 3 + k];
+    return s / n;
+  }), A = mean(then), B = mean(now), d = Array.from({ length: n }, (_, i) => Math.hypot(...[0, 1, 2].map((k) => now.px[i * 3 + k] / B[k] - then.px[i * 3 + k] / A[k]))), sorted = [...d].sort((x, y) => x - y), limit = Math.max(0.6, sorted[Math.floor(n / 2)] * 3.5), out = [], seen = /* @__PURE__ */ new Set();
+  for (let i = 0; i < n; i++) if (d[i] > limit && !seen.has(i)) {
+    const heap = [i], cells = [];
+    seen.add(i);
+    while (heap.length) {
+      const q = heap.pop();
+      cells.push(q);
+      for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const c = q % now.w + x, r = Math.floor(q / now.w) + y, j = r * now.w + c;
+        if (c >= 0 && r >= 0 && c < now.w && r < now.h && d[j] > limit && !seen.has(j)) {
+          seen.add(j);
+          heap.push(j);
+        }
+      }
+    }
+    if (cells.length > 1) {
+      const x = cells.reduce((s, q) => s + q % now.w + 0.5, 0) / cells.length, y = cells.reduce((s, q) => s + Math.floor(q / now.w) + 0.5, 0) / cells.length;
+      out.push({ at: project(x / now.w, y / now.h).map(Math.round), squares: cells.length });
+    }
+  }
+  return out.sort((x, y) => y.squares - x.squares);
+}
+var PHOTOS = [{ name: "G\u0142\xF3wny Urz\u0105d Geodezji i Kartografii", box: [14.1, 49, 24.2, 54.9], url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution", spare: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution", layer: "Raster" }];
+async function photo(box, { url, layer, name } = {}) {
+  const own = url ? { url, layer, name: name ?? new URL(url).host } : PHOTOS.find((p) => box[0] > p.box[0] && box[1] > p.box[1] && box[2] < p.box[2] && box[3] < p.box[3]);
+  if (!own) return null;
+  if (new URL(own.url).protocol !== "https:") throw new Error("The photo service must use https");
+  const merc = ([lon, lat]) => [lon * 20037508342789244e-9 / 180, Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137], a = merc([box[0], box[1]]), b = merc([box[2], box[3]]), metres = (b[0] - a[0]) * Math.cos(box[1] * Math.PI / 180), w = Math.min(4e3, Math.round(metres / 0.12)), h = Math.round(w * (b[1] - a[1]) / (b[0] - a[0]));
+  const ask = async (from) => {
+    const u = new URL(from);
+    for (const [k, v] of Object.entries({ SERVICE: "WMS", REQUEST: "GetMap", VERSION: "1.3.0", LAYERS: own.layer, STYLES: "", CRS: "EPSG:3857", BBOX: [...a, ...b].join(","), WIDTH: w, HEIGHT: h, FORMAT: "image/jpeg" })) u.searchParams.set(k, v);
+    const r = await get(u, {});
+    if (!/jpe?g/.test(r.headers.get("content-type") ?? "")) throw new Error(`The photo service sent no picture: ${(await r.text()).replace(/<[^>]+>/g, " ").trim().slice(0, 160)}`);
+    const d2 = import_jpeg_js3.default.decode(Buffer.from(await r.arrayBuffer()), { maxMemoryUsageInMB: 1024 });
+    return d2;
+  };
+  const blank = (d2) => {
+    let s = 0;
+    for (let i = 0; i < d2.data.length; i += 4e3) if (d2.data[i] > 250 && d2.data[i + 1] > 250 && d2.data[i + 2] > 250) s++;
+    return s / (d2.data.length / 4e3) > 0.5;
+  };
+  let d = await ask(own.url).catch((e) => {
+    if (own.spare && e.status) return null;
+    throw e;
+  });
+  if (own.spare && (!d || blank(d))) d = await ask(own.spare);
+  if (blank(d)) return null;
+  const px = new Uint8Array(d.width * d.height * 3);
+  for (let i = 0; i < d.width * d.height; i++) for (let k = 0; k < 3; k++) px[i * 3 + k] = d.data[i * 4 + k];
+  return { px, w: d.width, h: d.height, m: metres / d.width, credit: own.name };
+}
+function roofs(p, buildings, pixel) {
+  const out = {};
+  for (const b of buildings) {
+    const at = [0, 1].map((k) => b.ring.reduce((s, q) => s + q[k], 0) / b.ring.length), ring = b.ring.map((q) => pixel(q.map((v, k) => at[k] + (v - at[k]) * 0.8))), xs = ring.map((q) => q[0]), ys = ring.map((q) => q[1]), C = [];
+    if (area(b.ring) < 25) continue;
+    const step = Math.max(1, Math.floor((Math.max(...xs) - Math.min(...xs)) / 40));
+    for (let y = Math.max(0, Math.floor(Math.min(...ys))); y < Math.min(p.h, Math.max(...ys)); y += step) for (let x = Math.max(0, Math.floor(Math.min(...xs))); x < Math.min(p.w, Math.max(...xs)); x += step) if (inside([x, y], ring)) {
+      const o2 = (y * p.w + x) * 3, c = [p.px[o2], p.px[o2 + 1], p.px[o2 + 2]];
+      C.push(c);
+    }
+    if (C.length < 20) continue;
+    const L = C.map((c) => c[0] + c[1] + c[2]).sort((x, y) => x - y), lo = L[Math.floor(L.length * 0.35)], hi = L[Math.floor(L.length * 0.9)], Q = C.filter((c) => {
+      const s = c[0] + c[1] + c[2];
+      return s >= lo && s <= hi;
+    }), mid = [0, 1, 2].map((k) => Q.map((c) => c[k]).sort((x, y) => x - y)[Q.length >> 1]);
+    out[b.id] = "#" + mid.map((v) => Math.round(v * 0.86).toString(16).padStart(2, "0")).join("");
+  }
+  return out;
+}
+var DIGIT = { 0: "0e11131519110e", 1: "040c040404040e", 2: "0e11010204081f", 3: "1f02040201110e", 4: "02060a121f0202", 5: "1f101e0101110e", 6: "0608101e11110e", 7: "1f010204080808", 8: "0e11110e11110e", 9: "0e11110f01020c", "-": "0000001f000000", ",": "00000000060204", m: "00001a15151515" };
+function drawing(p, l, { up = 1, grid = 20, pixel, list: list2 }) {
+  const W = p.w * up, H = p.h * up, px = new Uint8Array(W * H * 4), at = (q) => pixel(q).map((v) => v * up), dot = (x, y, c, a = 1) => {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const o2 = (y * W + x) * 4;
+    for (let k = 0; k < 3; k++) px[o2 + k] = px[o2 + k] * (1 - a) + c[k] * a;
+  };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const s2 = (Math.floor(y / up) * p.w + Math.floor(x / up)) * 3, o2 = (y * W + x) * 4;
+    px[o2] = p.px[s2];
+    px[o2 + 1] = p.px[s2 + 1];
+    px[o2 + 2] = p.px[s2 + 2];
+    px[o2 + 3] = 255;
+  }
+  const line = (a, b, c, w2 = 1, k = 1) => {
+    const n2 = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])) || 1;
+    for (let i = 0; i <= n2; i++) for (let u = 0; u < w2; u++) for (let v = 0; v < w2; v++) dot(a[0] + (b[0] - a[0]) * i / n2 + u, a[1] + (b[1] - a[1]) * i / n2 + v, c, k);
+  };
+  const text = (s2, x, y, z, c) => {
+    const w2 = s2.length * 6 * z;
+    for (let j = -z; j < 8 * z; j++) for (let i = -z; i < w2; i++) dot(x + i, y + j, [0, 0, 0], 0.65);
+    [...s2].forEach((ch, n2) => {
+      for (let r = 0; r < 7; r++) {
+        const bits2 = parseInt(DIGIT[ch].slice(r * 2, r * 2 + 2), 16);
+        for (let q = 0; q < 5; q++) if (bits2 & 16 >> q) for (let i = 0; i < z; i++) for (let j = 0; j < z; j++) dot(x + (n2 * 6 + q) * z + i, y + r * z + j, c);
+      }
+    });
+  };
+  const [w, s, e, n] = l.extent;
+  for (let x = Math.ceil(w / grid) * grid; x < e; x += grid) {
+    line(at([x, s]), at([x, n]), [255, 255, 255], 1, 0.3);
+    text(`${x}`, at([x, n])[0] + 3, 4, 1, [255, 255, 255]);
+  }
+  for (let y = Math.ceil(s / grid) * grid; y < n; y += grid) {
+    line(at([w, y]), at([e, y]), [255, 255, 255], 1, 0.3);
+    text(`${y}`, 3, at([w, y])[1] + 3, 1, [255, 255, 255]);
+  }
+  for (const b of l.buildings) {
+    const c = b.street ? [255, 210, 40] : [90, 220, 255], r = b.ring.map(at);
+    r.forEach((q, i) => line(q, r[(i + 1) % r.length], c, 2, 0.9));
+  }
+  list2.forEach((b, i) => {
+    const q = at([0, 1].map((k) => b.ring.reduce((t, v) => t + v[k], 0) / b.ring.length));
+    text(String(i + 1), q[0] - 6, q[1] - 7, 2, [255, 210, 40]);
+  });
+  return png({ px, W, H });
+}
+function outlines(l) {
+  const safe = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]), high = (b) => Math.round((b.height ?? (b.style?.floors ?? 1) * 3.4) * 10) / 10;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>cobblecat</name><description>${safe(l.credit ?? "\xA9 OpenStreetMap contributors, Overture Maps Foundation")}</description><Style id="h"><LineStyle><color>ff28d2ff</color><width>2</width></LineStyle><PolyStyle><color>4028d2ff</color></PolyStyle></Style>${l.buildings.map((b) => `<Placemark><name>${safe(b.number ?? b.name ?? "")}</name><description>${safe(b.id)}, map ${safe(b.seen ?? "without a date")}</description><styleUrl>#h</styleUrl><Polygon><extrude>1</extrude><altitudeMode>relativeToGround</altitudeMode><outerBoundaryIs><LinearRing><coordinates>${[...b.ring, b.ring[0]].map((p) => [...l.project.back(p).map((v) => v.toFixed(7)), high(b)].join(",")).join(" ")}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`).join("")}</Document></kml>
+`;
+}
+
+// src/photos.mjs
+var import_jpeg_js4 = __toESM(require_jpeg_js(), 1);
+var API = "https://api.panoramax.xyz/api/search";
+var REACH = 45;
+var open2 = /^(CC-BY-SA|CC-BY|CC0|etalab|LO-|ODbL)/i;
+var turn = (a) => ((a + 180) % 360 + 360) % 360 - 180;
+var middle = (e) => [e.a[0] + e.t[0] * e.L / 2, e.a[1] + e.t[1] * e.L / 2];
+async function search(box, project) {
+  const { features = [] } = await (await get(`${API}?bbox=${box.map((v) => v.toFixed(6)).join(",")}&limit=500`)).json(), out = [];
+  for (const f of features) {
+    const p = f.properties ?? {}, lens = p["pers:interior_orientation"] ?? {}, link = f.assets?.[lens.field_of_view === 360 ? "hd" : "sd"]?.href;
+    if (!link || new URL(link).protocol !== "https:" || !open2.test(p.license ?? "") || f.geometry?.type !== "Point") continue;
+    out.push({ id: f.id, at: project(f.geometry.coordinates), url: link, facing: Number.isFinite(p["view:azimuth"]) ? p["view:azimuth"] : null, round: lens.field_of_view === 360, fov: lens.field_of_view ?? 65, date: String(p.datetime ?? "").slice(0, 10), author: f.providers?.at(-1)?.name ?? "unknown", licence: p.license, page: `https://api.panoramax.xyz/#focus=pic&pic=${encodeURIComponent(f.id)}` });
+  }
+  return out;
+}
+var plain2 = (t) => String(t ?? "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().slice(0, 120);
+async function commons(box, project, radius) {
+  const u = new URL("https://commons.wikimedia.org/w/api.php");
+  for (const [k, v] of Object.entries({ action: "query", format: "json", generator: "geosearch", ggscoord: `${(box[1] + box[3]) / 2}|${(box[0] + box[2]) / 2}`, ggsradius: Math.max(10, Math.round(radius)), ggsnamespace: 6, ggslimit: 50, prop: "imageinfo|coordinates", colimit: 50, iiprop: "url|extmetadata|mime|size", iiurlwidth: 1280 })) u.searchParams.set(k, v);
+  const { query } = await (await get(u.href, { "User-Agent": "open-map-client/1.0" })).json(), out = [];
+  for (const p of Object.values(query?.pages ?? {})) {
+    const i = p.imageinfo?.[0], m = i?.extmetadata ?? {}, c = p.coordinates?.[0], licence = plain2(m.LicenseShortName?.value);
+    if (!c || i.mime !== "image/jpeg" || !/^(CC|Public domain)/i.test(licence)) continue;
+    out.push({ title: plain2(p.title.replace(/^File:|\.jpe?g$/gi, "")), at: project([c.lon, c.lat]).map(Math.round), url: (i.thumburl ?? i.url).split("?")[0], full: i.size < 15e6 ? i.url : null, date: (plain2(m.DateTimeOriginal?.value).match(/\d{4}(-\d\d-\d\d)?/) ?? [""])[0], author: plain2(m.Artist?.value) || "unknown", licence, page: i.descriptionurl });
+  }
+  return out.sort((a, b) => a.date < b.date ? 1 : -1);
+}
+var cross2 = (a, b, c, d) => {
+  const s = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  return s(a, b, c) !== s(a, b, d) && s(c, d, a) !== s(c, d, b);
+};
+function match(l, pictures, each = 2) {
+  const out = [], hidden = (p, m, own) => l.buildings.some((b) => b.id !== own && b.ring.some((q, i) => cross2(p, m, q, b.ring[(i + 1) % b.ring.length])));
+  for (const b of l.buildings.filter((b2) => b2.street && !b2.far)) {
+    const found = [];
+    for (const p of pictures) for (const e of b.edges.filter((e2) => e2.street !== null)) {
+      const m = middle(e), v = [m[0] - p.at[0], m[1] - p.at[1]], d = Math.hypot(...v), front2 = -(v[0] * e.out[0] + v[1] * e.out[1]) / (d || 1), to = Math.atan2(v[0], v[1]) * 180 / Math.PI;
+      if (d < 4 || d > REACH || front2 < 0.35 || p.facing === null || hidden(p.at, m, b.id)) continue;
+      const off = Math.abs(turn(to - p.facing));
+      if (!p.round && off > p.fov / 2 - 5) continue;
+      found.push({ building: b.id, number: b.number ?? null, picture: p, to: (to % 360 + 360) % 360, d, wide: 2 * Math.atan2(e.L / 2 * front2, d) * 180 / Math.PI, score: d / front2 + (p.round ? 0 : off / 4) - Number(p.date.slice(0, 4) || 2e3) * 2 });
+    }
+    const best = /* @__PURE__ */ new Map();
+    for (const f of found.sort((x, y) => x.score - y.score)) if (!best.has(f.picture.id)) best.set(f.picture.id, f);
+    out.push(...[...best.values()].slice(0, each));
+  }
+  return out;
+}
+function view(p, to, facing, wide, W = 900, H = 900) {
+  const out = new Uint8Array(W * H * 4), f = W / 2 / Math.tan(wide * Math.PI / 360), up = 14 * Math.PI / 180, cu = Math.cos(up), su = Math.sin(up);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const X = x - W / 2, Y = H / 2 - y, fwd = f * cu - Y * su, high = f * su + Y * cu, lon = turn(to - facing) + Math.atan2(X, fwd) * 180 / Math.PI, lat = Math.atan2(high, Math.hypot(X, fwd));
+    const u = Math.floor(((lon / 360 + 0.5) % 1 + 1) % 1 * p.width), v = Math.min(p.height - 1, Math.floor((0.5 - lat / Math.PI) * p.height)), s = (v * p.width + u) * 4, o2 = (y * W + x) * 4;
+    out[o2] = p.data[s];
+    out[o2 + 1] = p.data[s + 1];
+    out[o2 + 2] = p.data[s + 2];
+    out[o2 + 3] = 255;
+  }
+  return Buffer.from(import_jpeg_js4.default.encode({ data: out, width: W, height: H }, 88).data);
+}
+async function photos(l, box, { log = () => {
+}, most = 40, titled = 12 } = {}) {
+  const radius = Math.min(500, l.project([box[2], box[3]])[1]), [A, B] = await Promise.allSettled([search(box, l.project), commons(box, l.project, radius)]), found = A.value ?? [], other = (B.value ?? []).slice(0, titled), pairs = match(l, found).slice(0, most), files = [], index = [], cache4 = /* @__PURE__ */ new Map();
+  if (A.reason && B.reason) throw new Error(`No street pictures could be loaded: ${A.reason.message}`);
+  for (const [name, r] of [["Panoramax", A], ["Wikimedia Commons", B]]) if (r.reason) log(`${name} did not answer: ${r.reason.message}`);
+  log(`${found.length} pictures on Panoramax, showing ${new Set(pairs.map((p) => p.building)).size} of these houses. ${B.value?.length ?? 0} pictures on Wikimedia Commons.`);
+  const load = async (url, headers) => {
+    if (new URL(url).protocol !== "https:") throw new Error("not an https address");
+    return Buffer.from(await (await get(url, headers)).arrayBuffer());
+  };
+  for (const m of pairs) {
+    const p = m.picture;
+    try {
+      if (!cache4.has(p.id)) {
+        const raw = await load(p.url);
+        cache4.set(p.id, p.round ? import_jpeg_js4.default.decode(raw, { useTArray: true, maxMemoryUsageInMB: 2048, maxResolutionInMP: 200 }) : raw);
+      }
+      const name = `${m.number ? String(m.number).replace(/[^\p{L}\p{N}]+/gu, "-") : m.building.slice(0, 8)}-${p.id.slice(0, 8)}.jpg`, d = cache4.get(p.id);
+      files.push([name, p.round ? view(d, m.to, p.facing, Math.max(60, Math.min(100, m.wide * 1.4))) : d]);
+      index.push({ file: name, building: m.building, number: m.number, metres: Math.round(m.d), date: p.date, author: p.author, licence: p.licence, page: p.page });
+    } catch (e) {
+      log(`${p.page}: ${e.message}`);
+    }
+  }
+  const agent = { "User-Agent": "open-map-client/1.0" };
+  let small = true, lost = 0;
+  for (const [i, p] of other.entries()) {
+    if (lost > 1) break;
+    try {
+      let raw = small ? await load(p.url, agent).catch(() => {
+        small = false;
+      }) : null;
+      if (!raw && p.full) raw = await load(p.full, agent);
+      if (!raw) continue;
+      const name = `commons-${i + 1}.jpg`;
+      files.push([name, raw]);
+      index.push({ file: name, building: null, title: p.title, at: p.at, date: p.date, author: p.author, licence: p.licence, page: p.page });
+    } catch (e) {
+      lost++;
+      log(`${p.title}: ${e.message}`);
+    }
+  }
+  return { files, index };
 }
 
 // src/serve.mjs
@@ -16455,24 +17649,25 @@ async function serve(dir, port) {
   return `http://localhost:${server.address().port}/`;
 }
 
-// studio/setup.luau
-var setup_default = '-- streetsmith: finishes an imported street. Paste all of this into Studio\'s Command Bar and press Enter.\n-- It only touches the imported model, its data folder and Lighting. Undo works.\nlocal Http, History = game:GetService("HttpService"), game:GetService("ChangeHistoryService")\nlocal LOOK = {\n	wall = { "Plaster", true }, trim = { "Limestone", true }, roof = { "ClayRoofTiles", true }, cap = { "Metal", true },\n	glass = { "Glass", false, 0.22 }, metal = { "Metal", false }, wood = { "Wood", false }, asphalt = { "Asphalt", false }, stone = { "Cobblestone", false },\n	pavement = { "Pavement", false }, kerb = { "Concrete", false }, paint = { "SmoothPlastic", false }, grass = { "Grass", false }, leaf = { "LeafyGrass", true }, light = { "SmoothPlastic", false },\n	brick = { "Brick", true }, concrete = { "Concrete", true }, limestone = { "Limestone", true },\n}\nlocal missed = {}\nlocal function set(object, name, value)\n	local ok = pcall(function() object[name] = value end)\n	if not ok then missed[object.ClassName .. "." .. name] = true end\nend\nlocal function make(class, name, parent)\n	local object = Instance.new(class)\n	object.Name = name\n	object.Parent = parent\n	return object\nend\n\nlocal folder\nfor _, child in workspace:GetChildren() do\n	if child:GetAttribute("StreetsmithData") then folder = child end\nend\nassert(folder, "Insert the -data.rbxmx file first (right-click Workspace, Insert from File).")\nlocal chunks = {}\nfor _, value in folder:GetChildren() do chunks[tonumber(value.Name)] = value.Value end\nlocal data = Http:JSONDecode(table.concat(chunks))\n\nlocal found, source = {}, nil\nfor _, object in workspace:GetDescendants() do\n	if object:IsA("MeshPart") and data.mid[object.Name] and not object:GetAttribute("StreetsmithDone") then\n		assert(not found[object.Name], "The model was imported twice. Delete one copy and run this again.")\n		found[object.Name] = object\n	end\nend\nlocal lost = {}\nfor name in data.mid do\n	if not found[name] then table.insert(lost, name) end\nend\nassert(#lost == 0, `{#lost} meshes are missing, for example {lost[1]}. Import the .glb file with Merge Meshes turned off.`)\n\n-- The importer may move or turn the model. Two far apart meshes tell how to put it back.\nlocal a, b = data.probe[1], data.probe[2]\nlocal function at(list) return Vector3.new(list[1], list[2], list[3]) end\nlocal wantA, wantB, isA, isB = at(data.mid[a]), at(data.mid[b]), found[a].Position, found[b].Position\nlocal want, is = (wantB - wantA) * Vector3.new(1, 0, 1), (isB - isA) * Vector3.new(1, 0, 1)\nlocal ratio = is.Magnitude / want.Magnitude\nassert(math.abs(ratio - 1) < 0.01, `The model came in {string.format("%.3f", ratio)} times too large. Import it again with Scale Unit set to Studs.`)\nlocal turn = math.atan2(is.Z, is.X) - math.atan2(want.Z, want.X)\nlocal fix = CFrame.new(wantA) * CFrame.Angles(0, turn, 0) * CFrame.new(-isA)\n\nlocal recording = History:TryBeginRecording("streetsmith setup")\nlocal root = make("Model", data.name, workspace)\nroot:SetAttribute("Credit", data.credit)\nroot:SetAttribute("SeaLevel", data.sea) -- metres above the sea at height 0\nlocal areas, kits, old = {}, {}, {}\nfor _, name in { "Buildings", "Street", "Objects", "Roads", "Ground", "Signs" } do areas[name] = make("Folder", name, root) end\n\nlocal function dress(part, kind)\n	local look = LOOK[kind]\n	set(part, "Material", Enum.Material[look[1]])\n	set(part, "Color", Color3.new(1, 1, 1)) -- the real colours are stored in the mesh\n	set(part, "Reflectance", look[3] or 0)\n	set(part, "CastShadow", look[2])\n	set(part, "Anchored", true)\n	for _, name in { "CanCollide", "CanTouch", "CanQuery" } do set(part, name, false) end\n	set(part, "CollisionFidelity", Enum.CollisionFidelity.Box)\n	set(part, "RenderFidelity", Enum.RenderFidelity.Automatic)\n	part:SetAttribute("StreetsmithDone", true)\nend\nfor name, part in found do\n	if part.Parent and part.Parent:IsA("Model") then old[part.Parent] = true end\n	part.CFrame = fix * part.CFrame\nend\nlocal function block(parent, name, box)\n	local part = make("Part", name, parent)\n	part.Size = Vector3.new(box[4], box[5], box[6])\n	part.CFrame = CFrame.new(box[1], box[2], box[3]) * CFrame.Angles(0, math.rad(box[7]), 0)\n	part.Anchored, part.Transparency, part.CanTouch, part.CastShadow = true, 1, false, false\n	return part\nend\nfor index, item in data.buildings do\n	local model = make("Model", item.name, areas.Buildings)\n	for key, value in item.info do model:SetAttribute(key, value) end\n	for _, piece in item.parts do\n		dress(found[piece[1]], piece[2])\n		found[piece[1]].Parent = model\n	end\n	-- Players and cars hit a few plain invisible blocks, never the detailed meshes.\n	for _, box in item.boxes do block(model, "Wall", box) end\n	model:AddTag("SmithBuilding")\n	set(model, "LevelOfDetail", Enum.ModelLevelOfDetail.SLIM)\n	if index % 25 == 0 then task.wait() end\nend\nfor _, piece in data.street do\n	dress(found[piece[1]], piece[2])\n	found[piece[1]].Parent = areas.Street\nend\nfor name, pieces in data.kit do\n	local model = Instance.new("Model")\n	model.Name = name\n	for _, piece in pieces do\n		dress(found[piece[1]], piece[2])\n		found[piece[1]].Parent = model\n	end\n	local size = data.body[name]\n	block(model, "Body", { 0, size[2] / 2, 0, size[1], size[2], size[3], 0 })\n	model:SetAttribute("Kind", (string.gsub(name, "%d", "")))\n	model:AddTag("SmithProp")\n	model.WorldPivot = CFrame.new()\n	kits[name] = model\nend\nfor _, place in data.places do\n	local copy = kits[place[1]]:Clone()\n	if place[6] ~= 1 then copy:ScaleTo(place[6]) end\n	copy:PivotTo(CFrame.new(place[2], place[3], place[4]) * CFrame.Angles(0, math.rad(place[5]), 0))\n	copy.Parent = areas.Objects\nend\nfor _, model in kits do model:Destroy() end\n\n-- Feet and wheels touch plain invisible blocks that follow the slopes. Each has the material of what is drawn above it.\nlocal function slab(row, name, material, tag, parent, index)\n	local right, back = Vector3.new(1, row[7], 0).Unit, Vector3.new(0, row[8], 1).Unit\n	local part = make("Part", name, parent)\n	part.Size = Vector3.new(row[4], 4, row[5])\n	part.CFrame = CFrame.new(row[1], row[2], row[3]) * CFrame.Angles(0, math.rad(row[6]), 0) * CFrame.fromMatrix(Vector3.zero, right, back:Cross(right).Unit) * CFrame.new(0, -2, 0)\n	part.Anchored, part.Transparency, part.CanTouch, part.CastShadow, part.Material = true, 1, false, false, material\n	part:AddTag(tag)\n	if index % 1000 == 0 then task.wait() end\nend\nfor index, row in data.roads do slab(row, "Road", if row[9] then Enum.Material.Cobblestone else Enum.Material.Asphalt, "SmithRoad", areas.Roads, index) end\nfor index, row in data.ground do slab(row, "Pavement", Enum.Material.Pavement, "SmithGround", areas.Ground, index) end\nfor _, sign in data.signs do\n	local part = make("Part", "Sign", areas.Signs)\n	part.Size = Vector3.new(sign[5], sign[6], 0.05)\n	part.CFrame = CFrame.new(sign[2], sign[3], sign[4]) * CFrame.Angles(0, math.rad(sign[7]), 0)\n	part.Anchored, part.Transparency, part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = true, 1, false, false, false, false\n	local gui = make("SurfaceGui", "Text", part)\n	gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence, gui.MaxDistance = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40, 1, 220\n	local label = make("TextLabel", "Text", gui)\n	label.Size, label.BackgroundTransparency, label.TextScaled, label.Text = UDim2.fromScale(1, 1), 1, true, sign[1]\n	label.FontFace = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)\n	label.TextColor3 = if sign[8] then Color3.fromRGB(35, 32, 28) else Color3.fromRGB(236, 230, 215)\nend\nfor model in old do\n	if model.Parent and #model:GetChildren() == 0 then model:Destroy() end\nend\nfolder:Destroy()\n\n-- Daylight with the sun where it really stands over this city.\nlocal Lighting = game:GetService("Lighting")\nset(Lighting, "LightingStyle", Enum.LightingStyle.Realistic)\nfor name, value in { GeographicLatitude = data.latitude, ClockTime = 10.5, Brightness = 2.6, EnvironmentDiffuseScale = 1, EnvironmentSpecularScale = 1, ShadowSoftness = 0.15, ExposureCompensation = 0.05, GlobalShadows = true } do set(Lighting, name, value) end\nset(Lighting, "Ambient", Color3.fromRGB(62, 66, 74))\nset(Lighting, "OutdoorAmbient", Color3.fromRGB(104, 110, 120))\nlocal function effect(class, props)\n	local object = Lighting:FindFirstChildOfClass(class) or make(class, class, Lighting)\n	for name, value in props do set(object, name, value) end\nend\neffect("Atmosphere", { Density = 0.27, Offset = 0.1, Glare = 0.15, Haze = 1.3, Color = Color3.fromRGB(205, 214, 226), Decay = Color3.fromRGB(120, 130, 146) })\neffect("BloomEffect", { Intensity = 0.25, Size = 18, Threshold = 1.6 })\neffect("ColorCorrectionEffect", { Contrast = 0.08, Saturation = -0.06, TintColor = Color3.fromRGB(255, 251, 244) })\neffect("SunRaysEffect", { Intensity = 0.03, Spread = 0.6 })\nif recording then History:FinishRecording(recording, Enum.FinishRecordingOperation.Commit) end\n\nlocal counts = {}\nfor _, object in root:GetDescendants() do counts[object.ClassName] = (counts[object.ClassName] or 0) + 1 end\nprint(`streetsmith: {#data.buildings} buildings, {counts.MeshPart or 0} meshes, {counts.Part or 0} plain blocks.`)\nif not workspace.StreamingEnabled then warn("Turn on StreamingEnabled in the Workspace properties. Distant buildings need it to become light.") end\nfor name in missed do warn(`Studio did not accept {name}. Set it by hand if you need it.`) end\n';
-
 // web/index.html
 var web_default = '<!doctype html>\n<html lang="{{lang}}">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>{{name}}</title>\n<style>\n  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb4c8; color: #fff; font: 15px/1.4 Georgia, serif; touch-action: none; user-select: none; -webkit-user-select: none }\n  canvas { display: block }\n  h1, #say, #credit { position: fixed; margin: 0; pointer-events: none; text-shadow: 0 1px 3px #000a }\n  h1 { left: 20px; top: 16px; padding: 7px 14px 8px; border-radius: 3px; background: #1c3c74; box-shadow: inset 0 0 0 1px #fff, 0 1px 4px #0006; font-size: 19px; text-shadow: none }\n  #say { inset: auto 0 14%; padding: 0 20px; text-align: center; font-size: 19px; transition: opacity .3s }\n  #say.off { opacity: 0 }\n  #credit { right: 10px; bottom: 6px; left: 10px; text-align: right; font-size: 11px }\n</style>\n<body data-city="{{file}}">\n<h1>{{name}}</h1>\n<p id="say">0%</p>\n<p id="credit"></p>\n<script type="module" src="walk.js"></script>\n</body>\n</html>\n';
 
 // src/cli.mjs
-var HELP = `streetsmith: a real street for Roblox, the browser and other engines
+var HELP = `cobblecat: a real street for browser games and other engines
 
-  fetch --at <lat,lon> [--radius 120]      download the open map of one area
+  fetch --at <lat,lon> [--radius 120]      download the open map and the ground heights of one area
+  look  [--street <name>]                  pictures from above with the map drawn on them, and what changed
+        --wms <https url> --layer <name>   use another open photo service
+  photos --street <name>                   open pictures taken in the street, one or two for each house
+  research --street <name> [--town <name>] what has to be looked up on the internet before building
   list  [--street <name>]                  buildings, what the map knows, what is guessed
   build [--street <name>] [--name <name>]  write the model
-        --for roblox   .glb, data file and setup script (default)
-        --for web      light .glb files, a three.js module and a page to walk around
+        --for web      light .glb files, a three.js module and a page to walk around (default)
         --for engine   plain .glb files for Godot, Unity, Unreal, Blender
+        --draft        build before the research is done, marked as a draft
   view [--port 5173]                       open the web version on this computer
 
-Options: --dir <folder> (default .streetsmith), --lang pl|en for signs, --scale <studs per metre>`;
+Options: --dir <folder> (default .cobblecat), --lang pl|en for signs, --cars 0..1 for how many are parked`;
 var json = async (p, none) => {
   try {
     return JSON.parse(await readFile3(p, "utf8"));
@@ -16481,15 +17676,43 @@ var json = async (p, none) => {
     throw new Error(`${p}: ${e.message}`);
   }
 };
+async function look(map, l, o2, dir, say) {
+  const box = map.box, sw = l.project([box[0], box[1]]), ne = l.project([box[2], box[3]]), extent2 = [...sw, ...ne], pixel = (p) => (q) => [(q[0] - sw[0]) / (ne[0] - sw[0]) * p.w, (ne[1] - q[1]) / (ne[1] - sw[1]) * p.h], list2 = l.buildings.filter((b) => !b.far), seen = l.buildings.map((b) => b.seen).filter(Boolean).sort(), save = async (f, p, up, grid) => {
+    const at = join2(dir, f);
+    await writeFile(at, drawing(p, { extent: extent2, buildings: l.buildings }, { up, grid, pixel: pixel(p), list: list2 }));
+    say(at);
+  };
+  if (o2.wms && !o2.layer) throw new Error("--wms also needs --layer");
+  const [near, far] = await Promise.allSettled([photo(box, o2.wms ? { url: o2.wms, layer: o2.layer } : {}), satellite(box, Number(seen[Math.floor(seen.length / 4)]?.slice(0, 4) ?? 2020), { log: say })]);
+  if (near.value) {
+    const p = near.value;
+    await save("air.png", p, 1, 20);
+    const c = roofs(p, l.buildings, pixel(p));
+    await writeFile(join2(dir, "roofs.json"), JSON.stringify(c));
+    say(`aerial photo: ${p.m.toFixed(2)} m per point, ${p.credit}. Roof colours read for ${Object.keys(c).length} buildings.`);
+  } else say(`No aerial photo: ${near.reason?.message ?? "no open service is known here, name one with --wms"}`);
+  if (far.value) {
+    const { now, then } = far.value, up = Math.max(1, Math.round(1e3 / now.w));
+    await save("satellite.png", now, up, 50);
+    if (then) await save("satellite-before.png", then, up, 50);
+    const c = !then ? null : changes(far.value, (u, v) => [sw[0] + u * (ne[0] - sw[0]), ne[1] - v * (ne[1] - sw[1])]);
+    say(!c ? "There is no clear older satellite picture here, so nothing to compare with. Look at satellite.png yourself." : c.length ? `Looks different than in ${then.date.slice(0, 4)}, [east, north] in metres: ${c.slice(0, 12).map((q) => `[${q.at}] ${q.squares * 100} m\xB2`).join(", ")}` : "The satellite pictures show no big change.");
+  } else say(`No satellite picture: ${far.reason?.message}`);
+  await writeFile(join2(dir, "outlines.kml"), outlines(l));
+  say(`${join2(dir, "outlines.kml")}  opens in Google Earth, for looking only`);
+  if (!near.value && !far.value) throw new Error("No picture from above could be loaded");
+  say(list2.map((b, i) => `${i + 1} ${b.id} ${b.number ?? "-"} map ${b.seen ?? "without a date"}`).join("\n"));
+  return 0;
+}
 async function main(argv, say = console.log) {
-  const { values: o, positionals: [cmd] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: "string" }, radius: { type: "string", default: "120" }, street: { type: "string" }, dir: { type: "string", default: ".streetsmith" }, name: { type: "string" }, lang: { type: "string", default: "pl" }, scale: { type: "string" }, for: { type: "string", default: "roblox" }, port: { type: "string", default: "5173" }, help: { type: "boolean" } } });
-  const dir = resolve2(o.dir), mapFile = join2(dir, "map.json"), cardsFile = join2(dir, "cards.json");
-  if (o.help || !["fetch", "list", "build", "view"].includes(cmd)) {
+  const { values: o2, positionals: [cmd] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: "string" }, radius: { type: "string", default: "120" }, street: { type: "string" }, dir: { type: "string", default: ".cobblecat" }, name: { type: "string" }, lang: { type: "string", default: "pl" }, cars: { type: "string", default: "0.45" }, for: { type: "string", default: "web" }, port: { type: "string", default: "5173" }, help: { type: "boolean" }, draft: { type: "boolean" }, town: { type: "string" }, wms: { type: "string" }, layer: { type: "string" } } });
+  const dir = resolve2(o2.dir), mapFile = join2(dir, "map.json"), cardsFile = join2(dir, "cards.json");
+  if (o2.help || !["fetch", "look", "photos", "research", "list", "build", "view"].includes(cmd)) {
     say(HELP);
-    return o.help || !cmd ? 0 : 1;
+    return o2.help || !cmd ? 0 : 1;
   }
   if (cmd === "fetch") {
-    const [lat, lon] = (o.at ?? "").split(",").map(Number), r = Number(o.radius);
+    const [lat, lon] = (o2.at ?? "").split(",").map(Number), r = Number(o2.radius);
     if (!(Math.abs(lat) <= 85 && Math.abs(lon) <= 180)) throw new Error("Give the middle of the area as --at <latitude>,<longitude>");
     if (!(r >= 20 && r <= 600)) throw new Error("--radius must be 20 to 600 metres");
     const dy = r / 111250, dx = r / (111320 * Math.cos(lat * Math.PI / 180));
@@ -16502,39 +17725,56 @@ async function main(argv, say = console.log) {
     return 0;
   }
   if (cmd === "view") {
-    const url = await serve(join2(dir, "web"), Number(o.port));
+    const url = await serve(join2(dir, "web"), Number(o2.port));
     say(`${url}  (Ctrl+C stops it)`);
     return 0;
   }
   const map = await json(mapFile);
   if (!map) throw new Error("No map yet. Run fetch first.");
-  const cards = await json(cardsFile, {}), l = plan(map, { street: o.street, cards }), stray = Object.keys(cards).filter((id) => !l.buildings.some((b) => b.id === id));
+  const cards = await json(cardsFile, {}), edits = await json(join2(dir, "edits.json")), done = await json(join2(dir, "research.json")), l = plan(map, { street: o2.street, cards, edits, roofs: await json(join2(dir, "roofs.json"), {}), research: done }), stray = Object.keys(cards).filter((id) => !l.buildings.some((b) => b.id === id));
   if (stray.length) say(`Cards for buildings outside this street: ${stray.join(", ")}`);
+  if (cmd === "look") return look(map, l, o2, dir, say);
+  if (cmd === "photos") {
+    const to = join2(dir, "photos"), r = await photos(l, map.box, { log: say });
+    if (!r.files.length) {
+      say("No open street picture shows these houses. Use the pages found by the research instead.");
+      return 0;
+    }
+    await mkdir(to, { recursive: true });
+    for (const [f, body] of r.files) await writeFile(join2(to, f), body);
+    await writeFile(join2(to, "index.json"), JSON.stringify(r.index, null, 1));
+    say(r.index.map((p) => `${join2(to, p.file)}  ${p.building ? `${p.building}, ${p.metres} m away` : `"${p.title}" taken at ${p.at}`}, ${p.date}, ${p.author}, ${p.licence}`).join("\n"));
+    return 0;
+  }
+  if (cmd === "research") {
+    if (!o2.street) throw new Error("Name the street with --street");
+    const t = tasks(l, { street: o2.street, town: o2.town }), left2 = missing(l, done);
+    say(JSON.stringify(t, null, 1));
+    say(left2.length ? `Still missing in ${join2(dir, "research.json")}:
+- ${left2.join("\n- ")}` : "The research is complete.");
+    return 0;
+  }
   if (cmd === "list") {
-    for (const b of l.buildings.filter((b2) => b2.street)) say(JSON.stringify({ id: b.id, street: b.edges.find((e) => e.street)?.street ?? null, number: b.number, name: b.name, floors: b.style.floors, width: +Math.max(...b.edges.filter((e) => e.street !== null).map((e) => e.L)).toFixed(1), guessed: Object.keys(b.style.origin).filter((k) => b.style.origin[k] === "guess"), kinds: [...new Set(b.kinds.filter(Boolean))].slice(0, 6) }));
+    for (const b of l.buildings.filter((b2) => b2.street)) say(JSON.stringify({ id: b.id, at: b.ring[0].map(Math.round), street: b.edges.find((e) => e.street)?.street ?? null, mapDate: b.seen, number: b.number, name: b.name, floors: b.style.floors, width: +Math.max(...b.edges.filter((e) => e.street !== null).map((e) => e.L)).toFixed(1), guessed: Object.keys(b.style.origin).filter((k) => b.style.origin[k] === "guess"), kinds: [...new Set(b.kinds.filter(Boolean))].slice(0, 6) }));
     return 0;
   }
   const facing = l.buildings.filter((b) => b.street), count = (k) => facing.filter((b) => b.style.origin[k] !== "guess").length, truth = `Facing the street: ${facing.length}. Real floor count: ${count("floors")}. Real wall colour: ${count("wall")}. The rest is a guess.`;
-  if (!["roblox", "web", "engine"].includes(o.for)) throw new Error("--for must be roblox, web or engine");
-  if (o.for !== "roblox") {
-    const title = o.name ?? o.street ?? "City", file = title.replace(/[^\p{L}\p{N}_-]+/gu, "-"), to = join2(dir, o.for), out2 = city(l, { lang: o.lang, name: title, light: o.for === "web" }), n2 = out2.stats, text = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), here = (f) => readFile3(new URL(f, import.meta.url));
-    const files2 = [[`${file}.glb`, out2.main], [`${file}-far.glb`, out2.far], [`${file}-solid.glb`, out2.solid], ...o.for === "web" ? [["city.js", await here("./city.js")], ["walk.js", await here("./walk.js")], ["index.html", web_default.replaceAll("{{lang}}", o.lang === "pl" ? "pl" : "en").replaceAll("{{name}}", () => text).replaceAll("{{file}}", () => encodeURIComponent(`${file}.glb`))]] : []];
+  if (!["web", "engine"].includes(o2.for)) throw new Error("--for must be web or engine");
+  const cars = Number(o2.cars), left = o2.street ? missing(l, done) : [];
+  if (left.length && !o2.draft) throw new Error(`Look the street up on the internet first (see: cobblecat research). Missing:
+- ${left.join("\n- ")}
+With --draft the street is built anyway and marked as a draft.`);
+  if (!(cars >= 0 && cars <= 1)) throw new Error("--cars must be between 0 and 1");
+  {
+    const title = o2.name ?? o2.street ?? "City", file = title.replace(/[^\p{L}\p{N}_-]+/gu, "-"), to = join2(dir, o2.for), out = city(l, { lang: o2.lang, name: title, light: o2.for === "web", cars, draft: left.length > 0 }), where = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), here = (f) => readFile3(new URL(f, import.meta.url));
+    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where)], ...o2.for === "web" ? [["city.js", await here("./city.js")], ["walk.js", await here("./walk.js")], ["index.html", web_default.replaceAll("{{lang}}", o2.lang === "pl" ? "pl" : "en").replaceAll("{{name}}", () => text).replaceAll("{{file}}", () => encodeURIComponent(`${file}.glb`))]] : []];
     await mkdir(to, { recursive: true });
-    for (const [f, body] of files2) await writeFile(join2(to, f), body);
-    say(`${files2.map((f) => join2(to, f[0])).join("\n")}
-${n2.buildings} buildings: ${n2.triangles} triangles in ${n2.meshes} meshes, ${n2.far} for the distant version, ${n2.props} lamps, trees and benches, ${n2.solids} collision boxes. ${((out2.main.length + out2.far.length + out2.solid.length) / 1e6).toFixed(1)} MB.
+    for (const [f, body] of files) await writeFile(join2(to, f), body);
+    say(`${files.map((f) => join2(to, f[0])).join("\n")}
+${n.buildings} buildings: ${n.triangles} triangles in ${n.meshes} meshes, ${n.far} for the distant version, ${n.props} lamps, trees and benches, ${n.solids} collision boxes, ${where.places.filter((p) => p.source !== "guess").length} known places. ${((out.main.length + out.far.length + out.solid.length) / 1e6).toFixed(1)} MB.
 ${truth}`);
     return 0;
   }
-  const scale = o.scale ? Number(o.scale) : STUDS;
-  if (!(scale > 0.1 && scale < 50)) throw new Error("--scale must be between 0.1 and 50");
-  const name = o.name ?? o.street ?? "City", out = build(l, { scale, lang: o.lang, name }), base = join2(dir, name.replace(/[^\p{L}\p{N}_-]+/gu, "-")), n = out.stats;
-  const files = [[`${base}.glb`, out.glb], [`${base}-data.rbxmx`, dataFile(out.data)], [join2(dir, "setup.luau"), setup_default]];
-  for (const [f, body] of files) await writeFile(f, body);
-  say(`${files.map((f) => f[0]).join("\n")}
-${n.buildings} buildings: ${n.meshes} meshes, ${n.triangles} triangles, ${(out.glb.length / 1e6).toFixed(1)} MB. ${n.objects} lamps, trees and benches are copies of ${Object.keys(out.data.kit).length} objects.
-${truth}`);
-  return 0;
 }
 main(process.argv.slice(2)).then((c) => {
   process.exitCode = c;

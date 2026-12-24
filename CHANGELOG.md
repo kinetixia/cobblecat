@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+- New name: cobblecat, before streetsmith. The work folder is `.cobblecat`.
+- Roblox is gone. cobblecat builds for the browser and for other engines.
+- Street level looks much better: rooms behind shop windows, curtains and lit windows, wear on walls, shop doors, deep roofs, parked cars, signs, cafés, hydrants, fences, service roads, reflections, a real night with working lamps.
+- `look` gets satellite pictures, now and from the time of the map, and shows what changed. Aerial photos where a country gives them away.
+- `photos` gets open street pictures and cuts out a view of each house.
+- `research` lists what to look up on the internet. `build` waits for the answers.
+- `edits.json` removes houses that are gone and adds new ones.
+- `-places.json` says what stands where and which door leads in.
+- Tags are now `road`, `ground`, `building` and `prop`.
+
 ## 0.3.0
 
 - `build --for web`: light `.glb` files with own textures, `city.js` for three.js and a page to walk the street. `view` opens it.

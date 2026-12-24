@@ -11,7 +11,7 @@ const hex = v => typeof v === 'string' && HEX.test(v), bool = v => typeof v === 
 export const FIELDS = {
   floors: int(1, 60), wall: hex, wallMaterial: one('plaster', 'brick', 'concrete', 'stone'), ground: hex, trim: hex, frame: hex, door: hex, roofColor: hex,
   roof: one('pitched', 'flat'), bays: int(1, 60), windowWidth: num(0.5, 4), windowHeight: num(0.6, 4), floorHeight: num(2.4, 6), groundHeight: num(2.4, 8),
-  style: one('tenement', 'panel', 'modern', 'house', 'shed'), arches: bool, ornament: int(0, 2), surround: bool, shops: bool, gate: int(-1, 60), balconies: v => Array.isArray(v) && v.length <= 300 && v.every(b => Array.isArray(b) && b.length === 2 && b.every(int(0, 60))), dormers: bool
+  style: one('tenement', 'panel', 'modern', 'house', 'shed'), arches: bool, ornament: int(0, 2), surround: bool, shops: bool, gate: int(-1, 60), balconies: v => Array.isArray(v) && v.length <= 300 && v.every(b => Array.isArray(b) && b.length === 2 && b.every(int(0, 60))), dormers: bool, condition: int(0, 2)
 }
 export function checkCard(card, id = '') {
   const bad = []
@@ -53,7 +53,7 @@ export function style(b, card = {}, width = 20, size = 200, free = 0) {
     floors: b.height ? Math.max(1, Math.round(b.height / 3.6))  : by({ shed: 1, house: 2, panel: 5, any: 3 }), style: kind, arches: old && r.next() < 0.3, wall, wallMaterial: by({ panel: 'concrete', any: old && r.next() < 0.12 ? 'brick' : 'plaster' }), ground: kind === 'panel' ? r.pick(ACCENTS) : modern ? card.wall ?? map.wall ?? wall : r.next() < 0.6 ? darker(card.wall ?? map.wall ?? wall, 0.8) : '#8f8b84',
     trim: r.pick(TRIMS), frame: r.pick(FRAMES), door: r.pick(DOORS), roofColor: r.pick(ROOFS), roof: old || kind === 'house' ? 'pitched' : 'flat',
     windowWidth: by({ panel: 1.7, house: 1.2, any: r.range(1.1, 1.32) }), windowHeight: modern ? 1.45 : r.range(1.95, 2.25), floorHeight: by({ modern: 3.4, any: modern ? 2.8 : r.range(3.4, 3.8) }), groundHeight: by({ modern: 4.1, shed: 2.9, any: modern ? 2.9 : r.range(4.1, 4.6) }),
-    ornament: modern ? 0 : r.pick([1, 2, 2]), surround: !modern, shops: old && r.next() < 0.75, dormers: !modern && r.next() < 0.4
+    ornament: modern ? 0 : r.pick([1, 2, 2]), surround: !modern, shops: old && r.next() < 0.75, dormers: !modern && r.next() < 0.4, condition: b.age === 'new' ? 0 : r.pick([0, 1, 1, 1, 2])
   }
   const s = { ...guess, ...map, ...card }
   if (s.wallMaterial === 'brick' && !card.wall && !map.wall) s.wall = r.pick(['#8e5140', '#9a5c46', '#7d4a3c'])

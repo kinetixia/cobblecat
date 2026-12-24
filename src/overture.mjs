@@ -4,7 +4,7 @@ import { compressors } from 'hyparquet-compressors'
 
 const HOST = 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/'
 const LAYERS = {
-  building: ['buildings', ['id', 'geometry', 'bbox', 'names', 'height', 'num_floors', 'facade_color', 'facade_material', 'roof_shape', 'roof_color', 'class', 'subtype', 'is_underground']],
+  building: ['buildings', ['id', 'geometry', 'bbox', 'names', 'height', 'num_floors', 'facade_color', 'facade_material', 'roof_shape', 'roof_color', 'class', 'subtype', 'is_underground', 'sources']],
   segment: ['transportation', ['id', 'geometry', 'bbox', 'names', 'class', 'subtype']],
   infrastructure: ['base', ['id', 'geometry', 'bbox', 'class']],
   land: ['base', ['id', 'geometry', 'bbox', 'subtype', 'class', 'height']],
@@ -14,16 +14,18 @@ const LAYERS = {
 }
 
 export async function get(url, headers) {
-  let last
+  let last, wait = 0
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
       const r = await fetch(url, { headers, signal: AbortSignal.timeout(90_000) })
       if (r.ok) return r
       last = Object.assign(new Error(`The map server answered ${r.status}`), { status: r.status })
       if (r.status < 500 && r.status !== 429) break
+      wait = Math.min(30, Number(r.headers.get('retry-after')) || 0) * 1000
     } catch (e) { last = e }
-    await new Promise(r => setTimeout(r, 400 * 2 ** attempt))
+    await new Promise(r => setTimeout(r, Math.max(wait, 400 * 2 ** attempt)))
   }
+  if (last.message === 'fetch failed') last = new Error(`${new URL(url).host} could not be reached (${last.cause?.code ?? 'no answer'})${(process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_USE_ENV_PROXY ? '. This computer uses a proxy: set NODE_USE_ENV_PROXY=1 and try again' : ''}`, { cause: last })
   throw last
 }
 

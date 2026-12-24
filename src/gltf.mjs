@@ -2,39 +2,43 @@
 import earcut from 'earcut'
 import { house } from './house.mjs'
 import { ground, kit, placements, footing, BODY } from './street.mjs'
-import { collision, CREDIT, extent, facade } from './build.mjs'
+import { collision, CREDIT, extent, facade } from './plan.mjs'
 import { SURFACES, surface } from './textures.mjs'
 import { Mesh } from './mesh.mjs'
+import { picture } from './paint.mjs'
 import { pack } from './glb.mjs'
 import LETTERS from './letters.json' with { type: 'json' }
 
 // Which surface and which look every group of faces gets.
 const LOOK = {
   wall: ['plaster'], trim: ['plaster', { roughnessFactor: 0.8 }], brick: ['brick'], concrete: ['concrete'], limestone: ['concrete'], roof: ['roof'], cap: ['metal'], glass: [null, { roughnessFactor: 0.07, metallicFactor: 0.25 }],
-  metal: [null, { roughnessFactor: 0.45, metallicFactor: 0.5 }], wood: ['wood'], asphalt: ['asphalt'], stone: ['stone'], pavement: ['pavement'], kerb: ['concrete'], paint: [null, { roughnessFactor: 0.75 }], grass: ['grass'], leaf: [null, { roughnessFactor: 0.75 }, { doubleSided: true }], light: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [0.5, 0.42, 0.28] }], sign: [null, { roughnessFactor: 0.6 }]
+  metal: [null, { roughnessFactor: 0.45, metallicFactor: 0.5 }], wood: ['wood'], asphalt: ['asphalt'], stone: ['stone'], pavement: ['pavement'], kerb: ['concrete'], paint: [null, { roughnessFactor: 0.75 }], grass: ['grass'], leaf: [null, { roughnessFactor: 0.75 }, { doubleSided: true }], light: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [0.5, 0.42, 0.28] }], sign: [null, { roughnessFactor: 0.6 }],
+  window: ['/windows', { roughnessFactor: 0.08, metallicFactor: 0.2 }], lit: ['/windows', { roughnessFactor: 0.08, metallicFactor: 0.2 }, { emissiveFactor: [0.35, 0.35, 0.35] }], shop: ['/shops', { roughnessFactor: 0.8 }, { emissiveFactor: [0.3, 0.3, 0.3] }], mark: ['/marks', { roughnessFactor: 0.95 }, { alphaMode: 'BLEND' }],
+  pane: [null, { roughnessFactor: 0.04, metallicFactor: 0.9, baseColorFactor: [0.75, 0.8, 0.82, 0.16] }, { alphaMode: 'BLEND' }], carpaint: [null, { roughnessFactor: 0.32, metallicFactor: 0.25 }], cloth: [null, { roughnessFactor: 0.9 }, { doubleSided: true }]
 }
 const UNIT = 512 // steps of a packed texture coordinate in one repeat
 export class Gltf {
   // light: smaller numbers that browsers read well. Without it every engine that knows glTF 2.0 can read the file.
   constructor({ light = true } = {}) { this.light = light; this.bin = []; this.size = 0; this.nodes = []; this.meshes = []; this.views = []; this.acc = []; this.materials = []; this.textures = []; this.images = []; this.known = new Map(); this.triangles = 0 }
   view(typed, target, stride) { const b = Buffer.from(typed.buffer, typed.byteOffset, typed.byteLength), pad = (4 - (b.length % 4)) % 4; this.views.push({ buffer: 0, byteOffset: this.size, byteLength: b.length, ...(target && { target }), ...(stride && { byteStride: stride }) }); this.bin.push(b, Buffer.alloc(pad)); this.size += b.length + pad; return this.views.length - 1 }
-  picture(jpg) { this.images.push({ bufferView: this.view(jpg), mimeType: 'image/jpeg' }); this.textures.push({ source: this.images.length - 1, sampler: 0 }); return this.textures.length - 1 }
+  picture(data, mimeType = 'image/jpeg') { this.images.push({ bufferView: this.view(data), mimeType }); this.textures.push({ source: this.images.length - 1, sampler: 0 }); return this.textures.length - 1 }
   material(kind) {
     if (this.known.has(kind)) return this.known.get(kind)
-    const [name, pbr = {}, more = {}] = LOOK[kind], s = name && SURFACES[name], m = { name: kind, ...more, pbrMetallicRoughness: { metallicFactor: s?.metal ?? 0, roughnessFactor: s?.rough ?? 0.9, ...pbr } }
+    const [name, pbr = {}, more = {}] = LOOK[kind], s = name && SURFACES[name], drawn = name?.[0] === '/', m = { name: kind, ...more, pbrMetallicRoughness: { metallicFactor: s?.metal ?? 0, roughnessFactor: s?.rough ?? 0.9, ...pbr } }
     if (s) {
       let t = this.known.get(`/${name}`)
       if (!t) { const { tone, bumps } = surface(name); this.known.set(`/${name}`, t = [this.picture(tone), this.picture(bumps)]) }
       const scale = this.light ? { extensions: { KHR_texture_transform: { scale: [1 / UNIT, 1 / UNIT] } } } : {}
       m.pbrMetallicRoughness.baseColorTexture = { index: t[0], ...scale }; m.normalTexture = { index: t[1], ...scale }
     }
+    if (drawn) { if (!this.known.has(name)) { const p = picture(name.slice(1)); this.known.set(name, this.picture(p.data, p.type)) } m.pbrMetallicRoughness.baseColorTexture = { index: this.known.get(name) }; if (more.emissiveFactor) m.emissiveTexture = { index: this.known.get(name) } }
     this.materials.push(m); this.known.set(kind, this.materials.length - 1)
     return this.materials.length - 1
   }
   node(n, parent) { this.nodes.push(n); const i = this.nodes.length - 1; if (parent !== undefined) (this.nodes[parent].children ??= []).push(i); return i }
   // One mesh of one material. Returns its node, whose place is the middle of the mesh.
   mesh(name, kind, g) {
-    const n = g.pos.length / 3, P = new Float32Array(n * 3), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], tex = LOOK[kind][0] && SURFACES[LOOK[kind][0]].size
+    const n = g.pos.length / 3, P = new Float32Array(n * 3), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], tex = SURFACES[LOOK[kind][0]]?.size
     for (let i = 0; i < n; i++) { P[i * 3] = g.pos[i * 3]; P[i * 3 + 1] = g.pos[i * 3 + 2]; P[i * 3 + 2] = -g.pos[i * 3 + 1]; for (let k = 0; k < 3; k++) { const v = P[i * 3 + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v } }
     const mid = lo.map((v, k) => (v + hi[k]) / 2), half = Math.max(0.01, ...lo.map((v, k) => (hi[k] - v) / 2)), attributes = {}, node = { name, translation: mid }
     if (this.light) {
@@ -50,7 +54,8 @@ export class Gltf {
       for (let i = 0; i < n; i++) { N[i * 3] = g.nor[i * 3]; N[i * 3 + 1] = g.nor[i * 3 + 2]; N[i * 3 + 2] = -g.nor[i * 3 + 1]; for (let k = 0; k < 3; k++) c[i * 4 + k] = Math.round(g.col[i * 3 + k] * 65535); c[i * 4 + 3] = 65535 }
       attributes.POSITION = this.acc.push({ bufferView: this.view(p, 34962), componentType: 5126, count: n, type: 'VEC3', min: a, max: b }) - 1; attributes.NORMAL = this.acc.push({ bufferView: this.view(N, 34962), componentType: 5126, count: n, type: 'VEC3' }) - 1; attributes.COLOR_0 = this.acc.push({ bufferView: this.view(c, 34962), componentType: 5123, normalized: true, count: n, type: 'VEC4' }) - 1
     }
-    if (tex) {
+    if (g.uv.length) attributes.TEXCOORD_0 = this.acc.push({ bufferView: this.view(Uint16Array.from(g.uv, v => Math.round(v * 65535)), 34962), componentType: 5123, normalized: true, count: n, type: 'VEC2' }) - 1
+    else if (tex) {
       // The texture is laid over the real size: along the wall and up, or east and north on the ground.
       const T = new Float32Array(n * 2)
       for (let i = 0; i < n; i++) {
@@ -76,7 +81,7 @@ export class Gltf {
   group(name, mesh, extras, parent) { const i = this.node({ name, ...(extras && { extras }) }, parent); for (const [k, g] of Object.entries(mesh.groups)) if (g.idx.length) this.node(this.mesh(`${name}_${k}`, k, g), i); return i }
   toBuffer(extras) {
     const child = new Set(this.nodes.flatMap(n => n.children ?? [])), used = this.light && this.meshes.length ? ['KHR_mesh_quantization', ...(this.textures.length ? ['KHR_texture_transform'] : [])] : [], some = (k, v) => v.length && { [k]: v }
-    return pack({ asset: { version: '2.0', generator: 'streetsmith', copyright: CREDIT }, ...(used.length && { extensionsUsed: used, extensionsRequired: used }), scene: 0, scenes: [{ nodes: this.nodes.map((_, i) => i).filter(i => !child.has(i)), extras }], ...some('nodes', this.nodes), ...some('meshes', this.meshes), ...some('materials', this.materials), ...some('textures', this.textures), ...some('images', this.images), ...(this.textures.length && { samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }] }), ...some('accessors', this.acc), ...some('bufferViews', this.views), ...(this.size && { buffers: [{ byteLength: this.size }] }) }, this.bin, this.size)
+    return pack({ asset: { version: '2.0', generator: 'cobblecat', copyright: CREDIT }, ...(used.length && { extensionsUsed: used, extensionsRequired: used }), scene: 0, scenes: [{ nodes: this.nodes.map((_, i) => i).filter(i => !child.has(i)), extras }], ...some('nodes', this.nodes), ...some('meshes', this.meshes), ...some('materials', this.materials), ...some('textures', this.textures), ...some('images', this.images), ...(this.textures.length && { samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }] }), ...some('accessors', this.acc), ...some('bufferViews', this.views), ...(this.size && { buffers: [{ byteLength: this.size }] }) }, this.bin, this.size)
   }
 }
 // Letters as flat shapes, so signs look the same in every engine.
@@ -95,44 +100,45 @@ function write(m, { text, at, t, w, h, dark }) {
   }
 }
 const WALLS = { plaster: 'wall', brick: 'brick', concrete: 'concrete', stone: 'limestone' }, TILE = 64
-export function city(l, { lang = 'pl', name = 'City', light = true } = {}) {
+export function city(l, { lang = 'pl', name = 'City', light = true, cars, draft = false } = {}) {
   const box = extent(l), G = new Gltf({ light }), F = new Gltf({ light }), S = new Gltf({ light }), r3 = v => Math.round(v * 1000) / 1000, near = new Map(), far = new Map(), Y = p => [r3(p[0]), r3(p[2]), r3(-p[1])]
   const spin = deg => { const a = (deg * Math.PI) / 360; return [0, r3(Math.sin(a)), 0, r3(Math.cos(a))] }
   for (const b of l.buildings) {
     const at = [0, 1].map(k => b.ring.reduce((s, p) => s + p[k], 0) / b.ring.length), key = at.map((v, k) => Math.floor((v - box[k]) / TILE)).join('_'), o = facade(b, l, lang), rename = m => { const w = WALLS[b.style.wallMaterial]; if (w !== 'wall' && m.groups.wall) { m.groups[w] = m.groups.wall; delete m.groups.wall } m.lift(b.base); return m }
     const add = (map, h) => { if (!map.has(key)) map.set(key, new Mesh()); map.get(key).join(h) }, h = house(b, b.style, o)
+    b.doors = h.doors
     for (const t of h.texts) write(h.mesh, { ...t, at: t.at.map((v, k) => v + (t.n[k] ?? 0) * 0.02) })
     add(near, rename(h.mesh)); add(far, rename(house(b, b.style, { ...o, far: true }).mesh))
     const deep = Math.max(0, ...b.ring.map(p => b.base - l.ground.walk(p))) + 0.5, id = b.number ? `${o.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`
-    collision(b, h.height + deep).forEach(c => S.node({ name: id, translation: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), extras: { tag: 'SmithBuilding', surface: { plaster: 'Plaster', brick: 'Brick', concrete: 'Concrete', stone: 'Limestone' }[b.style.wallMaterial], box: c.size.map(r3) } }))
+    collision(b, h.height + deep).forEach(c => S.node({ name: id, translation: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), extras: { tag: 'building', surface: { plaster: 'Plaster', brick: 'Brick', concrete: 'Concrete', stone: 'Limestone' }[b.style.wallMaterial], box: c.size.map(r3) } }))
   }
   const list = m => [...m].sort((a, b) => (a[0] < b[0] ? -1 : 1))
   for (const [k, m] of list(near)) G.group(`near_${k}`, m, { solid: false })
   for (const [k, m] of ground(l, box)) G.group(`ground_${k}`, m, { solid: false })
   for (const [k, m] of list(far)) F.group(`near_${k}`, m, { solid: false })
-  const places = placements(l, box, l.buildings), used = new Set(places.map(p => p[0]))
+  const places = placements(l, box, l.buildings, { cars }), used = new Set(places.map(p => p[0]))
   for (const [g, low] of [[G, false], [F, true]]) {
     const parts = {}
-    for (const [n, m] of Object.entries(kit({ far: low }))) if (used.has(n)) parts[n] = Object.entries(m.groups).map(([k, q]) => g.mesh(`${n}_${k}`, k, q))
+    for (const [n, m] of Object.entries(kit({ far: low, names: [...used] }))) if (used.has(n)) parts[n] = Object.entries(m.groups).map(([k, q]) => g.mesh(`${n}_${k}`, k, q))
     const once = new Set()
     for (const [n, x, y, z, turn, size] of places) {
       if (low && once.has(n)) continue // the far file needs each object only once
       once.add(n)
-      const b = BODY[n].map(r3), i = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn), ...(size !== 1 && { scale: [size, size, size].map(r3) }), extras: { tag: 'SmithProp', kind: n.replace(/\d/, ''), surface: n.startsWith('tree') || n === 'bench' ? 'Wood' : 'Metal', box: b, boxCenter: [0, r3(b[1] / 2), 0] } })
+      const b = BODY[n].map(r3), i = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn), ...(size !== 1 && { scale: [size, size, size].map(r3) }), extras: { tag: 'prop', kind: n.replace(/\d|_.*/, ''), surface: n.startsWith('tree') || n === 'bench' || n.startsWith('cafe') || n === 'cafe' ? 'Wood' : 'Metal', box: b, boxCenter: [0, r3(b[1] / 2), 0] } })
       for (const p of parts[n]) g.node({ ...p }, i)
     }
   }
   // Tilted blocks that follow the ground, 1 m thick. Their top face is what feet and wheels touch.
   const slab = (c, tag, surf, thick) => {
     const a = (c.turn * Math.PI) / 180, R = [Math.cos(a), c.climb[0], -Math.sin(a)], B = [Math.sin(a), c.climb[1], Math.cos(a)], unit = v => { const q = Math.hypot(...v); return v.map(e => e / q) }, cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], x = unit(R), y = unit(cross(B, R)), z = cross(x, y), top = [c.at[0], c.at[2], -c.at[1]]
-    S.node({ name: tag.slice(5), translation: top.map((v, k) => r3(v - (y[k] * thick) / 2)), rotation: quaternion(x, y, z).map(v => +v.toFixed(5)), extras: { tag, surface: surf, box: [r3(c.size[0]), thick, r3(c.size[1])] } })
+    S.node({ name: tag, translation: top.map((v, k) => r3(v - (y[k] * thick) / 2)), rotation: quaternion(x, y, z).map(v => +v.toFixed(5)), extras: { tag, surface: surf, box: [r3(c.size[0]), thick, r3(c.size[1])] } })
   }
   const feet = footing(l, box)
-  for (const c of feet.roads) slab(c, 'SmithRoad', c.stone ? 'Cobblestone' : 'Asphalt', 1)
-  for (const c of feet.tiles) slab(c, 'SmithGround', 'Pavement', 1)
+  for (const c of feet.roads) slab(c, 'road', c.stone ? 'Cobblestone' : 'Asphalt', 1)
+  for (const c of feet.tiles) slab(c, 'ground', 'Pavement', 1)
   // A good place to start: the middle of the street, looking along it.
   const line = [...l.streets].sort((a, b) => Math.hypot(...a.line.at(-1).map((v, k) => v - a.line[0][k])) < Math.hypot(...b.line.at(-1).map((v, k) => v - b.line[0][k])) ? 1 : -1)[0].line, i = Math.max(1, Math.floor(line.length / 2)), p = [0, 1].map(k => (line[i - 1][k] + line[i][k]) / 2), q = line[i]
-  const extras = { name, credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] }
+  const extras = { name, ...(draft && { draft }), credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] }
   return { main: G.toBuffer(extras), far: F.toBuffer(extras), solid: S.toBuffer(extras), stats: { buildings: l.buildings.length, triangles: G.triangles, far: F.triangles, meshes: G.meshes.length, props: places.length, solids: S.nodes.length } }
 }
 function quaternion(x, y, z) {

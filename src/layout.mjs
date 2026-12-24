@@ -2,12 +2,14 @@
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1]]
 export const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0]
-const ROADS = new Set(['pedestrian', 'living_street', 'residential', 'unclassified', 'tertiary', 'secondary', 'primary', 'trunk'])
-export const WIDTH = { pedestrian: 7, living_street: 5, residential: 6, unclassified: 6, tertiary: 7, secondary: 9, primary: 11, trunk: 14 }
+const ROADS = new Set(['pedestrian', 'living_street', 'residential', 'unclassified', 'tertiary', 'secondary', 'primary', 'trunk']), MINOR = new Set(['service', 'footway', 'path', 'steps', 'track'])
+export const WIDTH = { pedestrian: 7, living_street: 5, residential: 6, unclassified: 6, tertiary: 7, secondary: 9, primary: 11, trunk: 14, service: 3.6, footway: 1.8, path: 1.6, steps: 2, track: 3 }
 
 export function projector([lon0, lat0]) {
   const kx = 111320 * Math.cos((lat0 * Math.PI) / 180)
-  return ([lon, lat]) => [(lon - lon0) * kx, (lat - lat0) * 111250]
+  const P = ([lon, lat]) => [(lon - lon0) * kx, (lat - lat0) * 111250]
+  P.back = ([x, y]) => [lon0 + x / kx, lat0 + y / 111250]
+  return P
 }
 // Where along p→p+d the segment a–b is crossed, in units of d.
 export function crossing(p, d, a, b) {
@@ -48,11 +50,11 @@ const polygons = g => (g.type === 'Polygon' ? [g.coordinates] : g.type === 'Mult
 
 export function layout(map, { street } = {}) {
   const [w, s, e, n] = map.box, P = projector([(w + e) / 2, (s + n) / 2])
-  const roads = []
+  const roads = [], minor = []
   for (const r of map.segment) {
-    if (!ROADS.has(r.class)) continue
+    if (!ROADS.has(r.class) && !MINOR.has(r.class)) continue
     const name = r.names?.primary ?? null
-    for (const l of lines(r.geometry)) roads.push({ name, class: r.class, line: l.map(P) })
+    for (const l of lines(r.geometry)) (ROADS.has(r.class) ? roads : minor).push({ name, class: r.class, line: l.map(P) })
   }
   const wanted = street?.toLocaleLowerCase()
   const main = wanted ? roads.filter(r => r.name?.toLocaleLowerCase().includes(wanted)) : roads
@@ -64,7 +66,7 @@ export function layout(map, { street } = {}) {
       const ring = clean(poly[0].map(P))
       if (ring.length < 3 || area(ring) < 12) return
       const holes = poly.slice(1).map(h => clean(h.map(P), false)).filter(h => h.length > 2 && Math.abs(area(h)) > 6)
-      buildings.push({ holes, id: i ? `${b.id}-${i}` : b.id, ring, floors: b.num_floors ?? null, height: b.height ?? null, wall: b.facade_color ?? null, material: b.facade_material ?? null, roofShape: b.roof_shape ?? null, roofColor: b.roof_color ?? null, name: b.names?.primary ?? null, class: b.class ?? null, subtype: b.subtype ?? null })
+      buildings.push({ holes, id: i ? `${b.id}-${i}` : b.id, ring, floors: b.num_floors ?? null, height: b.height ?? null, wall: b.facade_color ?? null, material: b.facade_material ?? null, roofShape: b.roof_shape ?? null, roofColor: b.roof_color ?? null, name: b.names?.primary ?? null, class: b.class ?? null, fresh: !!b.fresh, seen: b.sources?.map(s => s.update_time).filter(Boolean).sort().at(-1)?.toString().slice(0, 10) ?? null, subtype: b.subtype ?? null })
     })
   }
   const boxes = buildings.map(b => [Math.min(...b.ring.map(p => p[0])), Math.min(...b.ring.map(p => p[1])), Math.max(...b.ring.map(p => p[0])), Math.max(...b.ring.map(p => p[1]))])
@@ -103,13 +105,14 @@ export function layout(map, { street } = {}) {
   }
   const points = (rows, pick) => rows.filter(r => r.geometry?.type === 'Point').map(r => ({ at: P(r.geometry.coordinates), ...pick(r) }))
   const close = (p, max) => main.some(r => r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < max))
+  const barriers = map.infrastructure.filter(o => ['fence', 'wall', 'hedge', 'retaining_wall'].includes(o.class)).flatMap(o => (polygons(o.geometry).length ? polygons(o.geometry).map(p => p[0]) : lines(o.geometry)).map(l => ({ kind: o.class, line: l.map(P) })))
   const rails = map.segment.filter(r => r.class === 'tram').flatMap(r => lines(r.geometry).map(l => l.map(P)))
   const lawns = (map.land_use ?? []).filter(r => ['grass', 'garden', 'flowerbed', 'park', 'village_green'].includes(r.class)).flatMap(r => polygons(r.geometry).map(g => ({ kind: r.class, ring: clean(g[0].map(P)), holes: g.slice(1).map(h => clean(h.map(P), false)) }))).filter(g => g.ring.length > 2 && area(g.ring) > 1)
   return {
-    rails, lawns, trees: points((map.land ?? []).filter(r => r.class === 'tree'), r => ({ height: r.height ?? null })).filter(t => close(t.at, 60)), crossings: points(map.infrastructure.filter(o => o.class === 'crossing'), () => ({})), latitude: (s + n) / 2,
-    release: map.release, box: map.box, buildings: near, roads, streets: main,
-    places: points(map.place.filter(p => p.operating_status !== 'permanently_closed' && (p.confidence ?? 0) >= 0.5), r => ({ kind: r.basic_category })),
+    rails, lawns, barriers, trees: points((map.land ?? []).filter(r => r.class === 'tree'), r => ({ height: r.height ?? null })).filter(t => close(t.at, 60)), crossings: points(map.infrastructure.filter(o => o.class === 'crossing'), () => ({})), latitude: (s + n) / 2,
+    release: map.release, box: map.box, buildings: near, roads, drives: minor.filter(r => r.class === 'service'), paths: minor.filter(r => r.class !== 'service'), project: P, parkings: map.infrastructure.filter(o => o.class === 'parking').flatMap(o => polygons(o.geometry).map(p => clean(p[0].map(P)))).filter(r => r.length > 2), squares: (map.land_use ?? []).filter(o => ['pedestrian', 'plaza'].includes(o.class)).flatMap(o => polygons(o.geometry).map(p => clean(p[0].map(P)))).filter(r => r.length > 2), streets: main,
+    places: points(map.place.filter(p => p.operating_status !== 'permanently_closed' && (p.confidence ?? 0) >= 0.5), r => ({ id: r.id, kind: r.basic_category })),
     numbers: points(map.address, r => ({ street: r.street, number: r.number })),
-    objects: points(map.infrastructure.filter(o => ['street_lamp', 'bench', 'waste_basket', 'bollard'].includes(o.class)), r => ({ kind: r.class })).filter(o => !wanted || main.some(r => r.line.some((p, q) => q && toSegment(o.at, r.line[q - 1], p) < 16)))
+    objects: points(map.infrastructure.filter(o => ['street_lamp', 'bench', 'waste_basket', 'bollard', 'traffic_signals', 'bus_stop', 'bicycle_parking', 'fire_hydrant'].includes(o.class)), r => ({ kind: r.class })).filter(o => !wanted || main.some(r => r.line.some((p, q) => q && toSegment(o.at, r.line[q - 1], p) < 16)))
   }
 }

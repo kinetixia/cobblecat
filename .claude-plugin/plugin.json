@@ -1,10 +1,10 @@
 {
-  "name": "streetsmith",
-  "displayName": "streetsmith",
-  "version": "0.3.0",
-  "description": "Builds real streets for Roblox, browser games and other engines from open map data, with detailed buildings, real ground heights and no photos of your own.",
+  "name": "cobblecat",
+  "displayName": "cobblecat",
+  "version": "0.4.0",
+  "description": "Builds real streets for browser games and other engines from open maps, satellite pictures and internet research, with detailed buildings, real ground heights and no photos of your own.",
   "author": { "name": "Kinetixia", "email": "kinetixia@proton.me" },
-  "repository": "https://github.com/kinetixia/streetsmith",
+  "repository": "https://github.com/kinetixia/cobblecat",
   "license": "MIT",
-  "keywords": ["roblox", "threejs", "gltf", "map", "city", "buildings", "openstreetmap", "overture"]
+  "keywords": ["threejs", "gltf", "map", "city", "buildings", "openstreetmap", "overture"]
 }

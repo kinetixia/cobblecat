@@ -1,31 +1,54 @@
 ---
 name: street
-description: "Build a real street or city block for Roblox, a browser game (three.js, JS) or another engine from open map data, with detailed facades and real ground heights. Use for a map of a real place, a city in Roblox, realistic buildings, mapa miasta, gra w przeglądarce, Godot, Unity, ulica w Roblox, teren, wysokości, budynki jak w prawdziwym mieście."
+description: "Build a real street or city block for a browser game (three.js, JS) or another engine from open map data, satellite pictures and internet research, with detailed facades, shop interiors and real ground heights. Use for a map of a real place, realistic buildings, mapa miasta, gra w przeglądarce, Godot, Unity, Unreal, ulica, teren, wysokości, budynki jak w prawdziwym mieście."
 ---
 
 # Build a real street
 
-Command: `node "${CLAUDE_PLUGIN_ROOT}/dist/streetsmith.mjs"`. Run it in the user's project folder. It writes only to `.streetsmith/`.
+Command: `node "${CLAUDE_PLUGIN_ROOT}/dist/cobblecat.mjs"`. Run it in the user's project folder. It writes only to `.cobblecat/`. Behind a proxy set `NODE_USE_ENV_PROXY=1`.
+
+Open maps are often years old and almost never know what a facade looks like. So the map is only the start: look from above, look at pictures, search the internet, then build.
 
 1. Settle the city and the street. Find the latitude and longitude of its middle. If you are not sure of the place, look it up.
-2. `fetch --at <lat>,<lon> --radius 200`. It downloads the map and the real ground heights in under a minute. The largest radius is 600, and 280 covers a long street. If it says that there are no heights, tell the user that the ground will be flat.
-3. `list --street "<name>"` shows each building that faces the street, what the map knows and what is guessed.
-4. Write cards for the buildings that matter most (below). Then build for the engine the project uses. Look at the project first: a Rojo project or Luau files mean Roblox, `three` in `package.json` or a plain web page means the browser, `project.godot`, `Assets/` or `.uproject` mean another engine. Ask only if nothing shows it.
+2. `fetch --at <lat>,<lon> --radius 200`. The largest radius is 600, and 280 covers a long street. If it says that there are no heights, tell the user that the ground will be flat.
+3. `look --street "<name>"`, then open the pictures it names with the Read tool. Yellow outlines with numbers are the houses of the street, in the order of the printed list. Look for houses without an outline and outlines without a house. The list "Looks different than in ..." names places in metres [east, north] that changed. Write corrections to `.cobblecat/edits.json` (below).
+4. `photos --street "<name>"`, then open the pictures it names. Write a card for every house you can recognise. A camera can be off by some metres and degrees, so check a house against its neighbours, its number or its signs before you believe the file name.
+5. `research --street "<name>" --town "<town>"` prints the searches to make. Make them with WebSearch, open the good pages, and write `.cobblecat/research.json` (below). `build` refuses until it is complete. Never write a search you did not make or a page you did not open.
+6. Write cards for the houses that matter most (below).
+7. Build for what the project uses. `three` in `package.json` or a plain web page means the browser, `project.godot`, `Assets/` or `.uproject` mean another engine. Ask only if nothing shows it.
 
 | Target | Command | Then |
 | --- | --- | --- |
-| Roblox | `build --street "<name>"` | steps 5 and 6 |
-| Browser | `build --street "<name>" --for web` | "Browser games" below |
+| Browser | `build --street "<name>"` | "Browser games" below |
 | Other | `build --street "<name>" --for engine` | "Other engines" below |
 
-5. Tell the user the three steps in Roblox Studio: Import 3D with the `.glb` (Scale Unit: Studs, Merge Meshes: off), then right-click Workspace, Insert from File with `-data.rbxmx`, then paste `setup.luau` into the Command Bar. If a Studio tool is connected, run the script with it and check the place with a screenshot.
-6. Recommend StreamingEnabled in Workspace. Distant houses become light only with it and in a published place.
+8. Look at the result yourself: open the page from `view` in a browser, stand on the pavement and compare it with the pictures. Fix what differs, then build again.
+
+`--draft` skips the research check. Use it only when the user wants something quick, and say that it is a draft. `--cars 0` leaves out parked cars.
 
 Always say how many buildings have real data and how much is a guess. The command prints both. Never call a guessed facade accurate.
 
+## What you found out: research.json
+
+```json
+{ "street": { "date": "2026-12-24", "queries": ["...", "...", "..."], "sources": ["https://..."], "note": "What changed on the street in the last years" },
+  "buildings": { "<id>": { "queries": ["..."], "sources": ["https://..."], "note": "yellow, renovated in 2024" }, "<other id>": { "queries": ["..."], "found": false } } }
+```
+
+The street needs three searches, one page and a note, not older than a year. The houses it asks for need a search each, with a page or `"found": false`.
+
+## Corrections to the map: edits.json
+
+```json
+{ "remove": { "<id>": "gone on the satellite picture of 2026-07-30" },
+  "add": [{ "ring": [[12, 40], [30, 40], [30, 55], [12, 55]], "floors": 5, "source": "https://..." }] }
+```
+
+Points are [east, north] in metres, as on the grid of the pictures. A satellite point is 10 m wide, so a new house from it is only a rough block: say so.
+
 ## Browser games
 
-The files are in `.streetsmith/web/`. Copy the three `.glb` files and `city.js` into the project (they need `three`, tested with 0.188.0), never `walk.js`, which is only the ready page. `view` serves that page on this computer.
+The files are in `.cobblecat/web/`. Copy the three `.glb` files, `-places.json` and `city.js` into the project (they need `three`, tested with 0.188.0), never `walk.js`, which is only the ready page. `view` serves that page on this computer.
 
 ```js
 const city = await loadCity('/map/Glowna.glb', { renderer, scene, camera, hour: 15 })
@@ -34,33 +57,37 @@ city.update() // every frame, after moving the camera
 
 - Turn on `renderer.shadowMap.enabled`, use `ACESFilmicToneMapping` with exposure near 0.62. The scene needs no other lights.
 - Start the player at `city.start`, facing `city.look`. Use `city.groundAt(x, z)` for height and surface and `city.pushOut(point, radius)` for walls, or give `city.solids` to a physics engine as fixed boxes: `box` is the full size, `position` and `rotation` belong to its middle.
-- `city.props` are the lamps, benches, bins and trees. Move `prop.object`, then call `city.sync()`.
-- For phones pass `detail: 45, shadow: 2048`.
+- `city.props` are the lamps, benches, bins, trees and parked cars. Move `prop.object`, then call `city.sync()`.
+- For phones pass `detail: 45, shadow: 2048, mirror: false, lamps: 3`.
 - Look at the result yourself in a browser before you say that it works.
 - For Babylon.js, PlayCanvas or a renderer of your own, load the `.glb` files directly. They use KHR_mesh_quantization and KHR_texture_transform. If the renderer lacks those, build with `--for engine`.
 
 ## Other engines
 
-The files are in `.streetsmith/engine/`: metres, y up. The main file has the street, `-far` has simple versions of the same groups for the distance (never show both at once), `-solid` has nodes without a mesh. Make a fixed box collider for each of them from `extras.box`, and choose friction from `extras.surface`. Objects that can fall are the nodes with `extras.tag` equal to `SmithProp`, their box is at `extras.boxCenter`.
+The files are in `.cobblecat/engine/`: metres, y up. The main file has the street, `-far` has simple versions of the same groups for the distance (never show both at once), `-solid` has nodes without a mesh. Make a fixed box collider for each of them from `extras.box`, and choose friction from `extras.surface`. Objects that can fall are the nodes with `extras.tag` equal to `prop`, their box is at `extras.boxCenter`.
 
 ## Cards: how a real building looks
 
-The map has outlines and floors but almost never colours or facades. A card in `.streetsmith/cards.json` adds the real look. Write that file with the Write or Edit tool, not with a shell command, so the change can be undone. Keys are building ids from `list`:
+The map has outlines and floors but almost never colours or facades. A card in `.cobblecat/cards.json` adds the real look. Write that file with the Write or Edit tool, not with a shell command, so the change can be undone. Keys are building ids from `list`:
 
 ```json
 { "<id>": { "source": "description from the user, 2026-12", "floors": 4, "wall": "#c9b98f", "bays": 7, "gate": 3, "shops": true, "balconies": [[1, 3]], "ornament": 2 } }
 ```
 
-`source` is required. `bays` counts windows across one floor. `gate` is the bay with the entrance, counted from 0 on the left as seen from the street, or -1. `balconies` lists `[floor, bay]`, where floor 1 is the first above the ground. Other fields: `wallMaterial` (plaster, brick, concrete, stone), `ground`, `trim`, `frame`, `door`, `roofColor` (hex colours), `roof` (pitched, flat), `style` (tenement, panel, modern, house, shed), `arches` (round window tops), `windowWidth`, `windowHeight`, `floorHeight`, `groundHeight` (metres), `surround`, `dormers`. Leave out what you do not know.
+`source` is required. `bays` counts windows across one floor. `gate` is the bay with the entrance, counted from 0 on the left as seen from the street, or -1. `balconies` lists `[floor, bay]`, where floor 1 is the first above the ground. Other fields: `wallMaterial` (plaster, brick, concrete, stone), `ground`, `trim`, `frame`, `door`, `roofColor` (hex colours), `roof` (pitched, flat), `style` (tenement, panel, modern, house, shed), `arches` (round window tops), `windowWidth`, `windowHeight`, `floorHeight`, `groundHeight` (metres), `surround`, `dormers`, `condition` (0 renovated, 1 normal, 2 neglected). Leave out what you do not know.
 
-Allowed sources: what the user tells you, their own pictures, and open pictures whose licence allows it, such as Mapillary or Wikimedia Commons. Note the link and licence in `source`. Aerial pictures show roofs only.
+Allowed sources: what the user tells you, their own pictures, pages found by the research, and pictures with an open licence, such as Panoramax, Mapillary or Wikimedia Commons. Put the link, the author and the licence in `source`. `photos/index.json` has them. Do not copy a picture into the game: it is there to be looked at.
 
-Never take data from Google Street View, Google Maps or Google Earth, not even by looking and describing. Their rules forbid it.
+Never take data from Google Street View, Google Maps or Google Earth, not even by looking and describing. Their rules forbid it. `look` writes `outlines.kml` with our own outlines, which the user can open in Google Earth to see for themselves where the map is old. What they then tell you still needs another source.
+
+## What stands where
+
+`<name>-places.json` lists every place with `kind` (shop, bank, restaurant, home and so on), `building`, `entrances` (position and direction, on doors that are really drawn) and `source`: `map`, or `guess` for a shop front that was made up. It also has `roads` and `areas`. Positions fit the model: metres, y up. Use it for game rules that depend on the place.
 
 ## Before publishing the game
 
 The credit is: © OpenStreetMap contributors, Overture Maps Foundation, © Mapterhorn. It must be visible to players, for example in the game description. Signs name a kind of shop, never a brand. Do not add real logos.
 
-## For other scripts in a Roblox game
+## For other scripts
 
-The setup script tags what it makes: `SmithRoad`, `SmithGround`, `SmithBuilding`, `SmithProp` (with the attribute `Kind`). Road and pavement blocks are tilted to the slope and have the real material, so wheels can read it. The model has the attribute `SeaLevel`, the height above the sea at y = 0. One metre is 1 / 0.28 studs.
+Nodes carry `extras.tag`: `road`, `ground`, `building` or `prop` (with `kind`). Road and pavement boxes are tilted to the slope and name their surface, so wheels can read it.

@@ -1,57 +1,63 @@
-# streetsmith
+# cobblecat
 
-Give it a street that exists. Get it as a map for Roblox, a browser game or another engine, with buildings you can walk up to and the real slope of the ground.
+Give it a street that exists. Get it as a map for a browser game or another engine, with buildings you can walk up to, rooms behind the shop windows and the real slope of the ground.
 
-![Piotrkowska street in Łódź, built by streetsmith](docs/images/street.jpg)
+![Piotrkowska street in Łódź, built by cobblecat](docs/images/street.jpg)
 
 Piotrkowska in Łódź, a screenshot from the browser version.
 
+![The same street after dark](docs/images/night.jpg)
+
+The same street in the evening.
+
 ![Głęboka street in Cieszyn, on its real slope](docs/images/hill.jpg)
 
-Głęboka in Cieszyn drops 12 m along the street, so the model does too. Also from the browser.
+Głęboka in Cieszyn drops 12 m along the street, so the model does too.
 
 ## Install
 
 ```
-/plugin marketplace add kinetixia/streetsmith
-/plugin install streetsmith@streetsmith
+/plugin marketplace add kinetixia/cobblecat
+/plugin install cobblecat@cobblecat
 ```
 
-Then ask Claude Code for a street, for example "build Piotrkowska in Łódź for Roblox" or "for my three.js game". Node 20 or newer is needed.
+Then ask Claude Code for a street, for example "build Piotrkowska in Łódź for my three.js game". Node 20 or newer is needed.
+
+## How it works
+
+| Step | What happens |
+| --- | --- |
+| `fetch` | downloads the open map and the ground heights |
+| `look` | gets pictures from above, draws the map on them and marks what changed since the map was made |
+| `photos` | gets open pictures taken in the street and cuts out a view of each house |
+| `research` | lists what to look up on the internet about the street and its best known houses |
+| `build` | writes the model. Refuses while the research is missing, unless you ask for a draft |
+| `view` | opens the street on your computer, so you can walk it, also on a phone |
+
+Claude Code goes through the steps itself. The commands are there if you want them.
 
 ## What is real and what is not
 
 | Part | Where it comes from |
 | --- | --- |
 | Ground height | open height models, in Poland measured by laser every metre |
-| Building outlines | open map |
+| Building outlines | open map, corrected from pictures and research |
 | Number of floors | open map, where someone recorded it |
 | Side streets, crossings, rails, lawns, trees | open map |
-| Street lamps, benches, bins | open map |
+| Street lamps, benches, bins, fences | open map |
 | House numbers | open map, where known |
 | Shop signs | the kind of shop the map lists there, never a brand |
-| Colours, windows, balconies, decoration | a guess, until you add a card |
-
-A card describes one real building: colour, windows, balconies, gate. Claude writes it from what you say or from pictures with an open licence.
-
-## Into Roblox Studio
-
-| Step | What to do |
-| --- | --- |
-| 1 | Import 3D, pick the `.glb`, Scale Unit: Studs, Merge Meshes: off |
-| 2 | Right-click Workspace, Insert from File, pick `-data.rbxmx` |
-| 3 | Paste `setup.luau` into the Command Bar, press Enter |
-
-The script sets materials, daylight and simple collision, and puts everything in one model. It leaves nothing running in the game.
+| Colours, windows, balconies | pictures and research, else a guess |
+| Rooms behind windows, parked cars, wear on walls | invented |
 
 ## Into a browser game
 
 ```
-node dist/streetsmith.mjs build --street Piotrkowska --for web
-node dist/streetsmith.mjs view
+node dist/cobblecat.mjs build --street Piotrkowska
+node dist/cobblecat.mjs view
 ```
 
-The second command opens the street, and you can walk it at once, also on a phone. In your own three.js game:
+In your own three.js game:
 
 ```js
 import { loadCity } from './city.js'
@@ -62,45 +68,48 @@ city.update()
 
 | You get | What it does |
 | --- | --- |
-| `city.update()` | shadows, distant houses, sky around the camera |
+| `city.update()` | shadows, distant houses, reflections around the camera |
 | `city.groundAt(x, z)` | height and surface under a point |
 | `city.pushOut(point, radius)` | keeps a player out of walls |
 | `city.solids` | all collision boxes, for Rapier, cannon-es or another physics engine |
-| `city.props` | every lamp, bench and tree, each can be moved |
-| `city.setHour(18)` | moves the sun to where it stands in that city |
+| `city.props` | every lamp, bench, tree and parked car, each can be moved |
+| `city.setHour(21)` | moves the sun. After sunset the windows and lamps are lit |
 
 ## Into another engine
 
 `build --for engine` writes plain `.glb` files in metres, with textures inside, for Godot, Unity, Unreal or Blender. The `-solid` file holds nodes with a collision box and a surface name in `extras`, the `-far` file holds simple houses for the distance.
 
+## What stands where
+
+Next to the model there is `-places.json`: every shop, bank, restaurant and home with its kind, its building and the door you enter by, plus streets, car parks and yards. A game can use it to decide what may happen at a place.
+
 ## Why it is light
 
-| Same part of Piotrkowska | 0.1 | 0.2 |
+| Same part of Piotrkowska | Close | Distance |
 | --- | --- | --- |
-| Buildings | 62 | 193 |
-| Visible pieces | 42,751 | about 1,060 |
-| Largest mesh | none, all parts | under 20,000 triangles |
+| Buildings | 193 | 193 |
+| Triangles | 742,000 | 97,000 |
 
-- Each house is a few meshes. Colours and soft shadows are stored in them, so there are no textures to load.
-- Lamps, benches and trees are copies of one object each.
-- Players and cars touch invisible blocks, never the detailed meshes.
-- The ground is cut into squares, and houses can turn into Roblox's own distant models. That needs StreamingEnabled and a published place.
+- At street level Chromium drew 230 to 370 pieces and 220,000 to 370,000 triangles per frame.
+- Lamps, trees and cars are copies of one object each.
+- Players and cars touch invisible boxes, never the detailed meshes.
 
 ## Without Claude Code
 
 ```
-node dist/streetsmith.mjs fetch --at 51.768,19.4568 --radius 280
-node dist/streetsmith.mjs build --street Piotrkowska
+node dist/cobblecat.mjs fetch --at 51.768,19.4568 --radius 280
+node dist/cobblecat.mjs build --street Piotrkowska --draft
 ```
 
-The files land in `.streetsmith/`.
+The files land in `.cobblecat/`. Behind a proxy, set `NODE_USE_ENV_PROXY=1`.
 
 ## Not done yet
 
-- The browser version was run in Chromium: about 150 to 220 draw calls and 170,000 to 270,000 triangles per frame at street level. Frame rate on a real graphics card or phone is not measured.
-- The engine version passed the official glTF validator. It was not opened in Godot, Unity or Unreal.
-- Not tested in real Roblox Studio. The setup script ran in a simulated Studio, the `.glb` passed the official glTF validator with no errors, and an independent Roblox file reader accepted the data file.
-- Bridges, tunnels, stairs and rivers are not built. Outside the good height data, a rougher 30 m model is used.
+- Frame rate on a real graphics card or phone is not measured.
+- The model passed the official glTF validator with no errors. It was not opened in Godot, Unity or Unreal.
+- Polish aerial photos (GUGiK) are written in, but the server refused our test machine, so that part has not been seen working. Satellite pictures work and show 10 m per point, enough for a new building, not for a window.
+- Searching Wikimedia Commons worked, downloading its pictures was refused for too many requests from our shared test address. Panoramax pictures work.
+- Bridges, tunnels, stairs and rivers are not built.
 
 ## Map credit
 
