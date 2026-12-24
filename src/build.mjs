@@ -44,19 +44,25 @@ export function collision(b, height) {
   if (!b.holes.length && area(b.ring) / best.area > 0.93) return [box(best.e, best.u0, best.u1, best.v0, best.v1)]
   return [...b.edges, ...b.inner].filter(e => e.L > 0.4).map(e => box(e, 0, e.L, -0.6, 0))
 }
+// What the generator needs to know about one house besides its look.
+export const facade = (b, l, lang) => ({ street: front(b)?.street || 'Building', signs: [...new Set(b.kinds.map(q => signFor(q, lang)).filter(Boolean))], number: b.number, below: p => l.ground.walk(p) - b.base })
+export function extent(l) {
+  const pts = l.buildings.flatMap(b => b.ring)
+  if (!pts.length) throw new Error('No buildings were found here')
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1])
+  return [Math.min(...xs) - 12, Math.min(...ys) - 12, Math.max(...xs) + 12, Math.max(...ys) + 12]
+}
 export function build(l, { scale = STUDS, lang = 'pl', name = 'City' } = {}) {
   const G = new Glb(scale), r2 = v => Math.round(v * 100) / 100, k = scale, data = { name, credit: CREDIT, latitude: r2(l.latitude), sea: r2(l.ground.zero), mid: {}, buildings: [], street: [], kit: {}, places: [], roads: [], body: {}, ground: [], signs: [] }
   const put = (id, mesh, walls) => Object.entries(mesh.groups).flatMap(([g, buf]) => { const kind = g === 'wall' && walls ? walls : g; return G.add(`${id}_${kind}`, buf).map(o => { data.mid[o.name] = o.mid.map(r2); return [o.name, kind] }) })
   const deg = n => r2((Math.atan2(n[1], n[0]) * 180) / Math.PI)
   l.buildings.forEach((b, i) => {
-    const by = q => Object.keys(b.style.origin).filter(f => b.style.origin[f] === q && f in b.style).join(', ') || '-', signs = [...new Set(b.kinds.map(q => signFor(q, lang)).filter(Boolean))], h = house(b, b.style, { signs, number: b.number, below: p => l.ground.walk(p) - b.base }), deep = Math.max(0, ...b.ring.map(p => b.base - l.ground.walk(p))) + 0.5
+    const by = q => Object.keys(b.style.origin).filter(f => b.style.origin[f] === q && f in b.style).join(', ') || '-', h = house(b, b.style, facade(b, l, lang)), deep = Math.max(0, ...b.ring.map(p => b.base - l.ground.walk(p))) + 0.5
     h.mesh.lift(b.base)
     data.buildings.push({ name: b.number ? `${front(b)?.street ?? 'Building'} ${b.number}` : `Building ${b.id.slice(0, 8)}`, info: { MapId: b.id, FromMap: by('map'), FromCard: by('card'), Guessed: by('guess'), ...(b.card.source && { CardSource: b.card.source }) }, parts: put(`b${String(i).padStart(3, '0')}`, h.mesh, WALLS[b.style.wallMaterial]), boxes: collision(b, h.height + deep).map(c => [r2(c.at[0] * k), r2((b.base + (h.height - deep) / 2) * k), r2(-c.at[1] * k), ...c.size.map(q => r2(q * k)), r2(c.turn)]) })
     for (const t of h.texts) data.signs.push([t.text, r2((t.at[0] + t.n[0] * 0.02) * k), r2((t.at[2] + b.base) * k), r2(-(t.at[1] + t.n[1] * 0.02) * k), r2(t.w * 0.94 * k), r2(t.h * k), deg(t.t), !!t.dark])
   })
-  const pts = l.buildings.flatMap(b => b.ring)
-  if (!pts.length) throw new Error('No buildings were found here')
-  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), box = [Math.min(...xs) - 12, Math.min(...ys) - 12, Math.max(...xs) + 12, Math.max(...ys) + 12]
+  const box = extent(l)
   for (const [id, mesh] of ground(l, box)) data.street.push(...put(`street_${id}`, mesh))
   const feet = footing(l, box), row = c => [r2(c.at[0] * k), r2(c.at[2] * k), r2(-c.at[1] * k), r2(c.size[0] * k), r2(c.size[1] * k), r2(c.turn), +c.climb[0].toFixed(4), +c.climb[1].toFixed(4)]
   data.roads = feet.roads.map(c => [...row(c), c.stone]); data.ground = feet.tiles.map(row)

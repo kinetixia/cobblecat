@@ -100,7 +100,7 @@ export function footing(l, box) {
 // Each object is made once and copied in Studio, so a hundred lamps cost one lamp of memory.
 // Plain blocks that players and cars hit: width, height, depth in metres.
 export const BODY = { lamp: [0.26, 5, 0.26], bench: [1.8, 0.95, 0.56], bin: [0.45, 0.95, 0.45], bollard: [0.18, 0.98, 0.18], tree0: [0.4, 2.5, 0.4], tree1: [0.4, 2.8, 0.4], tree2: [0.4, 3.1, 0.4] }
-export function kit() {
+export function kit({ far = false } = {}) {
   const out = {}, make = (name, f) => { const m = new Mesh(), F = new Side(m, { a: [0, 0], t: [1, 0], out: [0, -1] }); f(m, F); out[name] = m }, I = '#26292c', o = [0, 0]
   make('lamp', m => {
     tube(m, 'metal', I, o, 0.19, 0.17, 0, 0.18, 8); tube(m, 'metal', I, o, 0.17, 0.12, 0.18, 0.3); tube(m, 'metal', I, o, 0.115, 0.1, 0.3, 0.95); tube(m, 'metal', I, o, 0.13, 0.05, 0.95, 1.1); tube(m, 'metal', I, o, 0.05, 0.038, 1.1, 4.1, 8)
@@ -121,8 +121,9 @@ export function kit() {
     const balls = [[0, 0, H + 2, 1.5], ...Array.from({ length: 7 }, (_, i) => { const a = i * 0.9 + r.next() * 0.5; return [Math.cos(a) * r.range(0.8, 1.35), Math.sin(a) * r.range(0.8, 1.35), H + r.range(0.9, 2.9), r.range(0.8, 1.15)] })], G = ['#4b6a2c', '#557633', '#3f5c27', '#64803a']
     for (const [x, y, z, R] of balls) {
       // a dark rough core, so nobody sees through the crown
-      const ring = (i, j) => { const p = Math.PI * (j / 5), q = (2 * Math.PI * (i % 7)) / 7 + x, k = R * (0.72 + 0.12 * Math.sin(5 * q + 3 * p + y)); return [x + k * Math.sin(p) * Math.cos(q), y + k * Math.sin(p) * Math.sin(q), z + 0.85 * k * Math.cos(p)] }
-      for (let j = 0; j < 5; j++) for (let i = 0; i < 7; i++) { const q = [ring(i, j + 1), ring(i + 1, j + 1), ...(j ? [ring(i + 1, j)] : []), ring(i, j)], t = 0.3 + 0.4 * (1 - j / 5); m.face('leaf', j < 4 ? q : [q[0], q[2], q[3]], '#3a5324', t) }
+      const ring = (i, j) => { const p = Math.PI * (j / 5), q = (2 * Math.PI * (i % 7)) / 7 + x, k = R * ((far ? 0.92 : 0.72) + 0.12 * Math.sin(5 * q + 3 * p + y)); return [x + k * Math.sin(p) * Math.cos(q), y + k * Math.sin(p) * Math.sin(q), z + 0.85 * k * Math.cos(p)] }
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 7; i++) { const q = [ring(i, j + 1), ring(i + 1, j + 1), ...(j ? [ring(i + 1, j)] : []), ring(i, j)], t = (far ? 0.65 : 0.3) + 0.4 * (1 - j / 5); m.face('leaf', j < 4 ? q : [q[0], q[2], q[3]], far ? '#4b6a2c' : '#3a5324', t) }
+      if (far) continue
       for (let i = 0, n = Math.round(R * 150); i < n; i++) {
         const w = 1 - (2 * (i + 0.5)) / n, a = i * 2.39996 + r.next() * 0.4, q = Math.sqrt(1 - w * w), N = [q * Math.cos(a), q * Math.sin(a), w], k = R * r.range(0.82, 1.1), c = [x + N[0] * k, y + N[1] * k, z + N[2] * k * 0.85]
         const tilt = [N[0] + r.range(-0.7, 0.7), N[1] + r.range(-0.7, 0.7), N[2] + r.range(-0.3, 0.7)], l = Math.hypot(...tilt), T = tilt.map(e => e / l), turn = r.next() * Math.PI, U0 = Math.abs(T[2]) > 0.9 ? [1, 0, 0] : [-T[1], T[0], 0], ul = Math.hypot(...U0), u0 = U0.map(e => e / ul), v0 = [T[1] * u0[2] - T[2] * u0[1], T[2] * u0[0] - T[0] * u0[2], T[0] * u0[1] - T[1] * u0[0]], u = u0.map((e, j) => e * Math.cos(turn) + v0[j] * Math.sin(turn)), v = v0.map((e, j) => e * Math.cos(turn) - u0[j] * Math.sin(turn)), s = r.range(0.1, 0.17)

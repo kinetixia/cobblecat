@@ -222,12 +222,16 @@ function plain(F, L, s, r) {
   }
   F.box('trim', s.trim, 0, L, 0, 0.12, H - 0.08, H + 0.04, 'flrb')
 }
-// Houses behind the street: flat windows on plain walls, a tenth of the triangles.
+// Houses behind the street, and any house seen from far away: flat windows on plain walls, a tenth of the triangles.
 function distant(F, L, s, r) {
-  const H = heightOf(s), n = Math.max(1, Math.floor(L / 3.2)), bw = L / n, w = Math.min(1.1, s.windowWidth) / 2
-  pier(F, s.wall, 0, L, 0, H, H)
-  for (let f = 0; f < s.floors; f++) for (let i = 0; i < n; i++) { const z = (f ? s.groundHeight + s.floorHeight * (f - 1) : 0) + 0.95, c = (i + 0.5) * bw; F.wall('trim', s.frame, c - w - 0.07, c + w + 0.07, z - 0.07, z + 1.52, { d: 0.02, s0: 0.95, s1: 0.8 }); F.wall('glass', r.next() < 0.7 ? r.pick(GLASS) : r.pick(CURTAIN), c - w, c + w, z, z + 1.45, { d: 0.04, s0: 1, s1: 0.75 }) }
-  F.box('trim', s.trim, 0, L, 0, 0.12, H - 0.08, H + 0.04, 'flrb')
+  const H = heightOf(s), shop = s.shops && F.street, n = Math.max(1, Math.min(60, F.street ? Math.round((s.bays * L) / F.front) : Math.floor(L / 3.2))), bw = L / n, w = Math.min(1.1, s.windowWidth, bw * 0.7) / 2, h = Math.min(1.9, s.windowHeight), gh = s.floors > 1 ? s.groundHeight : H
+  if (F.street) { pier(F, s.ground, 0, L, 0, gh, 99); if (gh < H) pier(F, s.wall, 0, L, gh, H, H) } else pier(F, s.wall, 0, L, 0, H, H)
+  for (let f = 0; f < s.floors; f++) for (let i = 0; i < n; i++) {
+    const z = (f ? s.groundHeight + s.floorHeight * (f - 1) : 0) + (F.street ? 0.8 : 0.95), c = (i + 0.5) * bw
+    if (!f && shop) { F.wall('glass', '#2c3133', c - bw / 2 + 0.25, c + bw / 2 - 0.25, 0.45, gh - 0.95, { d: 0.04, s0: 1, s1: 0.8 }); continue }
+    F.wall('trim', F.street && s.surround ? s.trim : s.frame, c - w - 0.1, c + w + 0.1, z - 0.1, z + h + 0.1, { d: 0.02, s0: 0.95, s1: 0.85 }); F.wall('glass', r.next() < 0.7 ? r.pick(GLASS) : r.pick(CURTAIN), c - w, c + w, z, z + h, { d: 0.04, s0: 1, s1: 0.75 })
+  }
+  F.box('trim', s.trim, 0, L, 0, F.street && s.ornament ? 0.4 : 0.12, H - 0.12, H + 0.04, 'flrb')
 }
 function depthOf(b, e) {
   const p = [e.a[0] + (e.t[0] * e.L) / 2 - e.out[0] * 0.2, e.a[1] + (e.t[1] * e.L) / 2 - e.out[1] * 0.2]
@@ -259,11 +263,11 @@ function roof(F, b, L, s, r, depth) {
 }
 const KIND = { tenement, panel, modern, house: cottage, shed }
 // `below` gives the height of the ground at a point, measured from the ground floor of this house.
-export function house(b, s, { signs = [], number = null, below = () => 0 } = {}) {
+export function house(b, s, { signs = [], number = null, below = () => 0, far = b.far } = {}) {
   const m = new Mesh(), texts = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter(e => e.street !== null).sort((x, y) => (y.main - x.main) || y.L - x.L), main = fronts[0], H = heightOf(s)
   const side = e => { const F = new Side(m, e); F.texts = texts; F.below = u => below([e.a[0] + e.t[0] * u + e.out[0] * 0.15, e.a[1] + e.t[1] * u + e.out[1] * 0.15]); return F }
   for (const e of b.edges) {
-    if (b.far) { (e.free > 2.5 && e.L > 2.4 ? distant : (F, L) => pier(F, s.wall, 0, L, 0, H, H))(side(e), e.L, s, r); continue }
+    if (far) { const F = side(e); F.street = e.street !== null && !b.far; F.front = main?.L ?? e.L; if ((F.street || e.free > 2.5) && e.L > 2) distant(F, e.L, s, r); else pier(F, s.wall, 0, e.L, 0, H, H); continue }
     const F = side(e), around = ['house', 'panel'].includes(s.style) && e.free > 2.5 && e.L > 3
     if (e === main || around || (e.street !== null && e.L >= 1.8)) {
       const q = e === main ? s : { ...s, bays: Math.max(1, Math.round((s.bays * e.L) / (main?.L ?? e.L))), gate: -1, balconies: [], shops: s.shops && e.street !== null }
@@ -272,15 +276,15 @@ export function house(b, s, { signs = [], number = null, below = () => 0 } = {})
     } else if (e.free > 3 && e.L > 2.4 && s.style !== 'shed') plain(F, e.L, s, r)
     else pier(F, s.wall, 0, e.L, 0, H, H)
   }
-  for (const e of b.inner) (e.L > 2.4 && e.free > 3 && !b.far ? plain(side(e), e.L, s, r) : pier(side(e), s.wall, 0, e.L, 0, H, H))
+  for (const e of b.inner) (e.L > 2.4 && e.free > 3 && !far ? plain(side(e), e.L, s, r) : pier(side(e), s.wall, 0, e.L, 0, H, H))
   // On a slope the walls go down until they meet the ground.
   for (const e of [...b.edges, ...b.inner]) {
     const F = side(e), n = Math.ceil(e.L / 4)
     for (let i = 0; i < n; i++) { const u = (e.L * i) / n, v = (e.L * (i + 1)) / n, y = F.below(u), z = F.below(v); if (Math.min(y, z) < -0.02) m.face('wall', [F.at(u, 0.01, Math.min(0, y) - 0.25), F.at(v, 0.01, Math.min(0, z) - 0.25), F.at(v, 0.01, 0.02), F.at(u, 0.01, 0.02)], STONE, [0.7, 0.7, 0.95, 0.95]) }
   }
   const e = main ?? [...b.edges].sort((x, y) => y.L - x.L)[0]
-  roof(side(e), b, e.L, s, r, depthOf(b, e))
-  // A house in the background needs no separate trims and roof caps, so it is drawn in three pieces at most.
-  if (b.far) for (const [from, to] of [['trim', 'wall'], ['cap', m.groups.roof ? 'roof' : 'wall']]) m.merge(from, to)
+  roof(side(e), b, e.L, far ? { ...s, dormers: false } : s, dice(`${b.id}/roof`), depthOf(b, e))
+  // A house in the background needs no separate trims.
+  if (far) m.merge('trim', 'wall')
   return { mesh: m, texts, height: H }
 }

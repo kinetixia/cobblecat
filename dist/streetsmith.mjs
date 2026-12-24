@@ -785,25 +785,25 @@ var require_polygon_clipping_cjs = __commonJS({
        * re-computing already-computed values.
        */
       getLeftmostComparator(baseEvent) {
-        const cache2 = /* @__PURE__ */ new Map();
+        const cache3 = /* @__PURE__ */ new Map();
         const fillCache = (linkedEvent) => {
           const nextEvent = linkedEvent.otherSE;
-          cache2.set(linkedEvent, {
+          cache3.set(linkedEvent, {
             sine: sineOfAngle(this.point, baseEvent.point, nextEvent.point),
             cosine: cosineOfAngle(this.point, baseEvent.point, nextEvent.point)
           });
         };
         return (a, b) => {
-          if (!cache2.has(a)) fillCache(a);
-          if (!cache2.has(b)) fillCache(b);
+          if (!cache3.has(a)) fillCache(a);
+          if (!cache3.has(b)) fillCache(b);
           const {
             sine: asine,
             cosine: acosine
-          } = cache2.get(a);
+          } = cache3.get(a);
           const {
             sine: bsine,
             cosine: bcosine
-          } = cache2.get(b);
+          } = cache3.get(b);
           if (asine >= 0 && bsine >= 0) {
             if (acosine < bcosine) return 1;
             if (acosine > bcosine) return -1;
@@ -1733,9 +1733,2160 @@ var require_polygon_clipping_cjs = __commonJS({
   }
 });
 
+// node_modules/jpeg-js/lib/encoder.js
+var require_encoder = __commonJS({
+  "node_modules/jpeg-js/lib/encoder.js"(exports, module) {
+    var btoa = btoa || function(buf) {
+      return Buffer.from(buf).toString("base64");
+    };
+    function JPEGEncoder(quality) {
+      var self2 = this;
+      var fround = Math.round;
+      var ffloor = Math.floor;
+      var YTable = new Array(64);
+      var UVTable = new Array(64);
+      var fdtbl_Y = new Array(64);
+      var fdtbl_UV = new Array(64);
+      var YDC_HT;
+      var UVDC_HT;
+      var YAC_HT;
+      var UVAC_HT;
+      var bitcode = new Array(65535);
+      var category = new Array(65535);
+      var outputfDCTQuant = new Array(64);
+      var DU = new Array(64);
+      var byteout = [];
+      var bytenew = 0;
+      var bytepos = 7;
+      var YDU = new Array(64);
+      var UDU = new Array(64);
+      var VDU = new Array(64);
+      var clt = new Array(256);
+      var RGB_YUV_TABLE = new Array(2048);
+      var currentQuality;
+      var ZigZag = [
+        0,
+        1,
+        5,
+        6,
+        14,
+        15,
+        27,
+        28,
+        2,
+        4,
+        7,
+        13,
+        16,
+        26,
+        29,
+        42,
+        3,
+        8,
+        12,
+        17,
+        25,
+        30,
+        41,
+        43,
+        9,
+        11,
+        18,
+        24,
+        31,
+        40,
+        44,
+        53,
+        10,
+        19,
+        23,
+        32,
+        39,
+        45,
+        52,
+        54,
+        20,
+        22,
+        33,
+        38,
+        46,
+        51,
+        55,
+        60,
+        21,
+        34,
+        37,
+        47,
+        50,
+        56,
+        59,
+        61,
+        35,
+        36,
+        48,
+        49,
+        57,
+        58,
+        62,
+        63
+      ];
+      var std_dc_luminance_nrcodes = [0, 0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0];
+      var std_dc_luminance_values = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      var std_ac_luminance_nrcodes = [0, 0, 2, 1, 3, 3, 2, 4, 3, 5, 5, 4, 4, 0, 0, 1, 125];
+      var std_ac_luminance_values = [
+        1,
+        2,
+        3,
+        0,
+        4,
+        17,
+        5,
+        18,
+        33,
+        49,
+        65,
+        6,
+        19,
+        81,
+        97,
+        7,
+        34,
+        113,
+        20,
+        50,
+        129,
+        145,
+        161,
+        8,
+        35,
+        66,
+        177,
+        193,
+        21,
+        82,
+        209,
+        240,
+        36,
+        51,
+        98,
+        114,
+        130,
+        9,
+        10,
+        22,
+        23,
+        24,
+        25,
+        26,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250
+      ];
+      var std_dc_chrominance_nrcodes = [0, 0, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+      var std_dc_chrominance_values = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      var std_ac_chrominance_nrcodes = [0, 0, 2, 1, 2, 4, 4, 3, 4, 7, 5, 4, 4, 0, 1, 2, 119];
+      var std_ac_chrominance_values = [
+        0,
+        1,
+        2,
+        3,
+        17,
+        4,
+        5,
+        33,
+        49,
+        6,
+        18,
+        65,
+        81,
+        7,
+        97,
+        113,
+        19,
+        34,
+        50,
+        129,
+        8,
+        20,
+        66,
+        145,
+        161,
+        177,
+        193,
+        9,
+        35,
+        51,
+        82,
+        240,
+        21,
+        98,
+        114,
+        209,
+        10,
+        22,
+        36,
+        52,
+        225,
+        37,
+        241,
+        23,
+        24,
+        25,
+        26,
+        38,
+        39,
+        40,
+        41,
+        42,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250
+      ];
+      function initQuantTables(sf) {
+        var YQT = [
+          16,
+          11,
+          10,
+          16,
+          24,
+          40,
+          51,
+          61,
+          12,
+          12,
+          14,
+          19,
+          26,
+          58,
+          60,
+          55,
+          14,
+          13,
+          16,
+          24,
+          40,
+          57,
+          69,
+          56,
+          14,
+          17,
+          22,
+          29,
+          51,
+          87,
+          80,
+          62,
+          18,
+          22,
+          37,
+          56,
+          68,
+          109,
+          103,
+          77,
+          24,
+          35,
+          55,
+          64,
+          81,
+          104,
+          113,
+          92,
+          49,
+          64,
+          78,
+          87,
+          103,
+          121,
+          120,
+          101,
+          72,
+          92,
+          95,
+          98,
+          112,
+          100,
+          103,
+          99
+        ];
+        for (var i = 0; i < 64; i++) {
+          var t = ffloor((YQT[i] * sf + 50) / 100);
+          if (t < 1) {
+            t = 1;
+          } else if (t > 255) {
+            t = 255;
+          }
+          YTable[ZigZag[i]] = t;
+        }
+        var UVQT = [
+          17,
+          18,
+          24,
+          47,
+          99,
+          99,
+          99,
+          99,
+          18,
+          21,
+          26,
+          66,
+          99,
+          99,
+          99,
+          99,
+          24,
+          26,
+          56,
+          99,
+          99,
+          99,
+          99,
+          99,
+          47,
+          66,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99,
+          99
+        ];
+        for (var j = 0; j < 64; j++) {
+          var u = ffloor((UVQT[j] * sf + 50) / 100);
+          if (u < 1) {
+            u = 1;
+          } else if (u > 255) {
+            u = 255;
+          }
+          UVTable[ZigZag[j]] = u;
+        }
+        var aasf = [
+          1,
+          1.387039845,
+          1.306562965,
+          1.175875602,
+          1,
+          0.785694958,
+          0.5411961,
+          0.275899379
+        ];
+        var k = 0;
+        for (var row2 = 0; row2 < 8; row2++) {
+          for (var col = 0; col < 8; col++) {
+            fdtbl_Y[k] = 1 / (YTable[ZigZag[k]] * aasf[row2] * aasf[col] * 8);
+            fdtbl_UV[k] = 1 / (UVTable[ZigZag[k]] * aasf[row2] * aasf[col] * 8);
+            k++;
+          }
+        }
+      }
+      function computeHuffmanTbl(nrcodes, std_table) {
+        var codevalue = 0;
+        var pos_in_table = 0;
+        var HT = new Array();
+        for (var k = 1; k <= 16; k++) {
+          for (var j = 1; j <= nrcodes[k]; j++) {
+            HT[std_table[pos_in_table]] = [];
+            HT[std_table[pos_in_table]][0] = codevalue;
+            HT[std_table[pos_in_table]][1] = k;
+            pos_in_table++;
+            codevalue++;
+          }
+          codevalue *= 2;
+        }
+        return HT;
+      }
+      function initHuffmanTbl() {
+        YDC_HT = computeHuffmanTbl(std_dc_luminance_nrcodes, std_dc_luminance_values);
+        UVDC_HT = computeHuffmanTbl(std_dc_chrominance_nrcodes, std_dc_chrominance_values);
+        YAC_HT = computeHuffmanTbl(std_ac_luminance_nrcodes, std_ac_luminance_values);
+        UVAC_HT = computeHuffmanTbl(std_ac_chrominance_nrcodes, std_ac_chrominance_values);
+      }
+      function initCategoryNumber() {
+        var nrlower = 1;
+        var nrupper = 2;
+        for (var cat = 1; cat <= 15; cat++) {
+          for (var nr = nrlower; nr < nrupper; nr++) {
+            category[32767 + nr] = cat;
+            bitcode[32767 + nr] = [];
+            bitcode[32767 + nr][1] = cat;
+            bitcode[32767 + nr][0] = nr;
+          }
+          for (var nrneg = -(nrupper - 1); nrneg <= -nrlower; nrneg++) {
+            category[32767 + nrneg] = cat;
+            bitcode[32767 + nrneg] = [];
+            bitcode[32767 + nrneg][1] = cat;
+            bitcode[32767 + nrneg][0] = nrupper - 1 + nrneg;
+          }
+          nrlower <<= 1;
+          nrupper <<= 1;
+        }
+      }
+      function initRGBYUVTable() {
+        for (var i = 0; i < 256; i++) {
+          RGB_YUV_TABLE[i] = 19595 * i;
+          RGB_YUV_TABLE[i + 256 >> 0] = 38470 * i;
+          RGB_YUV_TABLE[i + 512 >> 0] = 7471 * i + 32768;
+          RGB_YUV_TABLE[i + 768 >> 0] = -11059 * i;
+          RGB_YUV_TABLE[i + 1024 >> 0] = -21709 * i;
+          RGB_YUV_TABLE[i + 1280 >> 0] = 32768 * i + 8421375;
+          RGB_YUV_TABLE[i + 1536 >> 0] = -27439 * i;
+          RGB_YUV_TABLE[i + 1792 >> 0] = -5329 * i;
+        }
+      }
+      function writeBits(bs) {
+        var value = bs[0];
+        var posval = bs[1] - 1;
+        while (posval >= 0) {
+          if (value & 1 << posval) {
+            bytenew |= 1 << bytepos;
+          }
+          posval--;
+          bytepos--;
+          if (bytepos < 0) {
+            if (bytenew == 255) {
+              writeByte(255);
+              writeByte(0);
+            } else {
+              writeByte(bytenew);
+            }
+            bytepos = 7;
+            bytenew = 0;
+          }
+        }
+      }
+      function writeByte(value) {
+        byteout.push(value);
+      }
+      function writeWord(value) {
+        writeByte(value >> 8 & 255);
+        writeByte(value & 255);
+      }
+      function fDCTQuant(data, fdtbl) {
+        var d0, d1, d2, d3, d4, d5, d6, d7;
+        var dataOff = 0;
+        var i;
+        var I8 = 8;
+        var I642 = 64;
+        for (i = 0; i < I8; ++i) {
+          d0 = data[dataOff];
+          d1 = data[dataOff + 1];
+          d2 = data[dataOff + 2];
+          d3 = data[dataOff + 3];
+          d4 = data[dataOff + 4];
+          d5 = data[dataOff + 5];
+          d6 = data[dataOff + 6];
+          d7 = data[dataOff + 7];
+          var tmp0 = d0 + d7;
+          var tmp7 = d0 - d7;
+          var tmp1 = d1 + d6;
+          var tmp6 = d1 - d6;
+          var tmp2 = d2 + d5;
+          var tmp5 = d2 - d5;
+          var tmp3 = d3 + d4;
+          var tmp4 = d3 - d4;
+          var tmp10 = tmp0 + tmp3;
+          var tmp13 = tmp0 - tmp3;
+          var tmp11 = tmp1 + tmp2;
+          var tmp12 = tmp1 - tmp2;
+          data[dataOff] = tmp10 + tmp11;
+          data[dataOff + 4] = tmp10 - tmp11;
+          var z1 = (tmp12 + tmp13) * 0.707106781;
+          data[dataOff + 2] = tmp13 + z1;
+          data[dataOff + 6] = tmp13 - z1;
+          tmp10 = tmp4 + tmp5;
+          tmp11 = tmp5 + tmp6;
+          tmp12 = tmp6 + tmp7;
+          var z5 = (tmp10 - tmp12) * 0.382683433;
+          var z2 = 0.5411961 * tmp10 + z5;
+          var z4 = 1.306562965 * tmp12 + z5;
+          var z3 = tmp11 * 0.707106781;
+          var z11 = tmp7 + z3;
+          var z13 = tmp7 - z3;
+          data[dataOff + 5] = z13 + z2;
+          data[dataOff + 3] = z13 - z2;
+          data[dataOff + 1] = z11 + z4;
+          data[dataOff + 7] = z11 - z4;
+          dataOff += 8;
+        }
+        dataOff = 0;
+        for (i = 0; i < I8; ++i) {
+          d0 = data[dataOff];
+          d1 = data[dataOff + 8];
+          d2 = data[dataOff + 16];
+          d3 = data[dataOff + 24];
+          d4 = data[dataOff + 32];
+          d5 = data[dataOff + 40];
+          d6 = data[dataOff + 48];
+          d7 = data[dataOff + 56];
+          var tmp0p2 = d0 + d7;
+          var tmp7p2 = d0 - d7;
+          var tmp1p2 = d1 + d6;
+          var tmp6p2 = d1 - d6;
+          var tmp2p2 = d2 + d5;
+          var tmp5p2 = d2 - d5;
+          var tmp3p2 = d3 + d4;
+          var tmp4p2 = d3 - d4;
+          var tmp10p2 = tmp0p2 + tmp3p2;
+          var tmp13p2 = tmp0p2 - tmp3p2;
+          var tmp11p2 = tmp1p2 + tmp2p2;
+          var tmp12p2 = tmp1p2 - tmp2p2;
+          data[dataOff] = tmp10p2 + tmp11p2;
+          data[dataOff + 32] = tmp10p2 - tmp11p2;
+          var z1p2 = (tmp12p2 + tmp13p2) * 0.707106781;
+          data[dataOff + 16] = tmp13p2 + z1p2;
+          data[dataOff + 48] = tmp13p2 - z1p2;
+          tmp10p2 = tmp4p2 + tmp5p2;
+          tmp11p2 = tmp5p2 + tmp6p2;
+          tmp12p2 = tmp6p2 + tmp7p2;
+          var z5p2 = (tmp10p2 - tmp12p2) * 0.382683433;
+          var z2p2 = 0.5411961 * tmp10p2 + z5p2;
+          var z4p2 = 1.306562965 * tmp12p2 + z5p2;
+          var z3p2 = tmp11p2 * 0.707106781;
+          var z11p2 = tmp7p2 + z3p2;
+          var z13p2 = tmp7p2 - z3p2;
+          data[dataOff + 40] = z13p2 + z2p2;
+          data[dataOff + 24] = z13p2 - z2p2;
+          data[dataOff + 8] = z11p2 + z4p2;
+          data[dataOff + 56] = z11p2 - z4p2;
+          dataOff++;
+        }
+        var fDCTQuant2;
+        for (i = 0; i < I642; ++i) {
+          fDCTQuant2 = data[i] * fdtbl[i];
+          outputfDCTQuant[i] = fDCTQuant2 > 0 ? fDCTQuant2 + 0.5 | 0 : fDCTQuant2 - 0.5 | 0;
+        }
+        return outputfDCTQuant;
+      }
+      function writeAPP0() {
+        writeWord(65504);
+        writeWord(16);
+        writeByte(74);
+        writeByte(70);
+        writeByte(73);
+        writeByte(70);
+        writeByte(0);
+        writeByte(1);
+        writeByte(1);
+        writeByte(0);
+        writeWord(1);
+        writeWord(1);
+        writeByte(0);
+        writeByte(0);
+      }
+      function writeAPP1(exifBuffer) {
+        if (!exifBuffer) return;
+        writeWord(65505);
+        if (exifBuffer[0] === 69 && exifBuffer[1] === 120 && exifBuffer[2] === 105 && exifBuffer[3] === 102) {
+          writeWord(exifBuffer.length + 2);
+        } else {
+          writeWord(exifBuffer.length + 5 + 2);
+          writeByte(69);
+          writeByte(120);
+          writeByte(105);
+          writeByte(102);
+          writeByte(0);
+        }
+        for (var i = 0; i < exifBuffer.length; i++) {
+          writeByte(exifBuffer[i]);
+        }
+      }
+      function writeSOF0(width, height) {
+        writeWord(65472);
+        writeWord(17);
+        writeByte(8);
+        writeWord(height);
+        writeWord(width);
+        writeByte(3);
+        writeByte(1);
+        writeByte(17);
+        writeByte(0);
+        writeByte(2);
+        writeByte(17);
+        writeByte(1);
+        writeByte(3);
+        writeByte(17);
+        writeByte(1);
+      }
+      function writeDQT() {
+        writeWord(65499);
+        writeWord(132);
+        writeByte(0);
+        for (var i = 0; i < 64; i++) {
+          writeByte(YTable[i]);
+        }
+        writeByte(1);
+        for (var j = 0; j < 64; j++) {
+          writeByte(UVTable[j]);
+        }
+      }
+      function writeDHT() {
+        writeWord(65476);
+        writeWord(418);
+        writeByte(0);
+        for (var i = 0; i < 16; i++) {
+          writeByte(std_dc_luminance_nrcodes[i + 1]);
+        }
+        for (var j = 0; j <= 11; j++) {
+          writeByte(std_dc_luminance_values[j]);
+        }
+        writeByte(16);
+        for (var k = 0; k < 16; k++) {
+          writeByte(std_ac_luminance_nrcodes[k + 1]);
+        }
+        for (var l = 0; l <= 161; l++) {
+          writeByte(std_ac_luminance_values[l]);
+        }
+        writeByte(1);
+        for (var m = 0; m < 16; m++) {
+          writeByte(std_dc_chrominance_nrcodes[m + 1]);
+        }
+        for (var n = 0; n <= 11; n++) {
+          writeByte(std_dc_chrominance_values[n]);
+        }
+        writeByte(17);
+        for (var o = 0; o < 16; o++) {
+          writeByte(std_ac_chrominance_nrcodes[o + 1]);
+        }
+        for (var p = 0; p <= 161; p++) {
+          writeByte(std_ac_chrominance_values[p]);
+        }
+      }
+      function writeCOM(comments) {
+        if (typeof comments === "undefined" || comments.constructor !== Array) return;
+        comments.forEach((e) => {
+          if (typeof e !== "string") return;
+          writeWord(65534);
+          var l = e.length;
+          writeWord(l + 2);
+          var i;
+          for (i = 0; i < l; i++)
+            writeByte(e.charCodeAt(i));
+        });
+      }
+      function writeSOS() {
+        writeWord(65498);
+        writeWord(12);
+        writeByte(3);
+        writeByte(1);
+        writeByte(0);
+        writeByte(2);
+        writeByte(17);
+        writeByte(3);
+        writeByte(17);
+        writeByte(0);
+        writeByte(63);
+        writeByte(0);
+      }
+      function processDU(CDU, fdtbl, DC, HTDC, HTAC) {
+        var EOB = HTAC[0];
+        var M16zeroes = HTAC[240];
+        var pos;
+        var I162 = 16;
+        var I63 = 63;
+        var I642 = 64;
+        var DU_DCT = fDCTQuant(CDU, fdtbl);
+        for (var j = 0; j < I642; ++j) {
+          DU[ZigZag[j]] = DU_DCT[j];
+        }
+        var Diff = DU[0] - DC;
+        DC = DU[0];
+        if (Diff == 0) {
+          writeBits(HTDC[0]);
+        } else {
+          pos = 32767 + Diff;
+          writeBits(HTDC[category[pos]]);
+          writeBits(bitcode[pos]);
+        }
+        var end0pos = 63;
+        for (; end0pos > 0 && DU[end0pos] == 0; end0pos--) {
+        }
+        ;
+        if (end0pos == 0) {
+          writeBits(EOB);
+          return DC;
+        }
+        var i = 1;
+        var lng;
+        while (i <= end0pos) {
+          var startpos = i;
+          for (; DU[i] == 0 && i <= end0pos; ++i) {
+          }
+          var nrzeroes = i - startpos;
+          if (nrzeroes >= I162) {
+            lng = nrzeroes >> 4;
+            for (var nrmarker = 1; nrmarker <= lng; ++nrmarker)
+              writeBits(M16zeroes);
+            nrzeroes = nrzeroes & 15;
+          }
+          pos = 32767 + DU[i];
+          writeBits(HTAC[(nrzeroes << 4) + category[pos]]);
+          writeBits(bitcode[pos]);
+          i++;
+        }
+        if (end0pos != I63) {
+          writeBits(EOB);
+        }
+        return DC;
+      }
+      function initCharLookupTable() {
+        var sfcc = String.fromCharCode;
+        for (var i = 0; i < 256; i++) {
+          clt[i] = sfcc(i);
+        }
+      }
+      this.encode = function(image, quality2) {
+        var time_start = (/* @__PURE__ */ new Date()).getTime();
+        if (quality2) setQuality(quality2);
+        byteout = new Array();
+        bytenew = 0;
+        bytepos = 7;
+        writeWord(65496);
+        writeAPP0();
+        writeCOM(image.comments);
+        writeAPP1(image.exifBuffer);
+        writeDQT();
+        writeSOF0(image.width, image.height);
+        writeDHT();
+        writeSOS();
+        var DCY = 0;
+        var DCU = 0;
+        var DCV = 0;
+        bytenew = 0;
+        bytepos = 7;
+        this.encode.displayName = "_encode_";
+        var imageData = image.data;
+        var width = image.width;
+        var height = image.height;
+        var quadWidth = width * 4;
+        var tripleWidth = width * 3;
+        var x, y = 0;
+        var r, g, b;
+        var start, p, col, row2, pos;
+        while (y < height) {
+          x = 0;
+          while (x < quadWidth) {
+            start = quadWidth * y + x;
+            p = start;
+            col = -1;
+            row2 = 0;
+            for (pos = 0; pos < 64; pos++) {
+              row2 = pos >> 3;
+              col = (pos & 7) * 4;
+              p = start + row2 * quadWidth + col;
+              if (y + row2 >= height) {
+                p -= quadWidth * (y + 1 + row2 - height);
+              }
+              if (x + col >= quadWidth) {
+                p -= x + col - quadWidth + 4;
+              }
+              r = imageData[p++];
+              g = imageData[p++];
+              b = imageData[p++];
+              YDU[pos] = (RGB_YUV_TABLE[r] + RGB_YUV_TABLE[g + 256 >> 0] + RGB_YUV_TABLE[b + 512 >> 0] >> 16) - 128;
+              UDU[pos] = (RGB_YUV_TABLE[r + 768 >> 0] + RGB_YUV_TABLE[g + 1024 >> 0] + RGB_YUV_TABLE[b + 1280 >> 0] >> 16) - 128;
+              VDU[pos] = (RGB_YUV_TABLE[r + 1280 >> 0] + RGB_YUV_TABLE[g + 1536 >> 0] + RGB_YUV_TABLE[b + 1792 >> 0] >> 16) - 128;
+            }
+            DCY = processDU(YDU, fdtbl_Y, DCY, YDC_HT, YAC_HT);
+            DCU = processDU(UDU, fdtbl_UV, DCU, UVDC_HT, UVAC_HT);
+            DCV = processDU(VDU, fdtbl_UV, DCV, UVDC_HT, UVAC_HT);
+            x += 32;
+          }
+          y += 8;
+        }
+        if (bytepos >= 0) {
+          var fillbits = [];
+          fillbits[1] = bytepos + 1;
+          fillbits[0] = (1 << bytepos + 1) - 1;
+          writeBits(fillbits);
+        }
+        writeWord(65497);
+        if (typeof module === "undefined") return new Uint8Array(byteout);
+        return Buffer.from(byteout);
+        var jpegDataUri = "data:image/jpeg;base64," + btoa(byteout.join(""));
+        byteout = [];
+        var duration = (/* @__PURE__ */ new Date()).getTime() - time_start;
+        return jpegDataUri;
+      };
+      function setQuality(quality2) {
+        if (quality2 <= 0) {
+          quality2 = 1;
+        }
+        if (quality2 > 100) {
+          quality2 = 100;
+        }
+        if (currentQuality == quality2) return;
+        var sf = 0;
+        if (quality2 < 50) {
+          sf = Math.floor(5e3 / quality2);
+        } else {
+          sf = Math.floor(200 - quality2 * 2);
+        }
+        initQuantTables(sf);
+        currentQuality = quality2;
+      }
+      function init2() {
+        var time_start = (/* @__PURE__ */ new Date()).getTime();
+        if (!quality) quality = 50;
+        initCharLookupTable();
+        initHuffmanTbl();
+        initCategoryNumber();
+        initRGBYUVTable();
+        setQuality(quality);
+        var duration = (/* @__PURE__ */ new Date()).getTime() - time_start;
+      }
+      init2();
+    }
+    if (typeof module !== "undefined") {
+      module.exports = encode;
+    } else if (typeof window !== "undefined") {
+      window["jpeg-js"] = window["jpeg-js"] || {};
+      window["jpeg-js"].encode = encode;
+    }
+    function encode(imgData, qu) {
+      if (typeof qu === "undefined") qu = 50;
+      var encoder2 = new JPEGEncoder(qu);
+      var data = encoder2.encode(imgData, qu);
+      return {
+        data,
+        width: imgData.width,
+        height: imgData.height
+      };
+    }
+  }
+});
+
+// node_modules/jpeg-js/lib/decoder.js
+var require_decoder = __commonJS({
+  "node_modules/jpeg-js/lib/decoder.js"(exports, module) {
+    var JpegImage = (function jpegImage() {
+      "use strict";
+      var dctZigZag = new Int32Array([
+        0,
+        1,
+        8,
+        16,
+        9,
+        2,
+        3,
+        10,
+        17,
+        24,
+        32,
+        25,
+        18,
+        11,
+        4,
+        5,
+        12,
+        19,
+        26,
+        33,
+        40,
+        48,
+        41,
+        34,
+        27,
+        20,
+        13,
+        6,
+        7,
+        14,
+        21,
+        28,
+        35,
+        42,
+        49,
+        56,
+        57,
+        50,
+        43,
+        36,
+        29,
+        22,
+        15,
+        23,
+        30,
+        37,
+        44,
+        51,
+        58,
+        59,
+        52,
+        45,
+        38,
+        31,
+        39,
+        46,
+        53,
+        60,
+        61,
+        54,
+        47,
+        55,
+        62,
+        63
+      ]);
+      var dctCos1 = 4017;
+      var dctSin1 = 799;
+      var dctCos3 = 3406;
+      var dctSin3 = 2276;
+      var dctCos6 = 1567;
+      var dctSin6 = 3784;
+      var dctSqrt2 = 5793;
+      var dctSqrt1d2 = 2896;
+      function constructor() {
+      }
+      function buildHuffmanTable2(codeLengths, values) {
+        var k = 0, code = [], i, j, length = 16;
+        while (length > 0 && !codeLengths[length - 1])
+          length--;
+        code.push({ children: [], index: 0 });
+        var p = code[0], q;
+        for (i = 0; i < length; i++) {
+          for (j = 0; j < codeLengths[i]; j++) {
+            p = code.pop();
+            p.children[p.index] = values[k];
+            while (p.index > 0) {
+              if (code.length === 0)
+                throw new Error("Could not recreate Huffman Table");
+              p = code.pop();
+            }
+            p.index++;
+            code.push(p);
+            while (code.length <= i) {
+              code.push(q = { children: [], index: 0 });
+              p.children[p.index] = q.children;
+              p = q;
+            }
+            k++;
+          }
+          if (i + 1 < length) {
+            code.push(q = { children: [], index: 0 });
+            p.children[p.index] = q.children;
+            p = q;
+          }
+        }
+        return code[0].children;
+      }
+      function decodeScan(data, offset, frame, components, resetInterval, spectralStart, spectralEnd, successivePrev, successive, opts) {
+        var precision = frame.precision;
+        var samplesPerLine = frame.samplesPerLine;
+        var scanLines = frame.scanLines;
+        var mcusPerLine = frame.mcusPerLine;
+        var progressive = frame.progressive;
+        var maxH = frame.maxH, maxV = frame.maxV;
+        var startOffset = offset, bitsData = 0, bitsCount = 0;
+        function readBit() {
+          if (bitsCount > 0) {
+            bitsCount--;
+            return bitsData >> bitsCount & 1;
+          }
+          bitsData = data[offset++];
+          if (bitsData == 255) {
+            var nextByte = data[offset++];
+            if (nextByte) {
+              throw new Error("unexpected marker: " + (bitsData << 8 | nextByte).toString(16));
+            }
+          }
+          bitsCount = 7;
+          return bitsData >>> 7;
+        }
+        function decodeHuffman(tree) {
+          var node = tree, bit;
+          while ((bit = readBit()) !== null) {
+            node = node[bit];
+            if (typeof node === "number")
+              return node;
+            if (typeof node !== "object")
+              throw new Error("invalid huffman sequence");
+          }
+          return null;
+        }
+        function receive(length) {
+          var n2 = 0;
+          while (length > 0) {
+            var bit = readBit();
+            if (bit === null) return;
+            n2 = n2 << 1 | bit;
+            length--;
+          }
+          return n2;
+        }
+        function receiveAndExtend(length) {
+          var n2 = receive(length);
+          if (n2 >= 1 << length - 1)
+            return n2;
+          return n2 + (-1 << length) + 1;
+        }
+        function decodeBaseline(component2, zz) {
+          var t = decodeHuffman(component2.huffmanTableDC);
+          var diff = t === 0 ? 0 : receiveAndExtend(t);
+          zz[0] = component2.pred += diff;
+          var k2 = 1;
+          while (k2 < 64) {
+            var rs = decodeHuffman(component2.huffmanTableAC);
+            var s = rs & 15, r = rs >> 4;
+            if (s === 0) {
+              if (r < 15)
+                break;
+              k2 += 16;
+              continue;
+            }
+            k2 += r;
+            var z = dctZigZag[k2];
+            zz[z] = receiveAndExtend(s);
+            k2++;
+          }
+        }
+        function decodeDCFirst(component2, zz) {
+          var t = decodeHuffman(component2.huffmanTableDC);
+          var diff = t === 0 ? 0 : receiveAndExtend(t) << successive;
+          zz[0] = component2.pred += diff;
+        }
+        function decodeDCSuccessive(component2, zz) {
+          zz[0] |= readBit() << successive;
+        }
+        var eobrun = 0;
+        function decodeACFirst(component2, zz) {
+          if (eobrun > 0) {
+            eobrun--;
+            return;
+          }
+          var k2 = spectralStart, e = spectralEnd;
+          while (k2 <= e) {
+            var rs = decodeHuffman(component2.huffmanTableAC);
+            var s = rs & 15, r = rs >> 4;
+            if (s === 0) {
+              if (r < 15) {
+                eobrun = receive(r) + (1 << r) - 1;
+                break;
+              }
+              k2 += 16;
+              continue;
+            }
+            k2 += r;
+            var z = dctZigZag[k2];
+            zz[z] = receiveAndExtend(s) * (1 << successive);
+            k2++;
+          }
+        }
+        var successiveACState = 0, successiveACNextValue;
+        function decodeACSuccessive(component2, zz) {
+          var k2 = spectralStart, e = spectralEnd, r = 0;
+          while (k2 <= e) {
+            var z = dctZigZag[k2];
+            var direction = zz[z] < 0 ? -1 : 1;
+            switch (successiveACState) {
+              case 0:
+                var rs = decodeHuffman(component2.huffmanTableAC);
+                var s = rs & 15, r = rs >> 4;
+                if (s === 0) {
+                  if (r < 15) {
+                    eobrun = receive(r) + (1 << r);
+                    successiveACState = 4;
+                  } else {
+                    r = 16;
+                    successiveACState = 1;
+                  }
+                } else {
+                  if (s !== 1)
+                    throw new Error("invalid ACn encoding");
+                  successiveACNextValue = receiveAndExtend(s);
+                  successiveACState = r ? 2 : 3;
+                }
+                continue;
+              case 1:
+              // skipping r zero items
+              case 2:
+                if (zz[z])
+                  zz[z] += (readBit() << successive) * direction;
+                else {
+                  r--;
+                  if (r === 0)
+                    successiveACState = successiveACState == 2 ? 3 : 0;
+                }
+                break;
+              case 3:
+                if (zz[z])
+                  zz[z] += (readBit() << successive) * direction;
+                else {
+                  zz[z] = successiveACNextValue << successive;
+                  successiveACState = 0;
+                }
+                break;
+              case 4:
+                if (zz[z])
+                  zz[z] += (readBit() << successive) * direction;
+                break;
+            }
+            k2++;
+          }
+          if (successiveACState === 4) {
+            eobrun--;
+            if (eobrun === 0)
+              successiveACState = 0;
+          }
+        }
+        function decodeMcu(component2, decode4, mcu2, row2, col) {
+          var mcuRow = mcu2 / mcusPerLine | 0;
+          var mcuCol = mcu2 % mcusPerLine;
+          var blockRow = mcuRow * component2.v + row2;
+          var blockCol = mcuCol * component2.h + col;
+          if (component2.blocks[blockRow] === void 0 && opts.tolerantDecoding)
+            return;
+          decode4(component2, component2.blocks[blockRow][blockCol]);
+        }
+        function decodeBlock(component2, decode4, mcu2) {
+          var blockRow = mcu2 / component2.blocksPerLine | 0;
+          var blockCol = mcu2 % component2.blocksPerLine;
+          if (component2.blocks[blockRow] === void 0 && opts.tolerantDecoding)
+            return;
+          decode4(component2, component2.blocks[blockRow][blockCol]);
+        }
+        var componentsLength = components.length;
+        var component, i, j, k, n;
+        var decodeFn;
+        if (progressive) {
+          if (spectralStart === 0)
+            decodeFn = successivePrev === 0 ? decodeDCFirst : decodeDCSuccessive;
+          else
+            decodeFn = successivePrev === 0 ? decodeACFirst : decodeACSuccessive;
+        } else {
+          decodeFn = decodeBaseline;
+        }
+        var mcu = 0, marker;
+        var mcuExpected;
+        if (componentsLength == 1) {
+          mcuExpected = components[0].blocksPerLine * components[0].blocksPerColumn;
+        } else {
+          mcuExpected = mcusPerLine * frame.mcusPerColumn;
+        }
+        if (!resetInterval) resetInterval = mcuExpected;
+        var h, v;
+        while (mcu < mcuExpected) {
+          for (i = 0; i < componentsLength; i++)
+            components[i].pred = 0;
+          eobrun = 0;
+          if (componentsLength == 1) {
+            component = components[0];
+            for (n = 0; n < resetInterval; n++) {
+              decodeBlock(component, decodeFn, mcu);
+              mcu++;
+            }
+          } else {
+            for (n = 0; n < resetInterval; n++) {
+              for (i = 0; i < componentsLength; i++) {
+                component = components[i];
+                h = component.h;
+                v = component.v;
+                for (j = 0; j < v; j++) {
+                  for (k = 0; k < h; k++) {
+                    decodeMcu(component, decodeFn, mcu, j, k);
+                  }
+                }
+              }
+              mcu++;
+              if (mcu === mcuExpected) break;
+            }
+          }
+          if (mcu === mcuExpected) {
+            do {
+              if (data[offset] === 255) {
+                if (data[offset + 1] !== 0) {
+                  break;
+                }
+              }
+              offset += 1;
+            } while (offset < data.length - 2);
+          }
+          bitsCount = 0;
+          marker = data[offset] << 8 | data[offset + 1];
+          if (marker < 65280) {
+            throw new Error("marker was not found");
+          }
+          if (marker >= 65488 && marker <= 65495) {
+            offset += 2;
+          } else
+            break;
+        }
+        return offset - startOffset;
+      }
+      function buildComponentData(frame, component) {
+        var lines2 = [];
+        var blocksPerLine = component.blocksPerLine;
+        var blocksPerColumn = component.blocksPerColumn;
+        var samplesPerLine = blocksPerLine << 3;
+        var R = new Int32Array(64), r = new Uint8Array(64);
+        function quantizeAndInverse(zz, dataOut, dataIn) {
+          var qt = component.quantizationTable;
+          var v0, v1, v2, v3, v4, v5, v6, v7, t;
+          var p = dataIn;
+          var i2;
+          for (i2 = 0; i2 < 64; i2++)
+            p[i2] = zz[i2] * qt[i2];
+          for (i2 = 0; i2 < 8; ++i2) {
+            var row2 = 8 * i2;
+            if (p[1 + row2] == 0 && p[2 + row2] == 0 && p[3 + row2] == 0 && p[4 + row2] == 0 && p[5 + row2] == 0 && p[6 + row2] == 0 && p[7 + row2] == 0) {
+              t = dctSqrt2 * p[0 + row2] + 512 >> 10;
+              p[0 + row2] = t;
+              p[1 + row2] = t;
+              p[2 + row2] = t;
+              p[3 + row2] = t;
+              p[4 + row2] = t;
+              p[5 + row2] = t;
+              p[6 + row2] = t;
+              p[7 + row2] = t;
+              continue;
+            }
+            v0 = dctSqrt2 * p[0 + row2] + 128 >> 8;
+            v1 = dctSqrt2 * p[4 + row2] + 128 >> 8;
+            v2 = p[2 + row2];
+            v3 = p[6 + row2];
+            v4 = dctSqrt1d2 * (p[1 + row2] - p[7 + row2]) + 128 >> 8;
+            v7 = dctSqrt1d2 * (p[1 + row2] + p[7 + row2]) + 128 >> 8;
+            v5 = p[3 + row2] << 4;
+            v6 = p[5 + row2] << 4;
+            t = v0 - v1 + 1 >> 1;
+            v0 = v0 + v1 + 1 >> 1;
+            v1 = t;
+            t = v2 * dctSin6 + v3 * dctCos6 + 128 >> 8;
+            v2 = v2 * dctCos6 - v3 * dctSin6 + 128 >> 8;
+            v3 = t;
+            t = v4 - v6 + 1 >> 1;
+            v4 = v4 + v6 + 1 >> 1;
+            v6 = t;
+            t = v7 + v5 + 1 >> 1;
+            v5 = v7 - v5 + 1 >> 1;
+            v7 = t;
+            t = v0 - v3 + 1 >> 1;
+            v0 = v0 + v3 + 1 >> 1;
+            v3 = t;
+            t = v1 - v2 + 1 >> 1;
+            v1 = v1 + v2 + 1 >> 1;
+            v2 = t;
+            t = v4 * dctSin3 + v7 * dctCos3 + 2048 >> 12;
+            v4 = v4 * dctCos3 - v7 * dctSin3 + 2048 >> 12;
+            v7 = t;
+            t = v5 * dctSin1 + v6 * dctCos1 + 2048 >> 12;
+            v5 = v5 * dctCos1 - v6 * dctSin1 + 2048 >> 12;
+            v6 = t;
+            p[0 + row2] = v0 + v7;
+            p[7 + row2] = v0 - v7;
+            p[1 + row2] = v1 + v6;
+            p[6 + row2] = v1 - v6;
+            p[2 + row2] = v2 + v5;
+            p[5 + row2] = v2 - v5;
+            p[3 + row2] = v3 + v4;
+            p[4 + row2] = v3 - v4;
+          }
+          for (i2 = 0; i2 < 8; ++i2) {
+            var col = i2;
+            if (p[1 * 8 + col] == 0 && p[2 * 8 + col] == 0 && p[3 * 8 + col] == 0 && p[4 * 8 + col] == 0 && p[5 * 8 + col] == 0 && p[6 * 8 + col] == 0 && p[7 * 8 + col] == 0) {
+              t = dctSqrt2 * dataIn[i2 + 0] + 8192 >> 14;
+              p[0 * 8 + col] = t;
+              p[1 * 8 + col] = t;
+              p[2 * 8 + col] = t;
+              p[3 * 8 + col] = t;
+              p[4 * 8 + col] = t;
+              p[5 * 8 + col] = t;
+              p[6 * 8 + col] = t;
+              p[7 * 8 + col] = t;
+              continue;
+            }
+            v0 = dctSqrt2 * p[0 * 8 + col] + 2048 >> 12;
+            v1 = dctSqrt2 * p[4 * 8 + col] + 2048 >> 12;
+            v2 = p[2 * 8 + col];
+            v3 = p[6 * 8 + col];
+            v4 = dctSqrt1d2 * (p[1 * 8 + col] - p[7 * 8 + col]) + 2048 >> 12;
+            v7 = dctSqrt1d2 * (p[1 * 8 + col] + p[7 * 8 + col]) + 2048 >> 12;
+            v5 = p[3 * 8 + col];
+            v6 = p[5 * 8 + col];
+            t = v0 - v1 + 1 >> 1;
+            v0 = v0 + v1 + 1 >> 1;
+            v1 = t;
+            t = v2 * dctSin6 + v3 * dctCos6 + 2048 >> 12;
+            v2 = v2 * dctCos6 - v3 * dctSin6 + 2048 >> 12;
+            v3 = t;
+            t = v4 - v6 + 1 >> 1;
+            v4 = v4 + v6 + 1 >> 1;
+            v6 = t;
+            t = v7 + v5 + 1 >> 1;
+            v5 = v7 - v5 + 1 >> 1;
+            v7 = t;
+            t = v0 - v3 + 1 >> 1;
+            v0 = v0 + v3 + 1 >> 1;
+            v3 = t;
+            t = v1 - v2 + 1 >> 1;
+            v1 = v1 + v2 + 1 >> 1;
+            v2 = t;
+            t = v4 * dctSin3 + v7 * dctCos3 + 2048 >> 12;
+            v4 = v4 * dctCos3 - v7 * dctSin3 + 2048 >> 12;
+            v7 = t;
+            t = v5 * dctSin1 + v6 * dctCos1 + 2048 >> 12;
+            v5 = v5 * dctCos1 - v6 * dctSin1 + 2048 >> 12;
+            v6 = t;
+            p[0 * 8 + col] = v0 + v7;
+            p[7 * 8 + col] = v0 - v7;
+            p[1 * 8 + col] = v1 + v6;
+            p[6 * 8 + col] = v1 - v6;
+            p[2 * 8 + col] = v2 + v5;
+            p[5 * 8 + col] = v2 - v5;
+            p[3 * 8 + col] = v3 + v4;
+            p[4 * 8 + col] = v3 - v4;
+          }
+          for (i2 = 0; i2 < 64; ++i2) {
+            var sample2 = 128 + (p[i2] + 8 >> 4);
+            dataOut[i2] = sample2 < 0 ? 0 : sample2 > 255 ? 255 : sample2;
+          }
+        }
+        requestMemoryAllocation(samplesPerLine * blocksPerColumn * 8);
+        var i, j;
+        for (var blockRow = 0; blockRow < blocksPerColumn; blockRow++) {
+          var scanLine = blockRow << 3;
+          for (i = 0; i < 8; i++)
+            lines2.push(new Uint8Array(samplesPerLine));
+          for (var blockCol = 0; blockCol < blocksPerLine; blockCol++) {
+            quantizeAndInverse(component.blocks[blockRow][blockCol], r, R);
+            var offset = 0, sample = blockCol << 3;
+            for (j = 0; j < 8; j++) {
+              var line = lines2[scanLine + j];
+              for (i = 0; i < 8; i++)
+                line[sample + i] = r[offset++];
+            }
+          }
+        }
+        return lines2;
+      }
+      function clampTo8bit(a) {
+        return a < 0 ? 0 : a > 255 ? 255 : a;
+      }
+      constructor.prototype = {
+        load: function load(path) {
+          var xhr = new XMLHttpRequest();
+          xhr.open("GET", path, true);
+          xhr.responseType = "arraybuffer";
+          xhr.onload = (function() {
+            var data = new Uint8Array(xhr.response || xhr.mozResponseArrayBuffer);
+            this.parse(data);
+            if (this.onload)
+              this.onload();
+          }).bind(this);
+          xhr.send(null);
+        },
+        parse: function parse(data) {
+          var maxResolutionInPixels = this.opts.maxResolutionInMP * 1e3 * 1e3;
+          var offset = 0, length = data.length;
+          function readUint16() {
+            var value = data[offset] << 8 | data[offset + 1];
+            offset += 2;
+            return value;
+          }
+          function readDataBlock() {
+            var length2 = readUint16();
+            var array = data.subarray(offset, offset + length2 - 2);
+            offset += array.length;
+            return array;
+          }
+          function prepareComponents(frame2) {
+            var maxH2 = 1, maxV2 = 1;
+            var component2, componentId2;
+            for (componentId2 in frame2.components) {
+              if (frame2.components.hasOwnProperty(componentId2)) {
+                component2 = frame2.components[componentId2];
+                if (maxH2 < component2.h) maxH2 = component2.h;
+                if (maxV2 < component2.v) maxV2 = component2.v;
+              }
+            }
+            var mcusPerLine = Math.ceil(frame2.samplesPerLine / 8 / maxH2);
+            var mcusPerColumn = Math.ceil(frame2.scanLines / 8 / maxV2);
+            for (componentId2 in frame2.components) {
+              if (frame2.components.hasOwnProperty(componentId2)) {
+                component2 = frame2.components[componentId2];
+                var blocksPerLine = Math.ceil(Math.ceil(frame2.samplesPerLine / 8) * component2.h / maxH2);
+                var blocksPerColumn = Math.ceil(Math.ceil(frame2.scanLines / 8) * component2.v / maxV2);
+                var blocksPerLineForMcu = mcusPerLine * component2.h;
+                var blocksPerColumnForMcu = mcusPerColumn * component2.v;
+                var blocksToAllocate = blocksPerColumnForMcu * blocksPerLineForMcu;
+                var blocks2 = [];
+                requestMemoryAllocation(blocksToAllocate * 256);
+                for (var i2 = 0; i2 < blocksPerColumnForMcu; i2++) {
+                  var row2 = [];
+                  for (var j2 = 0; j2 < blocksPerLineForMcu; j2++)
+                    row2.push(new Int32Array(64));
+                  blocks2.push(row2);
+                }
+                component2.blocksPerLine = blocksPerLine;
+                component2.blocksPerColumn = blocksPerColumn;
+                component2.blocks = blocks2;
+              }
+            }
+            frame2.maxH = maxH2;
+            frame2.maxV = maxV2;
+            frame2.mcusPerLine = mcusPerLine;
+            frame2.mcusPerColumn = mcusPerColumn;
+          }
+          var jfif = null;
+          var adobe = null;
+          var pixels2 = null;
+          var frame, resetInterval;
+          var quantizationTables = [], frames = [];
+          var huffmanTablesAC = [], huffmanTablesDC = [];
+          var fileMarker = readUint16();
+          var malformedDataOffset = -1;
+          this.comments = [];
+          if (fileMarker != 65496) {
+            throw new Error("SOI not found");
+          }
+          fileMarker = readUint16();
+          while (fileMarker != 65497) {
+            var i, j, l;
+            switch (fileMarker) {
+              case 65280:
+                break;
+              case 65504:
+              // APP0 (Application Specific)
+              case 65505:
+              // APP1
+              case 65506:
+              // APP2
+              case 65507:
+              // APP3
+              case 65508:
+              // APP4
+              case 65509:
+              // APP5
+              case 65510:
+              // APP6
+              case 65511:
+              // APP7
+              case 65512:
+              // APP8
+              case 65513:
+              // APP9
+              case 65514:
+              // APP10
+              case 65515:
+              // APP11
+              case 65516:
+              // APP12
+              case 65517:
+              // APP13
+              case 65518:
+              // APP14
+              case 65519:
+              // APP15
+              case 65534:
+                var appData = readDataBlock();
+                if (fileMarker === 65534) {
+                  var comment = String.fromCharCode.apply(null, appData);
+                  this.comments.push(comment);
+                }
+                if (fileMarker === 65504) {
+                  if (appData[0] === 74 && appData[1] === 70 && appData[2] === 73 && appData[3] === 70 && appData[4] === 0) {
+                    jfif = {
+                      version: { major: appData[5], minor: appData[6] },
+                      densityUnits: appData[7],
+                      xDensity: appData[8] << 8 | appData[9],
+                      yDensity: appData[10] << 8 | appData[11],
+                      thumbWidth: appData[12],
+                      thumbHeight: appData[13],
+                      thumbData: appData.subarray(14, 14 + 3 * appData[12] * appData[13])
+                    };
+                  }
+                }
+                if (fileMarker === 65505) {
+                  if (appData[0] === 69 && appData[1] === 120 && appData[2] === 105 && appData[3] === 102 && appData[4] === 0) {
+                    this.exifBuffer = appData.subarray(5, appData.length);
+                  }
+                }
+                if (fileMarker === 65518) {
+                  if (appData[0] === 65 && appData[1] === 100 && appData[2] === 111 && appData[3] === 98 && appData[4] === 101 && appData[5] === 0) {
+                    adobe = {
+                      version: appData[6],
+                      flags0: appData[7] << 8 | appData[8],
+                      flags1: appData[9] << 8 | appData[10],
+                      transformCode: appData[11]
+                    };
+                  }
+                }
+                break;
+              case 65499:
+                var quantizationTablesLength = readUint16();
+                var quantizationTablesEnd = quantizationTablesLength + offset - 2;
+                while (offset < quantizationTablesEnd) {
+                  var quantizationTableSpec = data[offset++];
+                  requestMemoryAllocation(64 * 4);
+                  var tableData = new Int32Array(64);
+                  if (quantizationTableSpec >> 4 === 0) {
+                    for (j = 0; j < 64; j++) {
+                      var z = dctZigZag[j];
+                      tableData[z] = data[offset++];
+                    }
+                  } else if (quantizationTableSpec >> 4 === 1) {
+                    for (j = 0; j < 64; j++) {
+                      var z = dctZigZag[j];
+                      tableData[z] = readUint16();
+                    }
+                  } else
+                    throw new Error("DQT: invalid table spec");
+                  quantizationTables[quantizationTableSpec & 15] = tableData;
+                }
+                break;
+              case 65472:
+              // SOF0 (Start of Frame, Baseline DCT)
+              case 65473:
+              // SOF1 (Start of Frame, Extended DCT)
+              case 65474:
+                readUint16();
+                frame = {};
+                frame.extended = fileMarker === 65473;
+                frame.progressive = fileMarker === 65474;
+                frame.precision = data[offset++];
+                frame.scanLines = readUint16();
+                frame.samplesPerLine = readUint16();
+                frame.components = {};
+                frame.componentsOrder = [];
+                var pixelsInFrame = frame.scanLines * frame.samplesPerLine;
+                if (pixelsInFrame > maxResolutionInPixels) {
+                  var exceededAmount = Math.ceil((pixelsInFrame - maxResolutionInPixels) / 1e6);
+                  throw new Error(`maxResolutionInMP limit exceeded by ${exceededAmount}MP`);
+                }
+                var componentsCount = data[offset++], componentId;
+                var maxH = 0, maxV = 0;
+                for (i = 0; i < componentsCount; i++) {
+                  componentId = data[offset];
+                  var h = data[offset + 1] >> 4;
+                  var v = data[offset + 1] & 15;
+                  var qId = data[offset + 2];
+                  if (h <= 0 || v <= 0) {
+                    throw new Error("Invalid sampling factor, expected values above 0");
+                  }
+                  frame.componentsOrder.push(componentId);
+                  frame.components[componentId] = {
+                    h,
+                    v,
+                    quantizationIdx: qId
+                  };
+                  offset += 3;
+                }
+                prepareComponents(frame);
+                frames.push(frame);
+                break;
+              case 65476:
+                var huffmanLength = readUint16();
+                for (i = 2; i < huffmanLength; ) {
+                  var huffmanTableSpec = data[offset++];
+                  var codeLengths = new Uint8Array(16);
+                  var codeLengthSum = 0;
+                  for (j = 0; j < 16; j++, offset++) {
+                    codeLengthSum += codeLengths[j] = data[offset];
+                  }
+                  requestMemoryAllocation(16 + codeLengthSum);
+                  var huffmanValues = new Uint8Array(codeLengthSum);
+                  for (j = 0; j < codeLengthSum; j++, offset++)
+                    huffmanValues[j] = data[offset];
+                  i += 17 + codeLengthSum;
+                  (huffmanTableSpec >> 4 === 0 ? huffmanTablesDC : huffmanTablesAC)[huffmanTableSpec & 15] = buildHuffmanTable2(codeLengths, huffmanValues);
+                }
+                break;
+              case 65501:
+                readUint16();
+                resetInterval = readUint16();
+                break;
+              case 65500:
+                readUint16();
+                readUint16();
+                break;
+              case 65498:
+                var scanLength = readUint16();
+                var selectorsCount = data[offset++];
+                var components = [], component;
+                for (i = 0; i < selectorsCount; i++) {
+                  component = frame.components[data[offset++]];
+                  var tableSpec = data[offset++];
+                  component.huffmanTableDC = huffmanTablesDC[tableSpec >> 4];
+                  component.huffmanTableAC = huffmanTablesAC[tableSpec & 15];
+                  components.push(component);
+                }
+                var spectralStart = data[offset++];
+                var spectralEnd = data[offset++];
+                var successiveApproximation = data[offset++];
+                var processed = decodeScan(
+                  data,
+                  offset,
+                  frame,
+                  components,
+                  resetInterval,
+                  spectralStart,
+                  spectralEnd,
+                  successiveApproximation >> 4,
+                  successiveApproximation & 15,
+                  this.opts
+                );
+                offset += processed;
+                break;
+              case 65535:
+                if (data[offset] !== 255) {
+                  offset--;
+                }
+                break;
+              default:
+                if (data[offset - 3] == 255 && data[offset - 2] >= 192 && data[offset - 2] <= 254) {
+                  offset -= 3;
+                  break;
+                } else if (fileMarker === 224 || fileMarker == 225) {
+                  if (malformedDataOffset !== -1) {
+                    throw new Error(`first unknown JPEG marker at offset ${malformedDataOffset.toString(16)}, second unknown JPEG marker ${fileMarker.toString(16)} at offset ${(offset - 1).toString(16)}`);
+                  }
+                  malformedDataOffset = offset - 1;
+                  const nextOffset = readUint16();
+                  if (data[offset + nextOffset - 2] === 255) {
+                    offset += nextOffset - 2;
+                    break;
+                  }
+                }
+                throw new Error("unknown JPEG marker " + fileMarker.toString(16));
+            }
+            fileMarker = readUint16();
+          }
+          if (frames.length != 1)
+            throw new Error("only single frame JPEGs supported");
+          for (var i = 0; i < frames.length; i++) {
+            var cp = frames[i].components;
+            for (var j in cp) {
+              cp[j].quantizationTable = quantizationTables[cp[j].quantizationIdx];
+              delete cp[j].quantizationIdx;
+            }
+          }
+          this.width = frame.samplesPerLine;
+          this.height = frame.scanLines;
+          this.jfif = jfif;
+          this.adobe = adobe;
+          this.components = [];
+          for (var i = 0; i < frame.componentsOrder.length; i++) {
+            var component = frame.components[frame.componentsOrder[i]];
+            this.components.push({
+              lines: buildComponentData(frame, component),
+              scaleX: component.h / frame.maxH,
+              scaleY: component.v / frame.maxV
+            });
+          }
+        },
+        getData: function getData(width, height) {
+          var scaleX = this.width / width, scaleY = this.height / height;
+          var component1, component2, component3, component4;
+          var component1Line, component2Line, component3Line, component4Line;
+          var x, y;
+          var offset = 0;
+          var Y, Cb, Cr, K2, C, M, Ye, R, G, B;
+          var colorTransform;
+          var dataLength = width * height * this.components.length;
+          requestMemoryAllocation(dataLength);
+          var data = new Uint8Array(dataLength);
+          switch (this.components.length) {
+            case 1:
+              component1 = this.components[0];
+              for (y = 0; y < height; y++) {
+                component1Line = component1.lines[0 | y * component1.scaleY * scaleY];
+                for (x = 0; x < width; x++) {
+                  Y = component1Line[0 | x * component1.scaleX * scaleX];
+                  data[offset++] = Y;
+                }
+              }
+              break;
+            case 2:
+              component1 = this.components[0];
+              component2 = this.components[1];
+              for (y = 0; y < height; y++) {
+                component1Line = component1.lines[0 | y * component1.scaleY * scaleY];
+                component2Line = component2.lines[0 | y * component2.scaleY * scaleY];
+                for (x = 0; x < width; x++) {
+                  Y = component1Line[0 | x * component1.scaleX * scaleX];
+                  data[offset++] = Y;
+                  Y = component2Line[0 | x * component2.scaleX * scaleX];
+                  data[offset++] = Y;
+                }
+              }
+              break;
+            case 3:
+              colorTransform = true;
+              if (this.adobe && this.adobe.transformCode)
+                colorTransform = true;
+              else if (typeof this.opts.colorTransform !== "undefined")
+                colorTransform = !!this.opts.colorTransform;
+              component1 = this.components[0];
+              component2 = this.components[1];
+              component3 = this.components[2];
+              for (y = 0; y < height; y++) {
+                component1Line = component1.lines[0 | y * component1.scaleY * scaleY];
+                component2Line = component2.lines[0 | y * component2.scaleY * scaleY];
+                component3Line = component3.lines[0 | y * component3.scaleY * scaleY];
+                for (x = 0; x < width; x++) {
+                  if (!colorTransform) {
+                    R = component1Line[0 | x * component1.scaleX * scaleX];
+                    G = component2Line[0 | x * component2.scaleX * scaleX];
+                    B = component3Line[0 | x * component3.scaleX * scaleX];
+                  } else {
+                    Y = component1Line[0 | x * component1.scaleX * scaleX];
+                    Cb = component2Line[0 | x * component2.scaleX * scaleX];
+                    Cr = component3Line[0 | x * component3.scaleX * scaleX];
+                    R = clampTo8bit(Y + 1.402 * (Cr - 128));
+                    G = clampTo8bit(Y - 0.3441363 * (Cb - 128) - 0.71413636 * (Cr - 128));
+                    B = clampTo8bit(Y + 1.772 * (Cb - 128));
+                  }
+                  data[offset++] = R;
+                  data[offset++] = G;
+                  data[offset++] = B;
+                }
+              }
+              break;
+            case 4:
+              if (!this.adobe)
+                throw new Error("Unsupported color mode (4 components)");
+              colorTransform = false;
+              if (this.adobe && this.adobe.transformCode)
+                colorTransform = true;
+              else if (typeof this.opts.colorTransform !== "undefined")
+                colorTransform = !!this.opts.colorTransform;
+              component1 = this.components[0];
+              component2 = this.components[1];
+              component3 = this.components[2];
+              component4 = this.components[3];
+              for (y = 0; y < height; y++) {
+                component1Line = component1.lines[0 | y * component1.scaleY * scaleY];
+                component2Line = component2.lines[0 | y * component2.scaleY * scaleY];
+                component3Line = component3.lines[0 | y * component3.scaleY * scaleY];
+                component4Line = component4.lines[0 | y * component4.scaleY * scaleY];
+                for (x = 0; x < width; x++) {
+                  if (!colorTransform) {
+                    C = component1Line[0 | x * component1.scaleX * scaleX];
+                    M = component2Line[0 | x * component2.scaleX * scaleX];
+                    Ye = component3Line[0 | x * component3.scaleX * scaleX];
+                    K2 = component4Line[0 | x * component4.scaleX * scaleX];
+                  } else {
+                    Y = component1Line[0 | x * component1.scaleX * scaleX];
+                    Cb = component2Line[0 | x * component2.scaleX * scaleX];
+                    Cr = component3Line[0 | x * component3.scaleX * scaleX];
+                    K2 = component4Line[0 | x * component4.scaleX * scaleX];
+                    C = 255 - clampTo8bit(Y + 1.402 * (Cr - 128));
+                    M = 255 - clampTo8bit(Y - 0.3441363 * (Cb - 128) - 0.71413636 * (Cr - 128));
+                    Ye = 255 - clampTo8bit(Y + 1.772 * (Cb - 128));
+                  }
+                  data[offset++] = 255 - C;
+                  data[offset++] = 255 - M;
+                  data[offset++] = 255 - Ye;
+                  data[offset++] = 255 - K2;
+                }
+              }
+              break;
+            default:
+              throw new Error("Unsupported color mode");
+          }
+          return data;
+        },
+        copyToImageData: function copyToImageData(imageData, formatAsRGBA) {
+          var width = imageData.width, height = imageData.height;
+          var imageDataArray = imageData.data;
+          var data = this.getData(width, height);
+          var i = 0, j = 0, x, y;
+          var Y, K2, C, M, R, G, B;
+          switch (this.components.length) {
+            case 1:
+              for (y = 0; y < height; y++) {
+                for (x = 0; x < width; x++) {
+                  Y = data[i++];
+                  imageDataArray[j++] = Y;
+                  imageDataArray[j++] = Y;
+                  imageDataArray[j++] = Y;
+                  if (formatAsRGBA) {
+                    imageDataArray[j++] = 255;
+                  }
+                }
+              }
+              break;
+            case 3:
+              for (y = 0; y < height; y++) {
+                for (x = 0; x < width; x++) {
+                  R = data[i++];
+                  G = data[i++];
+                  B = data[i++];
+                  imageDataArray[j++] = R;
+                  imageDataArray[j++] = G;
+                  imageDataArray[j++] = B;
+                  if (formatAsRGBA) {
+                    imageDataArray[j++] = 255;
+                  }
+                }
+              }
+              break;
+            case 4:
+              for (y = 0; y < height; y++) {
+                for (x = 0; x < width; x++) {
+                  C = data[i++];
+                  M = data[i++];
+                  Y = data[i++];
+                  K2 = data[i++];
+                  R = 255 - clampTo8bit(C * (1 - K2 / 255) + K2);
+                  G = 255 - clampTo8bit(M * (1 - K2 / 255) + K2);
+                  B = 255 - clampTo8bit(Y * (1 - K2 / 255) + K2);
+                  imageDataArray[j++] = R;
+                  imageDataArray[j++] = G;
+                  imageDataArray[j++] = B;
+                  if (formatAsRGBA) {
+                    imageDataArray[j++] = 255;
+                  }
+                }
+              }
+              break;
+            default:
+              throw new Error("Unsupported color mode");
+          }
+        }
+      };
+      var totalBytesAllocated = 0;
+      var maxMemoryUsageBytes = 0;
+      function requestMemoryAllocation(increaseAmount = 0) {
+        var totalMemoryImpactBytes = totalBytesAllocated + increaseAmount;
+        if (totalMemoryImpactBytes > maxMemoryUsageBytes) {
+          var exceededAmount = Math.ceil((totalMemoryImpactBytes - maxMemoryUsageBytes) / 1024 / 1024);
+          throw new Error(`maxMemoryUsageInMB limit exceeded by at least ${exceededAmount}MB`);
+        }
+        totalBytesAllocated = totalMemoryImpactBytes;
+      }
+      constructor.resetMaxMemoryUsage = function(maxMemoryUsageBytes_) {
+        totalBytesAllocated = 0;
+        maxMemoryUsageBytes = maxMemoryUsageBytes_;
+      };
+      constructor.getBytesAllocated = function() {
+        return totalBytesAllocated;
+      };
+      constructor.requestMemoryAllocation = requestMemoryAllocation;
+      return constructor;
+    })();
+    if (typeof module !== "undefined") {
+      module.exports = decode3;
+    } else if (typeof window !== "undefined") {
+      window["jpeg-js"] = window["jpeg-js"] || {};
+      window["jpeg-js"].decode = decode3;
+    }
+    function decode3(jpegData, userOpts = {}) {
+      var defaultOpts = {
+        // "undefined" means "Choose whether to transform colors based on the image’s color model."
+        colorTransform: void 0,
+        useTArray: false,
+        formatAsRGBA: true,
+        tolerantDecoding: true,
+        maxResolutionInMP: 100,
+        // Don't decode more than 100 megapixels
+        maxMemoryUsageInMB: 512
+        // Don't decode if memory footprint is more than 512MB
+      };
+      var opts = { ...defaultOpts, ...userOpts };
+      var arr = new Uint8Array(jpegData);
+      var decoder4 = new JpegImage();
+      decoder4.opts = opts;
+      JpegImage.resetMaxMemoryUsage(opts.maxMemoryUsageInMB * 1024 * 1024);
+      decoder4.parse(arr);
+      var channels = opts.formatAsRGBA ? 4 : 3;
+      var bytesNeeded = decoder4.width * decoder4.height * channels;
+      try {
+        JpegImage.requestMemoryAllocation(bytesNeeded);
+        var image = {
+          width: decoder4.width,
+          height: decoder4.height,
+          exifBuffer: decoder4.exifBuffer,
+          data: opts.useTArray ? new Uint8Array(bytesNeeded) : Buffer.alloc(bytesNeeded)
+        };
+        if (decoder4.comments.length > 0) {
+          image["comments"] = decoder4.comments;
+        }
+      } catch (err2) {
+        if (err2 instanceof RangeError) {
+          throw new Error("Could not allocate enough memory for the image. Required: " + bytesNeeded);
+        }
+        if (err2 instanceof ReferenceError) {
+          if (err2.message === "Buffer is not defined") {
+            throw new Error("Buffer is not globally defined in this environment. Consider setting useTArray to true");
+          }
+        }
+        throw err2;
+      }
+      decoder4.copyToImageData(image, opts.formatAsRGBA);
+      return image;
+    }
+  }
+});
+
+// node_modules/jpeg-js/index.js
+var require_jpeg_js = __commonJS({
+  "node_modules/jpeg-js/index.js"(exports, module) {
+    var encode = require_encoder();
+    var decode3 = require_decoder();
+    module.exports = {
+      encode,
+      decode: decode3
+    };
+  }
+});
+
 // src/cli.mjs
-import { mkdir, readFile as readFile2, writeFile } from "node:fs/promises";
-import { join, resolve as resolve2 } from "node:path";
+import { mkdir, readFile as readFile3, writeFile } from "node:fs/promises";
+import { join as join2, resolve as resolve2 } from "node:path";
 import { parseArgs } from "node:util";
 
 // node_modules/hyparquet/src/constants.js
@@ -2680,11 +4831,11 @@ function blockMask(hash) {
   }
   return m;
 }
-function sbbfContains(blocks, hash) {
-  const offset = blockIndex(hash, blocks.length >> 3) << 3;
+function sbbfContains(blocks2, hash) {
+  const offset = blockIndex(hash, blocks2.length >> 3) << 3;
   const m = blockMask(hash);
   for (let i = 0; i < 8; i++) {
-    if ((blocks[offset + i] & m[i]) === 0) return false;
+    if ((blocks2[offset + i] & m[i]) === 0) return false;
   }
   return true;
 }
@@ -2699,12 +4850,12 @@ function readBloomFilter(reader2) {
   if (offset + numBytes > view.byteLength) {
     throw new Error(`parquet bloom filter truncated: need ${numBytes} bytes, have ${view.byteLength - offset}`);
   }
-  const blocks = new Uint32Array(numBytes >> 2);
-  for (let i = 0; i < blocks.length; i++) {
-    blocks[i] = view.getUint32(offset + i * 4, true);
+  const blocks2 = new Uint32Array(numBytes >> 2);
+  for (let i = 0; i < blocks2.length; i++) {
+    blocks2[i] = view.getUint32(offset + i * 4, true);
   }
   reader2.offset = offset + numBytes;
-  return { numBytes, blocks };
+  return { numBytes, blocks: blocks2 };
 }
 function hashParquetValue(value, element2) {
   if (value === null || value === void 0) return void 0;
@@ -4082,14 +6233,14 @@ function deltaByteArray(reader2, count, output) {
   }
   const shared = new Uint8Array(sharedLength);
   const page = new Uint8Array(reader2.view.buffer, reader2.view.byteOffset, reader2.view.byteLength);
-  let write = 0;
+  let write2 = 0;
   let { offset } = reader2;
   for (let i = 0; i < count; i++) {
     const prefix2 = prefixData[i];
     const suffix = suffixData[i];
     if (prefix2) {
       const previous = output[i - 1];
-      const value = shared.subarray(write, write + prefix2 + suffix);
+      const value = shared.subarray(write2, write2 + prefix2 + suffix);
       if (prefix2 < SHORT_COPY) {
         for (let j = 0; j < prefix2; j++) value[j] = previous[j];
       } else {
@@ -4101,7 +6252,7 @@ function deltaByteArray(reader2, count, output) {
         value.set(page.subarray(offset, offset + suffix), prefix2);
       }
       output[i] = value;
-      write += prefix2 + suffix;
+      write2 += prefix2 + suffix;
     } else {
       output[i] = page.subarray(offset, offset + suffix);
     }
@@ -10369,8 +12520,8 @@ async function readFile(entry, columns, box) {
   let start = 0;
   for (const g of metadata.row_groups) {
     const end = start + Number(g.num_rows);
-    const stat = (name) => g.columns.find((c) => c.meta_data.path_in_schema.join(".") === `bbox.${name}`)?.meta_data.statistics;
-    const b = { xmin: stat("xmin")?.min_value ?? -180, xmax: stat("xmax")?.max_value ?? 180, ymin: stat("ymin")?.min_value ?? -90, ymax: stat("ymax")?.max_value ?? 90 };
+    const stat2 = (name) => g.columns.find((c) => c.meta_data.path_in_schema.join(".") === `bbox.${name}`)?.meta_data.statistics;
+    const b = { xmin: stat2("xmin")?.min_value ?? -180, xmax: stat2("xmax")?.max_value ?? 180, ymin: stat2("ymin")?.min_value ?? -90, ymax: stat2("ymax")?.max_value ?? 90 };
     if (hits(b, box)) {
       const part = await parquetReadObjects({ file, metadata, compressors, rowStart: start, rowEnd: end, columns: columns.filter((c) => have.has(c)) });
       for (const r of part) if (hits(r.bbox, box)) rows.push(r);
@@ -12000,13 +14151,13 @@ function layout(map, { street } = {}) {
     });
     return best;
   };
-  const edge = (ring, k) => {
+  const edge2 = (ring, k) => {
     const a = ring[k], c = ring[(k + 1) % ring.length], L = dist(a, c), t = [(c[0] - a[0]) / L, (c[1] - a[1]) / L];
     return { a, L, t, out: [t[1], -t[0]] };
   };
   buildings.forEach((b, i) => {
     b.inner = b.holes.flatMap((h) => h.map((_, k) => {
-      const e2 = edge(h, k), p = [e2.a[0] + e2.t[0] * e2.L / 2 + e2.out[0] * 0.2, e2.a[1] + e2.t[1] * e2.L / 2 + e2.out[1] * 0.2];
+      const e2 = edge2(h, k), p = [e2.a[0] + e2.t[0] * e2.L / 2 + e2.out[0] * 0.2, e2.a[1] + e2.t[1] * e2.L / 2 + e2.out[1] * 0.2];
       let free = 20;
       for (let q = 0; q < h.length; q++) {
         const x = crossing(p, e2.out, h[q], h[(q + 1) % h.length]);
@@ -12740,16 +14891,22 @@ var Buffer3 = class {
     return this.idx.length / 3;
   }
 };
+function append(b, a) {
+  const n = b.pos.length / 3;
+  for (const k of ["pos", "nor", "col"]) for (const v of a[k]) b[k].push(v);
+  for (const i of a.idx) b.idx.push(i + n);
+}
 var Mesh = class {
   constructor() {
     this.groups = {};
   }
   merge(from, to) {
-    const a = this.groups[from], b = this.groups[to] ??= new Buffer3(), n = b.pos.length / 3;
-    if (!a) return;
-    for (const k of ["pos", "nor", "col"]) for (const v of a[k]) b[k].push(v);
-    for (const i of a.idx) b.idx.push(i + n);
+    if (!this.groups[from]) return;
+    append(this.groups[to] ??= new Buffer3(), this.groups[from]);
     delete this.groups[from];
+  }
+  join(other) {
+    for (const [k, g] of Object.entries(other.groups)) append(this.groups[k] ??= new Buffer3(), g);
   }
   lift(z) {
     for (const g of Object.values(this.groups)) for (let i = 2; i < g.pos.length; i += 3) g.pos[i] += z;
@@ -12790,11 +14947,11 @@ var Mesh = class {
   }
 };
 var Side = class {
-  constructor(mesh, edge) {
+  constructor(mesh, edge2) {
     this.m = mesh;
-    this.o = edge.a;
-    this.t = edge.t;
-    this.n = edge.out;
+    this.o = edge2.a;
+    this.t = edge2.t;
+    this.n = edge2.out;
   }
   at(u, d, z) {
     return [this.o[0] + this.t[0] * u + this.n[0] * d, this.o[1] + this.t[1] * u + this.n[1] * d, z];
@@ -13225,14 +15382,21 @@ function plain(F, L, s, r) {
   F.box("trim", s.trim, 0, L, 0, 0.12, H - 0.08, H + 0.04, "flrb");
 }
 function distant(F, L, s, r) {
-  const H = heightOf(s), n = Math.max(1, Math.floor(L / 3.2)), bw = L / n, w = Math.min(1.1, s.windowWidth) / 2;
-  pier(F, s.wall, 0, L, 0, H, H);
+  const H = heightOf(s), shop = s.shops && F.street, n = Math.max(1, Math.min(60, F.street ? Math.round(s.bays * L / F.front) : Math.floor(L / 3.2))), bw = L / n, w = Math.min(1.1, s.windowWidth, bw * 0.7) / 2, h = Math.min(1.9, s.windowHeight), gh = s.floors > 1 ? s.groundHeight : H;
+  if (F.street) {
+    pier(F, s.ground, 0, L, 0, gh, 99);
+    if (gh < H) pier(F, s.wall, 0, L, gh, H, H);
+  } else pier(F, s.wall, 0, L, 0, H, H);
   for (let f = 0; f < s.floors; f++) for (let i = 0; i < n; i++) {
-    const z = (f ? s.groundHeight + s.floorHeight * (f - 1) : 0) + 0.95, c = (i + 0.5) * bw;
-    F.wall("trim", s.frame, c - w - 0.07, c + w + 0.07, z - 0.07, z + 1.52, { d: 0.02, s0: 0.95, s1: 0.8 });
-    F.wall("glass", r.next() < 0.7 ? r.pick(GLASS) : r.pick(CURTAIN), c - w, c + w, z, z + 1.45, { d: 0.04, s0: 1, s1: 0.75 });
+    const z = (f ? s.groundHeight + s.floorHeight * (f - 1) : 0) + (F.street ? 0.8 : 0.95), c = (i + 0.5) * bw;
+    if (!f && shop) {
+      F.wall("glass", "#2c3133", c - bw / 2 + 0.25, c + bw / 2 - 0.25, 0.45, gh - 0.95, { d: 0.04, s0: 1, s1: 0.8 });
+      continue;
+    }
+    F.wall("trim", F.street && s.surround ? s.trim : s.frame, c - w - 0.1, c + w + 0.1, z - 0.1, z + h + 0.1, { d: 0.02, s0: 0.95, s1: 0.85 });
+    F.wall("glass", r.next() < 0.7 ? r.pick(GLASS) : r.pick(CURTAIN), c - w, c + w, z, z + h, { d: 0.04, s0: 1, s1: 0.75 });
   }
-  F.box("trim", s.trim, 0, L, 0, 0.12, H - 0.08, H + 0.04, "flrb");
+  F.box("trim", s.trim, 0, L, 0, F.street && s.ornament ? 0.4 : 0.12, H - 0.12, H + 0.04, "flrb");
 }
 function depthOf(b, e) {
   const p = [e.a[0] + e.t[0] * e.L / 2 - e.out[0] * 0.2, e.a[1] + e.t[1] * e.L / 2 - e.out[1] * 0.2];
@@ -13288,7 +15452,7 @@ function roof(F, b, L, s, r, depth) {
   }
 }
 var KIND = { tenement, panel, modern, house: cottage, shed };
-function house(b, s, { signs = [], number = null, below = () => 0 } = {}) {
+function house(b, s, { signs = [], number = null, below = () => 0, far = b.far } = {}) {
   const m = new Mesh(), texts = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter((e2) => e2.street !== null).sort((x, y) => y.main - x.main || y.L - x.L), main2 = fronts[0], H = heightOf(s);
   const side = (e2) => {
     const F = new Side(m, e2);
@@ -13297,8 +15461,12 @@ function house(b, s, { signs = [], number = null, below = () => 0 } = {}) {
     return F;
   };
   for (const e2 of b.edges) {
-    if (b.far) {
-      (e2.free > 2.5 && e2.L > 2.4 ? distant : (F2, L) => pier(F2, s.wall, 0, L, 0, H, H))(side(e2), e2.L, s, r);
+    if (far) {
+      const F2 = side(e2);
+      F2.street = e2.street !== null && !b.far;
+      F2.front = main2?.L ?? e2.L;
+      if ((F2.street || e2.free > 2.5) && e2.L > 2) distant(F2, e2.L, s, r);
+      else pier(F2, s.wall, 0, e2.L, 0, H, H);
       continue;
     }
     const F = side(e2), around = ["house", "panel"].includes(s.style) && e2.free > 2.5 && e2.L > 3;
@@ -13309,7 +15477,7 @@ function house(b, s, { signs = [], number = null, below = () => 0 } = {}) {
     } else if (e2.free > 3 && e2.L > 2.4 && s.style !== "shed") plain(F, e2.L, s, r);
     else pier(F, s.wall, 0, e2.L, 0, H, H);
   }
-  for (const e2 of b.inner) e2.L > 2.4 && e2.free > 3 && !b.far ? plain(side(e2), e2.L, s, r) : pier(side(e2), s.wall, 0, e2.L, 0, H, H);
+  for (const e2 of b.inner) e2.L > 2.4 && e2.free > 3 && !far ? plain(side(e2), e2.L, s, r) : pier(side(e2), s.wall, 0, e2.L, 0, H, H);
   for (const e2 of [...b.edges, ...b.inner]) {
     const F = side(e2), n = Math.ceil(e2.L / 4);
     for (let i = 0; i < n; i++) {
@@ -13318,8 +15486,8 @@ function house(b, s, { signs = [], number = null, below = () => 0 } = {}) {
     }
   }
   const e = main2 ?? [...b.edges].sort((x, y) => y.L - x.L)[0];
-  roof(side(e), b, e.L, s, r, depthOf(b, e));
-  if (b.far) for (const [from, to] of [["trim", "wall"], ["cap", m.groups.roof ? "roof" : "wall"]]) m.merge(from, to);
+  roof(side(e), b, e.L, far ? { ...s, dormers: false } : s, dice(`${b.id}/roof`), depthOf(b, e));
+  if (far) m.merge("trim", "wall");
   return { mesh: m, texts, height: H };
 }
 
@@ -13413,7 +15581,7 @@ function terrain(map, roads) {
     }
   }
   const segments = (p) => grid.get(`${Math.floor(p[0] / CELL2)},${Math.floor(p[1] / CELL2)}`) ?? [];
-  const edge = (p) => {
+  const edge2 = (p) => {
     let d = REACH;
     for (const q of segments(p)) {
       const x = toSegment(p, q.a, q.b) - q.half;
@@ -13446,7 +15614,7 @@ function terrain(map, roads) {
     }
     return 0.03 + 0.08 * smooth((foot - car + 3) / 6);
   };
-  return { real: s !== FLAT, zero: s.sea + shift, edge, road, raise, walk: (p) => road(p) + raise(p) };
+  return { real: s !== FLAT, zero: s.sea + shift, edge: edge2, road, raise, walk: (p) => road(p) + raise(p) };
 }
 function pieces(points, ok = () => true) {
   const out = [];
@@ -13604,7 +15772,7 @@ function footing(l, box) {
   return { roads, tiles };
 }
 var BODY = { lamp: [0.26, 5, 0.26], bench: [1.8, 0.95, 0.56], bin: [0.45, 0.95, 0.45], bollard: [0.18, 0.98, 0.18], tree0: [0.4, 2.5, 0.4], tree1: [0.4, 2.8, 0.4], tree2: [0.4, 3.1, 0.4] };
-function kit() {
+function kit({ far = false } = {}) {
   const out = {}, make = (name, f) => {
     const m = new Mesh(), F = new Side(m, { a: [0, 0], t: [1, 0], out: [0, -1] });
     f(m, F);
@@ -13659,16 +15827,17 @@ function kit() {
     })], G = ["#4b6a2c", "#557633", "#3f5c27", "#64803a"];
     for (const [x, y, z, R] of balls) {
       const ring = (i, j) => {
-        const p = Math.PI * (j / 5), q = 2 * Math.PI * (i % 7) / 7 + x, k = R * (0.72 + 0.12 * Math.sin(5 * q + 3 * p + y));
+        const p = Math.PI * (j / 5), q = 2 * Math.PI * (i % 7) / 7 + x, k = R * ((far ? 0.92 : 0.72) + 0.12 * Math.sin(5 * q + 3 * p + y));
         return [x + k * Math.sin(p) * Math.cos(q), y + k * Math.sin(p) * Math.sin(q), z + 0.85 * k * Math.cos(p)];
       };
       for (let j = 0; j < 5; j++) for (let i = 0; i < 7; i++) {
-        const q = [ring(i, j + 1), ring(i + 1, j + 1), ...j ? [ring(i + 1, j)] : [], ring(i, j)], t = 0.3 + 0.4 * (1 - j / 5);
-        m.face("leaf", j < 4 ? q : [q[0], q[2], q[3]], "#3a5324", t);
+        const q = [ring(i, j + 1), ring(i + 1, j + 1), ...j ? [ring(i + 1, j)] : [], ring(i, j)], t = (far ? 0.65 : 0.3) + 0.4 * (1 - j / 5);
+        m.face("leaf", j < 4 ? q : [q[0], q[2], q[3]], far ? "#4b6a2c" : "#3a5324", t);
       }
+      if (far) continue;
       for (let i = 0, n = Math.round(R * 150); i < n; i++) {
-        const w = 1 - 2 * (i + 0.5) / n, a = i * 2.39996 + r.next() * 0.4, q = Math.sqrt(1 - w * w), N = [q * Math.cos(a), q * Math.sin(a), w], k = R * r.range(0.82, 1.1), c = [x + N[0] * k, y + N[1] * k, z + N[2] * k * 0.85];
-        const tilt = [N[0] + r.range(-0.7, 0.7), N[1] + r.range(-0.7, 0.7), N[2] + r.range(-0.3, 0.7)], l = Math.hypot(...tilt), T2 = tilt.map((e) => e / l), turn = r.next() * Math.PI, U0 = Math.abs(T2[2]) > 0.9 ? [1, 0, 0] : [-T2[1], T2[0], 0], ul = Math.hypot(...U0), u0 = U0.map((e) => e / ul), v0 = [T2[1] * u0[2] - T2[2] * u0[1], T2[2] * u0[0] - T2[0] * u0[2], T2[0] * u0[1] - T2[1] * u0[0]], u = u0.map((e, j) => e * Math.cos(turn) + v0[j] * Math.sin(turn)), v2 = v0.map((e, j) => e * Math.cos(turn) - u0[j] * Math.sin(turn)), s = r.range(0.1, 0.17);
+        const w = 1 - 2 * (i + 0.5) / n, a = i * 2.39996 + r.next() * 0.4, q = Math.sqrt(1 - w * w), N2 = [q * Math.cos(a), q * Math.sin(a), w], k = R * r.range(0.82, 1.1), c = [x + N2[0] * k, y + N2[1] * k, z + N2[2] * k * 0.85];
+        const tilt = [N2[0] + r.range(-0.7, 0.7), N2[1] + r.range(-0.7, 0.7), N2[2] + r.range(-0.3, 0.7)], l = Math.hypot(...tilt), T2 = tilt.map((e) => e / l), turn = r.next() * Math.PI, U0 = Math.abs(T2[2]) > 0.9 ? [1, 0, 0] : [-T2[1], T2[0], 0], ul = Math.hypot(...U0), u0 = U0.map((e) => e / ul), v0 = [T2[1] * u0[2] - T2[2] * u0[1], T2[2] * u0[0] - T2[0] * u0[2], T2[0] * u0[1] - T2[1] * u0[0]], u = u0.map((e, j) => e * Math.cos(turn) + v0[j] * Math.sin(turn)), v2 = v0.map((e, j) => e * Math.cos(turn) - u0[j] * Math.sin(turn)), s = r.range(0.1, 0.17);
         const at = (e, f) => c.map((h, j) => h + u[j] * e * s + v2[j] * f * s), tone = 0.5 + 0.5 * Math.max(0, Math.min(1, (c[2] - H) / 3.4)) + r.range(-0.1, 0.12);
         m.face("leaf", [at(-1.4, 0), at(-0.1, -0.62), at(1.4, 0), at(0.1, 0.62)], r.pick(G), tone);
       }
@@ -13728,13 +15897,13 @@ var Glb = class {
   add(name, g) {
     const out = [];
     for (let from = 0, part = 0; from < g.idx.length; from += LIMIT * 3, part++) {
-      const idx = g.idx.slice(from, from + LIMIT * 3), map = /* @__PURE__ */ new Map(), P = [], N = [], C = [], I = [];
+      const idx = g.idx.slice(from, from + LIMIT * 3), map = /* @__PURE__ */ new Map(), P = [], N2 = [], C = [], I = [];
       for (const i of idx) {
         let j = map.get(i);
         if (j === void 0) {
           map.set(i, j = P.length / 3);
           P.push(g.pos[i * 3] * this.k, g.pos[i * 3 + 2] * this.k, -g.pos[i * 3 + 1] * this.k);
-          N.push(g.nor[i * 3], g.nor[i * 3 + 2], -g.nor[i * 3 + 1]);
+          N2.push(g.nor[i * 3], g.nor[i * 3 + 2], -g.nor[i * 3 + 1]);
           C.push(...[0, 1, 2].map((q) => Math.round(g.col[i * 3 + q] * 65535)), 65535);
         }
         I.push(j);
@@ -13751,7 +15920,7 @@ var Glb = class {
       });
       const attributes = {
         POSITION: this.accessor({ bufferView: this.view(pos, 34962), componentType: 5126, count: n, type: "VEC3", min: a, max: b }),
-        NORMAL: this.accessor({ bufferView: this.view(Float32Array.from(N), 34962), componentType: 5126, count: n, type: "VEC3" }),
+        NORMAL: this.accessor({ bufferView: this.view(Float32Array.from(N2), 34962), componentType: 5126, count: n, type: "VEC3" }),
         COLOR_0: this.accessor({ bufferView: this.view(Uint16Array.from(C), 34962), componentType: 5123, normalized: true, count: n, type: "VEC4" })
       };
       const wide = n > 65535, indices = this.accessor({ bufferView: this.view(wide ? Uint32Array.from(I) : Uint16Array.from(I), 34963), componentType: wide ? 5125 : 5123, count: I.length, type: "SCALAR" }), full = part ? `${name}_p${part + 1}` : name;
@@ -13763,18 +15932,20 @@ var Glb = class {
     return out;
   }
   toBuffer(copyright) {
-    const json2 = Buffer.from(JSON.stringify({ asset: { version: "2.0", generator: "streetsmith", copyright }, scene: 0, scenes: [{ nodes: this.nodes.map((_, i) => i) }], nodes: this.nodes, meshes: this.meshes, materials: [{ name: "vertex", pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.9 } }], accessors: this.acc, bufferViews: this.views, buffers: [{ byteLength: this.size }] }));
-    const j = Buffer.concat([json2, Buffer.alloc((4 - json2.length % 4) % 4, 32)]), head = Buffer.alloc(20), mid = Buffer.alloc(8);
-    head.writeUInt32LE(1179937895, 0);
-    head.writeUInt32LE(2, 4);
-    head.writeUInt32LE(28 + j.length + this.size, 8);
-    head.writeUInt32LE(j.length, 12);
-    head.writeUInt32LE(1313821514, 16);
-    mid.writeUInt32LE(this.size, 0);
-    mid.writeUInt32LE(5130562, 4);
-    return Buffer.concat([head, j, mid, ...this.bin]);
+    return pack({ asset: { version: "2.0", generator: "streetsmith", copyright }, scene: 0, scenes: [{ nodes: this.nodes.map((_, i) => i) }], nodes: this.nodes, meshes: this.meshes, materials: [{ name: "vertex", pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.9 } }], accessors: this.acc, bufferViews: this.views, buffers: [{ byteLength: this.size }] }, this.bin, this.size);
   }
 };
+function pack(content, bin, size) {
+  const json2 = Buffer.from(JSON.stringify(content)), j = Buffer.concat([json2, Buffer.alloc((4 - json2.length % 4) % 4, 32)]), head = Buffer.alloc(20), mid = Buffer.alloc(8), total = 20 + j.length + (size ? 8 + size : 0);
+  head.writeUInt32LE(1179937895, 0);
+  head.writeUInt32LE(2, 4);
+  head.writeUInt32LE(total, 8);
+  head.writeUInt32LE(j.length, 12);
+  head.writeUInt32LE(1313821514, 16);
+  mid.writeUInt32LE(size, 0);
+  mid.writeUInt32LE(5130562, 4);
+  return Buffer.concat(size ? [head, j, mid, ...bin] : [head, j]);
+}
 
 // src/build.mjs
 var STUDS = 1 / 0.28;
@@ -13838,6 +16009,13 @@ function collision(b, height) {
   if (!b.holes.length && area(b.ring) / best.area > 0.93) return [box(best.e, best.u0, best.u1, best.v0, best.v1)];
   return [...b.edges, ...b.inner].filter((e) => e.L > 0.4).map((e) => box(e, 0, e.L, -0.6, 0));
 }
+var facade = (b, l, lang) => ({ street: front(b)?.street || "Building", signs: [...new Set(b.kinds.map((q) => signFor(q, lang)).filter(Boolean))], number: b.number, below: (p) => l.ground.walk(p) - b.base });
+function extent(l) {
+  const pts = l.buildings.flatMap((b) => b.ring);
+  if (!pts.length) throw new Error("No buildings were found here");
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  return [Math.min(...xs) - 12, Math.min(...ys) - 12, Math.max(...xs) + 12, Math.max(...ys) + 12];
+}
 function build(l, { scale = STUDS, lang = "pl", name = "City" } = {}) {
   const G = new Glb(scale), r2 = (v) => Math.round(v * 100) / 100, k = scale, data = { name, credit: CREDIT, latitude: r2(l.latitude), sea: r2(l.ground.zero), mid: {}, buildings: [], street: [], kit: {}, places: [], roads: [], body: {}, ground: [], signs: [] };
   const put = (id, mesh, walls) => Object.entries(mesh.groups).flatMap(([g, buf]) => {
@@ -13849,14 +16027,12 @@ function build(l, { scale = STUDS, lang = "pl", name = "City" } = {}) {
   });
   const deg = (n) => r2(Math.atan2(n[1], n[0]) * 180 / Math.PI);
   l.buildings.forEach((b, i) => {
-    const by = (q) => Object.keys(b.style.origin).filter((f) => b.style.origin[f] === q && f in b.style).join(", ") || "-", signs = [...new Set(b.kinds.map((q) => signFor(q, lang)).filter(Boolean))], h = house(b, b.style, { signs, number: b.number, below: (p) => l.ground.walk(p) - b.base }), deep = Math.max(0, ...b.ring.map((p) => b.base - l.ground.walk(p))) + 0.5;
+    const by = (q) => Object.keys(b.style.origin).filter((f) => b.style.origin[f] === q && f in b.style).join(", ") || "-", h = house(b, b.style, facade(b, l, lang)), deep = Math.max(0, ...b.ring.map((p) => b.base - l.ground.walk(p))) + 0.5;
     h.mesh.lift(b.base);
     data.buildings.push({ name: b.number ? `${front(b)?.street ?? "Building"} ${b.number}` : `Building ${b.id.slice(0, 8)}`, info: { MapId: b.id, FromMap: by("map"), FromCard: by("card"), Guessed: by("guess"), ...b.card.source && { CardSource: b.card.source } }, parts: put(`b${String(i).padStart(3, "0")}`, h.mesh, WALLS2[b.style.wallMaterial]), boxes: collision(b, h.height + deep).map((c) => [r2(c.at[0] * k), r2((b.base + (h.height - deep) / 2) * k), r2(-c.at[1] * k), ...c.size.map((q) => r2(q * k)), r2(c.turn)]) });
     for (const t of h.texts) data.signs.push([t.text, r2((t.at[0] + t.n[0] * 0.02) * k), r2((t.at[2] + b.base) * k), r2(-(t.at[1] + t.n[1] * 0.02) * k), r2(t.w * 0.94 * k), r2(t.h * k), deg(t.t), !!t.dark]);
   });
-  const pts = l.buildings.flatMap((b) => b.ring);
-  if (!pts.length) throw new Error("No buildings were found here");
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), box = [Math.min(...xs) - 12, Math.min(...ys) - 12, Math.max(...xs) + 12, Math.max(...ys) + 12];
+  const box = extent(l);
   for (const [id, mesh] of ground(l, box)) data.street.push(...put(`street_${id}`, mesh));
   const feet = footing(l, box), row2 = (c) => [r2(c.at[0] * k), r2(c.at[2] * k), r2(-c.at[1] * k), r2(c.size[0] * k), r2(c.size[1] * k), r2(c.turn), +c.climb[0].toFixed(4), +c.climb[1].toFixed(4)];
   data.roads = feet.roads.map((c) => [...row2(c), c.stone]);
@@ -13880,29 +16056,435 @@ function dataFile(data) {
 `;
 }
 
+// src/textures.mjs
+var import_jpeg_js = __toESM(require_jpeg_js(), 1);
+var N = 512;
+var lattice = (x, y, s) => {
+  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 144665) | 0;
+  h = Math.imul(h ^ h >>> 13, 1274126177);
+  return ((h ^ h >>> 16) >>> 0) / 2 ** 32;
+};
+function noise(u, v, n, seed) {
+  const x = u * n, y = v * n, a = Math.floor(x), b = Math.floor(y), f = x - a, g = y - b, p = f * f * (3 - 2 * f), q = g * g * (3 - 2 * g), w = (k) => (k % n + n) % n, L = (i, j) => lattice(w(i), w(j), seed);
+  return (L(a, b) * (1 - p) + L(a + 1, b) * p) * (1 - q) + (L(a, b + 1) * (1 - p) + L(a + 1, b + 1) * p) * q;
+}
+var layers = (u, v, n, k, seed) => {
+  let s = 0, w = 0.5, t = 0;
+  for (let i = 0; i < k; i++) {
+    s += w * noise(u, v, n * 2 ** i, seed + i);
+    t += w;
+    w /= 2;
+  }
+  return s / t;
+};
+var edge = (d, w) => {
+  const x = Math.max(0, Math.min(1, d / w));
+  return x * x * (3 - 2 * x);
+};
+function blocks(u, v, across, rows, shift) {
+  const y = v * rows, j = Math.floor(y), x = u * across + j % 2 * shift, i = Math.floor(x), fx = x - i, fy = y - j, r = rows / across;
+  return { d: Math.min(fx * r, (1 - fx) * r, fy, 1 - fy), id: lattice((i % across + across) % across, j, 7), fx, fy };
+}
+var SURFACES = {
+  plaster: { size: [3, 3], bump: 2.2, rough: 0.92, f: (u, v) => {
+    const a = layers(u, v, 4, 4, 1), b = layers(u, v, 64, 3, 9);
+    return [0.84 + 0.2 * a - 0.05 * b, b * 0.6 + a * 0.5];
+  } },
+  concrete: { size: [3, 3], bump: 1.6, rough: 0.9, f: (u, v) => {
+    const a = layers(u, v, 5, 5, 21), b = noise(u, v, 90, 23), hole2 = edge(b - 0.06, 0.08);
+    return [(0.8 + 0.24 * a) * (0.8 + 0.2 * hole2), hole2 * 0.5 + a * 0.2];
+  } },
+  brick: { size: [1, 0.9], bump: 5, rough: 0.88, f: (u, v) => {
+    const b = blocks(u, v, 4, 12, 0.5), j = edge(b.d - 0.03, 0.09), g = layers(u, v, 48, 3, 31);
+    return [j * (0.78 + 0.22 * b.id + 0.08 * (g - 0.5)) + (1 - j) * (0.72 + 0.1 * g), j * (0.85 + 0.15 * b.id) + g * 0.18];
+  } },
+  stone: { size: [1.2, 1.2], bump: 5, rough: 0.8, f: (u, v) => {
+    const b = blocks(u, v, 8, 10, 0.5), g = layers(u, v, 32, 3, 41), j = edge(b.d - 0.02 - 0.05 * g, 0.2);
+    return [(0.5 + 0.5 * j) * (0.74 + 0.28 * b.id + 0.12 * (g - 0.5)), j * (0.8 + 0.2 * b.id) + g * 0.25];
+  } },
+  pavement: { size: [1.6, 1.6], bump: 3, rough: 0.86, f: (u, v) => {
+    const b = blocks(u, v, 4, 4, 0.5), g = layers(u, v, 64, 3, 51), a = layers(u, v, 6, 3, 57), j = edge(b.d - 0.012, 0.03);
+    return [(0.62 + 0.38 * j) * (0.86 + 0.12 * b.id + 0.1 * (g - 0.5) + 0.08 * (a - 0.5)), j * 0.9 + g * 0.14 + 0.06 * b.id];
+  } },
+  roof: { size: [1.32, 1.4], bump: 7, rough: 0.82, f: (u, v) => {
+    const x = u * 6, y = v * 4, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, id = lattice(i, j, 61), g = layers(u, v, 32, 3, 63), h = Math.sin(Math.PI * fx) ** 0.7 * 0.7 + fy * 0.5;
+    return [(0.7 + 0.2 * id + 0.12 * (g - 0.5)) * (0.7 + 0.32 * edge(fx * (1 - fx), 0.14)) * (0.72 + 0.28 * edge(1 - fy, 0.08)) + 0.06, h + g * 0.08];
+  } },
+  metal: { size: [1.2, 1.2], bump: 4, rough: 0.5, metal: 0.35, f: (u, v) => {
+    const x = Math.abs(u * 2 % 1 - 0.5), s = 1 - edge(x, 0.03), a = layers(u, v, 4, 4, 71);
+    return [0.82 + 0.2 * a - 0.15 * s, s + a * 0.12];
+  } },
+  asphalt: { size: [2, 2], bump: 2.4, rough: 0.93, f: (u, v) => {
+    const g = layers(u, v, 128, 2, 81), a = layers(u, v, 4, 4, 83);
+    return [0.68 + 0.26 * g + 0.2 * (a - 0.3), g];
+  } },
+  grass: { size: [2, 2], bump: 5, rough: 0.97, f: (u, v) => {
+    const g = layers(u, v, 96, 2, 91), a = layers(u, v, 6, 4, 93);
+    return [0.55 + 0.4 * g + 0.25 * (a - 0.4), g + a * 0.4];
+  } },
+  wood: { size: [0.6, 0.6], bump: 2, rough: 0.7, f: (u, v) => {
+    const g = noise(u, v * 24, 6, 95), a = Math.sin((noise(u, v, 4, 97) + v * 14) * 6.28) * 0.5 + 0.5;
+    return [0.76 + 0.14 * g + 0.12 * a, a * 0.5 + g * 0.3];
+  } }
+};
+var cache2 = /* @__PURE__ */ new Map();
+function surface2(name) {
+  if (cache2.has(name)) return cache2.get(name);
+  const { f, bump } = SURFACES[name], tone = Buffer.alloc(N * N * 4), bumps = Buffer.alloc(N * N * 4), h = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const [t, z] = f((i + 0.5) / N, (j + 0.5) / N), o = (j * N + i) * 4, c = Math.max(0, Math.min(255, Math.round(t * 255)));
+    h[j * N + i] = z;
+    tone[o] = tone[o + 1] = tone[o + 2] = c;
+    tone[o + 3] = 255;
+  }
+  const at = (i, j) => h[(j + N) % N * N + (i + N) % N];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = -(at(i + 1, j) - at(i - 1, j)) * bump * 0.5, y = (at(i, j + 1) - at(i, j - 1)) * bump * 0.5, l = Math.hypot(x, y, 1), o = (j * N + i) * 4;
+    bumps[o] = Math.round((x / l * 0.5 + 0.5) * 255);
+    bumps[o + 1] = Math.round((y / l * 0.5 + 0.5) * 255);
+    bumps[o + 2] = Math.round((1 / l * 0.5 + 0.5) * 255);
+    bumps[o + 3] = 255;
+  }
+  const pack2 = (data, q) => import_jpeg_js.default.encode({ data, width: N, height: N }, q).data, out = { tone: pack2(tone, 82), bumps: pack2(bumps, 88) };
+  cache2.set(name, out);
+  return out;
+}
+
+// src/letters.json
+var letters_default = { "0": [565, [[23, 350, 23, 350, 25, 409, 32, 460, 43, 508, 57, 551, 75, 588, 97, 621, 121, 649, 149, 671, 179, 689, 212, 702, 246, 709, 282, 712, 282, 712, 358, 702, 420, 671, 472, 622, 512, 549, 534, 460, 542, 350, 542, 350, 540, 291, 533, 240, 523, 193, 507, 149, 489, 112, 468, 80, 442, 51, 414, 29, 383, 11, 349, -2, 313, -9, 276, -12, 276, -12, 236, -9, 201, -1, 168, 13, 138, 32, 112, 55, 89, 84, 68, 117, 52, 155, 40, 197, 30, 245, 25, 295, 23, 350], [173, 350, 173, 350, 174, 303, 175, 260, 178, 221, 181, 184, 187, 152, 194, 125, 203, 100, 213, 80, 226, 64, 240, 52, 256, 45, 275, 43, 275, 43, 297, 45, 316, 51, 333, 60, 347, 74, 359, 92, 369, 114, 377, 142, 383, 173, 387, 209, 390, 251, 391, 298, 392, 350, 392, 350, 392, 397, 390, 440, 388, 479, 384, 516, 379, 548, 373, 576, 364, 600, 353, 620, 340, 636, 323, 648, 304, 655, 282, 657, 282, 657, 262, 655, 244, 649, 229, 640, 216, 626, 205, 608, 196, 586, 188, 558, 182, 527, 178, 491, 175, 448, 174, 402, 173, 350]]], "1": [565, [[466, 43, 466, 0, 120, 0, 120, 43, 137, 50, 154, 57, 171, 63, 188, 68, 205, 73, 222, 77, 222, 77, 222, 536, 226, 595, 207, 590, 188, 586, 168, 583, 147, 581, 127, 581, 106, 581, 106, 581, 101, 618, 138, 629, 176, 641, 217, 656, 258, 673, 296, 692, 332, 712, 332, 712, 366, 712, 366, 77, 383, 73, 400, 68, 416, 63, 433, 56, 450, 50, 466, 43, 466, 43]]], "2": [565, [[178, 633, 141, 478, 107, 478, 103, 489, 98, 500, 94, 513, 88, 527, 83, 541, 78, 555, 73, 570, 68, 584, 63, 599, 59, 613, 55, 626, 52, 638, 52, 638, 78, 657, 108, 675, 142, 690, 181, 702, 225, 710, 274, 712, 274, 712, 310, 710, 341, 706, 369, 698, 395, 687, 417, 674, 436, 659, 452, 641, 465, 622, 475, 601, 482, 578, 486, 555, 487, 530, 487, 530, 484, 489, 474, 451, 459, 415, 438, 378, 416, 345, 390, 313, 361, 281, 332, 252, 302, 225, 271, 198, 243, 174, 217, 151, 217, 151, 165, 116, 165, 112, 226, 118, 398, 118, 447, 230, 481, 230, 483, 213, 485, 194, 488, 174, 490, 152, 492, 131, 494, 110, 496, 88, 498, 67, 499, 48, 500, 29, 501, 13, 501, 0, 501, 0, 43, 0, 43, 64, 61, 81, 81, 98, 102, 118, 125, 139, 147, 161, 169, 185, 192, 210, 214, 235, 236, 262, 258, 290, 277, 318, 295, 346, 311, 375, 325, 403, 337, 432, 345, 462, 350, 490, 352, 518, 352, 518, 349, 553, 339, 582, 323, 608, 300, 627, 272, 638, 239, 642, 239, 642, 228, 642, 218, 641, 209, 640, 199, 638, 189, 636, 178, 633, 178, 633]]], "3": [565, [[257, 53, 257, 53, 273, 54, 287, 58, 302, 64, 316, 72, 329, 81, 342, 93, 353, 107, 362, 122, 370, 138, 375, 156, 379, 175, 380, 194, 380, 194, 379, 216, 375, 235, 369, 253, 360, 268, 350, 282, 339, 293, 325, 303, 311, 311, 296, 317, 280, 321, 264, 323, 248, 324, 248, 324, 190, 324, 190, 364, 340, 560, 374, 595, 374, 599, 320, 593, 169, 593, 130, 491, 96, 491, 93, 506, 89, 523, 86, 541, 82, 561, 79, 580, 76, 599, 73, 618, 70, 637, 69, 655, 67, 672, 66, 687, 66, 700, 66, 700, 502, 700, 502, 651, 329, 440, 286, 396, 286, 394, 320, 401, 351, 398, 379, 392, 405, 384, 429, 372, 449, 358, 468, 342, 483, 322, 496, 302, 507, 280, 514, 255, 519, 230, 520, 203, 520, 203, 518, 170, 510, 140, 499, 113, 482, 87, 463, 65, 441, 45, 415, 28, 387, 14, 357, 3, 324, -6, 290, -10, 256, -12, 256, -12, 236, -11, 216, -10, 196, -7, 176, -4, 157, 0, 140, 5, 122, 11, 106, 17, 92, 24, 78, 32, 66, 40, 55, 48, 55, 48, 92, 152, 121, 152, 126, 147, 131, 141, 138, 134, 145, 126, 152, 117, 160, 109, 167, 100, 175, 92, 182, 83, 189, 75, 195, 67, 201, 61, 201, 61, 208, 60, 216, 58, 224, 56, 233, 54, 244, 53, 257, 53]]], "4": [565, [[513, 43, 513, 0, 204, 0, 204, 43, 237, 53, 267, 61, 296, 67, 296, 67, 296, 180, 0, 180, 0, 225, 383, 712, 437, 712, 437, 245, 560, 245, 560, 180, 437, 180, 437, 67, 463, 61, 488, 53, 513, 43, 513, 43], [296, 245, 296, 458, 306, 528, 303, 528, 265, 458, 120, 271, 80, 238, 151, 245, 296, 245]]], "5": [565, [[408, 700, 455, 755, 489, 755, 489, 744, 489, 731, 488, 716, 487, 700, 486, 683, 484, 667, 482, 650, 480, 635, 477, 620, 474, 605, 472, 594, 469, 585, 469, 585, 195, 585, 177, 442, 260, 442, 296, 440, 328, 435, 358, 428, 386, 416, 411, 402, 433, 386, 452, 365, 468, 343, 481, 319, 491, 290, 496, 260, 498, 228, 498, 228, 496, 191, 488, 157, 477, 127, 460, 98, 441, 73, 418, 52, 391, 32, 363, 17, 331, 5, 296, -5, 260, -10, 223, -12, 223, -12, 185, -10, 150, -4, 117, 7, 87, 20, 61, 33, 40, 48, 40, 48, 82, 147, 111, 147, 116, 142, 121, 136, 127, 129, 133, 121, 140, 114, 146, 106, 153, 98, 159, 90, 165, 82, 171, 74, 176, 67, 181, 61, 181, 61, 188, 59, 194, 57, 200, 55, 206, 54, 213, 53, 222, 53, 222, 53, 242, 54, 260, 58, 278, 64, 295, 72, 309, 81, 323, 93, 334, 107, 344, 122, 352, 139, 358, 157, 362, 176, 363, 197, 363, 197, 361, 220, 357, 240, 350, 259, 339, 275, 327, 290, 313, 302, 296, 313, 279, 321, 259, 328, 238, 332, 216, 335, 194, 336, 194, 336, 107, 335, 147, 700, 408, 700]]], "6": [565, [[536, 215, 536, 215, 534, 181, 527, 150, 517, 121, 502, 94, 484, 70, 464, 50, 440, 31, 415, 16, 387, 4, 356, -5, 324, -10, 292, -12, 292, -12, 252, -10, 215, -3, 183, 8, 152, 23, 126, 41, 103, 62, 83, 87, 67, 115, 55, 145, 45, 179, 40, 213, 38, 250, 38, 250, 42, 312, 53, 369, 71, 422, 96, 473, 126, 518, 160, 560, 200, 598, 243, 631, 291, 660, 342, 685, 395, 704, 449, 718, 449, 718, 464, 675, 428, 662, 395, 647, 364, 629, 334, 608, 307, 585, 283, 559, 260, 529, 241, 498, 225, 465, 211, 428, 202, 389, 196, 349, 196, 349, 202, 358, 209, 366, 217, 375, 226, 383, 236, 390, 247, 398, 260, 404, 274, 410, 289, 415, 305, 418, 323, 420, 342, 421, 342, 421, 369, 419, 394, 415, 419, 408, 442, 398, 462, 385, 480, 369, 496, 350, 510, 329, 521, 305, 529, 277, 534, 247, 536, 215], [386, 203, 386, 203, 375, 287, 342, 335, 287, 351, 287, 351, 265, 349, 246, 343, 229, 334, 214, 321, 203, 308, 194, 293, 194, 293, 192, 283, 191, 272, 190, 261, 189, 248, 188, 236, 188, 225, 188, 225, 189, 202, 191, 181, 194, 160, 199, 139, 205, 120, 213, 104, 223, 88, 234, 75, 247, 64, 261, 56, 278, 51, 296, 49, 296, 49, 312, 50, 326, 55, 338, 62, 349, 71, 358, 82, 366, 95, 372, 110, 377, 126, 381, 144, 384, 163, 385, 183, 386, 203]]], "7": [565, [[156, 583, 117, 481, 83, 481, 80, 496, 76, 513, 73, 533, 70, 553, 67, 574, 64, 594, 61, 615, 58, 634, 56, 654, 54, 672, 53, 687, 53, 700, 53, 700, 521, 700, 521, 653, 486, 597, 456, 545, 430, 495, 406, 444, 386, 395, 368, 345, 352, 293, 338, 240, 327, 186, 316, 127, 306, 66, 298, 0, 298, 0, 156, 0, 183, 97, 214, 188, 249, 276, 290, 365, 335, 452, 384, 540, 384, 540, 421, 588, 371, 583, 156, 583]]], "8": [565, [[35, 157, 35, 157, 40, 202, 55, 241, 80, 275, 114, 304, 153, 327, 198, 345, 198, 345, 160, 370, 128, 396, 101, 426, 80, 459, 68, 494, 64, 533, 64, 533, 66, 559, 71, 582, 80, 605, 92, 626, 106, 644, 124, 661, 145, 676, 168, 688, 195, 699, 224, 706, 255, 711, 288, 712, 288, 712, 320, 711, 349, 707, 376, 700, 401, 691, 423, 680, 443, 667, 461, 652, 475, 635, 486, 616, 494, 595, 499, 573, 501, 550, 501, 550, 496, 511, 483, 477, 461, 446, 431, 419, 398, 398, 360, 383, 360, 383, 388, 367, 412, 352, 435, 337, 455, 321, 472, 305, 487, 289, 500, 272, 510, 254, 519, 236, 524, 216, 528, 196, 529, 175, 529, 175, 527, 149, 522, 125, 513, 102, 500, 80, 484, 60, 465, 43, 441, 26, 416, 13, 387, 3, 353, -6, 318, -10, 279, -12, 279, -12, 242, -10, 209, -6, 178, 1, 148, 11, 123, 23, 101, 37, 81, 53, 65, 70, 52, 90, 42, 112, 37, 134, 35, 157], [387, 146, 387, 146, 386, 168, 381, 187, 375, 204, 365, 220, 354, 234, 342, 248, 327, 260, 311, 272, 294, 284, 275, 295, 256, 306, 236, 318, 236, 318, 215, 298, 199, 277, 188, 254, 181, 229, 176, 205, 175, 182, 175, 182, 176, 166, 178, 150, 181, 134, 186, 118, 192, 104, 201, 92, 211, 80, 222, 70, 235, 61, 250, 54, 268, 50, 287, 49, 287, 49, 303, 50, 318, 53, 331, 57, 342, 63, 353, 70, 362, 79, 369, 88, 376, 98, 381, 110, 384, 122, 386, 134, 387, 146], [200, 554, 200, 554, 204, 523, 215, 495, 234, 470, 259, 446, 287, 425, 320, 406, 320, 406, 337, 424, 350, 443, 360, 464, 366, 486, 370, 510, 371, 536, 371, 536, 368, 572, 360, 600, 348, 623, 330, 639, 310, 648, 286, 651, 286, 651, 258, 648, 237, 638, 221, 623, 209, 602, 202, 580, 200, 554]]], "9": [565, [[38, 482, 38, 482, 40, 516, 46, 546, 56, 575, 70, 602, 87, 626, 107, 648, 130, 667, 156, 682, 184, 695, 216, 705, 249, 710, 284, 712, 284, 712, 322, 710, 356, 703, 388, 693, 418, 677, 443, 659, 466, 638, 486, 612, 502, 584, 515, 553, 524, 517, 529, 480, 531, 441, 531, 441, 528, 379, 518, 323, 503, 270, 481, 218, 455, 173, 424, 132, 387, 94, 346, 62, 302, 35, 251, 12, 199, -3, 144, -12, 144, -12, 121, 31, 193, 57, 251, 93, 298, 139, 335, 196, 360, 260, 376, 331, 376, 331, 362, 315, 345, 302, 326, 290, 303, 281, 276, 276, 246, 274, 246, 274, 217, 276, 191, 280, 166, 287, 141, 297, 119, 310, 100, 327, 82, 346, 67, 368, 55, 392, 45, 420, 40, 450, 38, 482], [188, 488, 188, 488, 189, 469, 191, 450, 195, 433, 200, 416, 206, 401, 214, 387, 224, 374, 234, 364, 246, 356, 260, 349, 275, 345, 291, 344, 291, 344, 311, 345, 328, 349, 344, 356, 358, 364, 370, 375, 379, 387, 379, 387, 380, 397, 381, 407, 382, 419, 383, 432, 383, 444, 383, 456, 383, 456, 382, 482, 381, 507, 378, 531, 373, 554, 367, 574, 360, 593, 351, 609, 341, 623, 329, 635, 315, 644, 299, 649, 282, 651, 282, 651, 251, 646, 228, 633, 210, 611, 198, 578, 190, 538, 188, 488]]], A: [729, [[247, 38, 247, 0, 0, 0, 0, 38, 11, 45, 23, 50, 35, 56, 47, 60, 59, 64, 71, 67, 71, 67, 329, 712, 403, 712, 654, 67, 668, 64, 681, 60, 694, 56, 707, 50, 719, 44, 729, 38, 729, 38, 729, 0, 416, 0, 416, 38, 429, 44, 443, 50, 457, 55, 472, 60, 486, 64, 499, 67, 499, 67, 441, 226, 219, 226, 160, 67, 191, 61, 219, 51, 247, 38, 247, 38], [312, 480, 243, 291, 420, 291, 355, 482, 336, 568, 334, 568, 312, 480]]], B: [649, [[139, 0, 20, 0, 20, 38, 33, 45, 47, 51, 61, 57, 75, 62, 89, 65, 102, 67, 102, 67, 102, 633, 88, 636, 74, 640, 60, 645, 46, 650, 32, 656, 20, 662, 20, 662, 20, 700, 181, 700, 206, 700, 230, 701, 253, 703, 277, 705, 303, 706, 331, 706, 331, 706, 363, 705, 394, 703, 424, 699, 453, 693, 480, 685, 504, 674, 526, 660, 545, 643, 560, 624, 572, 599, 579, 572, 581, 540, 581, 540, 580, 519, 576, 499, 570, 481, 561, 463, 550, 447, 538, 432, 523, 419, 507, 407, 490, 397, 470, 388, 451, 382, 430, 377, 430, 377, 430, 373, 452, 369, 473, 364, 495, 358, 516, 349, 535, 339, 553, 326, 570, 311, 584, 293, 596, 274, 605, 251, 610, 226, 612, 199, 612, 199, 609, 164, 601, 133, 588, 106, 570, 81, 548, 60, 524, 42, 495, 27, 464, 15, 431, 6, 395, -1, 360, -5, 323, -6, 323, -6, 308, -6, 293, -6, 277, -5, 260, -4, 244, -4, 227, -3, 210, -2, 194, -2, 179, -1, 163, 0, 150, 0, 139, 0, 139, 0], [322, 59, 322, 59, 362, 63, 394, 76, 421, 97, 441, 125, 453, 158, 457, 196, 457, 196, 456, 220, 452, 241, 445, 259, 436, 274, 425, 287, 412, 298, 397, 306, 380, 313, 362, 318, 342, 321, 321, 322, 299, 323, 299, 323, 246, 323, 246, 66, 256, 64, 265, 62, 276, 61, 288, 60, 303, 59, 322, 59], [246, 388, 278, 388, 290, 388, 301, 389, 312, 390, 323, 391, 334, 392, 344, 393, 344, 393, 369, 406, 390, 422, 407, 443, 421, 466, 428, 492, 431, 519, 431, 519, 427, 558, 416, 588, 398, 612, 373, 628, 345, 638, 313, 641, 313, 641, 299, 641, 286, 641, 275, 640, 264, 639, 255, 638, 246, 637, 246, 637, 246, 388]]], C: [652, [[491, 70, 540, 210, 581, 210, 584, 198, 586, 186, 589, 172, 591, 156, 593, 140, 595, 124, 596, 106, 597, 90, 598, 73, 599, 57, 599, 42, 599, 28, 599, 28, 573, 15, 544, 4, 512, -3, 476, -8, 440, -11, 404, -12, 404, -12, 349, -10, 300, -3, 254, 9, 210, 25, 172, 47, 139, 74, 109, 107, 85, 144, 65, 187, 50, 236, 42, 291, 39, 351, 39, 351, 42, 413, 52, 466, 68, 515, 89, 558, 114, 595, 144, 627, 178, 654, 215, 675, 256, 692, 299, 703, 344, 710, 389, 712, 389, 712, 432, 711, 472, 708, 509, 703, 543, 695, 571, 687, 596, 677, 596, 677, 596, 665, 595, 652, 595, 636, 593, 619, 592, 601, 590, 584, 587, 565, 584, 547, 582, 530, 578, 512, 576, 498, 573, 485, 573, 485, 531, 485, 476, 636, 469, 639, 459, 642, 447, 644, 433, 646, 420, 647, 406, 647, 406, 647, 379, 645, 353, 640, 329, 631, 305, 617, 284, 600, 265, 578, 247, 551, 233, 521, 221, 486, 212, 444, 207, 400, 205, 350, 205, 350, 212, 260, 231, 188, 262, 130, 305, 87, 357, 61, 417, 53, 417, 53, 435, 54, 451, 55, 465, 58, 476, 61, 485, 65, 491, 70, 491, 70]]], D: [736, [[130, 0, 20, 0, 20, 38, 32, 45, 45, 50, 58, 56, 73, 60, 87, 64, 102, 67, 102, 67, 102, 633, 87, 637, 72, 641, 58, 646, 44, 651, 31, 656, 20, 662, 20, 662, 20, 700, 136, 700, 148, 700, 162, 700, 178, 701, 195, 702, 212, 703, 230, 704, 248, 705, 266, 706, 283, 707, 299, 707, 313, 708, 326, 708, 326, 708, 383, 705, 434, 698, 482, 685, 526, 667, 564, 645, 598, 618, 627, 586, 651, 550, 671, 509, 685, 462, 693, 413, 696, 359, 696, 359, 693, 304, 685, 255, 672, 208, 653, 164, 629, 126, 600, 92, 564, 62, 524, 37, 479, 18, 426, 3, 369, -6, 306, -9, 306, -9, 296, -9, 285, -8, 271, -7, 256, -6, 240, -5, 224, -4, 207, -3, 191, -2, 174, -1, 158, -1, 143, 0, 130, 0, 130, 0], [313, 643, 313, 643, 301, 643, 289, 643, 277, 642, 265, 641, 255, 640, 246, 639, 246, 639, 246, 60, 249, 59, 254, 59, 260, 59, 267, 58, 274, 58, 281, 58, 288, 57, 294, 57, 301, 57, 307, 56, 312, 56, 316, 56, 316, 56, 353, 59, 386, 67, 415, 80, 440, 98, 462, 120, 481, 145, 497, 174, 510, 206, 519, 241, 526, 279, 530, 318, 531, 358, 531, 358, 530, 395, 525, 430, 519, 464, 508, 497, 496, 527, 480, 555, 461, 580, 438, 601, 413, 619, 382, 633, 349, 640, 313, 643]]], E: [604, [[20, 700, 546, 700, 544, 669, 542, 638, 539, 607, 535, 575, 531, 545, 526, 517, 526, 517, 485, 517, 439, 635, 252, 635, 252, 390, 374, 390, 418, 467, 450, 467, 453, 432, 454, 396, 455, 358, 454, 318, 453, 281, 450, 246, 450, 246, 418, 246, 374, 325, 252, 325, 252, 65, 447, 65, 500, 192, 541, 192, 544, 179, 546, 164, 549, 149, 552, 133, 554, 116, 556, 100, 557, 82, 558, 65, 560, 48, 560, 31, 561, 15, 561, 0, 561, 0, 20, 0, 20, 38, 32, 44, 45, 50, 58, 55, 73, 60, 87, 64, 102, 67, 102, 67, 102, 633, 88, 636, 74, 640, 60, 645, 45, 650, 32, 656, 20, 662, 20, 662, 20, 700]]], F: [575, [[242, 307, 242, 67, 273, 61, 301, 51, 329, 38, 329, 38, 329, 0, 20, 0, 20, 38, 31, 44, 42, 49, 54, 55, 66, 59, 79, 63, 92, 67, 92, 67, 92, 633, 77, 637, 64, 641, 52, 646, 40, 651, 30, 657, 20, 662, 20, 662, 20, 700, 543, 700, 543, 686, 542, 672, 541, 657, 540, 640, 538, 625, 537, 609, 535, 592, 533, 576, 531, 561, 528, 545, 526, 531, 523, 517, 523, 517, 482, 517, 436, 635, 242, 635, 242, 372, 379, 372, 424, 449, 454, 449, 456, 431, 458, 413, 460, 394, 460, 374, 461, 355, 461, 336, 461, 336, 460, 316, 459, 297, 459, 278, 457, 260, 456, 243, 454, 228, 454, 228, 424, 228, 379, 307, 242, 307]]], G: [709, [[636, 268, 636, 44, 621, 37, 605, 31, 587, 24, 567, 17, 547, 11, 526, 6, 504, 1, 483, -3, 462, -7, 441, -10, 422, -11, 405, -12, 405, -12, 349, -9, 298, -2, 252, 11, 208, 28, 170, 51, 137, 79, 107, 112, 83, 150, 64, 192, 50, 241, 42, 293, 39, 350, 39, 350, 43, 413, 53, 468, 70, 517, 93, 560, 119, 597, 151, 629, 186, 655, 224, 676, 265, 692, 309, 703, 352, 710, 396, 712, 396, 712, 440, 711, 481, 708, 520, 703, 557, 696, 587, 687, 612, 677, 612, 677, 612, 666, 611, 653, 611, 639, 609, 622, 608, 605, 606, 588, 604, 570, 601, 552, 599, 534, 595, 516, 592, 500, 588, 485, 588, 485, 547, 485, 491, 637, 482, 640, 471, 643, 458, 645, 443, 646, 429, 647, 414, 647, 414, 647, 386, 645, 360, 640, 335, 631, 310, 618, 288, 601, 268, 580, 250, 553, 235, 523, 222, 488, 212, 446, 207, 401, 205, 350, 205, 350, 207, 306, 212, 267, 221, 230, 232, 194, 247, 163, 264, 136, 284, 111, 306, 91, 331, 75, 358, 63, 387, 55, 417, 53, 417, 53, 427, 53, 438, 54, 448, 56, 459, 57, 469, 60, 478, 62, 487, 65, 495, 68, 503, 71, 509, 74, 514, 77, 517, 80, 517, 80, 517, 268, 500, 270, 484, 273, 468, 278, 453, 284, 439, 290, 425, 297, 425, 297, 425, 335, 698, 335, 698, 297, 691, 291, 683, 286, 674, 281, 663, 276, 650, 272, 636, 268, 636, 268]]], H: [769, [[323, 38, 323, 0, 20, 0, 20, 38, 32, 44, 45, 50, 60, 55, 75, 60, 89, 64, 102, 67, 102, 67, 102, 633, 86, 636, 71, 640, 56, 645, 42, 651, 30, 656, 20, 662, 20, 662, 20, 700, 323, 700, 323, 662, 312, 655, 301, 649, 290, 644, 277, 639, 264, 636, 252, 633, 252, 633, 252, 391, 517, 391, 517, 633, 503, 636, 490, 640, 478, 645, 466, 651, 456, 656, 446, 662, 446, 662, 446, 700, 749, 700, 749, 662, 737, 655, 724, 649, 710, 644, 695, 640, 681, 636, 667, 633, 667, 633, 667, 67, 682, 64, 697, 60, 712, 55, 725, 49, 738, 44, 749, 38, 749, 38, 749, 0, 446, 0, 446, 38, 457, 44, 467, 50, 479, 55, 491, 60, 504, 64, 517, 67, 517, 67, 517, 326, 252, 326, 252, 67, 265, 64, 277, 60, 289, 56, 301, 51, 312, 45, 323, 38, 323, 38]]], I: [372, [[342, 38, 342, 0, 30, 0, 30, 38, 57, 51, 84, 61, 111, 67, 111, 67, 111, 633, 97, 636, 83, 639, 69, 644, 55, 650, 42, 656, 30, 662, 30, 662, 30, 700, 342, 700, 342, 662, 329, 655, 316, 649, 303, 644, 288, 639, 274, 635, 261, 633, 261, 633, 261, 67, 275, 64, 288, 60, 303, 56, 317, 51, 330, 45, 342, 38, 342, 38]]], J: [365, [[27, 662, 27, 700, 335, 700, 335, 662, 324, 655, 312, 649, 299, 644, 285, 639, 272, 636, 259, 633, 259, 633, 259, 121, 256, 69, 248, 24, 235, -13, 217, -47, 198, -74, 177, -96, 154, -115, 131, -130, 108, -141, 86, -149, 67, -156, 51, -160, 51, -160, 32, -134, 42, -125, 52, -115, 61, -103, 70, -90, 78, -74, 86, -56, 92, -35, 98, -12, 103, 15, 106, 45, 108, 78, 109, 115, 109, 115, 109, 633, 94, 637, 80, 640, 66, 645, 51, 649, 39, 655, 27, 662, 27, 662]]], K: [710, [[399, 662, 399, 700, 667, 700, 667, 662, 655, 655, 642, 649, 628, 644, 614, 639, 600, 635, 588, 633, 588, 633, 398, 392, 415, 369, 432, 345, 452, 320, 474, 292, 495, 264, 518, 236, 542, 206, 566, 177, 590, 148, 615, 118, 639, 90, 662, 63, 662, 63, 710, 34, 710, 0, 536, 0, 496, 28, 479, 49, 463, 71, 446, 95, 428, 120, 410, 145, 393, 171, 375, 197, 359, 224, 342, 250, 325, 277, 310, 303, 295, 328, 295, 328, 252, 328, 252, 67, 266, 64, 280, 60, 292, 55, 304, 49, 314, 44, 323, 38, 323, 38, 323, 0, 20, 0, 20, 38, 34, 45, 47, 50, 61, 56, 75, 60, 89, 64, 102, 67, 102, 67, 102, 633, 87, 636, 72, 639, 58, 644, 44, 650, 31, 656, 20, 662, 20, 662, 20, 700, 323, 700, 323, 662, 314, 657, 303, 651, 292, 646, 279, 641, 266, 637, 252, 633, 252, 633, 252, 379, 311, 393, 472, 633, 458, 636, 445, 640, 433, 646, 420, 651, 409, 657, 399, 662, 399, 662]]], L: [583, [[20, 662, 20, 700, 348, 700, 348, 662, 333, 655, 318, 649, 302, 644, 284, 639, 268, 635, 252, 633, 252, 633, 252, 65, 445, 65, 512, 244, 553, 244, 556, 227, 558, 210, 561, 190, 563, 169, 565, 147, 566, 125, 567, 102, 568, 80, 569, 58, 569, 36, 569, 17, 569, 0, 569, 0, 20, 0, 20, 38, 35, 46, 50, 52, 64, 57, 77, 61, 90, 65, 102, 67, 102, 67, 102, 633, 71, 640, 44, 650, 20, 662, 20, 662]]], M: [930, [[909, 38, 909, 0, 610, 0, 610, 38, 623, 44, 636, 50, 649, 55, 662, 60, 676, 63, 690, 67, 690, 67, 690, 485, 695, 602, 687, 602, 654, 495, 461, 0, 415, 0, 223, 491, 187, 608, 178, 608, 179, 481, 179, 71, 192, 68, 206, 63, 221, 58, 236, 52, 250, 45, 264, 38, 264, 38, 264, 0, 20, 0, 20, 38, 32, 44, 45, 50, 60, 57, 75, 64, 90, 69, 104, 72, 104, 72, 104, 633, 90, 636, 76, 640, 62, 644, 47, 649, 34, 655, 22, 662, 22, 662, 22, 700, 293, 700, 446, 293, 475, 197, 476, 197, 506, 295, 662, 700, 910, 700, 910, 662, 898, 655, 886, 650, 874, 645, 860, 640, 847, 636, 834, 633, 834, 633, 834, 66, 848, 63, 861, 59, 875, 54, 887, 49, 899, 43, 909, 38, 909, 38]]], N: [758, [[490, 662, 490, 700, 738, 700, 738, 662, 725, 652, 711, 643, 696, 636, 681, 628, 667, 623, 653, 618, 653, 618, 653, -12, 568, -12, 215, 498, 175, 575, 172, 575, 181, 495, 181, 78, 195, 74, 210, 68, 226, 62, 241, 54, 255, 46, 267, 38, 267, 38, 267, 0, 20, 0, 20, 38, 33, 46, 46, 53, 60, 61, 74, 67, 89, 73, 104, 78, 104, 78, 104, 624, 90, 630, 77, 636, 64, 642, 51, 649, 39, 656, 28, 663, 28, 663, 28, 700, 244, 700, 531, 284, 577, 198, 581, 198, 576, 284, 576, 618, 560, 624, 545, 630, 530, 638, 515, 645, 502, 654, 490, 662, 490, 662]]], O: [754, [[39, 350, 39, 350, 42, 402, 49, 449, 61, 495, 78, 538, 100, 576, 126, 610, 158, 640, 193, 665, 232, 685, 277, 700, 325, 709, 377, 712, 377, 712, 431, 709, 478, 700, 522, 685, 562, 664, 597, 639, 628, 610, 654, 574, 675, 536, 692, 495, 704, 448, 712, 400, 714, 350, 714, 350, 711, 298, 704, 251, 692, 206, 675, 162, 653, 124, 628, 91, 596, 60, 561, 35, 522, 15, 477, 0, 429, -9, 377, -12, 377, -12, 323, -9, 276, 0, 232, 15, 191, 36, 157, 61, 126, 91, 99, 126, 78, 164, 61, 206, 49, 252, 41, 300, 39, 350], [209, 350, 209, 350, 210, 308, 213, 269, 219, 232, 227, 196, 238, 165, 251, 138, 267, 113, 285, 92, 306, 76, 330, 63, 356, 55, 386, 53, 386, 53, 414, 56, 438, 63, 459, 76, 478, 93, 494, 113, 508, 138, 520, 166, 529, 197, 536, 232, 540, 270, 543, 309, 544, 350, 544, 350, 543, 392, 540, 431, 535, 469, 527, 504, 517, 535, 505, 563, 489, 587, 471, 608, 451, 625, 426, 637, 399, 645, 369, 647, 369, 647, 339, 644, 314, 637, 292, 625, 272, 607, 256, 587, 243, 563, 231, 534, 223, 503, 217, 469, 212, 430, 210, 391, 209, 350]]], P: [640, [[252, 267, 252, 67, 270, 64, 288, 60, 306, 56, 323, 50, 339, 44, 353, 38, 353, 38, 353, 0, 20, 0, 20, 38, 33, 45, 47, 51, 61, 56, 75, 60, 89, 64, 102, 67, 102, 67, 102, 633, 87, 636, 72, 640, 58, 645, 44, 650, 32, 656, 20, 662, 20, 662, 20, 700, 146, 700, 175, 700, 205, 702, 238, 704, 272, 706, 303, 708, 332, 708, 332, 708, 368, 707, 402, 703, 436, 698, 469, 689, 498, 677, 526, 662, 551, 643, 571, 621, 589, 596, 603, 565, 610, 531, 613, 492, 613, 492, 610, 454, 602, 420, 590, 390, 572, 362, 551, 339, 527, 319, 499, 302, 469, 288, 437, 278, 402, 270, 367, 265, 332, 264, 332, 264, 328, 264, 323, 264, 316, 264, 308, 264, 301, 264, 293, 265, 284, 265, 276, 265, 269, 266, 261, 266, 256, 266, 252, 267, 252, 267], [306, 643, 306, 643, 293, 643, 283, 642, 275, 642, 267, 640, 259, 639, 252, 637, 252, 637, 252, 333, 259, 331, 268, 330, 279, 330, 290, 329, 300, 329, 308, 329, 308, 329, 326, 330, 343, 333, 360, 338, 376, 345, 391, 355, 405, 366, 417, 380, 427, 396, 436, 415, 443, 437, 447, 461, 448, 487, 448, 487, 443, 537, 430, 575, 409, 605, 380, 626, 346, 639, 306, 643]]], Q: [754, [[764, -87, 774, -112, 761, -125, 749, -137, 736, -148, 721, -160, 707, -170, 693, -180, 677, -189, 661, -196, 645, -202, 628, -207, 611, -209, 593, -210, 593, -210, 562, -208, 531, -203, 501, -193, 468, -182, 436, -169, 404, -155, 369, -141, 334, -127, 298, -114, 259, -102, 219, -93, 177, -86, 177, -86, 202, -42, 234, -37, 266, -36, 297, -37, 328, -41, 358, -46, 389, -52, 419, -60, 449, -68, 480, -76, 510, -84, 541, -91, 571, -97, 603, -101, 634, -104, 665, -104, 698, -102, 731, -96, 764, -87, 764, -87], [39, 350, 39, 350, 42, 402, 49, 449, 61, 495, 78, 538, 100, 576, 126, 610, 158, 640, 193, 665, 232, 685, 277, 700, 325, 709, 377, 712, 377, 712, 431, 709, 478, 700, 522, 685, 562, 664, 597, 639, 628, 610, 654, 574, 675, 536, 692, 495, 704, 448, 712, 400, 714, 350, 714, 350, 711, 298, 704, 251, 692, 206, 675, 162, 653, 124, 628, 91, 596, 60, 561, 35, 522, 15, 477, 0, 429, -9, 377, -12, 377, -12, 323, -9, 276, 0, 232, 15, 191, 36, 157, 61, 126, 91, 99, 126, 78, 164, 61, 206, 49, 252, 41, 300, 39, 350], [209, 350, 209, 350, 210, 308, 213, 269, 219, 232, 227, 196, 238, 165, 251, 138, 267, 113, 285, 92, 306, 76, 330, 63, 356, 55, 386, 53, 386, 53, 414, 56, 438, 63, 459, 76, 478, 93, 494, 113, 508, 138, 520, 166, 529, 197, 536, 232, 540, 270, 543, 309, 544, 350, 544, 350, 543, 392, 540, 431, 535, 469, 527, 504, 517, 535, 505, 563, 489, 587, 471, 608, 451, 625, 426, 637, 399, 645, 369, 647, 369, 647, 339, 644, 314, 637, 292, 625, 272, 607, 256, 587, 243, 563, 231, 534, 223, 503, 217, 469, 212, 430, 210, 391, 209, 350]]], R: [697, [[252, 303, 252, 67, 267, 63, 281, 59, 293, 54, 305, 49, 317, 43, 328, 38, 328, 38, 328, 0, 20, 0, 20, 38, 35, 46, 49, 52, 62, 57, 76, 61, 89, 64, 102, 67, 102, 67, 102, 633, 70, 641, 43, 651, 20, 662, 20, 662, 20, 700, 126, 700, 140, 700, 155, 700, 172, 701, 189, 702, 207, 703, 225, 704, 244, 705, 263, 706, 282, 707, 301, 707, 320, 708, 338, 708, 338, 708, 374, 707, 408, 702, 440, 696, 470, 686, 496, 673, 520, 658, 541, 640, 558, 619, 572, 596, 582, 569, 588, 540, 590, 508, 590, 508, 586, 462, 574, 423, 555, 390, 528, 361, 496, 339, 459, 321, 459, 321, 487, 278, 515, 235, 544, 193, 575, 148, 607, 107, 639, 66, 639, 66, 687, 34, 687, 0, 520, 0, 477, 33, 447, 72, 420, 115, 396, 161, 372, 210, 352, 257, 333, 303, 333, 303, 252, 303], [302, 643, 302, 643, 282, 642, 266, 640, 252, 637, 252, 637, 252, 358, 311, 358, 344, 362, 373, 374, 398, 395, 418, 423, 430, 459, 434, 503, 434, 503, 433, 527, 430, 548, 424, 567, 416, 583, 407, 598, 396, 610, 383, 621, 369, 629, 354, 635, 337, 640, 320, 642, 302, 643]]], S: [558, [[116, 230, 157, 83, 166, 76, 176, 69, 188, 63, 203, 57, 221, 54, 241, 53, 241, 53, 276, 56, 306, 66, 333, 82, 353, 103, 365, 130, 369, 161, 369, 161, 366, 185, 358, 205, 346, 223, 328, 240, 308, 255, 286, 269, 261, 283, 236, 297, 209, 311, 182, 325, 156, 341, 132, 359, 109, 379, 89, 401, 73, 426, 59, 454, 52, 485, 49, 521, 49, 521, 51, 553, 57, 581, 67, 606, 81, 629, 97, 649, 117, 666, 139, 680, 164, 692, 191, 701, 221, 707, 252, 711, 284, 712, 284, 712, 324, 711, 362, 708, 398, 704, 432, 697, 463, 688, 492, 677, 492, 677, 491, 663, 490, 648, 489, 631, 487, 613, 484, 596, 482, 580, 479, 563, 476, 547, 474, 532, 470, 517, 468, 505, 465, 494, 465, 494, 424, 494, 378, 631, 369, 635, 357, 639, 343, 642, 326, 645, 310, 646, 294, 647, 294, 647, 267, 644, 244, 637, 223, 625, 207, 608, 197, 587, 194, 561, 194, 561, 197, 536, 205, 515, 218, 497, 236, 479, 256, 463, 278, 448, 303, 433, 329, 419, 357, 405, 385, 389, 411, 373, 435, 355, 458, 335, 478, 313, 495, 290, 509, 262, 516, 231, 519, 197, 519, 197, 511, 134, 489, 83, 452, 43, 398, 12, 333, -6, 253, -12, 253, -12, 231, -12, 210, -10, 189, -8, 167, -5, 147, -1, 127, 3, 108, 8, 91, 13, 76, 18, 62, 24, 51, 29, 42, 35, 42, 35, 43, 51, 45, 67, 47, 85, 50, 103, 53, 120, 56, 138, 59, 155, 62, 172, 65, 188, 68, 204, 72, 217, 75, 230, 75, 230, 116, 230]]], T: [667, [[505, 38, 505, 0, 161, 0, 161, 38, 175, 43, 190, 49, 207, 55, 224, 60, 241, 64, 258, 67, 258, 67, 258, 635, 142, 635, 78, 464, 37, 464, 34, 479, 32, 496, 29, 515, 26, 536, 24, 557, 22, 579, 20, 601, 18, 623, 17, 645, 16, 666, 15, 684, 15, 700, 15, 700, 652, 700, 652, 683, 651, 664, 650, 644, 649, 622, 647, 601, 645, 579, 643, 557, 641, 536, 638, 516, 635, 496, 633, 479, 630, 464, 630, 464, 588, 464, 524, 635, 408, 635, 408, 67, 426, 63, 443, 59, 460, 55, 476, 50, 491, 44, 505, 38, 505, 38]]], U: [715, [[7, 662, 7, 700, 315, 700, 315, 662, 291, 649, 266, 640, 239, 633, 239, 633, 239, 248, 240, 217, 244, 190, 250, 166, 259, 145, 269, 127, 282, 113, 297, 100, 314, 90, 333, 83, 353, 78, 375, 75, 399, 74, 399, 74, 421, 75, 441, 78, 460, 84, 477, 91, 493, 101, 508, 114, 520, 130, 531, 148, 539, 169, 545, 194, 549, 222, 550, 253, 550, 253, 550, 628, 534, 632, 519, 636, 503, 642, 487, 648, 473, 655, 462, 662, 462, 662, 462, 700, 710, 700, 710, 662, 697, 654, 684, 647, 670, 641, 655, 636, 641, 632, 627, 628, 627, 628, 627, 252, 619, 172, 597, 108, 560, 58, 507, 20, 444, -2, 369, -9, 369, -9, 285, -2, 217, 18, 162, 51, 121, 100, 97, 164, 89, 243, 89, 243, 89, 633, 75, 636, 61, 639, 47, 644, 33, 649, 19, 655, 7, 662, 7, 662]]], V: [734, [[438, 241, 564, 633, 548, 637, 533, 641, 519, 646, 504, 651, 492, 657, 480, 662, 480, 662, 480, 700, 734, 700, 734, 662, 725, 657, 715, 651, 703, 646, 689, 641, 676, 637, 662, 633, 662, 633, 432, 0, 333, -12, 75, 633, 61, 637, 48, 641, 35, 646, 22, 651, 10, 656, 0, 662, 0, 662, 0, 700, 333, 700, 333, 662, 321, 657, 308, 651, 295, 646, 280, 641, 266, 637, 251, 633, 251, 633, 391, 239, 414, 145, 416, 145, 438, 241]]], W: [1033, [[785, 292, 865, 633, 837, 639, 810, 649, 781, 662, 781, 662, 781, 700, 1033, 700, 1033, 662, 1021, 655, 1009, 649, 997, 644, 984, 640, 972, 636, 960, 633, 960, 633, 783, 0, 679, -12, 524, 472, 373, 0, 268, -12, 73, 633, 59, 636, 46, 640, 34, 645, 22, 650, 11, 656, 0, 662, 0, 662, 0, 700, 324, 700, 324, 662, 312, 656, 299, 651, 286, 646, 271, 641, 256, 637, 241, 633, 241, 633, 334, 280, 355, 150, 357, 150, 392, 285, 525, 700, 584, 700, 726, 290, 760, 160, 762, 160, 785, 292]]], X: [728, [[435, 662, 435, 700, 683, 700, 683, 662, 673, 657, 662, 651, 652, 646, 640, 641, 628, 637, 615, 633, 615, 633, 437, 372, 644, 67, 659, 63, 673, 59, 686, 55, 698, 49, 710, 44, 721, 38, 721, 38, 721, 0, 397, 0, 397, 38, 408, 44, 419, 49, 431, 55, 443, 59, 455, 63, 468, 67, 468, 67, 326, 287, 194, 66, 208, 63, 221, 60, 233, 56, 245, 51, 257, 45, 268, 38, 268, 38, 268, 0, 12, 0, 12, 38, 35, 50, 57, 60, 80, 67, 80, 67, 281, 352, 93, 633, 80, 637, 68, 641, 57, 646, 46, 651, 35, 657, 24, 662, 24, 662, 24, 700, 341, 700, 341, 662, 332, 657, 322, 652, 311, 648, 298, 642, 284, 638, 269, 633, 269, 633, 391, 432, 511, 633, 497, 636, 484, 640, 471, 646, 458, 651, 446, 657, 435, 662, 435, 662]]], Y: [698, [[453, 662, 453, 700, 698, 700, 698, 662, 687, 656, 676, 650, 665, 645, 652, 639, 639, 636, 627, 633, 627, 633, 433, 293, 433, 67, 447, 65, 460, 61, 473, 57, 485, 51, 498, 44, 509, 38, 509, 38, 509, 0, 201, 0, 201, 38, 213, 44, 226, 50, 239, 55, 254, 60, 268, 64, 283, 67, 283, 67, 283, 292, 81, 633, 66, 636, 51, 640, 38, 645, 24, 651, 12, 656, 0, 662, 0, 662, 0, 700, 328, 700, 328, 662, 318, 657, 307, 651, 296, 646, 283, 641, 269, 637, 254, 633, 254, 633, 397, 365, 533, 633, 518, 637, 503, 641, 489, 646, 475, 651, 464, 657, 453, 662, 453, 662]]], Z: [634, [[475, 65, 537, 211, 579, 211, 582, 196, 584, 180, 587, 164, 589, 145, 591, 127, 593, 109, 595, 89, 596, 71, 598, 52, 598, 33, 599, 16, 599, 0, 599, 0, 35, 0, 35, 65, 423, 635, 175, 635, 116, 492, 74, 492, 71, 508, 68, 524, 65, 542, 62, 561, 60, 580, 58, 599, 56, 618, 55, 636, 54, 654, 53, 671, 53, 686, 53, 700, 53, 700, 587, 700, 587, 635, 201, 65, 475, 65]]], \u0104: [729, [[247, 38, 247, 0, 0, 0, 0, 38, 11, 45, 23, 50, 35, 56, 47, 60, 59, 64, 71, 67, 71, 67, 329, 712, 403, 712, 654, 67, 668, 64, 681, 60, 694, 56, 707, 50, 719, 44, 729, 38, 729, 38, 729, 0, 692, 0, 668, -20, 648, -42, 632, -65, 619, -90, 612, -113, 610, -135, 610, -135, 612, -151, 617, -164, 626, -175, 637, -183, 650, -187, 664, -189, 664, -189, 672, -189, 680, -189, 687, -188, 695, -187, 702, -186, 710, -184, 710, -184, 710, -227, 699, -234, 685, -241, 669, -246, 649, -251, 630, -254, 609, -255, 609, -255, 571, -252, 540, -242, 516, -226, 497, -206, 487, -183, 483, -157, 483, -157, 484, -139, 488, -123, 494, -107, 502, -93, 511, -79, 523, -66, 536, -53, 551, -42, 567, -31, 585, -20, 604, -10, 624, 0, 624, 0, 416, 0, 416, 38, 429, 44, 443, 50, 457, 55, 472, 60, 486, 64, 499, 67, 499, 67, 441, 226, 219, 226, 160, 67, 191, 61, 219, 51, 247, 38, 247, 38], [312, 480, 243, 291, 420, 291, 355, 482, 336, 568, 334, 568, 312, 480]]], \u0106: [652, [[491, 70, 540, 210, 581, 210, 584, 198, 586, 186, 589, 172, 591, 156, 593, 140, 595, 124, 596, 106, 597, 90, 598, 73, 599, 57, 599, 42, 599, 28, 599, 28, 573, 15, 544, 4, 512, -3, 476, -8, 440, -11, 404, -12, 404, -12, 349, -10, 300, -3, 254, 9, 210, 25, 172, 47, 139, 74, 109, 107, 85, 144, 65, 187, 50, 236, 42, 291, 39, 351, 39, 351, 42, 413, 52, 466, 68, 515, 89, 558, 114, 595, 144, 627, 178, 654, 215, 675, 256, 692, 299, 703, 344, 710, 389, 712, 389, 712, 432, 711, 472, 708, 509, 703, 543, 695, 571, 687, 596, 677, 596, 677, 596, 665, 595, 652, 595, 636, 593, 619, 592, 601, 590, 584, 587, 565, 584, 547, 582, 530, 578, 512, 576, 498, 573, 485, 573, 485, 531, 485, 476, 636, 469, 639, 459, 642, 447, 644, 433, 646, 420, 647, 406, 647, 406, 647, 379, 645, 353, 640, 329, 631, 305, 617, 284, 600, 265, 578, 247, 551, 233, 521, 221, 486, 212, 444, 207, 400, 205, 350, 205, 350, 212, 260, 231, 188, 262, 130, 305, 87, 357, 61, 417, 53, 417, 53, 435, 54, 451, 55, 465, 58, 476, 61, 485, 65, 491, 70, 491, 70], [284, 769, 426, 898, 437, 898, 449, 898, 463, 896, 476, 894, 490, 891, 503, 888, 515, 884, 527, 879, 538, 875, 547, 870, 554, 866, 559, 861, 559, 861, 559, 841, 312, 745, 284, 769]]], \u0118: [604, [[20, 700, 546, 700, 544, 669, 542, 638, 539, 607, 535, 575, 531, 545, 526, 517, 526, 517, 485, 517, 439, 635, 252, 635, 252, 390, 374, 390, 418, 467, 450, 467, 453, 432, 454, 396, 455, 358, 454, 318, 453, 281, 450, 246, 450, 246, 418, 246, 374, 325, 252, 325, 252, 65, 447, 65, 500, 192, 541, 192, 544, 182, 546, 169, 549, 154, 551, 136, 553, 118, 555, 99, 556, 80, 557, 61, 559, 43, 559, 26, 560, 12, 561, 0, 561, 0, 523, 0, 499, -20, 479, -42, 463, -65, 450, -90, 443, -113, 441, -135, 441, -135, 443, -151, 448, -164, 457, -175, 469, -183, 481, -187, 495, -189, 495, -189, 503, -189, 511, -189, 518, -188, 526, -187, 533, -186, 541, -184, 541, -184, 541, -227, 530, -234, 516, -241, 500, -246, 481, -251, 462, -254, 441, -255, 441, -255, 403, -252, 372, -242, 347, -226, 328, -206, 318, -183, 314, -157, 314, -157, 319, -122, 332, -92, 354, -65, 384, -42, 417, -20, 456, 0, 456, 0, 20, 0, 20, 38, 32, 44, 45, 50, 58, 55, 73, 60, 87, 64, 102, 67, 102, 67, 102, 633, 88, 636, 74, 640, 60, 645, 45, 650, 32, 656, 20, 662, 20, 662, 20, 700]]], \u0141: [583, [[20, 662, 20, 700, 348, 700, 348, 662, 333, 655, 318, 649, 302, 644, 284, 639, 268, 635, 252, 633, 252, 633, 252, 419, 367, 490, 367, 411, 252, 340, 252, 65, 445, 65, 512, 244, 553, 244, 556, 227, 558, 210, 561, 190, 563, 169, 565, 147, 566, 125, 567, 102, 568, 80, 569, 58, 569, 36, 569, 17, 569, 0, 569, 0, 20, 0, 20, 38, 35, 46, 50, 52, 64, 57, 77, 61, 90, 65, 102, 67, 102, 67, 102, 248, 20, 198, 20, 277, 102, 327, 102, 633, 71, 640, 44, 650, 20, 662, 20, 662]]], \u0143: [758, [[490, 662, 490, 700, 738, 700, 738, 662, 725, 652, 711, 643, 696, 636, 681, 628, 667, 623, 653, 618, 653, 618, 653, -12, 568, -12, 215, 498, 175, 575, 172, 575, 181, 495, 181, 78, 195, 74, 210, 68, 226, 62, 241, 54, 255, 46, 267, 38, 267, 38, 267, 0, 20, 0, 20, 38, 33, 46, 46, 53, 60, 61, 74, 67, 89, 73, 104, 78, 104, 78, 104, 624, 90, 630, 77, 636, 64, 642, 51, 649, 39, 656, 28, 663, 28, 663, 28, 700, 244, 700, 531, 284, 577, 198, 581, 198, 576, 284, 576, 618, 560, 624, 545, 630, 530, 638, 515, 645, 502, 654, 490, 662, 490, 662], [315, 769, 457, 898, 468, 898, 480, 898, 494, 896, 507, 894, 521, 891, 534, 888, 546, 884, 558, 879, 569, 875, 578, 870, 585, 866, 590, 861, 590, 861, 590, 841, 343, 745, 315, 769]]], \u00D3: [754, [[39, 350, 39, 350, 42, 402, 49, 449, 61, 495, 78, 538, 100, 576, 126, 610, 158, 640, 193, 665, 232, 685, 277, 700, 325, 709, 377, 712, 377, 712, 431, 709, 478, 700, 522, 685, 562, 664, 597, 639, 628, 610, 654, 574, 675, 536, 692, 495, 704, 448, 712, 400, 714, 350, 714, 350, 711, 298, 704, 251, 692, 206, 675, 162, 653, 124, 628, 91, 596, 60, 561, 35, 522, 15, 477, 0, 429, -9, 377, -12, 377, -12, 323, -9, 276, 0, 232, 15, 191, 36, 157, 61, 126, 91, 99, 126, 78, 164, 61, 206, 49, 252, 41, 300, 39, 350], [209, 350, 209, 350, 210, 308, 213, 269, 219, 232, 227, 196, 238, 165, 251, 138, 267, 113, 285, 92, 306, 76, 330, 63, 356, 55, 386, 53, 386, 53, 414, 56, 438, 63, 459, 76, 478, 93, 494, 113, 508, 138, 520, 166, 529, 197, 536, 232, 540, 270, 543, 309, 544, 350, 544, 350, 543, 392, 540, 431, 535, 469, 527, 504, 517, 535, 505, 563, 489, 587, 471, 608, 451, 625, 426, 637, 399, 645, 369, 647, 369, 647, 339, 644, 314, 637, 292, 625, 272, 607, 256, 587, 243, 563, 231, 534, 223, 503, 217, 469, 212, 430, 210, 391, 209, 350], [283, 769, 425, 898, 436, 898, 448, 898, 462, 896, 475, 894, 489, 891, 502, 888, 514, 884, 526, 879, 537, 875, 546, 870, 553, 866, 558, 861, 558, 861, 558, 841, 311, 745, 283, 769]]], \u015A: [558, [[116, 230, 157, 83, 166, 76, 176, 69, 188, 63, 203, 57, 221, 54, 241, 53, 241, 53, 276, 56, 306, 66, 333, 82, 353, 103, 365, 130, 369, 161, 369, 161, 366, 185, 358, 205, 346, 223, 328, 240, 308, 255, 286, 269, 261, 283, 236, 297, 209, 311, 182, 325, 156, 341, 132, 359, 109, 379, 89, 401, 73, 426, 59, 454, 52, 485, 49, 521, 49, 521, 51, 553, 57, 581, 67, 606, 81, 629, 97, 649, 117, 666, 139, 680, 164, 692, 191, 701, 221, 707, 252, 711, 284, 712, 284, 712, 324, 711, 362, 708, 398, 704, 432, 697, 463, 688, 492, 677, 492, 677, 491, 663, 490, 648, 489, 631, 487, 613, 484, 596, 482, 580, 479, 563, 476, 547, 474, 532, 470, 517, 468, 505, 465, 494, 465, 494, 424, 494, 378, 631, 369, 635, 357, 639, 343, 642, 326, 645, 310, 646, 294, 647, 294, 647, 267, 644, 244, 637, 223, 625, 207, 608, 197, 587, 194, 561, 194, 561, 197, 536, 205, 515, 218, 497, 236, 479, 256, 463, 278, 448, 303, 433, 329, 419, 357, 405, 385, 389, 411, 373, 435, 355, 458, 335, 478, 313, 495, 290, 509, 262, 516, 231, 519, 197, 519, 197, 511, 134, 489, 83, 452, 43, 398, 12, 333, -6, 253, -12, 253, -12, 231, -12, 210, -10, 189, -8, 167, -5, 147, -1, 127, 3, 108, 8, 91, 13, 76, 18, 62, 24, 51, 29, 42, 35, 42, 35, 43, 51, 45, 67, 47, 85, 50, 103, 53, 120, 56, 138, 59, 155, 62, 172, 65, 188, 68, 204, 72, 217, 75, 230, 75, 230, 116, 230], [233, 769, 375, 898, 386, 898, 398, 898, 412, 896, 425, 894, 439, 891, 452, 888, 464, 884, 476, 879, 487, 875, 496, 870, 503, 866, 508, 861, 508, 861, 508, 841, 261, 745, 233, 769]]], \u0179: [634, [[475, 65, 537, 211, 579, 211, 582, 196, 584, 180, 587, 164, 589, 145, 591, 127, 593, 109, 595, 89, 596, 71, 598, 52, 598, 33, 599, 16, 599, 0, 599, 0, 35, 0, 35, 65, 423, 635, 175, 635, 116, 492, 74, 492, 71, 508, 68, 524, 65, 542, 62, 561, 60, 580, 58, 599, 56, 618, 55, 636, 54, 654, 53, 671, 53, 686, 53, 700, 53, 700, 587, 700, 587, 635, 201, 65, 475, 65], [263, 769, 405, 898, 416, 898, 428, 898, 442, 896, 455, 894, 469, 891, 482, 888, 494, 884, 506, 879, 517, 875, 526, 870, 533, 866, 538, 861, 538, 861, 538, 841, 291, 745, 263, 769]]], \u017B: [634, [[475, 65, 537, 211, 579, 211, 582, 196, 584, 180, 587, 164, 589, 145, 591, 127, 593, 109, 595, 89, 596, 71, 598, 52, 598, 33, 599, 16, 599, 0, 599, 0, 35, 0, 35, 65, 423, 635, 175, 635, 116, 492, 74, 492, 71, 508, 68, 524, 65, 542, 62, 561, 60, 580, 58, 599, 56, 618, 55, 636, 54, 654, 53, 671, 53, 686, 53, 700, 53, 700, 587, 700, 587, 635, 201, 65, 475, 65], [228, 819, 228, 819, 231, 839, 238, 855, 251, 868, 269, 878, 292, 883, 319, 885, 319, 885, 347, 883, 369, 877, 386, 868, 398, 855, 406, 838, 408, 819, 408, 819, 405, 800, 398, 784, 386, 771, 368, 761, 346, 756, 319, 754, 319, 754, 291, 756, 269, 762, 251, 771, 238, 784, 231, 800, 228, 819]]], \u00C9: [604, [[20, 700, 546, 700, 544, 669, 542, 638, 539, 607, 535, 575, 531, 545, 526, 517, 526, 517, 485, 517, 439, 635, 252, 635, 252, 390, 374, 390, 418, 467, 450, 467, 453, 432, 454, 396, 455, 358, 454, 318, 453, 281, 450, 246, 450, 246, 418, 246, 374, 325, 252, 325, 252, 65, 447, 65, 500, 192, 541, 192, 544, 179, 546, 164, 549, 149, 552, 133, 554, 116, 556, 100, 557, 82, 558, 65, 560, 48, 560, 31, 561, 15, 561, 0, 561, 0, 20, 0, 20, 38, 32, 44, 45, 50, 58, 55, 73, 60, 87, 64, 102, 67, 102, 67, 102, 633, 88, 636, 74, 640, 60, 645, 45, 650, 32, 656, 20, 662, 20, 662, 20, 700], [220, 769, 362, 898, 373, 898, 385, 898, 399, 896, 412, 894, 426, 891, 439, 888, 451, 884, 463, 879, 474, 875, 483, 870, 490, 866, 495, 861, 495, 861, 495, 841, 248, 745, 220, 769]]], a: [557, [[470, 145, 470, 145, 470, 131, 470, 118, 471, 107, 471, 96, 472, 85, 473, 73, 473, 73, 542, 63, 542, 28, 533, 24, 522, 20, 510, 16, 495, 12, 481, 8, 467, 5, 451, 1, 437, -2, 422, -4, 408, -7, 395, -9, 383, -10, 383, -10, 349, -10, 343, 6, 339, 21, 337, 36, 336, 53, 335, 71, 334, 92, 334, 92, 329, 92, 325, 79, 319, 66, 312, 54, 303, 41, 293, 31, 282, 21, 268, 11, 254, 4, 238, -3, 220, -8, 202, -11, 182, -12, 182, -12, 160, -11, 140, -8, 121, -2, 103, 6, 87, 15, 72, 26, 59, 39, 48, 53, 39, 70, 32, 88, 28, 107, 27, 127, 27, 127, 29, 156, 35, 180, 44, 201, 58, 220, 76, 235, 98, 249, 125, 260, 156, 269, 192, 276, 233, 282, 280, 286, 331, 289, 331, 289, 334, 342, 331, 384, 324, 415, 310, 438, 288, 451, 259, 455, 259, 455, 238, 454, 220, 451, 202, 445, 202, 445, 155, 325, 111, 325, 106, 334, 101, 343, 96, 353, 91, 363, 86, 374, 82, 386, 77, 397, 74, 409, 71, 421, 68, 433, 66, 445, 64, 456, 64, 456, 92, 472, 125, 486, 162, 497, 204, 505, 246, 510, 289, 512, 289, 512, 325, 511, 356, 506, 382, 500, 405, 490, 423, 479, 439, 466, 451, 450, 460, 433, 467, 415, 472, 395, 474, 374, 475, 353, 475, 353, 475, 314, 474, 278, 473, 245, 471, 211, 470, 178, 470, 145], [245, 68, 245, 68, 259, 69, 270, 72, 281, 76, 291, 82, 299, 88, 307, 95, 313, 103, 318, 111, 323, 119, 326, 127, 329, 135, 331, 142, 331, 142, 331, 242, 301, 241, 276, 239, 254, 236, 235, 232, 220, 226, 207, 220, 197, 211, 189, 201, 184, 191, 180, 178, 178, 164, 177, 148, 177, 148, 179, 124, 185, 105, 195, 89, 209, 77, 225, 70, 245, 68]]], b: [588, [[67, 29, 67, 669, -9, 677, -9, 716, 2, 720, 15, 724, 31, 728, 47, 732, 64, 735, 82, 739, 99, 741, 117, 744, 134, 747, 150, 749, 164, 751, 177, 752, 177, 752, 211, 752, 211, 406, 213, 406, 229, 437, 249, 463, 274, 484, 304, 500, 336, 509, 371, 512, 371, 512, 426, 505, 471, 485, 508, 451, 536, 402, 552, 341, 557, 266, 557, 266, 549, 181, 524, 113, 485, 60, 427, 21, 357, -1, 272, -9, 272, -9, 254, -9, 236, -7, 216, -5, 195, -3, 175, 0, 156, 3, 137, 7, 119, 11, 103, 15, 87, 20, 76, 24, 67, 29, 67, 29], [306, 432, 306, 432, 282, 429, 262, 420, 245, 405, 231, 384, 220, 361, 211, 335, 211, 335, 211, 70, 221, 64, 233, 58, 246, 54, 260, 51, 275, 49, 292, 48, 292, 48, 327, 54, 355, 71, 376, 99, 390, 140, 399, 193, 402, 259, 402, 259, 400, 309, 392, 350, 381, 385, 362, 412, 338, 427, 306, 432]]], c: [484, [[440, 102, 456, 81, 450, 68, 443, 56, 433, 45, 421, 34, 409, 24, 395, 15, 379, 7, 362, 0, 344, -5, 324, -9, 304, -11, 284, -12, 284, -12, 241, -10, 204, -4, 171, 7, 140, 21, 114, 38, 92, 60, 73, 85, 58, 112, 46, 143, 38, 177, 33, 212, 31, 250, 31, 250, 39, 329, 62, 393, 101, 445, 155, 483, 220, 505, 298, 512, 298, 512, 330, 511, 360, 507, 388, 502, 414, 494, 437, 486, 456, 477, 456, 477, 454, 465, 453, 453, 451, 440, 448, 426, 445, 412, 443, 399, 439, 385, 436, 371, 432, 359, 428, 346, 424, 335, 420, 326, 420, 326, 371, 326, 329, 445, 324, 448, 319, 451, 314, 453, 308, 454, 300, 455, 290, 455, 290, 455, 273, 454, 258, 451, 245, 446, 233, 437, 222, 427, 213, 413, 204, 396, 198, 375, 193, 352, 189, 324, 187, 293, 186, 258, 186, 258, 187, 231, 190, 206, 195, 183, 202, 160, 211, 140, 223, 123, 236, 106, 252, 93, 269, 83, 289, 74, 311, 70, 335, 68, 335, 68, 358, 69, 378, 72, 396, 78, 413, 85, 427, 93, 440, 102, 440, 102]]], d: [599, [[376, 99, 372, 99, 368, 84, 362, 70, 354, 57, 345, 44, 334, 32, 323, 22, 310, 12, 297, 4, 282, -3, 266, -8, 250, -11, 233, -12, 233, -12, 171, -5, 122, 16, 83, 51, 53, 101, 37, 164, 31, 242, 31, 242, 33, 285, 39, 323, 49, 358, 63, 389, 80, 417, 100, 441, 123, 462, 149, 479, 178, 492, 210, 502, 244, 507, 280, 509, 280, 509, 292, 509, 302, 509, 311, 508, 319, 507, 326, 506, 334, 506, 341, 504, 347, 503, 354, 501, 360, 498, 367, 496, 375, 493, 375, 493, 375, 669, 299, 677, 299, 716, 310, 720, 322, 724, 338, 727, 354, 730, 371, 733, 389, 737, 407, 740, 425, 742, 442, 745, 459, 748, 473, 750, 485, 752, 485, 752, 519, 752, 519, 71, 585, 63, 585, 28, 575, 23, 563, 19, 549, 15, 534, 11, 519, 7, 503, 4, 487, 1, 472, -2, 457, -4, 442, -7, 430, -9, 419, -10, 419, -10, 385, -10, 376, 99], [281, 68, 281, 68, 304, 71, 323, 78, 340, 90, 355, 109, 366, 133, 375, 165, 375, 165, 375, 434, 365, 439, 355, 443, 343, 447, 328, 450, 312, 451, 294, 452, 294, 452, 258, 446, 231, 428, 211, 400, 197, 358, 189, 308, 186, 247, 186, 247, 189, 196, 196, 153, 208, 117, 226, 89, 250, 73, 281, 68]]], e: [537, [[467, 104, 486, 84, 479, 72, 471, 61, 461, 50, 448, 38, 433, 28, 418, 19, 399, 10, 380, 3, 359, -3, 335, -8, 311, -11, 286, -12, 286, -12, 245, -10, 209, -4, 176, 7, 145, 21, 119, 38, 96, 60, 76, 85, 60, 112, 48, 142, 38, 176, 33, 212, 31, 250, 31, 250, 39, 330, 61, 394, 98, 445, 150, 483, 211, 505, 284, 512, 284, 512, 318, 510, 349, 506, 380, 498, 408, 486, 432, 471, 454, 452, 471, 428, 485, 400, 495, 368, 499, 330, 499, 288, 493, 241, 493, 241, 186, 241, 191, 191, 205, 150, 227, 115, 258, 88, 296, 73, 343, 68, 343, 68, 366, 69, 388, 72, 412, 78, 434, 85, 452, 94, 467, 104, 467, 104], [280, 455, 280, 455, 267, 454, 255, 452, 245, 448, 234, 442, 226, 433, 218, 423, 210, 408, 204, 392, 199, 373, 195, 349, 191, 323, 189, 293, 189, 293, 350, 293, 352, 342, 349, 381, 341, 413, 327, 437, 307, 450, 280, 455]]], f: [372, [[321, 752, 321, 752, 348, 751, 372, 749, 395, 745, 415, 739, 431, 735, 444, 730, 444, 730, 441, 707, 437, 685, 431, 662, 424, 640, 418, 620, 413, 604, 413, 604, 379, 604, 335, 699, 318, 698, 304, 697, 292, 694, 280, 689, 271, 681, 264, 672, 257, 660, 252, 644, 248, 627, 245, 604, 244, 579, 243, 550, 243, 550, 243, 500, 349, 500, 349, 437, 243, 437, 243, 63, 277, 58, 309, 50, 339, 39, 339, 39, 339, 0, 33, 0, 33, 39, 55, 50, 76, 58, 99, 63, 99, 63, 99, 437, 23, 437, 23, 476, 47, 490, 73, 501, 99, 509, 99, 509, 99, 544, 101, 584, 107, 617, 117, 647, 130, 672, 146, 693, 164, 711, 186, 725, 209, 735, 235, 743, 263, 748, 291, 751, 321, 752]]], g: [564, [[264, 512, 264, 512, 306, 510, 341, 506, 372, 499, 399, 489, 420, 477, 437, 465, 437, 465, 471, 496, 506, 519, 545, 536, 545, 536, 550, 532, 554, 527, 559, 522, 564, 515, 567, 508, 571, 501, 574, 494, 577, 486, 579, 479, 581, 472, 582, 466, 582, 461, 582, 461, 569, 437, 464, 437, 471, 426, 478, 414, 485, 401, 490, 384, 493, 367, 494, 347, 494, 347, 492, 325, 488, 305, 480, 285, 469, 266, 455, 249, 438, 234, 416, 219, 393, 208, 366, 198, 334, 191, 301, 186, 264, 185, 264, 185, 253, 185, 243, 185, 234, 186, 225, 186, 217, 187, 210, 188, 210, 188, 207, 184, 204, 179, 202, 174, 199, 168, 197, 162, 197, 157, 197, 157, 200, 146, 208, 137, 221, 130, 239, 123, 259, 117, 282, 112, 308, 106, 334, 100, 362, 94, 390, 86, 416, 78, 441, 68, 465, 55, 485, 41, 503, 25, 517, 5, 526, -18, 529, -44, 529, -44, 527, -70, 520, -94, 509, -115, 493, -135, 474, -152, 452, -167, 425, -181, 397, -192, 366, -200, 331, -207, 296, -211, 260, -212, 260, -212, 217, -211, 180, -207, 148, -201, 118, -193, 93, -184, 72, -173, 54, -160, 40, -147, 30, -132, 22, -116, 17, -100, 16, -84, 16, -84, 17, -66, 21, -50, 27, -36, 36, -23, 46, -11, 58, -1, 72, 9, 88, 17, 105, 24, 123, 31, 142, 37, 163, 42, 163, 42, 153, 45, 143, 48, 134, 52, 125, 56, 117, 61, 109, 67, 102, 73, 96, 79, 91, 87, 87, 95, 85, 103, 84, 113, 84, 113, 85, 122, 88, 130, 92, 139, 98, 147, 105, 154, 113, 162, 122, 168, 131, 175, 141, 181, 151, 186, 161, 191, 171, 195, 171, 195, 131, 208, 98, 226, 71, 250, 50, 280, 38, 314, 34, 353, 34, 353, 41, 400, 62, 439, 96, 470, 143, 494, 199, 507, 264, 512], [390, -76, 390, -76, 388, -59, 383, -45, 374, -32, 361, -22, 347, -13, 331, -5, 313, 1, 293, 7, 273, 13, 250, 18, 229, 24, 208, 30, 208, 30, 192, 16, 180, 3, 171, -10, 165, -25, 161, -40, 160, -58, 160, -58, 164, -87, 174, -110, 192, -129, 216, -144, 245, -152, 280, -155, 280, -155, 315, -152, 342, -144, 363, -131, 378, -115, 387, -96, 390, -76], [178, 348, 178, 348, 180, 316, 186, 290, 196, 269, 211, 254, 234, 245, 264, 242, 264, 242, 294, 245, 316, 254, 332, 270, 342, 291, 348, 317, 350, 348, 350, 348, 348, 382, 341, 408, 331, 429, 315, 443, 293, 452, 264, 455, 264, 455, 234, 452, 211, 443, 196, 429, 186, 408, 180, 381, 178, 348]]], h: [640, [[628, 39, 628, 0, 363, 0, 363, 39, 371, 44, 380, 48, 388, 52, 397, 56, 407, 60, 418, 63, 418, 63, 418, 265, 416, 318, 411, 360, 402, 392, 387, 414, 365, 428, 337, 432, 337, 432, 311, 429, 289, 420, 269, 405, 252, 385, 239, 364, 229, 341, 229, 341, 229, 63, 239, 60, 249, 57, 258, 54, 266, 50, 275, 45, 284, 39, 284, 39, 284, 0, 19, 0, 19, 39, 41, 49, 62, 57, 85, 63, 85, 63, 85, 669, 9, 677, 9, 716, 20, 720, 33, 724, 48, 728, 64, 732, 80, 735, 97, 739, 115, 741, 132, 744, 149, 747, 166, 749, 181, 751, 195, 752, 195, 752, 229, 752, 229, 399, 230, 399, 238, 414, 247, 429, 257, 443, 269, 456, 282, 468, 296, 479, 311, 488, 326, 496, 342, 503, 359, 508, 377, 511, 395, 512, 395, 512, 421, 511, 445, 508, 467, 503, 487, 494, 504, 483, 519, 469, 532, 451, 543, 429, 551, 405, 557, 374, 561, 341, 562, 302, 562, 302, 562, 63, 574, 60, 585, 57, 596, 54, 607, 50, 618, 45, 628, 39, 628, 39]]], i: [332, [[307, 39, 307, 0, 31, 0, 31, 39, 41, 44, 52, 49, 62, 53, 73, 56, 85, 60, 97, 63, 97, 63, 97, 429, 31, 437, 31, 476, 42, 480, 54, 484, 69, 488, 84, 492, 100, 495, 116, 499, 133, 501, 149, 504, 165, 507, 181, 509, 194, 511, 207, 512, 207, 512, 241, 512, 241, 63, 254, 60, 266, 56, 277, 53, 288, 48, 298, 44, 307, 39, 307, 39], [80, 664, 80, 664, 83, 686, 91, 704, 104, 719, 122, 730, 142, 737, 166, 739, 166, 739, 190, 737, 211, 730, 228, 719, 242, 704, 249, 685, 252, 664, 252, 664, 249, 642, 241, 625, 228, 610, 210, 599, 190, 592, 166, 590, 166, 590, 142, 592, 121, 599, 104, 610, 90, 625, 83, 643, 80, 664]]], j: [320, [[97, 24, 97, 429, 31, 437, 31, 476, 42, 481, 54, 485, 68, 489, 83, 493, 99, 496, 115, 500, 132, 502, 148, 505, 165, 507, 180, 509, 194, 511, 207, 512, 207, 512, 241, 512, 241, 43, 240, 12, 236, -15, 230, -41, 221, -65, 211, -86, 200, -105, 186, -122, 173, -138, 159, -151, 143, -163, 129, -174, 115, -182, 100, -190, 87, -197, 75, -202, 64, -206, 54, -210, 47, -212, 47, -212, 27, -182, 35, -177, 43, -171, 51, -162, 59, -152, 66, -140, 74, -125, 80, -107, 86, -87, 91, -64, 94, -38, 96, -9, 97, 24, 97, 24], [80, 664, 80, 664, 83, 686, 91, 704, 104, 719, 122, 730, 142, 737, 166, 739, 166, 739, 190, 737, 211, 730, 228, 719, 242, 704, 249, 685, 252, 664, 252, 664, 249, 642, 241, 625, 228, 610, 210, 599, 190, 592, 166, 590, 166, 590, 142, 592, 121, 599, 104, 610, 90, 625, 83, 643, 80, 664]]], k: [583, [[322, 461, 322, 500, 556, 500, 556, 461, 543, 456, 532, 451, 521, 447, 509, 443, 497, 440, 484, 437, 484, 437, 474, 423, 463, 410, 452, 398, 440, 384, 428, 372, 417, 360, 405, 348, 394, 337, 383, 326, 372, 315, 363, 305, 354, 296, 354, 296, 365, 281, 376, 266, 389, 248, 403, 229, 417, 209, 432, 189, 448, 167, 464, 146, 481, 125, 498, 103, 515, 83, 532, 63, 532, 63, 583, 39, 583, 0, 414, 0, 387, 24, 372, 45, 359, 64, 347, 82, 335, 100, 325, 117, 315, 134, 306, 151, 297, 167, 288, 183, 279, 198, 271, 214, 262, 229, 262, 229, 229, 239, 229, 63, 240, 61, 250, 58, 260, 54, 270, 50, 280, 45, 290, 39, 290, 39, 290, 0, 19, 0, 19, 39, 41, 49, 63, 57, 85, 63, 85, 63, 85, 669, 9, 677, 9, 716, 20, 720, 32, 724, 47, 728, 64, 732, 81, 735, 98, 739, 116, 741, 134, 744, 151, 747, 168, 749, 182, 751, 195, 752, 195, 752, 229, 752, 229, 283, 255, 283, 277, 308, 297, 333, 317, 360, 335, 388, 352, 413, 367, 437, 367, 437, 358, 440, 351, 443, 344, 447, 336, 451, 329, 456, 322, 461, 322, 461]]], l: [332, [[307, 39, 307, 0, 31, 0, 31, 39, 53, 49, 75, 57, 97, 63, 97, 63, 97, 669, 21, 677, 21, 716, 31, 720, 43, 724, 57, 728, 73, 732, 89, 735, 107, 739, 125, 741, 142, 744, 160, 747, 177, 749, 193, 751, 207, 752, 207, 752, 241, 752, 241, 63, 263, 57, 285, 49, 307, 39, 307, 39]]], m: [924, [[594, 39, 594, 0, 344, 0, 344, 39, 351, 43, 359, 47, 367, 52, 375, 56, 384, 60, 394, 63, 394, 63, 394, 262, 394, 292, 393, 317, 392, 340, 389, 360, 386, 378, 381, 393, 375, 405, 368, 415, 359, 423, 349, 428, 337, 431, 323, 432, 323, 432, 302, 429, 284, 421, 268, 408, 253, 389, 242, 368, 233, 343, 233, 343, 233, 63, 251, 57, 267, 49, 283, 39, 283, 39, 283, 0, 23, 0, 23, 39, 33, 44, 43, 48, 54, 52, 66, 56, 77, 60, 89, 63, 89, 63, 89, 429, 23, 437, 23, 476, 35, 481, 48, 485, 63, 489, 79, 493, 95, 496, 111, 500, 128, 502, 144, 505, 160, 507, 175, 509, 188, 511, 199, 512, 199, 512, 233, 512, 233, 399, 234, 399, 248, 429, 266, 456, 291, 479, 320, 498, 352, 508, 388, 512, 388, 512, 404, 511, 420, 510, 435, 507, 450, 503, 464, 496, 478, 489, 490, 478, 501, 466, 511, 451, 520, 433, 526, 413, 531, 389, 531, 389, 546, 424, 566, 453, 591, 478, 622, 497, 655, 508, 693, 512, 693, 512, 717, 511, 739, 508, 759, 503, 777, 494, 793, 483, 807, 469, 819, 451, 828, 429, 836, 404, 842, 374, 845, 339, 846, 300, 846, 300, 846, 63, 869, 58, 891, 50, 912, 39, 912, 39, 912, 0, 652, 0, 652, 39, 668, 49, 685, 56, 702, 63, 702, 63, 702, 280, 700, 328, 695, 366, 688, 395, 674, 416, 653, 428, 625, 432, 625, 432, 602, 429, 584, 420, 569, 405, 556, 385, 546, 361, 538, 333, 538, 333, 538, 63, 549, 59, 559, 56, 569, 52, 578, 48, 586, 44, 594, 39, 594, 39]]], n: [644, [[632, 39, 632, 0, 367, 0, 367, 39, 376, 44, 384, 48, 393, 52, 402, 55, 411, 59, 422, 63, 422, 63, 422, 298, 420, 338, 414, 370, 404, 397, 389, 417, 367, 428, 340, 432, 340, 432, 315, 429, 294, 421, 275, 408, 257, 389, 244, 367, 233, 341, 233, 341, 233, 63, 243, 60, 253, 57, 262, 54, 270, 49, 279, 45, 288, 39, 288, 39, 288, 0, 23, 0, 23, 39, 42, 48, 64, 56, 89, 63, 89, 63, 89, 429, 23, 437, 23, 476, 33, 480, 44, 484, 57, 488, 72, 491, 87, 495, 103, 498, 119, 501, 136, 504, 153, 507, 169, 509, 185, 511, 199, 512, 199, 512, 233, 512, 233, 409, 234, 409, 251, 436, 272, 460, 297, 482, 328, 499, 361, 509, 399, 512, 399, 512, 425, 511, 448, 508, 469, 503, 489, 494, 506, 483, 522, 469, 535, 451, 546, 429, 555, 405, 561, 374, 565, 341, 566, 302, 566, 302, 566, 63, 592, 57, 613, 49, 632, 39, 632, 39]]], o: [594, [[31, 250, 31, 250, 33, 290, 39, 326, 50, 360, 64, 391, 81, 418, 103, 442, 128, 463, 155, 480, 186, 494, 221, 504, 257, 510, 297, 512, 297, 512, 342, 510, 382, 503, 418, 493, 450, 478, 477, 460, 501, 439, 521, 413, 536, 386, 548, 356, 556, 322, 561, 287, 563, 250, 563, 250, 561, 210, 555, 174, 545, 141, 531, 109, 513, 82, 493, 58, 467, 37, 440, 20, 409, 6, 373, -4, 337, -10, 297, -12, 297, -12, 253, -10, 214, -3, 179, 8, 147, 22, 120, 40, 96, 62, 76, 87, 59, 114, 47, 145, 38, 178, 33, 213, 31, 250], [186, 250, 186, 250, 187, 220, 188, 193, 192, 168, 196, 143, 203, 122, 211, 104, 222, 88, 234, 74, 249, 64, 267, 55, 287, 51, 311, 49, 311, 49, 325, 50, 339, 54, 351, 60, 363, 68, 373, 79, 382, 94, 390, 111, 397, 132, 402, 156, 405, 184, 407, 215, 408, 250, 408, 250, 407, 280, 406, 308, 403, 333, 398, 357, 392, 378, 384, 396, 373, 412, 361, 426, 347, 437, 330, 445, 311, 449, 289, 451, 289, 451, 272, 450, 257, 446, 244, 441, 232, 432, 221, 421, 212, 407, 204, 389, 197, 368, 193, 345, 189, 316, 187, 285, 186, 250]]], p: [609, [[297, -161, 297, -200, 21, -200, 21, -161, 44, -151, 66, -143, 87, -137, 87, -137, 87, 429, 21, 437, 21, 476, 33, 481, 46, 485, 61, 489, 77, 493, 93, 496, 109, 500, 126, 502, 142, 505, 158, 507, 173, 509, 186, 511, 197, 512, 197, 512, 231, 512, 231, 400, 232, 400, 246, 431, 264, 457, 286, 480, 314, 498, 347, 509, 387, 512, 387, 512, 416, 510, 442, 505, 467, 498, 489, 486, 509, 471, 527, 453, 542, 430, 554, 404, 565, 375, 572, 340, 577, 303, 578, 261, 578, 261, 576, 220, 570, 182, 561, 147, 547, 114, 530, 86, 511, 61, 487, 39, 461, 21, 432, 7, 398, -4, 364, -10, 326, -12, 326, -12, 305, -11, 287, -10, 273, -7, 259, -4, 245, 1, 231, 8, 231, 8, 231, -137, 242, -139, 252, -141, 263, -144, 274, -149, 285, -154, 297, -161, 297, -161], [329, 432, 329, 432, 307, 429, 287, 421, 269, 408, 252, 389, 240, 364, 231, 334, 231, 334, 231, 68, 242, 61, 253, 55, 265, 51, 279, 47, 294, 46, 312, 45, 312, 45, 347, 51, 375, 70, 396, 100, 411, 143, 420, 197, 423, 261, 423, 261, 421, 312, 414, 354, 403, 388, 385, 413, 360, 427, 329, 432]]], q: [589, [[371, 89, 367, 89, 362, 76, 355, 63, 347, 51, 338, 39, 327, 29, 316, 19, 303, 10, 289, 3, 275, -3, 258, -8, 241, -11, 222, -12, 222, -12, 165, -5, 118, 16, 81, 50, 53, 99, 36, 161, 31, 237, 31, 237, 39, 322, 64, 389, 105, 442, 162, 480, 231, 502, 313, 509, 313, 509, 332, 509, 352, 508, 372, 506, 393, 504, 412, 501, 431, 499, 449, 495, 466, 492, 482, 489, 495, 485, 506, 481, 515, 478, 515, 478, 515, -137, 537, -142, 559, -150, 581, -161, 581, -161, 581, -200, 305, -200, 305, -161, 327, -151, 348, -143, 371, -137, 371, -137, 371, 89], [272, 68, 272, 68, 317, 79, 350, 111, 371, 164, 371, 164, 371, 438, 359, 441, 347, 444, 335, 448, 322, 450, 308, 452, 293, 452, 293, 452, 257, 447, 230, 431, 211, 406, 197, 367, 189, 315, 186, 249, 186, 249, 188, 194, 194, 150, 204, 115, 220, 88, 242, 73, 272, 68]]], r: [431, [[427, 385, 290, 385, 281, 380, 272, 373, 262, 365, 251, 353, 242, 338, 233, 319, 233, 319, 233, 63, 247, 61, 260, 59, 273, 56, 287, 51, 300, 46, 313, 39, 313, 39, 313, 0, 23, 0, 23, 39, 35, 45, 46, 50, 57, 54, 68, 57, 78, 60, 89, 63, 89, 63, 89, 429, 23, 437, 23, 476, 35, 481, 48, 485, 63, 489, 79, 493, 95, 496, 111, 500, 128, 502, 144, 505, 160, 507, 175, 509, 188, 511, 199, 512, 199, 512, 233, 512, 233, 379, 237, 379, 243, 394, 251, 409, 261, 425, 272, 441, 284, 455, 297, 469, 312, 482, 327, 492, 343, 501, 360, 508, 377, 511, 395, 512, 395, 512, 402, 501, 408, 488, 414, 473, 419, 455, 423, 439, 427, 424, 427, 424, 427, 385]]], s: [452, [[288, 109, 288, 109, 286, 126, 280, 141, 270, 154, 256, 167, 241, 178, 224, 189, 204, 200, 184, 210, 164, 221, 142, 233, 122, 245, 104, 259, 86, 274, 71, 291, 58, 309, 47, 330, 41, 354, 39, 380, 39, 380, 41, 400, 45, 418, 53, 435, 64, 450, 76, 464, 91, 476, 108, 487, 127, 495, 149, 503, 172, 508, 196, 511, 221, 512, 221, 512, 257, 511, 290, 508, 322, 504, 352, 497, 379, 489, 403, 480, 403, 480, 399, 458, 394, 435, 387, 412, 379, 387, 371, 366, 364, 345, 364, 345, 330, 345, 288, 447, 280, 450, 271, 452, 263, 454, 254, 454, 244, 455, 234, 455, 234, 455, 215, 453, 200, 447, 189, 438, 180, 425, 175, 412, 173, 398, 173, 398, 175, 382, 181, 367, 192, 355, 205, 342, 220, 331, 238, 320, 257, 309, 277, 299, 298, 288, 319, 277, 339, 265, 358, 252, 375, 237, 390, 221, 404, 203, 414, 183, 420, 161, 422, 136, 422, 136, 416, 92, 397, 57, 366, 28, 324, 5, 274, -8, 216, -12, 216, -12, 183, -11, 150, -8, 117, -2, 84, 6, 55, 15, 29, 26, 29, 26, 32, 51, 38, 75, 46, 99, 56, 123, 67, 145, 78, 165, 78, 165, 112, 165, 161, 56, 169, 51, 177, 48, 186, 47, 195, 46, 203, 45, 211, 45, 211, 45, 230, 47, 248, 53, 264, 62, 278, 75, 285, 91, 288, 109]]], t: [399, [[8, 437, 8, 476, 34, 491, 61, 502, 88, 510, 88, 510, 88, 591, 93, 595, 100, 599, 109, 603, 119, 606, 129, 609, 140, 613, 151, 616, 161, 618, 172, 621, 182, 623, 191, 625, 198, 627, 198, 627, 232, 627, 232, 500, 364, 500, 364, 437, 232, 437, 232, 178, 234, 140, 239, 112, 248, 92, 260, 78, 277, 71, 299, 68, 299, 68, 312, 68, 325, 69, 340, 71, 354, 73, 368, 76, 381, 80, 381, 80, 388, 47, 381, 41, 372, 34, 362, 28, 349, 21, 336, 15, 322, 9, 306, 3, 290, -2, 273, -6, 254, -9, 236, -11, 217, -12, 217, -12, 177, -8, 145, 3, 120, 22, 102, 50, 91, 86, 88, 132, 88, 132, 88, 437, 8, 437]]], u: [622, [[71, 198, 71, 198, 71, 240, 72, 278, 74, 315, 76, 352, 77, 390, 77, 429, 77, 429, 11, 437, 11, 476, 23, 480, 36, 484, 51, 488, 67, 492, 83, 495, 99, 499, 116, 501, 132, 504, 148, 507, 163, 509, 176, 511, 187, 512, 187, 512, 221, 512, 221, 461, 220, 413, 218, 365, 216, 315, 215, 268, 215, 222, 215, 222, 217, 172, 222, 133, 232, 104, 246, 84, 266, 72, 293, 68, 293, 68, 314, 71, 333, 79, 351, 92, 367, 111, 382, 136, 394, 167, 394, 167, 394, 429, 329, 437, 329, 476, 340, 480, 352, 484, 367, 488, 382, 492, 398, 495, 414, 499, 430, 501, 446, 504, 462, 507, 478, 509, 491, 511, 504, 512, 504, 512, 538, 512, 538, 71, 604, 63, 604, 28, 594, 24, 582, 20, 569, 16, 554, 12, 540, 8, 525, 5, 509, 1, 494, -2, 480, -4, 465, -7, 451, -9, 439, -10, 439, -10, 405, -10, 398, 109, 394, 109, 390, 95, 384, 81, 376, 67, 366, 52, 355, 39, 343, 28, 328, 16, 312, 7, 294, -1, 274, -7, 254, -11, 232, -12, 232, -12, 207, -11, 185, -8, 165, -2, 145, 6, 129, 17, 114, 31, 101, 49, 90, 71, 82, 96, 76, 126, 72, 159, 71, 198]]], v: [539, [[317, 0, 243, -12, 43, 437, 24, 444, 6, 452, -10, 461, -10, 461, -10, 500, 253, 500, 253, 462, 244, 457, 235, 453, 227, 449, 217, 444, 207, 440, 196, 437, 196, 437, 289, 181, 308, 114, 310, 114, 326, 182, 411, 437, 400, 440, 391, 443, 382, 447, 372, 451, 364, 456, 356, 461, 356, 461, 356, 500, 549, 500, 549, 461, 542, 456, 534, 452, 525, 448, 514, 444, 503, 440, 492, 437, 492, 437, 317, 0]]], w: [784, [[293, 0, 200, -12, 43, 437, 34, 440, 24, 444, 16, 448, 6, 452, -2, 456, -10, 461, -10, 461, -10, 500, 243, 500, 243, 462, 233, 457, 224, 452, 215, 448, 205, 443, 196, 440, 186, 437, 186, 437, 255, 181, 268, 104, 270, 104, 288, 184, 394, 494, 443, 500, 557, 183, 578, 104, 580, 104, 596, 182, 656, 437, 648, 439, 640, 441, 631, 445, 621, 450, 611, 455, 601, 461, 601, 461, 601, 500, 794, 500, 794, 461, 778, 452, 759, 444, 737, 437, 737, 437, 598, 0, 504, -12, 418, 235, 399, 318, 396, 318, 373, 235, 293, 0]]], x: [560, [[480, 437, 343, 268, 501, 63, 518, 57, 534, 49, 550, 39, 550, 39, 550, 0, 295, 0, 295, 38, 303, 43, 310, 48, 318, 53, 325, 57, 333, 60, 341, 63, 341, 63, 246, 199, 154, 63, 163, 59, 171, 56, 179, 52, 186, 48, 192, 44, 199, 39, 199, 39, 199, 0, 10, 0, 10, 39, 19, 44, 28, 49, 36, 53, 44, 57, 52, 60, 62, 63, 62, 63, 210, 247, 61, 437, 52, 440, 44, 444, 36, 448, 29, 452, 22, 456, 16, 461, 16, 461, 16, 500, 267, 500, 267, 462, 259, 457, 252, 452, 246, 448, 239, 443, 231, 440, 222, 437, 222, 437, 309, 313, 392, 437, 381, 441, 372, 444, 365, 448, 358, 452, 352, 456, 347, 461, 347, 461, 347, 500, 532, 500, 532, 461, 525, 456, 518, 452, 510, 448, 501, 444, 491, 440, 480, 437, 480, 437]]], y: [528, [[250, 0, 38, 437, 28, 440, 19, 443, 11, 447, 2, 451, -6, 456, -15, 461, -15, 461, -15, 500, 248, 500, 248, 462, 232, 453, 213, 445, 191, 437, 191, 437, 292, 186, 309, 122, 311, 122, 327, 187, 405, 437, 385, 442, 367, 450, 350, 461, 350, 461, 350, 500, 543, 500, 543, 461, 527, 452, 508, 444, 486, 437, 486, 437, 323, 0, 307, -41, 291, -75, 275, -104, 259, -130, 243, -151, 227, -169, 211, -184, 195, -195, 179, -202, 163, -208, 147, -212, 131, -215, 131, -215, 124, -208, 118, -201, 113, -192, 108, -183, 103, -174, 99, -163, 95, -153, 92, -143, 89, -132, 87, -121, 85, -111, 84, -102, 84, -102, 97, -78, 219, -78, 225, -68, 230, -58, 235, -48, 239, -35, 244, -19, 250, 0, 250, 0]]], z: [516, [[419, 185, 453, 185, 460, 156, 466, 126, 472, 94, 476, 61, 478, 30, 478, 0, 478, 0, 32, 0, 32, 39, 317, 443, 151, 443, 107, 325, 73, 325, 66, 355, 60, 385, 55, 416, 51, 447, 49, 475, 48, 500, 48, 500, 478, 500, 478, 461, 192, 57, 365, 57, 419, 185]]], "/": [344, [[-46, -107, 318, 716, 378, 691, 13, -133, -46, -107]]], "&": [896, [[529, 116, 529, 116, 507, 135, 486, 156, 464, 178, 442, 202, 421, 225, 402, 249, 382, 273, 364, 296, 348, 319, 333, 341, 320, 360, 310, 377, 310, 377, 292, 353, 278, 330, 268, 309, 261, 285, 256, 260, 255, 232, 255, 232, 256, 208, 260, 185, 267, 164, 276, 144, 287, 126, 301, 111, 316, 96, 333, 85, 351, 76, 371, 68, 392, 64, 414, 63, 414, 63, 435, 64, 455, 69, 476, 76, 496, 86, 513, 99, 529, 116], [324, 582, 324, 582, 325, 571, 327, 561, 330, 549, 334, 537, 340, 525, 346, 513, 352, 501, 359, 489, 367, 478, 374, 467, 382, 457, 389, 448, 389, 448, 410, 467, 426, 488, 439, 511, 448, 537, 452, 563, 453, 590, 453, 590, 450, 608, 444, 624, 436, 638, 423, 649, 407, 655, 388, 657, 388, 657, 368, 654, 352, 647, 340, 634, 331, 618, 326, 600, 324, 582], [850, 0, 676, 0, 662, 9, 646, 18, 629, 29, 611, 41, 593, 55, 576, 71, 576, 71, 552, 50, 523, 31, 489, 14, 449, -1, 407, -9, 361, -12, 361, -12, 318, -10, 280, -4, 246, 7, 215, 20, 188, 36, 166, 55, 147, 75, 132, 97, 120, 121, 112, 146, 107, 171, 105, 196, 105, 196, 107, 226, 113, 254, 123, 281, 135, 306, 149, 328, 165, 349, 182, 368, 200, 385, 219, 401, 237, 414, 253, 425, 268, 434, 268, 434, 252, 454, 238, 475, 225, 499, 215, 525, 209, 549, 207, 574, 207, 574, 208, 591, 212, 608, 218, 624, 226, 640, 237, 655, 250, 669, 265, 681, 283, 691, 303, 700, 325, 707, 349, 711, 376, 712, 376, 712, 422, 708, 460, 698, 493, 680, 518, 655, 533, 625, 538, 588, 538, 588, 537, 569, 534, 550, 528, 533, 520, 516, 512, 500, 502, 484, 490, 469, 477, 454, 464, 441, 449, 427, 434, 415, 418, 403, 418, 403, 471, 337, 533, 270, 607, 201, 607, 201, 613, 210, 619, 222, 625, 238, 631, 256, 637, 276, 642, 297, 646, 320, 649, 343, 651, 367, 651, 392, 649, 415, 645, 437, 645, 437, 635, 439, 625, 442, 617, 446, 609, 450, 600, 455, 592, 461, 592, 461, 592, 500, 820, 500, 820, 461, 800, 451, 778, 443, 754, 437, 754, 437, 750, 408, 745, 380, 739, 352, 732, 324, 724, 298, 716, 273, 706, 249, 697, 227, 687, 207, 677, 189, 667, 174, 657, 162, 657, 162, 681, 142, 704, 124, 728, 107, 752, 91, 776, 77, 799, 63, 799, 63, 850, 39, 850, 0]]], "-": [414, [[66, 237, 66, 327, 348, 327, 348, 237, 66, 237]]], ".": [296, [[63, 71, 63, 71, 66, 94, 73, 113, 86, 129, 103, 141, 124, 149, 147, 151, 147, 151, 171, 148, 192, 141, 209, 129, 223, 112, 230, 93, 233, 71, 233, 71, 230, 48, 222, 29, 209, 14, 191, 1, 171, -6, 147, -8, 147, -8, 123, -6, 103, 2, 86, 14, 73, 30, 66, 49, 63, 71]]], " ": [270, []] };
+
+// src/gltf.mjs
+var LOOK = {
+  wall: ["plaster"],
+  trim: ["plaster", { roughnessFactor: 0.8 }],
+  brick: ["brick"],
+  concrete: ["concrete"],
+  limestone: ["concrete"],
+  roof: ["roof"],
+  cap: ["metal"],
+  glass: [null, { roughnessFactor: 0.07, metallicFactor: 0.25 }],
+  metal: [null, { roughnessFactor: 0.45, metallicFactor: 0.5 }],
+  wood: ["wood"],
+  asphalt: ["asphalt"],
+  stone: ["stone"],
+  pavement: ["pavement"],
+  kerb: ["concrete"],
+  paint: [null, { roughnessFactor: 0.75 }],
+  grass: ["grass"],
+  leaf: [null, { roughnessFactor: 0.75 }, { doubleSided: true }],
+  light: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [0.5, 0.42, 0.28] }],
+  sign: [null, { roughnessFactor: 0.6 }]
+};
+var UNIT = 512;
+var Gltf = class {
+  // light: smaller numbers that browsers read well. Without it every engine that knows glTF 2.0 can read the file.
+  constructor({ light = true } = {}) {
+    this.light = light;
+    this.bin = [];
+    this.size = 0;
+    this.nodes = [];
+    this.meshes = [];
+    this.views = [];
+    this.acc = [];
+    this.materials = [];
+    this.textures = [];
+    this.images = [];
+    this.known = /* @__PURE__ */ new Map();
+    this.triangles = 0;
+  }
+  view(typed, target, stride) {
+    const b = Buffer.from(typed.buffer, typed.byteOffset, typed.byteLength), pad = (4 - b.length % 4) % 4;
+    this.views.push({ buffer: 0, byteOffset: this.size, byteLength: b.length, ...target && { target }, ...stride && { byteStride: stride } });
+    this.bin.push(b, Buffer.alloc(pad));
+    this.size += b.length + pad;
+    return this.views.length - 1;
+  }
+  picture(jpg) {
+    this.images.push({ bufferView: this.view(jpg), mimeType: "image/jpeg" });
+    this.textures.push({ source: this.images.length - 1, sampler: 0 });
+    return this.textures.length - 1;
+  }
+  material(kind) {
+    if (this.known.has(kind)) return this.known.get(kind);
+    const [name, pbr = {}, more = {}] = LOOK[kind], s = name && SURFACES[name], m = { name: kind, ...more, pbrMetallicRoughness: { metallicFactor: s?.metal ?? 0, roughnessFactor: s?.rough ?? 0.9, ...pbr } };
+    if (s) {
+      let t = this.known.get(`/${name}`);
+      if (!t) {
+        const { tone, bumps } = surface2(name);
+        this.known.set(`/${name}`, t = [this.picture(tone), this.picture(bumps)]);
+      }
+      const scale = this.light ? { extensions: { KHR_texture_transform: { scale: [1 / UNIT, 1 / UNIT] } } } : {};
+      m.pbrMetallicRoughness.baseColorTexture = { index: t[0], ...scale };
+      m.normalTexture = { index: t[1], ...scale };
+    }
+    this.materials.push(m);
+    this.known.set(kind, this.materials.length - 1);
+    return this.materials.length - 1;
+  }
+  node(n, parent) {
+    this.nodes.push(n);
+    const i = this.nodes.length - 1;
+    if (parent !== void 0) (this.nodes[parent].children ??= []).push(i);
+    return i;
+  }
+  // One mesh of one material. Returns its node, whose place is the middle of the mesh.
+  mesh(name, kind, g) {
+    const n = g.pos.length / 3, P = new Float32Array(n * 3), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], tex = LOOK[kind][0] && SURFACES[LOOK[kind][0]].size;
+    for (let i = 0; i < n; i++) {
+      P[i * 3] = g.pos[i * 3];
+      P[i * 3 + 1] = g.pos[i * 3 + 2];
+      P[i * 3 + 2] = -g.pos[i * 3 + 1];
+      for (let k = 0; k < 3; k++) {
+        const v = P[i * 3 + k];
+        if (v < lo[k]) lo[k] = v;
+        if (v > hi[k]) hi[k] = v;
+      }
+    }
+    const mid = lo.map((v, k) => (v + hi[k]) / 2), half = Math.max(0.01, ...lo.map((v, k) => (hi[k] - v) / 2)), attributes = {}, node = { name, translation: mid };
+    if (this.light) {
+      const p = new Int16Array(n * 4), a = [32767, 32767, 32767], b = [-32767, -32767, -32767];
+      for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
+        const v = Math.round((P[i * 3 + k] - mid[k]) / half * 32767);
+        p[i * 4 + k] = v;
+        if (v < a[k]) a[k] = v;
+        if (v > b[k]) b[k] = v;
+      }
+      attributes.POSITION = this.acc.push({ bufferView: this.view(p, 34962, 8), componentType: 5122, normalized: true, count: n, type: "VEC3", min: a, max: b }) - 1;
+      node.scale = [half, half, half];
+      const N2 = new Int8Array(n * 4), c = new Uint8Array(n * 4);
+      for (let i = 0; i < n; i++) {
+        N2[i * 4] = Math.round(g.nor[i * 3] * 127);
+        N2[i * 4 + 1] = Math.round(g.nor[i * 3 + 2] * 127);
+        N2[i * 4 + 2] = Math.round(-g.nor[i * 3 + 1] * 127);
+        for (let k = 0; k < 3; k++) c[i * 4 + k] = Math.round(g.col[i * 3 + k] * 255);
+        c[i * 4 + 3] = 255;
+      }
+      attributes.NORMAL = this.acc.push({ bufferView: this.view(N2, 34962, 4), componentType: 5120, normalized: true, count: n, type: "VEC3" }) - 1;
+      attributes.COLOR_0 = this.acc.push({ bufferView: this.view(c, 34962), componentType: 5121, normalized: true, count: n, type: "VEC4" }) - 1;
+    } else {
+      const p = P.map((v, i) => v - mid[i % 3]), a = [Infinity, Infinity, Infinity], b = [-Infinity, -Infinity, -Infinity], N2 = new Float32Array(n * 3), c = new Uint16Array(n * 4);
+      p.forEach((v, i) => {
+        const k = i % 3;
+        if (v < a[k]) a[k] = v;
+        if (v > b[k]) b[k] = v;
+      });
+      for (let i = 0; i < n; i++) {
+        N2[i * 3] = g.nor[i * 3];
+        N2[i * 3 + 1] = g.nor[i * 3 + 2];
+        N2[i * 3 + 2] = -g.nor[i * 3 + 1];
+        for (let k = 0; k < 3; k++) c[i * 4 + k] = Math.round(g.col[i * 3 + k] * 65535);
+        c[i * 4 + 3] = 65535;
+      }
+      attributes.POSITION = this.acc.push({ bufferView: this.view(p, 34962), componentType: 5126, count: n, type: "VEC3", min: a, max: b }) - 1;
+      attributes.NORMAL = this.acc.push({ bufferView: this.view(N2, 34962), componentType: 5126, count: n, type: "VEC3" }) - 1;
+      attributes.COLOR_0 = this.acc.push({ bufferView: this.view(c, 34962), componentType: 5123, normalized: true, count: n, type: "VEC4" }) - 1;
+    }
+    if (tex) {
+      const T2 = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) {
+        const x = g.pos[i * 3], y = g.pos[i * 3 + 1], z = g.pos[i * 3 + 2], a = g.nor[i * 3], b = g.nor[i * 3 + 1], c = g.nor[i * 3 + 2], l = Math.hypot(a, b);
+        let u = x, v = y;
+        if (l > (kind === "roof" ? 0.05 : 0.45)) {
+          u = (-b * x + a * y) / l;
+          v = -c * (a / l * x + b / l * y) + l * z;
+        }
+        T2[i * 2] = u / tex[0];
+        T2[i * 2 + 1] = -v / tex[1];
+      }
+      for (let i = 0; i < g.idx.length; ) {
+        const first = g.idx[i];
+        let last = first, u0 = Infinity, v0 = Infinity;
+        for (; i < g.idx.length && g.idx[i] === first; i += 3) last = g.idx[i + 2];
+        for (let k = first; k <= last; k++) {
+          u0 = Math.min(u0, T2[k * 2]);
+          v0 = Math.min(v0, T2[k * 2 + 1]);
+        }
+        for (let k = first; k <= last; k++) {
+          T2[k * 2] -= Math.floor(u0);
+          T2[k * 2 + 1] -= Math.floor(v0);
+        }
+      }
+      const t = this.light ? Uint16Array.from(T2, (v) => Math.min(65535, Math.round(v * UNIT))) : T2;
+      attributes.TEXCOORD_0 = this.acc.push({ bufferView: this.view(t, 34962), componentType: this.light ? 5123 : 5126, count: n, type: "VEC2" }) - 1;
+    }
+    const wide = n > 65535, indices = this.acc.push({ bufferView: this.view(wide ? Uint32Array.from(g.idx) : Uint16Array.from(g.idx), 34963), componentType: wide ? 5125 : 5123, count: g.idx.length, type: "SCALAR" }) - 1;
+    this.meshes.push({ name, primitives: [{ attributes, indices, material: this.material(kind) }] });
+    this.triangles += g.idx.length / 3;
+    node.mesh = this.meshes.length - 1;
+    return node;
+  }
+  group(name, mesh, extras, parent) {
+    const i = this.node({ name, ...extras && { extras } }, parent);
+    for (const [k, g] of Object.entries(mesh.groups)) if (g.idx.length) this.node(this.mesh(`${name}_${k}`, k, g), i);
+    return i;
+  }
+  toBuffer(extras) {
+    const child = new Set(this.nodes.flatMap((n) => n.children ?? [])), used = this.light && this.meshes.length ? ["KHR_mesh_quantization", ...this.textures.length ? ["KHR_texture_transform"] : []] : [], some = (k, v) => v.length && { [k]: v };
+    return pack({ asset: { version: "2.0", generator: "streetsmith", copyright: CREDIT }, ...used.length && { extensionsUsed: used, extensionsRequired: used }, scene: 0, scenes: [{ nodes: this.nodes.map((_, i) => i).filter((i) => !child.has(i)), extras }], ...some("nodes", this.nodes), ...some("meshes", this.meshes), ...some("materials", this.materials), ...some("textures", this.textures), ...some("images", this.images), ...this.textures.length && { samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }] }, ...some("accessors", this.acc), ...some("bufferViews", this.views), ...this.size && { buffers: [{ byteLength: this.size }] } }, this.bin, this.size);
+  }
+};
+function write(m, { text, at, t, w, h, dark }) {
+  const L = [...text].map((c) => letters_default[c] ?? letters_default[c.normalize("NFD")[0]] ?? letters_default["-"]), long = L.reduce((s, l) => s + l[0], 0), k = Math.min(h / 1e3, w * 0.92 / long);
+  let x = -(long * k) / 2;
+  for (const [step, rings] of L) {
+    const R = rings.map((r) => Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]])).map((r) => ({ r, a: r.reduce((s, p, i) => {
+      const q = r[(i + 1) % r.length];
+      return s + p[0] * q[1] - p[1] * q[0];
+    }, 0) })), outer = Math.sign(R.reduce((b, q) => Math.abs(q.a) > Math.abs(b.a) ? q : b, { a: 0 }).a);
+    const within = (p, r) => {
+      let c = false;
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
+      return c;
+    };
+    for (const o of R.filter((q) => Math.sign(q.a) === outer)) {
+      const holes = R.filter((q) => Math.sign(q.a) !== outer && within(q.r[0], o.r)), pts = [o, ...holes].flatMap((q) => q.r), starts = [];
+      let n = o.r.length;
+      for (const q of holes) {
+        starts.push(n);
+        n += q.r.length;
+      }
+      const f = earcut(pts.flat(), starts), P = (i) => {
+        const u = x + pts[i][0] * k, z = (pts[i][1] - 340) * k;
+        return [at[0] + t[0] * u, at[1] + t[1] * u, at[2] + z];
+      };
+      for (let i = 0; i < f.length; i += 3) {
+        const [a, b, c] = [pts[f[i]], pts[f[i + 1]], pts[f[i + 2]]], left = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
+        m.face("sign", (left ? [f[i], f[i + 1], f[i + 2]] : [f[i], f[i + 2], f[i + 1]]).map(P), dark ? "#23201c" : "#ece6d7");
+      }
+    }
+    x += step * k;
+  }
+}
+var WALLS3 = { plaster: "wall", brick: "brick", concrete: "concrete", stone: "limestone" };
+var TILE2 = 64;
+function city(l, { lang = "pl", name = "City", light = true } = {}) {
+  const box = extent(l), G = new Gltf({ light }), F = new Gltf({ light }), S = new Gltf({ light }), r3 = (v) => Math.round(v * 1e3) / 1e3, near = /* @__PURE__ */ new Map(), far = /* @__PURE__ */ new Map(), Y = (p2) => [r3(p2[0]), r3(p2[2]), r3(-p2[1])];
+  const spin = (deg) => {
+    const a = deg * Math.PI / 360;
+    return [0, r3(Math.sin(a)), 0, r3(Math.cos(a))];
+  };
+  for (const b of l.buildings) {
+    const at = [0, 1].map((k) => b.ring.reduce((s, p2) => s + p2[k], 0) / b.ring.length), key = at.map((v, k) => Math.floor((v - box[k]) / TILE2)).join("_"), o = facade(b, l, lang), rename = (m) => {
+      const w = WALLS3[b.style.wallMaterial];
+      if (w !== "wall" && m.groups.wall) {
+        m.groups[w] = m.groups.wall;
+        delete m.groups.wall;
+      }
+      m.lift(b.base);
+      return m;
+    };
+    const add = (map, h2) => {
+      if (!map.has(key)) map.set(key, new Mesh());
+      map.get(key).join(h2);
+    }, h = house(b, b.style, o);
+    for (const t of h.texts) write(h.mesh, { ...t, at: t.at.map((v, k) => v + (t.n[k] ?? 0) * 0.02) });
+    add(near, rename(h.mesh));
+    add(far, rename(house(b, b.style, { ...o, far: true }).mesh));
+    const deep = Math.max(0, ...b.ring.map((p2) => b.base - l.ground.walk(p2))) + 0.5, id = b.number ? `${o.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`;
+    collision(b, h.height + deep).forEach((c) => S.node({ name: id, translation: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), extras: { tag: "SmithBuilding", surface: { plaster: "Plaster", brick: "Brick", concrete: "Concrete", stone: "Limestone" }[b.style.wallMaterial], box: c.size.map(r3) } }));
+  }
+  const list2 = (m) => [...m].sort((a, b) => a[0] < b[0] ? -1 : 1);
+  for (const [k, m] of list2(near)) G.group(`near_${k}`, m, { solid: false });
+  for (const [k, m] of ground(l, box)) G.group(`ground_${k}`, m, { solid: false });
+  for (const [k, m] of list2(far)) F.group(`near_${k}`, m, { solid: false });
+  const places = placements(l, box, l.buildings), used = new Set(places.map((p2) => p2[0]));
+  for (const [g, low] of [[G, false], [F, true]]) {
+    const parts = {};
+    for (const [n, m] of Object.entries(kit({ far: low }))) if (used.has(n)) parts[n] = Object.entries(m.groups).map(([k, q2]) => g.mesh(`${n}_${k}`, k, q2));
+    const once = /* @__PURE__ */ new Set();
+    for (const [n, x, y, z, turn, size] of places) {
+      if (low && once.has(n)) continue;
+      once.add(n);
+      const b = BODY[n].map(r3), i2 = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn), ...size !== 1 && { scale: [size, size, size].map(r3) }, extras: { tag: "SmithProp", kind: n.replace(/\d/, ""), surface: n.startsWith("tree") || n === "bench" ? "Wood" : "Metal", box: b, boxCenter: [0, r3(b[1] / 2), 0] } });
+      for (const p2 of parts[n]) g.node({ ...p2 }, i2);
+    }
+  }
+  const slab = (c, tag, surf, thick) => {
+    const a = c.turn * Math.PI / 180, R = [Math.cos(a), c.climb[0], -Math.sin(a)], B = [Math.sin(a), c.climb[1], Math.cos(a)], unit = (v) => {
+      const q2 = Math.hypot(...v);
+      return v.map((e) => e / q2);
+    }, cross2 = (p2, q2) => [p2[1] * q2[2] - p2[2] * q2[1], p2[2] * q2[0] - p2[0] * q2[2], p2[0] * q2[1] - p2[1] * q2[0]], x = unit(R), y = unit(cross2(B, R)), z = cross2(x, y), top2 = [c.at[0], c.at[2], -c.at[1]];
+    S.node({ name: tag.slice(5), translation: top2.map((v, k) => r3(v - y[k] * thick / 2)), rotation: quaternion(x, y, z).map((v) => +v.toFixed(5)), extras: { tag, surface: surf, box: [r3(c.size[0]), thick, r3(c.size[1])] } });
+  };
+  const feet = footing(l, box);
+  for (const c of feet.roads) slab(c, "SmithRoad", c.stone ? "Cobblestone" : "Asphalt", 1);
+  for (const c of feet.tiles) slab(c, "SmithGround", "Pavement", 1);
+  const line = [...l.streets].sort((a, b) => Math.hypot(...a.line.at(-1).map((v, k) => v - a.line[0][k])) < Math.hypot(...b.line.at(-1).map((v, k) => v - b.line[0][k])) ? 1 : -1)[0].line, i = Math.max(1, Math.floor(line.length / 2)), p = [0, 1].map((k) => (line[i - 1][k] + line[i][k]) / 2), q = line[i];
+  const extras = { name, credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] };
+  return { main: G.toBuffer(extras), far: F.toBuffer(extras), solid: S.toBuffer(extras), stats: { buildings: l.buildings.length, triangles: G.triangles, far: F.triangles, meshes: G.meshes.length, props: places.length, solids: S.nodes.length } };
+}
+function quaternion(x, y, z) {
+  const t = x[0] + y[1] + z[2];
+  if (t > 0) {
+    const s2 = Math.sqrt(t + 1) * 2;
+    return [(y[2] - z[1]) / s2, (z[0] - x[2]) / s2, (x[1] - y[0]) / s2, s2 / 4];
+  }
+  if (x[0] > y[1] && x[0] > z[2]) {
+    const s2 = Math.sqrt(1 + x[0] - y[1] - z[2]) * 2;
+    return [s2 / 4, (y[0] + x[1]) / s2, (z[0] + x[2]) / s2, (y[2] - z[1]) / s2];
+  }
+  if (y[1] > z[2]) {
+    const s2 = Math.sqrt(1 + y[1] - x[0] - z[2]) * 2;
+    return [(y[0] + x[1]) / s2, s2 / 4, (z[1] + y[2]) / s2, (z[0] - x[2]) / s2];
+  }
+  const s = Math.sqrt(1 + z[2] - x[0] - y[1]) * 2;
+  return [(z[0] + x[2]) / s, (z[1] + y[2]) / s, s / 4, (x[1] - y[0]) / s];
+}
+
+// src/serve.mjs
+import { createServer } from "node:http";
+import { readFile as readFile2, stat } from "node:fs/promises";
+import { extname, join, normalize, sep } from "node:path";
+var TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".glb": "model/gltf-binary" };
+async function serve(dir, port) {
+  if (!await stat(join(dir, "index.html")).catch(() => null)) throw new Error("No web version yet. Run build --for web first.");
+  const server = createServer(async (req, res) => {
+    try {
+      const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)), file = join(dir, path.endsWith(sep) ? "index.html" : path), type = TYPES[extname(file)];
+      if (!file.startsWith(dir + sep) || !type) throw new Error("no");
+      const body = await readFile2(file);
+      res.writeHead(200, { "content-type": type, "cache-control": "no-store" });
+      res.end(body);
+    } catch {
+      res.writeHead(404);
+      res.end("Not found");
+    }
+  });
+  await new Promise((ok, no) => server.once("error", no).listen(port, "127.0.0.1", ok));
+  if (!port) server.unref();
+  return `http://localhost:${server.address().port}/`;
+}
+
 // studio/setup.luau
 var setup_default = '-- streetsmith: finishes an imported street. Paste all of this into Studio\'s Command Bar and press Enter.\n-- It only touches the imported model, its data folder and Lighting. Undo works.\nlocal Http, History = game:GetService("HttpService"), game:GetService("ChangeHistoryService")\nlocal LOOK = {\n	wall = { "Plaster", true }, trim = { "Limestone", true }, roof = { "ClayRoofTiles", true }, cap = { "Metal", true },\n	glass = { "Glass", false, 0.22 }, metal = { "Metal", false }, wood = { "Wood", false }, asphalt = { "Asphalt", false }, stone = { "Cobblestone", false },\n	pavement = { "Pavement", false }, kerb = { "Concrete", false }, paint = { "SmoothPlastic", false }, grass = { "Grass", false }, leaf = { "LeafyGrass", true }, light = { "SmoothPlastic", false },\n	brick = { "Brick", true }, concrete = { "Concrete", true }, limestone = { "Limestone", true },\n}\nlocal missed = {}\nlocal function set(object, name, value)\n	local ok = pcall(function() object[name] = value end)\n	if not ok then missed[object.ClassName .. "." .. name] = true end\nend\nlocal function make(class, name, parent)\n	local object = Instance.new(class)\n	object.Name = name\n	object.Parent = parent\n	return object\nend\n\nlocal folder\nfor _, child in workspace:GetChildren() do\n	if child:GetAttribute("StreetsmithData") then folder = child end\nend\nassert(folder, "Insert the -data.rbxmx file first (right-click Workspace, Insert from File).")\nlocal chunks = {}\nfor _, value in folder:GetChildren() do chunks[tonumber(value.Name)] = value.Value end\nlocal data = Http:JSONDecode(table.concat(chunks))\n\nlocal found, source = {}, nil\nfor _, object in workspace:GetDescendants() do\n	if object:IsA("MeshPart") and data.mid[object.Name] and not object:GetAttribute("StreetsmithDone") then\n		assert(not found[object.Name], "The model was imported twice. Delete one copy and run this again.")\n		found[object.Name] = object\n	end\nend\nlocal lost = {}\nfor name in data.mid do\n	if not found[name] then table.insert(lost, name) end\nend\nassert(#lost == 0, `{#lost} meshes are missing, for example {lost[1]}. Import the .glb file with Merge Meshes turned off.`)\n\n-- The importer may move or turn the model. Two far apart meshes tell how to put it back.\nlocal a, b = data.probe[1], data.probe[2]\nlocal function at(list) return Vector3.new(list[1], list[2], list[3]) end\nlocal wantA, wantB, isA, isB = at(data.mid[a]), at(data.mid[b]), found[a].Position, found[b].Position\nlocal want, is = (wantB - wantA) * Vector3.new(1, 0, 1), (isB - isA) * Vector3.new(1, 0, 1)\nlocal ratio = is.Magnitude / want.Magnitude\nassert(math.abs(ratio - 1) < 0.01, `The model came in {string.format("%.3f", ratio)} times too large. Import it again with Scale Unit set to Studs.`)\nlocal turn = math.atan2(is.Z, is.X) - math.atan2(want.Z, want.X)\nlocal fix = CFrame.new(wantA) * CFrame.Angles(0, turn, 0) * CFrame.new(-isA)\n\nlocal recording = History:TryBeginRecording("streetsmith setup")\nlocal root = make("Model", data.name, workspace)\nroot:SetAttribute("Credit", data.credit)\nroot:SetAttribute("SeaLevel", data.sea) -- metres above the sea at height 0\nlocal areas, kits, old = {}, {}, {}\nfor _, name in { "Buildings", "Street", "Objects", "Roads", "Ground", "Signs" } do areas[name] = make("Folder", name, root) end\n\nlocal function dress(part, kind)\n	local look = LOOK[kind]\n	set(part, "Material", Enum.Material[look[1]])\n	set(part, "Color", Color3.new(1, 1, 1)) -- the real colours are stored in the mesh\n	set(part, "Reflectance", look[3] or 0)\n	set(part, "CastShadow", look[2])\n	set(part, "Anchored", true)\n	for _, name in { "CanCollide", "CanTouch", "CanQuery" } do set(part, name, false) end\n	set(part, "CollisionFidelity", Enum.CollisionFidelity.Box)\n	set(part, "RenderFidelity", Enum.RenderFidelity.Automatic)\n	part:SetAttribute("StreetsmithDone", true)\nend\nfor name, part in found do\n	if part.Parent and part.Parent:IsA("Model") then old[part.Parent] = true end\n	part.CFrame = fix * part.CFrame\nend\nlocal function block(parent, name, box)\n	local part = make("Part", name, parent)\n	part.Size = Vector3.new(box[4], box[5], box[6])\n	part.CFrame = CFrame.new(box[1], box[2], box[3]) * CFrame.Angles(0, math.rad(box[7]), 0)\n	part.Anchored, part.Transparency, part.CanTouch, part.CastShadow = true, 1, false, false\n	return part\nend\nfor index, item in data.buildings do\n	local model = make("Model", item.name, areas.Buildings)\n	for key, value in item.info do model:SetAttribute(key, value) end\n	for _, piece in item.parts do\n		dress(found[piece[1]], piece[2])\n		found[piece[1]].Parent = model\n	end\n	-- Players and cars hit a few plain invisible blocks, never the detailed meshes.\n	for _, box in item.boxes do block(model, "Wall", box) end\n	model:AddTag("SmithBuilding")\n	set(model, "LevelOfDetail", Enum.ModelLevelOfDetail.SLIM)\n	if index % 25 == 0 then task.wait() end\nend\nfor _, piece in data.street do\n	dress(found[piece[1]], piece[2])\n	found[piece[1]].Parent = areas.Street\nend\nfor name, pieces in data.kit do\n	local model = Instance.new("Model")\n	model.Name = name\n	for _, piece in pieces do\n		dress(found[piece[1]], piece[2])\n		found[piece[1]].Parent = model\n	end\n	local size = data.body[name]\n	block(model, "Body", { 0, size[2] / 2, 0, size[1], size[2], size[3], 0 })\n	model:SetAttribute("Kind", (string.gsub(name, "%d", "")))\n	model:AddTag("SmithProp")\n	model.WorldPivot = CFrame.new()\n	kits[name] = model\nend\nfor _, place in data.places do\n	local copy = kits[place[1]]:Clone()\n	if place[6] ~= 1 then copy:ScaleTo(place[6]) end\n	copy:PivotTo(CFrame.new(place[2], place[3], place[4]) * CFrame.Angles(0, math.rad(place[5]), 0))\n	copy.Parent = areas.Objects\nend\nfor _, model in kits do model:Destroy() end\n\n-- Feet and wheels touch plain invisible blocks that follow the slopes. Each has the material of what is drawn above it.\nlocal function slab(row, name, material, tag, parent, index)\n	local right, back = Vector3.new(1, row[7], 0).Unit, Vector3.new(0, row[8], 1).Unit\n	local part = make("Part", name, parent)\n	part.Size = Vector3.new(row[4], 4, row[5])\n	part.CFrame = CFrame.new(row[1], row[2], row[3]) * CFrame.Angles(0, math.rad(row[6]), 0) * CFrame.fromMatrix(Vector3.zero, right, back:Cross(right).Unit) * CFrame.new(0, -2, 0)\n	part.Anchored, part.Transparency, part.CanTouch, part.CastShadow, part.Material = true, 1, false, false, material\n	part:AddTag(tag)\n	if index % 1000 == 0 then task.wait() end\nend\nfor index, row in data.roads do slab(row, "Road", if row[9] then Enum.Material.Cobblestone else Enum.Material.Asphalt, "SmithRoad", areas.Roads, index) end\nfor index, row in data.ground do slab(row, "Pavement", Enum.Material.Pavement, "SmithGround", areas.Ground, index) end\nfor _, sign in data.signs do\n	local part = make("Part", "Sign", areas.Signs)\n	part.Size = Vector3.new(sign[5], sign[6], 0.05)\n	part.CFrame = CFrame.new(sign[2], sign[3], sign[4]) * CFrame.Angles(0, math.rad(sign[7]), 0)\n	part.Anchored, part.Transparency, part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = true, 1, false, false, false, false\n	local gui = make("SurfaceGui", "Text", part)\n	gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence, gui.MaxDistance = Enum.NormalId.Back, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40, 1, 220\n	local label = make("TextLabel", "Text", gui)\n	label.Size, label.BackgroundTransparency, label.TextScaled, label.Text = UDim2.fromScale(1, 1), 1, true, sign[1]\n	label.FontFace = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)\n	label.TextColor3 = if sign[8] then Color3.fromRGB(35, 32, 28) else Color3.fromRGB(236, 230, 215)\nend\nfor model in old do\n	if model.Parent and #model:GetChildren() == 0 then model:Destroy() end\nend\nfolder:Destroy()\n\n-- Daylight with the sun where it really stands over this city.\nlocal Lighting = game:GetService("Lighting")\nset(Lighting, "LightingStyle", Enum.LightingStyle.Realistic)\nfor name, value in { GeographicLatitude = data.latitude, ClockTime = 10.5, Brightness = 2.6, EnvironmentDiffuseScale = 1, EnvironmentSpecularScale = 1, ShadowSoftness = 0.15, ExposureCompensation = 0.05, GlobalShadows = true } do set(Lighting, name, value) end\nset(Lighting, "Ambient", Color3.fromRGB(62, 66, 74))\nset(Lighting, "OutdoorAmbient", Color3.fromRGB(104, 110, 120))\nlocal function effect(class, props)\n	local object = Lighting:FindFirstChildOfClass(class) or make(class, class, Lighting)\n	for name, value in props do set(object, name, value) end\nend\neffect("Atmosphere", { Density = 0.27, Offset = 0.1, Glare = 0.15, Haze = 1.3, Color = Color3.fromRGB(205, 214, 226), Decay = Color3.fromRGB(120, 130, 146) })\neffect("BloomEffect", { Intensity = 0.25, Size = 18, Threshold = 1.6 })\neffect("ColorCorrectionEffect", { Contrast = 0.08, Saturation = -0.06, TintColor = Color3.fromRGB(255, 251, 244) })\neffect("SunRaysEffect", { Intensity = 0.03, Spread = 0.6 })\nif recording then History:FinishRecording(recording, Enum.FinishRecordingOperation.Commit) end\n\nlocal counts = {}\nfor _, object in root:GetDescendants() do counts[object.ClassName] = (counts[object.ClassName] or 0) + 1 end\nprint(`streetsmith: {#data.buildings} buildings, {counts.MeshPart or 0} meshes, {counts.Part or 0} plain blocks.`)\nif not workspace.StreamingEnabled then warn("Turn on StreamingEnabled in the Workspace properties. Distant buildings need it to become light.") end\nfor name in missed do warn(`Studio did not accept {name}. Set it by hand if you need it.`) end\n';
 
+// web/index.html
+var web_default = '<!doctype html>\n<html lang="{{lang}}">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>{{name}}</title>\n<style>\n  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb4c8; color: #fff; font: 15px/1.4 Georgia, serif; touch-action: none; user-select: none; -webkit-user-select: none }\n  canvas { display: block }\n  h1, #say, #credit { position: fixed; margin: 0; pointer-events: none; text-shadow: 0 1px 3px #000a }\n  h1 { left: 20px; top: 16px; padding: 7px 14px 8px; border-radius: 3px; background: #1c3c74; box-shadow: inset 0 0 0 1px #fff, 0 1px 4px #0006; font-size: 19px; text-shadow: none }\n  #say { inset: auto 0 14%; padding: 0 20px; text-align: center; font-size: 19px; transition: opacity .3s }\n  #say.off { opacity: 0 }\n  #credit { right: 10px; bottom: 6px; left: 10px; text-align: right; font-size: 11px }\n</style>\n<body data-city="{{file}}">\n<h1>{{name}}</h1>\n<p id="say">0%</p>\n<p id="credit"></p>\n<script type="module" src="walk.js"></script>\n</body>\n</html>\n';
+
 // src/cli.mjs
-var HELP = `streetsmith: a real street as a Roblox model
+var HELP = `streetsmith: a real street for Roblox, the browser and other engines
 
   fetch --at <lat,lon> [--radius 120]      download the open map of one area
   list  [--street <name>]                  buildings, what the map knows, what is guessed
   build [--street <name>] [--name <name>]  write the model
+        --for roblox   .glb, data file and setup script (default)
+        --for web      light .glb files, a three.js module and a page to walk around
+        --for engine   plain .glb files for Godot, Unity, Unreal, Blender
+  view [--port 5173]                       open the web version on this computer
 
 Options: --dir <folder> (default .streetsmith), --lang pl|en for signs, --scale <studs per metre>`;
 var json = async (p, none) => {
   try {
-    return JSON.parse(await readFile2(p, "utf8"));
+    return JSON.parse(await readFile3(p, "utf8"));
   } catch (e) {
     if (e.code === "ENOENT") return none;
     throw new Error(`${p}: ${e.message}`);
   }
 };
 async function main(argv, say = console.log) {
-  const { values: o, positionals: [cmd] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: "string" }, radius: { type: "string", default: "120" }, street: { type: "string" }, dir: { type: "string", default: ".streetsmith" }, name: { type: "string" }, lang: { type: "string", default: "pl" }, scale: { type: "string" }, help: { type: "boolean" } } });
-  const dir = resolve2(o.dir), mapFile = join(dir, "map.json"), cardsFile = join(dir, "cards.json");
-  if (o.help || !["fetch", "list", "build"].includes(cmd)) {
+  const { values: o, positionals: [cmd] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: "string" }, radius: { type: "string", default: "120" }, street: { type: "string" }, dir: { type: "string", default: ".streetsmith" }, name: { type: "string" }, lang: { type: "string", default: "pl" }, scale: { type: "string" }, for: { type: "string", default: "roblox" }, port: { type: "string", default: "5173" }, help: { type: "boolean" } } });
+  const dir = resolve2(o.dir), mapFile = join2(dir, "map.json"), cardsFile = join2(dir, "cards.json");
+  if (o.help || !["fetch", "list", "build", "view"].includes(cmd)) {
     say(HELP);
     return o.help || !cmd ? 0 : 1;
   }
@@ -13914,9 +16496,14 @@ async function main(argv, say = console.log) {
     const box = [lon - dx, lat - dy, lon + dx, lat + dy], [map2, height] = await Promise.all([fetchArea(box, { log: say }), fetchHeight(box, { log: say })]);
     map2.height = height;
     await mkdir(dir, { recursive: true });
-    await writeFile(join(dir, ".gitignore"), "*\n");
+    await writeFile(join2(dir, ".gitignore"), "*\n");
     await writeFile(mapFile, JSON.stringify(map2));
     say(`Saved ${mapFile} (Overture Maps ${map2.release})`);
+    return 0;
+  }
+  if (cmd === "view") {
+    const url = await serve(join2(dir, "web"), Number(o.port));
+    say(`${url}  (Ctrl+C stops it)`);
     return 0;
   }
   const map = await json(mapFile);
@@ -13927,15 +16514,26 @@ async function main(argv, say = console.log) {
     for (const b of l.buildings.filter((b2) => b2.street)) say(JSON.stringify({ id: b.id, street: b.edges.find((e) => e.street)?.street ?? null, number: b.number, name: b.name, floors: b.style.floors, width: +Math.max(...b.edges.filter((e) => e.street !== null).map((e) => e.L)).toFixed(1), guessed: Object.keys(b.style.origin).filter((k) => b.style.origin[k] === "guess"), kinds: [...new Set(b.kinds.filter(Boolean))].slice(0, 6) }));
     return 0;
   }
+  const facing = l.buildings.filter((b) => b.street), count = (k) => facing.filter((b) => b.style.origin[k] !== "guess").length, truth = `Facing the street: ${facing.length}. Real floor count: ${count("floors")}. Real wall colour: ${count("wall")}. The rest is a guess.`;
+  if (!["roblox", "web", "engine"].includes(o.for)) throw new Error("--for must be roblox, web or engine");
+  if (o.for !== "roblox") {
+    const title = o.name ?? o.street ?? "City", file = title.replace(/[^\p{L}\p{N}_-]+/gu, "-"), to = join2(dir, o.for), out2 = city(l, { lang: o.lang, name: title, light: o.for === "web" }), n2 = out2.stats, text = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), here = (f) => readFile3(new URL(f, import.meta.url));
+    const files2 = [[`${file}.glb`, out2.main], [`${file}-far.glb`, out2.far], [`${file}-solid.glb`, out2.solid], ...o.for === "web" ? [["city.js", await here("./city.js")], ["walk.js", await here("./walk.js")], ["index.html", web_default.replaceAll("{{lang}}", o.lang === "pl" ? "pl" : "en").replaceAll("{{name}}", () => text).replaceAll("{{file}}", () => encodeURIComponent(`${file}.glb`))]] : []];
+    await mkdir(to, { recursive: true });
+    for (const [f, body] of files2) await writeFile(join2(to, f), body);
+    say(`${files2.map((f) => join2(to, f[0])).join("\n")}
+${n2.buildings} buildings: ${n2.triangles} triangles in ${n2.meshes} meshes, ${n2.far} for the distant version, ${n2.props} lamps, trees and benches, ${n2.solids} collision boxes. ${((out2.main.length + out2.far.length + out2.solid.length) / 1e6).toFixed(1)} MB.
+${truth}`);
+    return 0;
+  }
   const scale = o.scale ? Number(o.scale) : STUDS;
   if (!(scale > 0.1 && scale < 50)) throw new Error("--scale must be between 0.1 and 50");
-  const name = o.name ?? o.street ?? "City", out = build(l, { scale, lang: o.lang, name }), base = join(dir, name.replace(/[^\p{L}\p{N}_-]+/gu, "-")), n = out.stats;
-  const files = [[`${base}.glb`, out.glb], [`${base}-data.rbxmx`, dataFile(out.data)], [join(dir, "setup.luau"), setup_default]];
+  const name = o.name ?? o.street ?? "City", out = build(l, { scale, lang: o.lang, name }), base = join2(dir, name.replace(/[^\p{L}\p{N}_-]+/gu, "-")), n = out.stats;
+  const files = [[`${base}.glb`, out.glb], [`${base}-data.rbxmx`, dataFile(out.data)], [join2(dir, "setup.luau"), setup_default]];
   for (const [f, body] of files) await writeFile(f, body);
-  const facing = l.buildings.filter((b) => b.street), count = (k) => facing.filter((b) => b.style.origin[k] !== "guess").length;
   say(`${files.map((f) => f[0]).join("\n")}
 ${n.buildings} buildings: ${n.meshes} meshes, ${n.triangles} triangles, ${(out.glb.length / 1e6).toFixed(1)} MB. ${n.objects} lamps, trees and benches are copies of ${Object.keys(out.data.kit).length} objects.
-Facing the street: ${facing.length}. Real floor count: ${count("floors")}. Real wall colour: ${count("wall")}. The rest is a guess.`);
+${truth}`);
   return 0;
 }
 main(process.argv.slice(2)).then((c) => {

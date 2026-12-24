@@ -1,5 +1,5 @@
 {
   "name": "streetsmith",
   "owner": { "name": "Kinetixia", "email": "kinetixia@proton.me" },
-  "plugins": [{ "name": "streetsmith", "version": "0.2.0", "source": "./", "category": "development", "description": "Real streets as Roblox models, built from open map data." }]
+  "plugins": [{ "name": "streetsmith", "version": "0.3.0", "source": "./", "category": "development", "description": "Real streets for Roblox, browser games and other engines, built from open map data." }]
 }

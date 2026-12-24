@@ -12,6 +12,10 @@ import { footing } from '../src/street.mjs'
 import { tileId, directory } from '../src/pmtiles.mjs'
 import { Glb } from '../src/glb.mjs'
 import { Mesh } from '../src/mesh.mjs'
+import { city } from '../src/gltf.mjs'
+import { surface } from '../src/textures.mjs'
+import { serve } from '../src/serve.mjs'
+import { walker } from '../web/city.js'
 
 // An invented street that runs east, with a row of houses to the north and one behind them.
 const at = (x, y) => [x / (111320 * Math.cos((50 * Math.PI) / 180)), 50 + y / 111250]
@@ -132,6 +136,35 @@ test('height tiles are found in the packed file', () => {
   assert.deepEqual([[0, 0, 0], [1, 0, 0], [1, 0, 1], [1, 1, 1], [1, 1, 0], [2, 0, 0]].map(t => tileId(...t)), [0, 1, 2, 3, 4, 5])
   assert.deepEqual(directory(Uint8Array.from([2, 5, 200, 1, 1, 3, 10, 20, 1, 0])), [{ id: 5, run: 1, length: 10, offset: 0 }, { id: 205, run: 3, length: 20, offset: 10 }])
 })
+const near = (a, b, e, m) => assert.ok(Math.abs(a - b) < e, `${m ?? ''} ${a} is not ${b}`)
+for (const light of [true, false]) test(`the ${light ? 'browser' : 'engine'} file is in metres, in place and refers to real data`, () => {
+  const l = plan(hill()), out = city(l, { light }), { json, get } = read(out.main), b = byId(l, 'a')
+  for (const m of json.meshes) for (const p of m.primitives) { const n = json.accessors[p.attributes.POSITION].count; for (const a of Object.values(p.attributes)) assert.equal(json.accessors[a].count, n); const v = json.accessors[p.indices], w = json.bufferViews[v.bufferView]; assert.ok(w.byteOffset + v.count * (v.componentType === 5125 ? 4 : 2) <= json.buffers[0].byteLength); assert.ok(json.materials[p.material]) }
+  assert.equal(!!json.extensionsRequired, light)
+  // the highest point of every wall mesh lies above the houses, the lowest near the ground
+  const walls = json.nodes.filter(n => /^near_.*_(wall|brick)$/.test(n.name)); assert.ok(walls.length)
+  for (const n of walls) { const a = json.accessors[json.meshes[n.mesh].primitives[0].attributes.POSITION], k = light ? n.scale[1] / 32767 : 1; assert.ok(n.translation[1] + a.max[1] * k < 40 && n.translation[1] + a.min[1] * k > -12) }
+  for (const m of json.materials.filter(m => m.normalTexture)) assert.ok(json.images[json.textures[m.normalTexture.index].source].mimeType === 'image/jpeg')
+  assert.match(json.scenes[0].extras.credit, /Mapterhorn/); assert.ok(b.base)
+  assert.ok(out.stats.far * 3 < out.stats.triangles)
+})
+const byId = (l, id) => l.buildings.find(b => b.id === id)
+test('collision for browsers: the ground is where it is drawn, houses push back, objects can be tipped over', () => {
+  const l = plan(hill()), out = city(l), solids = read(out.solid).json.nodes.map(o => ({ ...o.extras, position: o.translation, rotation: o.rotation })), w = walker(solids), b = byId(l, 'a')
+  for (const [x, y] of [[-28, 0], [0, 1], [25, -2.5], [10, 6], [-25, 5]]) { const g = w.groundAt(x, -y), e = l.ground.edge([x, y]); near(g.y, e < 0 ? l.ground.road([x, y]) + 0.03 : l.ground.walk([x, y]), 0.12, `${x},${y}`); assert.equal(g.tag, e < 0 ? 'SmithRoad' : 'SmithGround'); assert.equal(g.surface, e < 0 ? 'Asphalt' : 'Pavement') }
+  assert.equal(w.groundAt(500, 500), null)
+  const p = w.pushOut({ x: -10, z: -8.2 }, 0.35); near(p.z, -7.65, 0.05); near(p.x, -10, 0.01)
+  const lamp = read(out.main).json.nodes.filter(n => n.extras?.tag === 'SmithProp'); assert.equal(lamp.length, 1); assert.equal(lamp[0].extras.kind, 'lamp'); near(lamp[0].translation[1], l.ground.walk([-5, 5]), 0.01); assert.equal(lamp[0].extras.boxCenter[1] * 2, lamp[0].extras.box[1])
+  assert.ok(b)
+})
+test('textures repeat without a seam', () => { const { tone, bumps } = surface('brick'); assert.equal(tone.readUInt16BE(0), 0xffd8); assert.equal(bumps.readUInt16BE(0), 0xffd8); assert.ok(tone.length + bumps.length < 400_000) })
+test('the page server shows only its own folder', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'streetsmith-')); await assert.rejects(serve(dir, 0), /build --for web/)
+  writeFileSync(join(dir, 'index.html'), 'hi'); writeFileSync(join(dir, 'secret.json'), '{}')
+  const url = await serve(dir, 0)
+  assert.equal(await (await fetch(url)).text(), 'hi'); for (const p of ['secret.json', '..%2f..%2fetc%2fpasswd', '%2e%2e/x.js', '%zz']) assert.equal((await fetch(url + p)).status, 404)
+  rmSync(dir, { recursive: true })
+})
 test('the packed command works without node_modules', () => {
   const dir = mkdtempSync(join(tmpdir(), 'streetsmith-'))
   try {
@@ -139,6 +172,7 @@ test('the packed command works without node_modules', () => {
     writeFileSync(join(dir, 'map.json'), JSON.stringify(map()))
     assert.equal(run('list').trim().split('\n').length, 2)
     assert.match(run('build', '--name', '../x y'), /3 buildings/); assert.equal(readFileSync(join(dir, '-x-y.glb')).toString('latin1', 0, 4), 'glTF'); assert.match(readFileSync(join(dir, '-x-y-data.rbxmx'), 'utf8'), /^<roblox version="4">/); assert.match(readFileSync(join(dir, 'setup.luau'), 'utf8'), /StreetsmithData/)
+    assert.match(run('build', '--for', 'web', '--name', 'A"<b>'), /collision boxes/); const page = readFileSync(join(dir, 'web', 'index.html'), 'utf8'); assert.ok(!page.includes('<b>')); assert.match(page, /data-city="A-b-\.glb"/); assert.match(readFileSync(join(dir, 'web', 'city.js'), 'utf8'), /loadCity/)
     const bad = spawnSync(process.execPath, [cli, 'fetch', '--at', 'x', '--dir', dir], { encoding: 'utf8' }); assert.equal(bad.status, 1); assert.match(bad.stderr, /--at/)
   } finally { rmSync(dir, { recursive: true }) }
 })

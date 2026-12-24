@@ -1,7 +1,7 @@
 {
   "name": "streetsmith",
-  "version": "0.2.0",
-  "description": "Builds real streets as Roblox models from open map data.",
+  "version": "0.3.0",
+  "description": "Builds real streets for Roblox, the browser and other engines from open map data.",
   "private": true,
   "license": "MIT",
   "author": "Kinetixia <kinetixia@proton.me>",
@@ -13,7 +13,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "esbuild src/cli.mjs --bundle --platform=node --format=esm --target=node20 --loader:.luau=text --loader:.wasm=binary --outfile=dist/streetsmith.mjs",
+    "build": "esbuild src/cli.mjs --bundle --platform=node --format=esm --target=node20 --loader:.luau=text --loader:.wasm=binary --loader:.html=text --outfile=dist/streetsmith.mjs && cp web/city.js dist/city.js && esbuild web/walk.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=dist/walk.js",
     "test": "npm run build && node --test"
   },
   "devDependencies": {
@@ -22,6 +22,8 @@
     "esbuild": "^0.28.2",
     "hyparquet": "^1.35.3",
     "hyparquet-compressors": "^1.1.5",
-    "polygon-clipping": "^0.15.7"
+    "jpeg-js": "^0.4.4",
+    "polygon-clipping": "^0.15.7",
+    "three": "^0.188.0"
   }
 }

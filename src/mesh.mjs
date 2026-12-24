@@ -10,15 +10,15 @@ class Buffer3 {
   constructor() { this.pos = []; this.nor = []; this.col = []; this.idx = [] }
   get triangles() { return this.idx.length / 3 }
 }
+function append(b, a) {
+  const n = b.pos.length / 3
+  for (const k of ['pos', 'nor', 'col']) for (const v of a[k]) b[k].push(v)
+  for (const i of a.idx) b.idx.push(i + n)
+}
 export class Mesh {
   constructor() { this.groups = {} }
-  merge(from, to) {
-    const a = this.groups[from], b = (this.groups[to] ??= new Buffer3()), n = b.pos.length / 3
-    if (!a) return
-    for (const k of ['pos', 'nor', 'col']) for (const v of a[k]) b[k].push(v)
-    for (const i of a.idx) b.idx.push(i + n)
-    delete this.groups[from]
-  }
+  merge(from, to) { if (!this.groups[from]) return; append((this.groups[to] ??= new Buffer3()), this.groups[from]); delete this.groups[from] }
+  join(other) { for (const [k, g] of Object.entries(other.groups)) append((this.groups[k] ??= new Buffer3()), g) }
   lift(z) { for (const g of Object.values(this.groups)) for (let i = 2; i < g.pos.length; i += 3) g.pos[i] += z }
   face(group, points, color, shade = 1) {
     // Counter-clockwise when seen from outside. shade is one number or one per point.

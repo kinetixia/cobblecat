@@ -1,14 +1,14 @@
 # streetsmith
 
-Give it a street that exists. Get it as a Roblox model, with buildings you can walk up to and the real slope of the ground.
+Give it a street that exists. Get it as a map for Roblox, a browser game or another engine, with buildings you can walk up to and the real slope of the ground.
 
 ![Piotrkowska street in Łódź, built by streetsmith](docs/images/street.jpg)
 
-Piotrkowska in Łódź, straight from the exported model. Drawn in Blender, not in Roblox.
+Piotrkowska in Łódź, a screenshot from the browser version.
 
 ![Głęboka street in Cieszyn, on its real slope](docs/images/hill.jpg)
 
-Głęboka in Cieszyn drops 12 m along the street, so the model does too.
+Głęboka in Cieszyn drops 12 m along the street, so the model does too. Also from the browser.
 
 ## Install
 
@@ -17,7 +17,7 @@ Głęboka in Cieszyn drops 12 m along the street, so the model does too.
 /plugin install streetsmith@streetsmith
 ```
 
-Then ask Claude Code for a street, for example "build Piotrkowska in Łódź for Roblox". Node 20 or newer is needed.
+Then ask Claude Code for a street, for example "build Piotrkowska in Łódź for Roblox" or "for my three.js game". Node 20 or newer is needed.
 
 ## What is real and what is not
 
@@ -44,6 +44,35 @@ A card describes one real building: colour, windows, balconies, gate. Claude wri
 
 The script sets materials, daylight and simple collision, and puts everything in one model. It leaves nothing running in the game.
 
+## Into a browser game
+
+```
+node dist/streetsmith.mjs build --street Piotrkowska --for web
+node dist/streetsmith.mjs view
+```
+
+The second command opens the street, and you can walk it at once, also on a phone. In your own three.js game:
+
+```js
+import { loadCity } from './city.js'
+const city = await loadCity('Piotrkowska.glb', { renderer, scene, camera, hour: 15 })
+// every frame
+city.update()
+```
+
+| You get | What it does |
+| --- | --- |
+| `city.update()` | shadows, distant houses, sky around the camera |
+| `city.groundAt(x, z)` | height and surface under a point |
+| `city.pushOut(point, radius)` | keeps a player out of walls |
+| `city.solids` | all collision boxes, for Rapier, cannon-es or another physics engine |
+| `city.props` | every lamp, bench and tree, each can be moved |
+| `city.setHour(18)` | moves the sun to where it stands in that city |
+
+## Into another engine
+
+`build --for engine` writes plain `.glb` files in metres, with textures inside, for Godot, Unity, Unreal or Blender. The `-solid` file holds nodes with a collision box and a surface name in `extras`, the `-far` file holds simple houses for the distance.
+
 ## Why it is light
 
 | Same part of Piotrkowska | 0.1 | 0.2 |
@@ -68,8 +97,9 @@ The files land in `.streetsmith/`.
 
 ## Not done yet
 
+- The browser version was run in Chromium: about 150 to 220 draw calls and 170,000 to 270,000 triangles per frame at street level. Frame rate on a real graphics card or phone is not measured.
+- The engine version passed the official glTF validator. It was not opened in Godot, Unity or Unreal.
 - Not tested in real Roblox Studio. The setup script ran in a simulated Studio, the `.glb` passed the official glTF validator with no errors, and an independent Roblox file reader accepted the data file.
-- Frame rate on phones is not measured.
 - Bridges, tunnels, stairs and rivers are not built. Outside the good height data, a rougher 30 m model is used.
 
 ## Map credit
