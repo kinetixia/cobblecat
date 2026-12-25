@@ -1,21 +1,22 @@
 // The street for browsers and other engines: metres, y up, real materials with textures, and separate simple shapes for collision.
 import earcut from 'earcut'
 import { house } from './house.mjs'
-import { ground, kit, placements, footing, BODY } from './street.mjs'
+import { ground, kit, placements, footing, fences, BODY } from './street.mjs'
 import { collision, CREDIT, extent, facade } from './plan.mjs'
 import { SURFACES, surface } from './textures.mjs'
 import { Mesh } from './mesh.mjs'
+import { patrol } from './patrol.mjs'
 import { picture } from './paint.mjs'
 import { MeshoptEncoder } from 'meshoptimizer'
 import { pack } from './glb.mjs'
 import LETTERS from './letters.json' with { type: 'json' }
 
-// Which surface and which look every group of faces gets.
+// Which surface and which look every group of faces gets. Small open parts (frames, lamps, cars, signs) show from both sides, so nobody can look through them.
 const LOOK = {
-  wall: ['plaster'], trim: ['plaster', { roughnessFactor: 0.8 }], brick: ['brick'], concrete: ['concrete'], limestone: ['concrete'], roof: ['roof'], cap: ['metal'], glass: [null, { roughnessFactor: 0.07, metallicFactor: 0.25 }],
-  metal: [null, { roughnessFactor: 0.45, metallicFactor: 0.5 }], wood: ['wood'], asphalt: ['asphalt'], stone: ['stone'], pavement: ['pavement'], kerb: ['concrete'], paint: [null, { roughnessFactor: 0.75 }], grass: ['grass'], leaf: [null, { roughnessFactor: 0.75 }, { doubleSided: true }], twig: [null, { roughnessFactor: 0.9 }, { doubleSided: true }], red: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [1, 0.05, 0.03], extensions: { KHR_materials_emissive_strength: { emissiveStrength: 6 } } }], amber: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [1, 0.42, 0.06], extensions: { KHR_materials_emissive_strength: { emissiveStrength: 9 } } }], light: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [0.5, 0.42, 0.28] }], sign: [null, { roughnessFactor: 0.6 }],
-  window: ['/windows', { roughnessFactor: 0.08, metallicFactor: 0.2 }], lit: ['/windows', { roughnessFactor: 0.08, metallicFactor: 0.2 }, { emissiveFactor: [0.35, 0.35, 0.35] }], shop: ['/shops', { roughnessFactor: 0.8 }, { emissiveFactor: [0.3, 0.3, 0.3] }], mark: ['/marks', { roughnessFactor: 0.95 }, { alphaMode: 'BLEND' }],
-  pane: [null, { roughnessFactor: 0.04, metallicFactor: 0.9, baseColorFactor: [0.75, 0.8, 0.82, 0.16] }, { alphaMode: 'BLEND' }], carpaint: [null, { roughnessFactor: 0.32, metallicFactor: 0.25 }], cloth: [null, { roughnessFactor: 0.9 }, { doubleSided: true }]
+  wall: ['plaster'], trim: ['plaster', { roughnessFactor: 0.8 }, { doubleSided: true }], brick: ['brick'], concrete: ['concrete'], limestone: ['concrete'], roof: ['roof'], cap: ['metal'], glass: [null, { roughnessFactor: 0.07, metallicFactor: 0.25 }, { doubleSided: true }],
+  metal: [null, { roughnessFactor: 0.45, metallicFactor: 0.5 }, { doubleSided: true }], wood: ['wood'], asphalt: ['asphalt'], stone: ['stone'], pavement: ['pavement', {}, { doubleSided: true }], kerb: ['concrete', {}, { doubleSided: true }], paint: [null, { roughnessFactor: 0.75 }], grass: ['grass', {}, { doubleSided: true }], leaf: [null, { roughnessFactor: 0.75 }, { doubleSided: true }], twig: [null, { roughnessFactor: 0.9 }, { doubleSided: true }], red: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [1, 0.05, 0.03], extensions: { KHR_materials_emissive_strength: { emissiveStrength: 6 } } }], amber: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [1, 0.42, 0.06], extensions: { KHR_materials_emissive_strength: { emissiveStrength: 9 } } }], light: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [0.5, 0.42, 0.28] }], sign: [null, { roughnessFactor: 0.6 }, { doubleSided: true }],
+  window: ['/windows', { roughnessFactor: 0.08, metallicFactor: 0.2 }, { doubleSided: true }], lit: ['/windows', { roughnessFactor: 0.08, metallicFactor: 0.2 }, { emissiveFactor: [0.35, 0.35, 0.35], doubleSided: true }], shop: ['/shops', { roughnessFactor: 0.8 }, { emissiveFactor: [0.3, 0.3, 0.3], doubleSided: true }], mark: ['/marks', { roughnessFactor: 0.95 }, { alphaMode: 'BLEND' }],
+  pane: [null, { roughnessFactor: 0.04, metallicFactor: 0.9, baseColorFactor: [0.75, 0.8, 0.82, 0.16] }, { alphaMode: 'BLEND', doubleSided: true }], carpaint: [null, { roughnessFactor: 0.32, metallicFactor: 0.25 }, { doubleSided: true }], cloth: [null, { roughnessFactor: 0.9 }, { doubleSided: true }]
 }
 await MeshoptEncoder.ready
 const UNIT = 512 // steps of a packed texture coordinate in one repeat
@@ -113,6 +114,12 @@ function write(m, { text, at, t, w, h, dark }) {
 const WALLS = { plaster: 'wall', brick: 'brick', concrete: 'concrete', stone: 'limestone' }, TILE = 64
 const r3 = v => Math.round(v * 1000) / 1000, Y = p => [r3(p[0]), r3(p[2]), r3(-p[1])], spin = deg => { const a = (deg * Math.PI) / 360; return [0, r3(Math.sin(a)), 0, r3(Math.cos(a))] }
 export const middle = b => [0, 1].map(k => b.ring.reduce((s, p) => s + p[k], 0) / b.ring.length)
+// The same turn, then leaned with the slope: how much the ground climbs to the east and to the north.
+export const stand = (deg, lean) => {
+  if (!lean) return spin(deg)
+  const [, sy, , cy] = spin(deg), n = [-lean[0], 1, lean[1]], l = Math.hypot(...n), k = Math.sqrt((1 + 1 / l) / 2), x = n[2] / l / (2 * k), z = -n[0] / l / (2 * k)
+  return [x * cy - z * sy, k * sy, z * cy + x * sy, k * cy].map(v => +v.toFixed(5))
+}
 const solidNode = ({ name, position, rotation, ...extras }) => ({ name, translation: position, rotation, extras })
 export const propInfo = n => { const b = BODY[n].map(r3); return { tag: 'prop', kind: n.replace(/\d|_.*/, ''), surface: n.startsWith('tree') || n === 'bench' || n.startsWith('cafe') || n === 'cafe' ? 'Wood' : 'Metal', box: b, boxCenter: [0, r3(b[1] / 2), 0] } }
 // One house: close, from far away, and the boxes that stop players.
@@ -120,17 +127,32 @@ export function raise(b, l, lang) {
   const o = facade(b, l, lang), ready = m => { const w = WALLS[b.style.wallMaterial]; if (w !== 'wall' && m.groups.wall) { m.groups[w] = m.groups.wall; delete m.groups.wall } m.lift(b.base); return m }, h = house(b, b.style, o)
   b.doors = h.doors
   for (const t of h.texts) write(h.mesh, { ...t, at: t.at.map((v, k) => v + (t.n[k] ?? 0) * 0.02) })
-  const deep = Math.max(0, ...b.ring.map(p => b.base - l.ground.walk(p))) + 0.5, name = b.number ? `${o.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`
-  return { near: ready(h.mesh), far: ready(house(b, b.style, { ...o, far: true }).mesh), solids: collision(b, h.height + deep).map(c => ({ name, position: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), tag: 'building', surface: { plaster: 'Plaster', brick: 'Brick', concrete: 'Concrete', stone: 'Limestone' }[b.style.wallMaterial], box: c.size.map(r3) })) }
+  const deep = Math.max(0, ...b.edges.flatMap(e => { const n = Math.ceil(e.L / 3); return Array.from({ length: n + 1 }, (_, i) => b.base - l.ground.walk([e.a[0] + (e.t[0] * e.L * i) / n + e.out[0] * 0.3, e.a[1] + (e.t[1] * e.L * i) / n + e.out[1] * 0.3])) })) + 0.5, name = b.number ? `${o.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`
+  b.stairs = h.stairs.map(({ a, b: e, wide }) => ({ a: [a[0], a[1], a[2] + b.base], b: [e[0], e[1], e[2] + b.base], wide }))
+  const stop = crooked => collision(b, h.height + deep, crooked).map(c => ({ name, position: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), tag: 'building', surface: { plaster: 'Plaster', brick: 'Brick', concrete: 'Concrete', stone: 'Limestone' }[b.style.wallMaterial], box: c.size.map(r3) }))
+  return { b, tall: h.height, near: ready(h.mesh), far: ready(house(b, b.style, { ...o, far: true }).mesh), walls: () => stop(true), solids: [...b.stairs.map(ramp), ...stop(false)] }
 }
+// A block whose top face goes through `at`, turned and climbing along its two sides.
+function tilted(c, tag, surface, thick) {
+  const a = (c.turn * Math.PI) / 180, R = [Math.cos(a), c.climb[0], -Math.sin(a)], B = [Math.sin(a), c.climb[1], Math.cos(a)], unit = v => { const q = Math.hypot(...v); return v.map(e => e / q) }, cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], x = unit(R), y = unit(cross(B, R)), z = cross(x, y), top = [c.at[0], c.at[2], -c.at[1]]
+  return { name: tag, position: top.map((v, k) => r3(v - (y[k] * thick) / 2)), rotation: quaternion(x, y, z).map(v => +v.toFixed(5)), tag, surface, box: [r3(c.size[0]), thick, r3(c.size[1])] }
+}
+// Steps are walked on as a slope, so nobody gets stuck on their edges.
+const ramp = ({ a, b, wide }) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return tilted({ at: [0, 1, 2].map(k => (a[k] + b[k]) / 2), size: [Math.hypot(L, b[2] - a[2]), wide], turn: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, climb: [(b[2] - a[2]) / L, 0] }, 'ground', 'Concrete', 0.3) }
 // Tilted blocks that follow the ground, 1 m thick. Their top face is what feet and wheels touch.
-export function slabs(l, box, thick = 1) {
-  const slab = (c, tag, surface) => {
-    const a = (c.turn * Math.PI) / 180, R = [Math.cos(a), c.climb[0], -Math.sin(a)], B = [Math.sin(a), c.climb[1], Math.cos(a)], unit = v => { const q = Math.hypot(...v); return v.map(e => e / q) }, cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], x = unit(R), y = unit(cross(B, R)), z = cross(x, y), top = [c.at[0], c.at[2], -c.at[1]]
-    return { name: tag, position: top.map((v, k) => r3(v - (y[k] * thick) / 2)), rotation: quaternion(x, y, z).map(v => +v.toFixed(5)), tag, surface, box: [r3(c.size[0]), thick, r3(c.size[1])] }
-  }
-  const feet = footing(l, box)
-  return [...feet.roads.map(c => slab(c, 'road', c.stone ? 'Cobblestone' : 'Asphalt')), ...feet.tiles.map(c => slab(c, 'ground', 'Pavement'))]
+export function slabs(l, box, { thick = 1, sector } = {}) {
+  const slab = (c, tag, surface) => tilted(c, tag, surface, thick)
+  const feet = footing(l, box, sector)
+  const stops = fences(l).filter(({ a, b }) => [a, b].every(p => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3])).map(({ kind, a, b, z, w, top }) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), wide = Math.max(0.1, 2 * w); return { name: kind, position: Y([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (z - 0.3 + top) / 2]), rotation: spin((Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI), tag: 'building', surface: { fence: 'Metal', hedge: 'Grass' }[kind] ?? 'Concrete', box: [r3(L), r3(top - z + 0.3), r3(wide)] } })
+  return [...feet.roads.map(c => slab(c, 'road', c.stone ? 'Cobblestone' : 'Asphalt')), ...feet.tiles.map(c => slab(c, 'ground', 'Pavement')), ...stops]
+}
+// Sends the patrol through a part of the map: houses from raise(), ground in tiles, blocks and objects that stand there.
+// It repairs them in place and gives back the objects that may stay.
+export function tend(l, box, { houses, ground: map, cell, tiles, places, own = () => true, ...more }) {
+  const parts = kit({ names: [...new Set(places.map(p => p[0]))] }), turn = q => { const [x, y, z, w] = q; return v => { const t = [2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])]; return [v[0] + w * t[0] + y * t[2] - z * t[1], v[1] + w * t[1] + z * t[0] - x * t[2], v[2] + w * t[2] + x * t[1] - y * t[0]] } }
+  const props = places.map(p => { const at = () => { const t = propAt(p); return { tag: 'prop', name: p[0], position: t.position, rotation: t.rotation, box: BODY[p[0]].map(v => v * p[5]) } }, spinner = turn(stand(p[4], p[6])); return { p, mesh: parts[p[0]], move: (x, y, z) => { const v = spinner([x * p[5], z * p[5], -y * p[5]]); return [v[0] + p[1], -v[2] + p[2], v[1] + p[3]] }, get at() { return p.slice(1, 4) }, solid: at(), own: own([p[1], p[2]]), set(z) { p[3] = z; this.solid = at(); return true } } })
+  const grounds = [...map].map(([k, mesh]) => ({ mesh, has: p => cell(p.slice(0, 2)) === k })), out = patrol({ l, box, houses: houses.map(h => Object.assign(h, { mesh: h.near, own: own(middle(h.b)) })), grounds, tiles, props, walls: h => h.walls(), block: (c, tag, surface) => tilted(c, tag, surface, 1), ...more })
+  return { places: places.filter((_, i) => !props[i].gone), report: out.report }
 }
 // What a game wants to know about the whole map.
 export function about(l, box, name, draft) {
@@ -142,7 +164,7 @@ export function about(l, box, name, draft) {
   }
   return { name, ...(draft && { draft }), credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] }
 }
-export const propAt = ([n, x, y, z, turn, size]) => ({ shape: n, position: Y([x, y, z]), rotation: spin(turn), scale: [size, size, size].map(r3) })
+export const propAt = ([n, x, y, z, turn, size, lean]) => ({ shape: n, position: Y([x, y, z]), rotation: stand(turn, lean), scale: [size, size, size].map(r3) })
 // These throw no shadow.
 const LYING = ['pavement', 'asphalt', 'stone', 'grass', 'paint', 'sign', 'mark', 'pane']
 // Every small object once, close and from far away, and one patch of every material with its pictures.
@@ -157,31 +179,34 @@ export function kitFile(names, kinds, light = true) {
   for (const m of G.materials) if (LYING.includes(m.name)) m.extras = { cast: false }
   return G.toBuffer({ credit: CREDIT })
 }
-export function city(l, { lang = 'pl', name = 'City', light = true, cars, draft = false } = {}) {
+export function city(l, { lang = 'pl', name = 'City', light = true, cars, draft = false, check = true, log } = {}) {
   const box = extent(l), G = new Gltf({ light }), F = new Gltf({ light }), S = new Gltf({ light }), near = new Map(), far = new Map()
-  for (const b of l.buildings) {
-    const at = middle(b), key = at.map((v, k) => Math.floor((v - box[k]) / TILE)).join('_'), h = raise(b, l, lang), add = (map, m) => { if (!map.has(key)) map.set(key, new Mesh()); map.get(key).join(m) }
+  const cell = p => p.map((v, k) => Math.floor((v - box[k]) / TILE)).join('_'), houses = l.buildings.map(b => raise(b, l, lang)), floor = ground(l, box), tiles = slabs(l, box)
+  let places = placements(l, box, l.buildings, { cars }), report = null
+  if (check) ({ places, report } = tend(l, box, { houses, ground: floor, cell, tiles, places, log }))
+  for (const h of houses) {
+    const key = cell(middle(h.b)), add = (map, m) => { if (!map.has(key)) map.set(key, new Mesh()); map.get(key).join(m) }
     add(near, h.near); add(far, h.far); for (const c of h.solids) S.node(solidNode(c))
   }
   const list = m => [...m].sort((a, b) => (a[0] < b[0] ? -1 : 1))
   for (const [k, m] of list(near)) G.group(`near_${k}`, m, { solid: false })
-  for (const [k, m] of ground(l, box)) G.group(`ground_${k}`, m, { solid: false })
+  for (const [k, m] of floor) G.group(`ground_${k}`, m, { solid: false })
   for (const [k, m] of list(far)) F.group(`near_${k}`, m, { solid: false })
-  const places = placements(l, box, l.buildings, { cars }), used = new Set(places.map(p => p[0]))
+  const used = new Set(places.map(p => p[0]))
   for (const [g, low] of [[G, false], [F, true]]) {
     const parts = {}
     for (const [n, m] of Object.entries(kit({ far: low, names: [...used] }))) if (used.has(n)) parts[n] = Object.entries(m.groups).map(([k, q]) => g.mesh(`${n}_${k}`, k, q))
     const once = new Set()
-    for (const [n, x, y, z, turn, size] of places) {
+    for (const [n, x, y, z, turn, size, lean] of places) {
       if (low && once.has(n)) continue // the far file needs each object only once
       once.add(n)
-      const i = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn), ...(size !== 1 && { scale: [size, size, size].map(r3) }), extras: propInfo(n) })
+      const i = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: stand(turn, lean), ...(size !== 1 && { scale: [size, size, size].map(r3) }), extras: propInfo(n) })
       for (const p of parts[n]) g.node({ ...p }, i)
     }
   }
-  for (const c of slabs(l, box)) S.node(solidNode(c))
+  for (const c of tiles) S.node(solidNode(c))
   const extras = about(l, box, name, draft)
-  return { main: G.toBuffer(extras), far: F.toBuffer(extras), solid: S.toBuffer(extras), stats: { buildings: l.buildings.length, triangles: G.triangles, far: F.triangles, meshes: G.meshes.length, props: places.length, solids: S.nodes.length } }
+  return { main: G.toBuffer(extras), far: F.toBuffer(extras), solid: S.toBuffer(extras), report, stats: { buildings: l.buildings.length, triangles: G.triangles, far: F.triangles, meshes: G.meshes.length, props: places.length, solids: S.nodes.length } }
 }
 function quaternion(x, y, z) {
   const t = x[0] + y[1] + z[2]

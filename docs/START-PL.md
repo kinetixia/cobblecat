@@ -22,9 +22,13 @@ Podajesz prawdziwą ulicę, dostajesz ją jako mapę do gry w przeglądarce albo
 
 Claude Code przechodzi te kroki sam. W grze w three.js wystarczy `install <folder gry>` i kilka linijek, które wypisze. `build --for engine` zapisuje pliki `.glb` do Godota, Unity, Unreala i Blendera.
 
+## Sam sprawdza swoją mapę
+
+Zanim `build` zapisze mapę, cobblecat sam ją obchodzi. Staje w setkach miejsc na wysokości oczu gracza, rozgląda się, wpada na ściany i porównuje to, co widać, z tym, co zatrzymuje ciało. Szpary, dziury, niewidzialne ściany, ściany bez kolizji, złą wysokość gruntu, źle stojące przedmioty i zastawione drzwi naprawia regułą, na każdej mapie, a potem idzie sprawdzić jeszcze raz. Czego nie umie naprawić, wypisuje razem z miejscem w pliku `patrol.json`. `--no-patrol` to wyłącza, na przykład przy szybkich próbach.
+
 ## Cała dzielnica
 
-`fetch --radius 1000`, a potem `build --sectors` dzieli teren na kawałki po 64 m, każdy w wersji bliskiej i dalekiej. Gra trzyma w pamięci tylko to, co jest wokół gracza. Kawałki wczytuje ferret (od wersji 0.2), a cobblecat dokłada niebo, deszcz i latarnie. Próba: 1,9 na 1,9 km centrum Łodzi, 3667 budynków, 443 MB na serwerze, 80 sekund budowania.
+`fetch --radius 1000`, a potem `build --sectors` dzieli teren na kawałki po 64 m, każdy w wersji bliskiej i dalekiej. Gra trzyma w pamięci tylko to, co jest wokół gracza. Kawałki wczytuje ferret (od wersji 0.2), a cobblecat dokłada niebo, deszcz i latarnie. Próba: 1,9 na 1,9 km centrum Łodzi, 3656 budynków, 512 MB na serwerze, 5 minut budowania razem z patrolem.
 
 ## Zimowy wieczór w deszczu
 

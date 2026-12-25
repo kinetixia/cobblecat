@@ -3,7 +3,7 @@
 import { plan } from './plan.mjs'
 import { projector } from './layout.mjs'
 import { ground, placements } from './street.mjs'
-import { Gltf, raise, slabs, propAt, propInfo, middle, about } from './gltf.mjs'
+import { Gltf, raise, slabs, tend, propAt, propInfo, middle, about } from './gltf.mjs'
 import { Mesh } from './mesh.mjs'
 import { places } from './places.mjs'
 import { applyEdits } from './edits.mjs'
@@ -45,20 +45,24 @@ export function prepare(map, { cards = {}, edits } = {}) {
   for (const [k, c] of Object.entries(cards)) { checkCard(c, k); if (k.startsWith('street:') && ![...names].some(q => q.includes(k.slice(7).toLocaleLowerCase()))) throw new Error(`Card ${k}: there is no such street here`) }
   return { map: applyEdits(map, edits, P), objects: edits?.objects ?? [] }
 }
-export function block(cut, box, { cards = {}, roofs = {}, research, objects = [], prefer, lang = 'pl', cars, light = true } = {}) {
+export function block(cut, box, { cards = {}, roofs = {}, research, objects = [], prefer, lang = 'pl', cars, light = true, check = true } = {}) {
   const map = cut(box), names = map.segment.map(r => r.names?.primary?.toLocaleLowerCase()).filter(Boolean), l = plan(map, { prefer, roofs, research, edits: { objects }, cards: Object.fromEntries(Object.entries(cards).filter(([k]) => !k.startsWith('street:') || names.some(q => q.includes(k.slice(7).toLocaleLowerCase())))) })
   const wide = [box[0] - MARGIN, box[1] - MARGIN, box[2] + MARGIN, box[3] + MARGIN], sectors = new Map(), kinds = new Set(), shapes = new Set()
   for (let x = box[0]; x < box[2]; x += SIZE) for (let y = box[1]; y < box[3]; y += SIZE) sectors.set(idOf([x + 1, y + 1]), { near: new Mesh(), far: new Mesh(), floor: new Mesh(), solids: [], props: [], places: [], houses: 0 })
   const own = p => sectors.get(idOf(p)), flat = p => own([p[0], -p[2]])
   const mine = l.buildings.filter(b => own(middle(b))), stats = { buildings: mine.length, real: 0 }
-  for (const b of mine) { const s = own(middle(b)), h = raise(b, l, lang); s.near.join(h.near); s.far.join(h.far); s.solids.push(...h.solids); s.houses++; if (b.style.origin.wall !== 'guess') stats.real++ }
-  for (const [k, m] of ground(l, wide, { tile: SIZE, from: [0, 0] })) {
+  const floor = ground(l, wide, { tile: SIZE, from: [0, 0] }), tiles = slabs(l, wide, { sector: SIZE })
+  // The patrol also sees the houses around, but changes only what belongs to this block.
+  const near = check ? l.buildings.filter(b => b.ring.some(p => p[0] > wide[0] && p[0] < wide[2] && p[1] > wide[1] && p[1] < wide[3])) : [], raised = [...new Set([...mine, ...near])].map(b => raise(b, l, lang)); let things = placements(l, wide, l.buildings, { cars }), report = null
+  if (check) ({ places: things, report } = tend(l, box, { houses: raised, ground: floor, cell: p => p.map(v => Math.floor(v / SIZE)).join('_'), tiles, places: things, own: p => !!own(p) }))
+  for (const h of raised.slice(0, mine.length)) { const b = h.b, s = own(middle(b)); s.near.join(h.near); s.far.join(h.far); s.solids.push(...h.solids); s.houses++; if (b.style.origin.wall !== 'guess') stats.real++ }
+  for (const [k, m] of floor) {
     const [x, y] = k.split('_').map(Number), s = sectors.get(`${x}_${-y - 1}`)
     if (!s) continue
     s.floor = m; for (const [kind, g] of Object.entries(m.groups)) if (!['mark', 'metal', 'light'].includes(kind)) { const one = new Mesh(); one.groups[kind] = g; s.far.join(one) }
   }
-  for (const c of slabs(l, wide)) flat(c.position)?.solids.push(c)
-  for (const p of placements(l, wide, l.buildings, { cars })) { const s = own([p[1], p[2]]); if (s) { shapes.add(p[0]); const extras = propInfo(p[0]); s.props.push({ kind: extras.kind, ...propAt(p), extras }) } }
+  for (const c of tiles) flat(c.position)?.solids.push(c)
+  for (const p of things) { const s = own([p[1], p[2]]); if (s) { shapes.add(p[0]); const extras = propInfo(p[0]); s.props.push({ kind: extras.kind, ...propAt(p), extras }) } }
   const what = places({ ...l, buildings: mine }, ''), order = [...l.roads, ...l.drives, ...l.paths]
   const home = new Map(mine.map(b => [b.id, own(middle(b))])); for (const p of what.places) home.get(p.building).places.push(p)
   const files = [...sectors].map(([id, s]) => {
@@ -74,5 +78,5 @@ export function block(cut, box, { cards = {}, roofs = {}, research, objects = []
     return out
   })
   const box0 = l.streets.length && box[0] <= 0 && box[2] > 0 && box[1] <= 0 && box[3] > 0 ? about(l, [-200, -200, 200, 200], '', false) : null
-  return { files, kinds: [...kinds], shapes: [...shapes], stats, roads: what.roads.map((r, i) => [order[i].id, r]), areas: what.areas, places: what.places, start: box0 && { start: box0.start, look: box0.look, seaLevel: box0.seaLevel } }
+  return { report, files, kinds: [...kinds], shapes: [...shapes], stats, roads: what.roads.map((r, i) => [order[i].id, r]), areas: what.areas, places: what.places, start: box0 && { start: box0.start, look: box0.look, seaLevel: box0.seaLevel } }
 }

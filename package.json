@@ -1,6 +1,6 @@
 {
   "name": "cobblecat",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Builds real streets for the browser and other engines from open map data.",
   "private": true,
   "license": "MIT",
@@ -14,7 +14,7 @@
   },
   "scripts": {
     "build": "esbuild src/cli.mjs --bundle --platform=node --format=esm --target=node20 --loader:.wasm=binary --loader:.html=text --outfile=dist/cobblecat.mjs && cp web/city.js web/mood.js web/film.js dist/ && esbuild web/walk.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=dist/walk.js",
-    "test": "npm run build && node --test"
+    "test": "npm run build && node --test test/*.test.mjs"
   },
   "devDependencies": {
     "@jsquash/webp": "^1.5.0",

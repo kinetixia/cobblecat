@@ -23,7 +23,7 @@ function car(m, c, paint, far) {
   // cabin: side panels painted, panes laid on them, then the two screens and the roof
   const w0 = c.half * 0.93, w1 = c.half * 0.74, z0 = c.belt - 0.03, z1 = c.roof - 0.05, S = (x, z, s) => [x, s * mix(w0, w1, (z - z0) / (z1 - z0)), z]
   const roof = Array.from({ length: far ? 2 : 5 }, (_, i, k = far ? 1 : 4) => { const x = mix(c.b, c.a, i / k), d = Math.abs(i / k - 0.5) * 2, z = z1 + 0.05 - 0.035 * d * d; return [[x, w1, z1], [x, w1 * 0.86, z - 0.005], [x, 0, z + 0.02], [x, -w1 * 0.86, z - 0.005], [x, -w1, z1]] })
-  m.skin('carpaint', roof, paint)
+  m.skin('carpaint', roof, paint); m.face('carpaint', roof.at(-1), paint, 0.9); m.face('carpaint', [...roof[0]].reverse(), paint, 0.9)
   const G = '#14181b', D = '#1a1c1e'
   for (const s of [1, -1]) {
     const q = (pts, g, col, k, out = 0) => { const P = pts.map(([x, z]) => { const p = S(x, z, s); return [p[0], p[1] + s * out, p[2] + out * 0.3] }); m.face(g, s > 0 ? [...P].reverse() : P, col, k) }

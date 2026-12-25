@@ -61,14 +61,27 @@ export function terrain(map, roads) {
   const raise = p => { let car = 40, foot = 40; for (const q of segments(p)) { const x = toSegment(p, q.a, q.b) - q.half; if (q.flush && x < 12) return 0.011; if (q.foot) foot = Math.min(foot, x); else car = Math.min(car, x) } return 0.03 + 0.08 * smooth((foot - car + 3) / 6) }
   return { real: s !== FLAT, zero: s.sea + shift, edge, road, raise, walk: p => road(p) + raise(p) }
 }
+// Adds a point wherever a line crosses the borders of the sectors.
+export function crossings(line, size) {
+  if (!size) return line
+  const out = [line[0]]
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], at = []
+    for (const k of [0, 1]) for (let c = Math.floor(Math.min(a[k], b[k]) / size) + 1; c * size < Math.max(a[k], b[k]); c++) at.push((c * size - a[k]) / (b[k] - a[k]))
+    for (const t of at.sort((x, y) => x - y)) if (t > 1e-4 && t < 1 - 1e-4) out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
+    out.push(b)
+  }
+  return out
+}
 // Splits a line into straight, evenly sloped pieces. Each piece keeps within 20 cm sideways and 2.5 cm up or down.
-export function pieces(points, ok = () => true) {
-  const out = []
+// With a sector size no piece reaches from one sector into the next, so each belongs to exactly one.
+export function pieces(points, ok = () => true, size = 0) {
+  const out = [], sector = (p, q) => `${Math.floor((p[0] + q[0]) / 2 / size)},${Math.floor((p[1] + q[1]) / 2 / size)}`
   let a = 0
   const fits = (i, j) => { const A = points[i], B = points[j], L = dist(A, B) || 1; for (let q = i + 1; q < j; q++) { const P = points[q], t = dist(A, P) / L; if (toSegment(P, A, B) > 0.2 || Math.abs(A[2] + (B[2] - A[2]) * t - P[2]) > 0.025) return false } return true }
   for (let i = 1; i < points.length; i++) {
     if (!ok(points[i - 1], points[i])) { if (i - 1 > a) out.push([points[a], points[i - 1]]); a = i; continue }
-    if (!fits(a, i)) { out.push([points[a], points[i - 1]]); a = i - 1 }
+    if (!fits(a, i) || (size && i - 1 > a && sector(points[a], points[a + 1]) !== sector(points[i - 1], points[i]))) { out.push([points[a], points[i - 1]]); a = i - 1 }
   }
   if (a < points.length - 1) out.push([points[a], points.at(-1)])
   return out

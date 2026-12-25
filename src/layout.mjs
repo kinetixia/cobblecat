@@ -1,4 +1,6 @@
 // Turns map records into metres and finds which walls face a street.
+import clip from 'polygon-clipping'
+
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1]]
 export const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0]
@@ -63,6 +65,27 @@ export function straight(b, depth = 0.9) {
   const ring = b.ring.filter((_, i) => !drop.has(i))
   return drop.size && ring.length > 2 ? ring : null
 }
+// Outlines that lie on top of each other would give walls inside rooms and roofs that flicker. The larger house keeps the ground.
+export function apart(list) {
+  const box = r => [Math.min(...r.map(p => p[0])), Math.min(...r.map(p => p[1])), Math.max(...r.map(p => p[0])), Math.max(...r.map(p => p[1]))], order = list.map(b => ({ b, size: area(b.ring), box: box(b.ring) })).sort((x, y) => y.size - x.size || (x.b.id < y.b.id ? -1 : 1)), gone = new Set(), poly = b => [b.ring, ...b.holes].map(r => [...r, r[0]])
+  order.forEach((s, i) => {
+    for (let j = 0; j < i; j++) {
+      const o = order[j]
+      if (gone.has(o.b) || o.box[0] >= s.box[2] || o.box[2] <= s.box[0] || o.box[1] >= s.box[3] || o.box[3] <= s.box[1]) continue
+      let left; try { left = clip.difference(poly(s.b), poly(o.b)) } catch { continue }
+      const size = q => area(q[0].slice(0, -1)) + q.slice(1).reduce((k, h) => k - Math.abs(area(h.slice(0, -1))), 0), own = size(poly(s.b)), rest = left.map(q => ({ q, k: Math.abs(size(q)) })).sort((x, y) => y.k - x.k), all = rest.reduce((k, x) => k + x.k, 0)
+      if (own - all < 0.2) continue
+      if (all < own * 0.4 || !rest.length || rest[0].k < 12) {
+        // A tower drawn inside a larger house stays, because it is higher.
+        if ((s.b.floors ?? 0) > (o.b.floors ?? 99)) continue
+        gone.add(s.b); return
+      }
+      const ring = clean(rest[0].q[0]); if (ring.length < 3) { gone.add(s.b); return }
+      s.b.ring = ring; s.b.holes = rest[0].q.slice(1).map(h => clean(h, false)).filter(h => h.length > 2 && Math.abs(area(h)) > 6); s.box = box(ring)
+    }
+  })
+  return list.filter(b => !gone.has(b))
+}
 const lines = g => (g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [])
 const polygons = g => (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [])
 
@@ -77,7 +100,7 @@ export function layout(map, { street } = {}) {
   const wanted = street?.toLocaleLowerCase()
   const main = wanted ? roads.filter(r => r.name?.toLocaleLowerCase().includes(wanted)) : roads
   if (wanted && !main.length) throw new Error(`No street called "${street}" in this area. Found: ${[...new Set(roads.map(r => r.name).filter(Boolean))].join(', ') || 'none'}`)
-  const buildings = []
+  let buildings = []
   for (const b of map.building) {
     if (b.is_underground) continue
     polygons(b.geometry).forEach((poly, i) => {
@@ -87,6 +110,7 @@ export function layout(map, { street } = {}) {
       buildings.push({ holes, id: i ? `${b.id}-${i}` : b.id, ring, floors: b.num_floors ?? null, height: b.height ?? null, wall: b.facade_color ?? null, material: b.facade_material ?? null, roofShape: b.roof_shape ?? null, roofColor: b.roof_color ?? null, name: b.names?.primary ?? null, class: b.class ?? null, fresh: !!b.fresh, seen: b.sources?.map(s => s.update_time).filter(Boolean).sort().at(-1)?.toString().slice(0, 10) ?? null, subtype: b.subtype ?? null })
     })
   }
+  buildings = apart(buildings)
   const boxes = buildings.map(b => [Math.min(...b.ring.map(p => p[0])), Math.min(...b.ring.map(p => p[1])), Math.max(...b.ring.map(p => p[0])), Math.max(...b.ring.map(p => p[1]))])
   const nearest = (p, d, skip, max) => {
     let best = max
@@ -128,7 +152,7 @@ export function layout(map, { street } = {}) {
   const rails = map.segment.filter(r => r.class === 'tram').flatMap(r => lines(r.geometry).map(l => l.map(P)))
   const lawns = (map.land_use ?? []).filter(r => ['grass', 'garden', 'flowerbed', 'park', 'village_green'].includes(r.class)).flatMap(r => polygons(r.geometry).map(g => ({ kind: r.class, ring: clean(g[0].map(P)), holes: g.slice(1).map(h => clean(h.map(P), false)) }))).filter(g => g.ring.length > 2 && area(g.ring) > 1)
   return {
-    rails, lawns, barriers, trees: points((map.land ?? []).filter(r => r.class === 'tree'), r => ({ height: r.height ?? null })).filter(t => close(t.at, 60)), crossings: points(map.infrastructure.filter(o => o.class === 'crossing'), () => ({})), latitude: (s + n) / 2,
+    gates: points(map.infrastructure.filter(o => ['gate', 'lift_gate', 'entrance', 'kissing_gate', 'cattle_grid'].includes(o.class)), () => ({})), rails, lawns, barriers, trees: points((map.land ?? []).filter(r => r.class === 'tree'), r => ({ height: r.height ?? null })).filter(t => close(t.at, 60)), crossings: points(map.infrastructure.filter(o => o.class === 'crossing'), () => ({})), latitude: (s + n) / 2,
     release: map.release, box: map.box, buildings: near, roads, drives: minor.filter(r => r.class === 'service'), paths: minor.filter(r => r.class !== 'service'), project: P, parkings: map.infrastructure.filter(o => o.class === 'parking').flatMap(o => polygons(o.geometry).map(p => clean(p[0].map(P)))).filter(r => r.length > 2), squares: (map.land_use ?? []).filter(o => ['pedestrian', 'plaza'].includes(o.class)).flatMap(o => polygons(o.geometry).map(p => clean(p[0].map(P)))).filter(r => r.length > 2), streets: main,
     places: points(map.place.filter(p => p.operating_status !== 'permanently_closed' && (p.confidence ?? 0) >= 0.5), r => ({ id: r.id, kind: r.basic_category })),
     numbers: points(map.address, r => ({ street: r.street, number: r.number })),

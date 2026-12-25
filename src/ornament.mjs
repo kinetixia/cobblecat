@@ -14,6 +14,7 @@ export function balusters(F, c, u0, u1, d, z, h = 0.8) {
 export function lunette(F, c, u0, u1, d, z, h) {
   const n = 8, m = (u0 + u1) / 2, w = (u1 - u0) / 2, p = Array.from({ length: n + 1 }, (_, i) => { const x = -1 + (2 * i) / n; return [m + w * x, z + h * (1 - x * x)] })
   F.m.face('trim', [F.at(u0, d, z), F.at(u1, d, z), ...p.slice(1, -1).reverse().map(([u, y]) => F.at(u, d, y))], c)
+  F.m.face('trim', [F.at(u0, 0, z), F.at(u1, 0, z), F.at(u1, d, z), F.at(u0, d, z)], c, 0.5)
   // a darker field inside the curve, so it reads as a hollow
   const f = ([u, y]) => F.at(m + (u - m) * 0.72, d + 0.004, z + 0.05 + (y - z) * 0.62); F.m.face('trim', [f(p[0]), f(p[n]), ...p.slice(1, -1).reverse().map(f)], c, 0.72)
   for (let i = 1; i <= n; i++) F.m.face('trim', [F.at(p[i - 1][0], d, p[i - 1][1]), F.at(p[i][0], d, p[i][1]), F.at(p[i][0], 0, p[i][1]), F.at(p[i - 1][0], 0, p[i - 1][1])], c, 0.95)

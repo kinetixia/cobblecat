@@ -80,7 +80,7 @@ export class Side {
   }
   gable(g, c, u0, u1, d0, d1, z, h) {
     const m = (u0 + u1) / 2, p = (u, d, q) => this.at(u, d, q)
-    this.m.face(g, [p(u0, d1, z), p(u1, d1, z), p(m, d1, z + h)], c); this.m.face(g, [p(u0, d0, z), p(u0, d1, z), p(m, d1, z + h), p(m, d0, z + h)], c, 0.95); this.m.face(g, [p(u1, d1, z), p(u1, d0, z), p(m, d0, z + h), p(m, d1, z + h)], c, 0.95)
+    this.m.face(g, [p(u0, d1, z), p(u1, d1, z), p(m, d1, z + h)], c); this.m.face(g, [p(u0, d0, z), p(u0, d1, z), p(m, d1, z + h), p(m, d0, z + h)], c, 0.95); this.m.face(g, [p(u1, d1, z), p(u1, d0, z), p(m, d0, z + h), p(m, d1, z + h)], c, 0.95); this.m.face(g, [p(u0, d0, z), p(u1, d0, z), p(u1, d1, z), p(u0, d1, z)], c, 0.5)
   }
   // A sloped sheet from the line (d0,z0) up to (d1,z1), with its lower edge visible.
   slope(g, c, u0, u1, [d0, z0], [d1, z1], thick, back = false) {

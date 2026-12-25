@@ -30,6 +30,1709 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __toBinaryNode = Uint8Array.fromBase64 || ((base64) => new Uint8Array(Buffer.from(base64, "base64")));
 
+// node_modules/splaytree/dist/splaytree.umd.cjs
+var require_splaytree_umd = __commonJS({
+  "node_modules/splaytree/dist/splaytree.umd.cjs"(exports, module) {
+    (function(e, t) {
+      typeof exports == `object` && typeof module < `u` ? module.exports = t() : typeof define == `function` && define.amd ? define([], t) : (e = typeof globalThis < `u` ? globalThis : e || self, e.SplayTree = t());
+    })(exports, function() {
+      var e = class {
+        constructor(e2, t2) {
+          this.next = null, this.key = e2, this.data = t2, this.left = null, this.right = null;
+        }
+      };
+      function t(e2, t2) {
+        return e2 > t2 ? 1 : e2 < t2 ? -1 : 0;
+      }
+      function n(t2, n2, r2) {
+        let i2 = new e(null, null), a2 = i2, o3 = i2;
+        for (; ; ) {
+          let e2 = r2(t2, n2.key);
+          if (e2 < 0) {
+            if (n2.left === null) break;
+            if (r2(t2, n2.left.key) < 0) {
+              let e3 = n2.left;
+              if (n2.left = e3.right, e3.right = n2, n2 = e3, n2.left === null) break;
+            }
+            o3.left = n2, o3 = n2, n2 = n2.left;
+          } else if (e2 > 0) {
+            if (n2.right === null) break;
+            if (r2(t2, n2.right.key) > 0) {
+              let e3 = n2.right;
+              if (n2.right = e3.left, e3.left = n2, n2 = e3, n2.right === null) break;
+            }
+            a2.right = n2, a2 = n2, n2 = n2.right;
+          } else break;
+        }
+        return a2.right = n2.left, o3.left = n2.right, n2.left = i2.right, n2.right = i2.left, n2;
+      }
+      function r(t2, r2, i2, a2) {
+        let o3 = new e(t2, r2);
+        if (i2 === null) return o3.left = o3.right = null, o3;
+        i2 = n(t2, i2, a2);
+        let s2 = a2(t2, i2.key);
+        return s2 < 0 ? (o3.left = i2.left, o3.right = i2, i2.left = null) : s2 >= 0 && (o3.right = i2.right, o3.left = i2, i2.right = null), o3;
+      }
+      function i(e2, t2, r2) {
+        let i2 = null, a2 = null;
+        if (t2) {
+          t2 = n(e2, t2, r2);
+          let o3 = r2(t2.key, e2);
+          o3 === 0 ? (i2 = t2.left, a2 = t2.right) : o3 < 0 ? (a2 = t2.right, t2.right = null, i2 = t2) : (i2 = t2.left, t2.left = null, a2 = t2);
+        }
+        return { left: i2, right: a2 };
+      }
+      function a(e2, t2, r2) {
+        return t2 === null ? e2 : e2 === null ? t2 : (t2 = n(e2.key, t2, r2), t2.left = e2, t2);
+      }
+      function o2(e2, t2, n2, r2, i2) {
+        if (e2) {
+          r2(`${t2}${n2 ? `\u2514\u2500\u2500 ` : `\u251C\u2500\u2500 `}${i2(e2)}
+`);
+          let a2 = t2 + (n2 ? `    ` : `\u2502   `);
+          e2.left && o2(e2.left, a2, false, r2, i2), e2.right && o2(e2.right, a2, true, r2, i2);
+        }
+      }
+      var s = class {
+        constructor(e2 = t) {
+          this._root = null, this._size = 0, this._comparator = e2;
+        }
+        insert(e2, t2) {
+          return this._size++, this._root = r(e2, t2, this._root, this._comparator);
+        }
+        add(t2, r2) {
+          let i2 = new e(t2, r2);
+          this._root === null && (i2.left = i2.right = null, this._size++, this._root = i2);
+          let a2 = this._comparator, o3 = n(t2, this._root, a2), s2 = a2(t2, o3.key);
+          return s2 === 0 ? this._root = o3 : (s2 < 0 ? (i2.left = o3.left, i2.right = o3, o3.left = null) : s2 > 0 && (i2.right = o3.right, i2.left = o3, o3.right = null), this._size++, this._root = i2), this._root;
+        }
+        remove(e2) {
+          this._root = this._remove(e2, this._root, this._comparator);
+        }
+        _remove(e2, t2, r2) {
+          let i2;
+          return t2 === null ? null : (t2 = n(e2, t2, r2), r2(e2, t2.key) === 0 ? (t2.left === null ? i2 = t2.right : (i2 = n(e2, t2.left, r2), i2.right = t2.right), this._size--, i2) : t2);
+        }
+        pop() {
+          let e2 = this._root;
+          if (e2) {
+            for (; e2.left; ) e2 = e2.left;
+            return this._root = n(e2.key, this._root, this._comparator), this._root = this._remove(e2.key, this._root, this._comparator), { key: e2.key, data: e2.data };
+          }
+          return null;
+        }
+        findStatic(e2) {
+          let t2 = this._root, n2 = this._comparator;
+          for (; t2; ) {
+            let r2 = n2(e2, t2.key);
+            if (r2 === 0) return t2;
+            t2 = r2 < 0 ? t2.left : t2.right;
+          }
+          return null;
+        }
+        find(e2) {
+          return this._root && (this._root = n(e2, this._root, this._comparator), this._comparator(e2, this._root.key) !== 0) ? null : this._root;
+        }
+        contains(e2) {
+          let t2 = this._root, n2 = this._comparator;
+          for (; t2; ) {
+            let r2 = n2(e2, t2.key);
+            if (r2 === 0) return true;
+            t2 = r2 < 0 ? t2.left : t2.right;
+          }
+          return false;
+        }
+        forEach(e2, t2) {
+          let n2 = this._root, r2 = [], i2 = false;
+          for (; !i2; ) n2 === null ? r2.length === 0 ? i2 = true : (n2 = r2.pop(), e2.call(t2, n2), n2 = n2.right) : (r2.push(n2), n2 = n2.left);
+          return this;
+        }
+        range(e2, t2, n2, r2) {
+          let i2 = [], a2 = this._comparator, o3 = this._root, s2;
+          for (; i2.length !== 0 || o3; ) if (o3) i2.push(o3), o3 = o3.left;
+          else {
+            if (o3 = i2.pop(), s2 = a2(o3.key, t2), s2 > 0) break;
+            if (a2(o3.key, e2) >= 0 && n2.call(r2, o3)) return this;
+            o3 = o3.right;
+          }
+          return this;
+        }
+        keys() {
+          let e2 = [];
+          return this.forEach(({ key: t2 }) => {
+            e2.push(t2);
+          }), e2;
+        }
+        values() {
+          let e2 = [];
+          return this.forEach(({ data: t2 }) => {
+            e2.push(t2);
+          }), e2;
+        }
+        min() {
+          return this._root ? this.minNode(this._root).key : null;
+        }
+        max() {
+          return this._root ? this.maxNode(this._root).key : null;
+        }
+        minNode(e2 = this._root) {
+          if (e2) for (; e2.left; ) e2 = e2.left;
+          return e2;
+        }
+        maxNode(e2 = this._root) {
+          if (e2) for (; e2.right; ) e2 = e2.right;
+          return e2;
+        }
+        at(e2) {
+          let t2 = this._root, n2 = false, r2 = 0, i2 = [];
+          for (; !n2; ) if (t2) i2.push(t2), t2 = t2.left;
+          else if (i2.length > 0) {
+            if (t2 = i2.pop(), r2 === e2) return t2;
+            r2++, t2 = t2.right;
+          } else n2 = true;
+          return null;
+        }
+        next(e2) {
+          let t2 = this._root, n2 = null;
+          if (e2.right) {
+            for (n2 = e2.right; n2.left; ) n2 = n2.left;
+            return n2;
+          }
+          let r2 = this._comparator;
+          for (; t2; ) {
+            let i2 = r2(e2.key, t2.key);
+            if (i2 === 0) break;
+            i2 < 0 ? (n2 = t2, t2 = t2.left) : t2 = t2.right;
+          }
+          return n2;
+        }
+        prev(e2) {
+          let t2 = this._root, n2 = null;
+          if (e2.left !== null) {
+            for (n2 = e2.left; n2.right; ) n2 = n2.right;
+            return n2;
+          }
+          let r2 = this._comparator;
+          for (; t2; ) {
+            let i2 = r2(e2.key, t2.key);
+            if (i2 === 0) break;
+            i2 < 0 ? t2 = t2.left : (n2 = t2, t2 = t2.right);
+          }
+          return n2;
+        }
+        clear() {
+          return this._root = null, this._size = 0, this;
+        }
+        toList() {
+          return u(this._root);
+        }
+        load(e2, t2 = [], n2 = false) {
+          let r2 = e2.length, i2 = this._comparator;
+          if (n2 && p(e2, t2, 0, r2 - 1, i2), this._root === null) this._root = c(e2, t2, 0, r2), this._size = r2;
+          else {
+            let n3 = f(this.toList(), l(e2, t2), i2);
+            r2 = this._size + r2, this._root = d({ head: n3 }, 0, r2), this._size = r2;
+          }
+          return this;
+        }
+        isEmpty() {
+          return this._root === null;
+        }
+        get size() {
+          return this._size;
+        }
+        get root() {
+          return this._root;
+        }
+        toString(e2 = (e3) => String(e3.key)) {
+          let t2 = [];
+          return o2(this._root, ``, true, (e3) => t2.push(e3), e2), t2.join(``);
+        }
+        update(e2, t2, o3) {
+          let s2 = this._comparator;
+          this._root === null ? this._size++ : (this._root = n(e2, this._root, s2), s2(e2, this._root.key) !== 0 && this._size++);
+          let { left: c2, right: l2 } = i(e2, this._root, s2);
+          s2(e2, t2) < 0 ? l2 = r(t2, o3, l2, s2) : c2 = r(t2, o3, c2, s2), this._root = a(c2, l2, s2);
+        }
+        split(e2) {
+          return i(e2, this._root, this._comparator);
+        }
+        *[Symbol.iterator]() {
+          let e2 = this._root, t2 = [], n2 = false;
+          for (; !n2; ) e2 === null ? t2.length === 0 ? n2 = true : (e2 = t2.pop(), yield e2, e2 = e2.right) : (t2.push(e2), e2 = e2.left);
+        }
+      };
+      function c(t2, n2, r2, i2) {
+        let a2 = i2 - r2;
+        if (a2 > 0) {
+          let o3 = r2 + Math.floor(a2 / 2), s2 = t2[o3], l2 = n2[o3], u2 = new e(s2, l2);
+          return u2.left = c(t2, n2, r2, o3), u2.right = c(t2, n2, o3 + 1, i2), u2;
+        }
+        return null;
+      }
+      function l(t2, n2) {
+        let r2 = new e(null, null), i2 = r2;
+        for (let r4 = 0; r4 < t2.length; r4++) i2 = i2.next = new e(t2[r4], n2[r4]);
+        return i2.next = null, r2.next;
+      }
+      function u(t2) {
+        let n2 = t2, r2 = [], i2 = false, a2 = new e(null, null), o3 = a2;
+        for (; !i2; ) n2 ? (r2.push(n2), n2 = n2.left) : r2.length > 0 ? (n2 = o3 = o3.next = r2.pop(), n2 = n2.right) : i2 = true;
+        return o3.next = null, a2.next;
+      }
+      function d(e2, t2, n2) {
+        let r2 = n2 - t2;
+        if (r2 > 0) {
+          let i2 = t2 + Math.floor(r2 / 2), a2 = d(e2, t2, i2), o3 = e2.head;
+          return o3.left = a2, e2.head = e2.head.next, o3.right = d(e2, i2 + 1, n2), o3;
+        }
+        return null;
+      }
+      function f(t2, n2, r2) {
+        let i2 = new e(null, null), a2 = i2, o3 = t2, s2 = n2;
+        for (; o3 !== null && s2 !== null; ) r2(o3.key, s2.key) < 0 ? (a2.next = o3, o3 = o3.next) : (a2.next = s2, s2 = s2.next), a2 = a2.next;
+        return o3 === null ? s2 !== null && (a2.next = s2) : a2.next = o3, i2.next;
+      }
+      function p(e2, t2, n2, r2, i2) {
+        if (n2 >= r2) return;
+        let a2 = e2[n2 + r2 >> 1], o3 = n2 - 1, s2 = r2 + 1;
+        for (; ; ) {
+          do
+            o3++;
+          while (i2(e2[o3], a2) < 0);
+          do
+            s2--;
+          while (i2(e2[s2], a2) > 0);
+          if (o3 >= s2) break;
+          let n3 = e2[o3];
+          e2[o3] = e2[s2], e2[s2] = n3, n3 = t2[o3], t2[o3] = t2[s2], t2[s2] = n3;
+        }
+        p(e2, t2, n2, s2, i2), p(e2, t2, s2 + 1, r2, i2);
+      }
+      return s;
+    });
+  }
+});
+
+// node_modules/polygon-clipping/dist/polygon-clipping.cjs.js
+var require_polygon_clipping_cjs = __commonJS({
+  "node_modules/polygon-clipping/dist/polygon-clipping.cjs.js"(exports, module) {
+    "use strict";
+    var SplayTree = require_splaytree_umd();
+    function _interopDefaultLegacy(e) {
+      return e && typeof e === "object" && "default" in e ? e : { "default": e };
+    }
+    var SplayTree__default = /* @__PURE__ */ _interopDefaultLegacy(SplayTree);
+    var isInBbox = (bbox, point) => {
+      return bbox.ll.x <= point.x && point.x <= bbox.ur.x && bbox.ll.y <= point.y && point.y <= bbox.ur.y;
+    };
+    var getBboxOverlap = (b1, b2) => {
+      if (b2.ur.x < b1.ll.x || b1.ur.x < b2.ll.x || b2.ur.y < b1.ll.y || b1.ur.y < b2.ll.y) return null;
+      const lowerX = b1.ll.x < b2.ll.x ? b2.ll.x : b1.ll.x;
+      const upperX = b1.ur.x < b2.ur.x ? b1.ur.x : b2.ur.x;
+      const lowerY = b1.ll.y < b2.ll.y ? b2.ll.y : b1.ll.y;
+      const upperY = b1.ur.y < b2.ur.y ? b1.ur.y : b2.ur.y;
+      return {
+        ll: {
+          x: lowerX,
+          y: lowerY
+        },
+        ur: {
+          x: upperX,
+          y: upperY
+        }
+      };
+    };
+    var epsilon$1 = Number.EPSILON;
+    if (epsilon$1 === void 0) epsilon$1 = Math.pow(2, -52);
+    var EPSILON_SQ = epsilon$1 * epsilon$1;
+    var cmp = (a, b) => {
+      if (-epsilon$1 < a && a < epsilon$1) {
+        if (-epsilon$1 < b && b < epsilon$1) {
+          return 0;
+        }
+      }
+      const ab2 = a - b;
+      if (ab2 * ab2 < EPSILON_SQ * a * b) {
+        return 0;
+      }
+      return a < b ? -1 : 1;
+    };
+    var PtRounder = class {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.xRounder = new CoordRounder();
+        this.yRounder = new CoordRounder();
+      }
+      round(x, y) {
+        return {
+          x: this.xRounder.round(x),
+          y: this.yRounder.round(y)
+        };
+      }
+    };
+    var CoordRounder = class {
+      constructor() {
+        this.tree = new SplayTree__default["default"]();
+        this.round(0);
+      }
+      // Note: this can rounds input values backwards or forwards.
+      //       You might ask, why not restrict this to just rounding
+      //       forwards? Wouldn't that allow left endpoints to always
+      //       remain left endpoints during splitting (never change to
+      //       right). No - it wouldn't, because we snap intersections
+      //       to endpoints (to establish independence from the segment
+      //       angle for t-intersections).
+      round(coord) {
+        const node = this.tree.add(coord);
+        const prevNode = this.tree.prev(node);
+        if (prevNode !== null && cmp(node.key, prevNode.key) === 0) {
+          this.tree.remove(coord);
+          return prevNode.key;
+        }
+        const nextNode = this.tree.next(node);
+        if (nextNode !== null && cmp(node.key, nextNode.key) === 0) {
+          this.tree.remove(coord);
+          return nextNode.key;
+        }
+        return coord;
+      }
+    };
+    var rounder = new PtRounder();
+    var epsilon = 11102230246251565e-32;
+    var splitter = 134217729;
+    var resulterrbound = (3 + 8 * epsilon) * epsilon;
+    function sum(elen, e, flen, f, h) {
+      let Q, Qnew, hh, bvirt;
+      let enow = e[0];
+      let fnow = f[0];
+      let eindex = 0;
+      let findex = 0;
+      if (fnow > enow === fnow > -enow) {
+        Q = enow;
+        enow = e[++eindex];
+      } else {
+        Q = fnow;
+        fnow = f[++findex];
+      }
+      let hindex = 0;
+      if (eindex < elen && findex < flen) {
+        if (fnow > enow === fnow > -enow) {
+          Qnew = enow + Q;
+          hh = Q - (Qnew - enow);
+          enow = e[++eindex];
+        } else {
+          Qnew = fnow + Q;
+          hh = Q - (Qnew - fnow);
+          fnow = f[++findex];
+        }
+        Q = Qnew;
+        if (hh !== 0) {
+          h[hindex++] = hh;
+        }
+        while (eindex < elen && findex < flen) {
+          if (fnow > enow === fnow > -enow) {
+            Qnew = Q + enow;
+            bvirt = Qnew - Q;
+            hh = Q - (Qnew - bvirt) + (enow - bvirt);
+            enow = e[++eindex];
+          } else {
+            Qnew = Q + fnow;
+            bvirt = Qnew - Q;
+            hh = Q - (Qnew - bvirt) + (fnow - bvirt);
+            fnow = f[++findex];
+          }
+          Q = Qnew;
+          if (hh !== 0) {
+            h[hindex++] = hh;
+          }
+        }
+      }
+      while (eindex < elen) {
+        Qnew = Q + enow;
+        bvirt = Qnew - Q;
+        hh = Q - (Qnew - bvirt) + (enow - bvirt);
+        enow = e[++eindex];
+        Q = Qnew;
+        if (hh !== 0) {
+          h[hindex++] = hh;
+        }
+      }
+      while (findex < flen) {
+        Qnew = Q + fnow;
+        bvirt = Qnew - Q;
+        hh = Q - (Qnew - bvirt) + (fnow - bvirt);
+        fnow = f[++findex];
+        Q = Qnew;
+        if (hh !== 0) {
+          h[hindex++] = hh;
+        }
+      }
+      if (Q !== 0 || hindex === 0) {
+        h[hindex++] = Q;
+      }
+      return hindex;
+    }
+    function estimate(elen, e) {
+      let Q = e[0];
+      for (let i = 1; i < elen; i++) Q += e[i];
+      return Q;
+    }
+    function vec(n) {
+      return new Float64Array(n);
+    }
+    var ccwerrboundA = (3 + 16 * epsilon) * epsilon;
+    var ccwerrboundB = (2 + 12 * epsilon) * epsilon;
+    var ccwerrboundC = (9 + 64 * epsilon) * epsilon * epsilon;
+    var B = vec(4);
+    var C1 = vec(8);
+    var C2 = vec(12);
+    var D = vec(16);
+    var u = vec(4);
+    function orient2dadapt(ax, ay, bx, by, cx, cy, detsum) {
+      let acxtail, acytail, bcxtail, bcytail;
+      let bvirt, c, ahi, alo, bhi, blo, _i, _j, _0, s1, s0, t1, t0, u3;
+      const acx = ax - cx;
+      const bcx = bx - cx;
+      const acy = ay - cy;
+      const bcy = by - cy;
+      s1 = acx * bcy;
+      c = splitter * acx;
+      ahi = c - (c - acx);
+      alo = acx - ahi;
+      c = splitter * bcy;
+      bhi = c - (c - bcy);
+      blo = bcy - bhi;
+      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
+      t1 = acy * bcx;
+      c = splitter * acy;
+      ahi = c - (c - acy);
+      alo = acy - ahi;
+      c = splitter * bcx;
+      bhi = c - (c - bcx);
+      blo = bcx - bhi;
+      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
+      _i = s0 - t0;
+      bvirt = s0 - _i;
+      B[0] = s0 - (_i + bvirt) + (bvirt - t0);
+      _j = s1 + _i;
+      bvirt = _j - s1;
+      _0 = s1 - (_j - bvirt) + (_i - bvirt);
+      _i = _0 - t1;
+      bvirt = _0 - _i;
+      B[1] = _0 - (_i + bvirt) + (bvirt - t1);
+      u3 = _j + _i;
+      bvirt = u3 - _j;
+      B[2] = _j - (u3 - bvirt) + (_i - bvirt);
+      B[3] = u3;
+      let det = estimate(4, B);
+      let errbound = ccwerrboundB * detsum;
+      if (det >= errbound || -det >= errbound) {
+        return det;
+      }
+      bvirt = ax - acx;
+      acxtail = ax - (acx + bvirt) + (bvirt - cx);
+      bvirt = bx - bcx;
+      bcxtail = bx - (bcx + bvirt) + (bvirt - cx);
+      bvirt = ay - acy;
+      acytail = ay - (acy + bvirt) + (bvirt - cy);
+      bvirt = by - bcy;
+      bcytail = by - (bcy + bvirt) + (bvirt - cy);
+      if (acxtail === 0 && acytail === 0 && bcxtail === 0 && bcytail === 0) {
+        return det;
+      }
+      errbound = ccwerrboundC * detsum + resulterrbound * Math.abs(det);
+      det += acx * bcytail + bcy * acxtail - (acy * bcxtail + bcx * acytail);
+      if (det >= errbound || -det >= errbound) return det;
+      s1 = acxtail * bcy;
+      c = splitter * acxtail;
+      ahi = c - (c - acxtail);
+      alo = acxtail - ahi;
+      c = splitter * bcy;
+      bhi = c - (c - bcy);
+      blo = bcy - bhi;
+      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
+      t1 = acytail * bcx;
+      c = splitter * acytail;
+      ahi = c - (c - acytail);
+      alo = acytail - ahi;
+      c = splitter * bcx;
+      bhi = c - (c - bcx);
+      blo = bcx - bhi;
+      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
+      _i = s0 - t0;
+      bvirt = s0 - _i;
+      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
+      _j = s1 + _i;
+      bvirt = _j - s1;
+      _0 = s1 - (_j - bvirt) + (_i - bvirt);
+      _i = _0 - t1;
+      bvirt = _0 - _i;
+      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
+      u3 = _j + _i;
+      bvirt = u3 - _j;
+      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
+      u[3] = u3;
+      const C1len = sum(4, B, 4, u, C1);
+      s1 = acx * bcytail;
+      c = splitter * acx;
+      ahi = c - (c - acx);
+      alo = acx - ahi;
+      c = splitter * bcytail;
+      bhi = c - (c - bcytail);
+      blo = bcytail - bhi;
+      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
+      t1 = acy * bcxtail;
+      c = splitter * acy;
+      ahi = c - (c - acy);
+      alo = acy - ahi;
+      c = splitter * bcxtail;
+      bhi = c - (c - bcxtail);
+      blo = bcxtail - bhi;
+      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
+      _i = s0 - t0;
+      bvirt = s0 - _i;
+      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
+      _j = s1 + _i;
+      bvirt = _j - s1;
+      _0 = s1 - (_j - bvirt) + (_i - bvirt);
+      _i = _0 - t1;
+      bvirt = _0 - _i;
+      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
+      u3 = _j + _i;
+      bvirt = u3 - _j;
+      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
+      u[3] = u3;
+      const C2len = sum(C1len, C1, 4, u, C2);
+      s1 = acxtail * bcytail;
+      c = splitter * acxtail;
+      ahi = c - (c - acxtail);
+      alo = acxtail - ahi;
+      c = splitter * bcytail;
+      bhi = c - (c - bcytail);
+      blo = bcytail - bhi;
+      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
+      t1 = acytail * bcxtail;
+      c = splitter * acytail;
+      ahi = c - (c - acytail);
+      alo = acytail - ahi;
+      c = splitter * bcxtail;
+      bhi = c - (c - bcxtail);
+      blo = bcxtail - bhi;
+      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
+      _i = s0 - t0;
+      bvirt = s0 - _i;
+      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
+      _j = s1 + _i;
+      bvirt = _j - s1;
+      _0 = s1 - (_j - bvirt) + (_i - bvirt);
+      _i = _0 - t1;
+      bvirt = _0 - _i;
+      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
+      u3 = _j + _i;
+      bvirt = u3 - _j;
+      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
+      u[3] = u3;
+      const Dlen = sum(C2len, C2, 4, u, D);
+      return D[Dlen - 1];
+    }
+    function orient2d(ax, ay, bx, by, cx, cy) {
+      const detleft = (ay - cy) * (bx - cx);
+      const detright = (ax - cx) * (by - cy);
+      const det = detleft - detright;
+      const detsum = Math.abs(detleft + detright);
+      if (Math.abs(det) >= ccwerrboundA * detsum) return det;
+      return -orient2dadapt(ax, ay, bx, by, cx, cy, detsum);
+    }
+    var crossProduct = (a, b) => a.x * b.y - a.y * b.x;
+    var dotProduct = (a, b) => a.x * b.x + a.y * b.y;
+    var compareVectorAngles = (basePt, endPt1, endPt2) => {
+      const res = orient2d(basePt.x, basePt.y, endPt1.x, endPt1.y, endPt2.x, endPt2.y);
+      if (res > 0) return -1;
+      if (res < 0) return 1;
+      return 0;
+    };
+    var length = (v) => Math.sqrt(dotProduct(v, v));
+    var sineOfAngle = (pShared, pBase, pAngle) => {
+      const vBase = {
+        x: pBase.x - pShared.x,
+        y: pBase.y - pShared.y
+      };
+      const vAngle = {
+        x: pAngle.x - pShared.x,
+        y: pAngle.y - pShared.y
+      };
+      return crossProduct(vAngle, vBase) / length(vAngle) / length(vBase);
+    };
+    var cosineOfAngle = (pShared, pBase, pAngle) => {
+      const vBase = {
+        x: pBase.x - pShared.x,
+        y: pBase.y - pShared.y
+      };
+      const vAngle = {
+        x: pAngle.x - pShared.x,
+        y: pAngle.y - pShared.y
+      };
+      return dotProduct(vAngle, vBase) / length(vAngle) / length(vBase);
+    };
+    var horizontalIntersection = (pt, v, y) => {
+      if (v.y === 0) return null;
+      return {
+        x: pt.x + v.x / v.y * (y - pt.y),
+        y
+      };
+    };
+    var verticalIntersection = (pt, v, x) => {
+      if (v.x === 0) return null;
+      return {
+        x,
+        y: pt.y + v.y / v.x * (x - pt.x)
+      };
+    };
+    var intersection$1 = (pt1, v1, pt2, v2) => {
+      if (v1.x === 0) return verticalIntersection(pt2, v2, pt1.x);
+      if (v2.x === 0) return verticalIntersection(pt1, v1, pt2.x);
+      if (v1.y === 0) return horizontalIntersection(pt2, v2, pt1.y);
+      if (v2.y === 0) return horizontalIntersection(pt1, v1, pt2.y);
+      const kross = crossProduct(v1, v2);
+      if (kross == 0) return null;
+      const ve = {
+        x: pt2.x - pt1.x,
+        y: pt2.y - pt1.y
+      };
+      const d1 = crossProduct(ve, v1) / kross;
+      const d2 = crossProduct(ve, v2) / kross;
+      const x1 = pt1.x + d2 * v1.x, x2 = pt2.x + d1 * v2.x;
+      const y1 = pt1.y + d2 * v1.y, y2 = pt2.y + d1 * v2.y;
+      const x = (x1 + x2) / 2;
+      const y = (y1 + y2) / 2;
+      return {
+        x,
+        y
+      };
+    };
+    var SweepEvent = class _SweepEvent {
+      // for ordering sweep events in the sweep event queue
+      static compare(a, b) {
+        const ptCmp = _SweepEvent.comparePoints(a.point, b.point);
+        if (ptCmp !== 0) return ptCmp;
+        if (a.point !== b.point) a.link(b);
+        if (a.isLeft !== b.isLeft) return a.isLeft ? 1 : -1;
+        return Segment.compare(a.segment, b.segment);
+      }
+      // for ordering points in sweep line order
+      static comparePoints(aPt, bPt) {
+        if (aPt.x < bPt.x) return -1;
+        if (aPt.x > bPt.x) return 1;
+        if (aPt.y < bPt.y) return -1;
+        if (aPt.y > bPt.y) return 1;
+        return 0;
+      }
+      // Warning: 'point' input will be modified and re-used (for performance)
+      constructor(point, isLeft) {
+        if (point.events === void 0) point.events = [this];
+        else point.events.push(this);
+        this.point = point;
+        this.isLeft = isLeft;
+      }
+      link(other) {
+        if (other.point === this.point) {
+          throw new Error("Tried to link already linked events");
+        }
+        const otherEvents = other.point.events;
+        for (let i = 0, iMax = otherEvents.length; i < iMax; i++) {
+          const evt = otherEvents[i];
+          this.point.events.push(evt);
+          evt.point = this.point;
+        }
+        this.checkForConsuming();
+      }
+      /* Do a pass over our linked events and check to see if any pair
+       * of segments match, and should be consumed. */
+      checkForConsuming() {
+        const numEvents = this.point.events.length;
+        for (let i = 0; i < numEvents; i++) {
+          const evt1 = this.point.events[i];
+          if (evt1.segment.consumedBy !== void 0) continue;
+          for (let j = i + 1; j < numEvents; j++) {
+            const evt2 = this.point.events[j];
+            if (evt2.consumedBy !== void 0) continue;
+            if (evt1.otherSE.point.events !== evt2.otherSE.point.events) continue;
+            evt1.segment.consume(evt2.segment);
+          }
+        }
+      }
+      getAvailableLinkedEvents() {
+        const events = [];
+        for (let i = 0, iMax = this.point.events.length; i < iMax; i++) {
+          const evt = this.point.events[i];
+          if (evt !== this && !evt.segment.ringOut && evt.segment.isInResult()) {
+            events.push(evt);
+          }
+        }
+        return events;
+      }
+      /**
+       * Returns a comparator function for sorting linked events that will
+       * favor the event that will give us the smallest left-side angle.
+       * All ring construction starts as low as possible heading to the right,
+       * so by always turning left as sharp as possible we'll get polygons
+       * without uncessary loops & holes.
+       *
+       * The comparator function has a compute cache such that it avoids
+       * re-computing already-computed values.
+       */
+      getLeftmostComparator(baseEvent) {
+        const cache4 = /* @__PURE__ */ new Map();
+        const fillCache = (linkedEvent) => {
+          const nextEvent = linkedEvent.otherSE;
+          cache4.set(linkedEvent, {
+            sine: sineOfAngle(this.point, baseEvent.point, nextEvent.point),
+            cosine: cosineOfAngle(this.point, baseEvent.point, nextEvent.point)
+          });
+        };
+        return (a, b) => {
+          if (!cache4.has(a)) fillCache(a);
+          if (!cache4.has(b)) fillCache(b);
+          const {
+            sine: asine,
+            cosine: acosine
+          } = cache4.get(a);
+          const {
+            sine: bsine,
+            cosine: bcosine
+          } = cache4.get(b);
+          if (asine >= 0 && bsine >= 0) {
+            if (acosine < bcosine) return 1;
+            if (acosine > bcosine) return -1;
+            return 0;
+          }
+          if (asine < 0 && bsine < 0) {
+            if (acosine < bcosine) return -1;
+            if (acosine > bcosine) return 1;
+            return 0;
+          }
+          if (bsine < asine) return -1;
+          if (bsine > asine) return 1;
+          return 0;
+        };
+      }
+    };
+    var segmentId = 0;
+    var Segment = class _Segment {
+      /* This compare() function is for ordering segments in the sweep
+       * line tree, and does so according to the following criteria:
+       *
+       * Consider the vertical line that lies an infinestimal step to the
+       * right of the right-more of the two left endpoints of the input
+       * segments. Imagine slowly moving a point up from negative infinity
+       * in the increasing y direction. Which of the two segments will that
+       * point intersect first? That segment comes 'before' the other one.
+       *
+       * If neither segment would be intersected by such a line, (if one
+       * or more of the segments are vertical) then the line to be considered
+       * is directly on the right-more of the two left inputs.
+       */
+      static compare(a, b) {
+        const alx = a.leftSE.point.x;
+        const blx = b.leftSE.point.x;
+        const arx = a.rightSE.point.x;
+        const brx = b.rightSE.point.x;
+        if (brx < alx) return 1;
+        if (arx < blx) return -1;
+        const aly = a.leftSE.point.y;
+        const bly = b.leftSE.point.y;
+        const ary = a.rightSE.point.y;
+        const bry = b.rightSE.point.y;
+        if (alx < blx) {
+          if (bly < aly && bly < ary) return 1;
+          if (bly > aly && bly > ary) return -1;
+          const aCmpBLeft = a.comparePoint(b.leftSE.point);
+          if (aCmpBLeft < 0) return 1;
+          if (aCmpBLeft > 0) return -1;
+          const bCmpARight = b.comparePoint(a.rightSE.point);
+          if (bCmpARight !== 0) return bCmpARight;
+          return -1;
+        }
+        if (alx > blx) {
+          if (aly < bly && aly < bry) return -1;
+          if (aly > bly && aly > bry) return 1;
+          const bCmpALeft = b.comparePoint(a.leftSE.point);
+          if (bCmpALeft !== 0) return bCmpALeft;
+          const aCmpBRight = a.comparePoint(b.rightSE.point);
+          if (aCmpBRight < 0) return 1;
+          if (aCmpBRight > 0) return -1;
+          return 1;
+        }
+        if (aly < bly) return -1;
+        if (aly > bly) return 1;
+        if (arx < brx) {
+          const bCmpARight = b.comparePoint(a.rightSE.point);
+          if (bCmpARight !== 0) return bCmpARight;
+        }
+        if (arx > brx) {
+          const aCmpBRight = a.comparePoint(b.rightSE.point);
+          if (aCmpBRight < 0) return 1;
+          if (aCmpBRight > 0) return -1;
+        }
+        if (arx !== brx) {
+          const ay = ary - aly;
+          const ax = arx - alx;
+          const by = bry - bly;
+          const bx = brx - blx;
+          if (ay > ax && by < bx) return 1;
+          if (ay < ax && by > bx) return -1;
+        }
+        if (arx > brx) return 1;
+        if (arx < brx) return -1;
+        if (ary < bry) return -1;
+        if (ary > bry) return 1;
+        if (a.id < b.id) return -1;
+        if (a.id > b.id) return 1;
+        return 0;
+      }
+      /* Warning: a reference to ringWindings input will be stored,
+       *  and possibly will be later modified */
+      constructor(leftSE, rightSE, rings, windings) {
+        this.id = ++segmentId;
+        this.leftSE = leftSE;
+        leftSE.segment = this;
+        leftSE.otherSE = rightSE;
+        this.rightSE = rightSE;
+        rightSE.segment = this;
+        rightSE.otherSE = leftSE;
+        this.rings = rings;
+        this.windings = windings;
+      }
+      static fromRing(pt1, pt2, ring) {
+        let leftPt, rightPt, winding;
+        const cmpPts = SweepEvent.comparePoints(pt1, pt2);
+        if (cmpPts < 0) {
+          leftPt = pt1;
+          rightPt = pt2;
+          winding = 1;
+        } else if (cmpPts > 0) {
+          leftPt = pt2;
+          rightPt = pt1;
+          winding = -1;
+        } else throw new Error(`Tried to create degenerate segment at [${pt1.x}, ${pt1.y}]`);
+        const leftSE = new SweepEvent(leftPt, true);
+        const rightSE = new SweepEvent(rightPt, false);
+        return new _Segment(leftSE, rightSE, [ring], [winding]);
+      }
+      /* When a segment is split, the rightSE is replaced with a new sweep event */
+      replaceRightSE(newRightSE) {
+        this.rightSE = newRightSE;
+        this.rightSE.segment = this;
+        this.rightSE.otherSE = this.leftSE;
+        this.leftSE.otherSE = this.rightSE;
+      }
+      bbox() {
+        const y1 = this.leftSE.point.y;
+        const y2 = this.rightSE.point.y;
+        return {
+          ll: {
+            x: this.leftSE.point.x,
+            y: y1 < y2 ? y1 : y2
+          },
+          ur: {
+            x: this.rightSE.point.x,
+            y: y1 > y2 ? y1 : y2
+          }
+        };
+      }
+      /* A vector from the left point to the right */
+      vector() {
+        return {
+          x: this.rightSE.point.x - this.leftSE.point.x,
+          y: this.rightSE.point.y - this.leftSE.point.y
+        };
+      }
+      isAnEndpoint(pt) {
+        return pt.x === this.leftSE.point.x && pt.y === this.leftSE.point.y || pt.x === this.rightSE.point.x && pt.y === this.rightSE.point.y;
+      }
+      /* Compare this segment with a point.
+       *
+       * A point P is considered to be colinear to a segment if there
+       * exists a distance D such that if we travel along the segment
+       * from one * endpoint towards the other a distance D, we find
+       * ourselves at point P.
+       *
+       * Return value indicates:
+       *
+       *   1: point lies above the segment (to the left of vertical)
+       *   0: point is colinear to segment
+       *  -1: point lies below the segment (to the right of vertical)
+       */
+      comparePoint(point) {
+        if (this.isAnEndpoint(point)) return 0;
+        const lPt = this.leftSE.point;
+        const rPt = this.rightSE.point;
+        const v = this.vector();
+        if (lPt.x === rPt.x) {
+          if (point.x === lPt.x) return 0;
+          return point.x < lPt.x ? 1 : -1;
+        }
+        const yDist = (point.y - lPt.y) / v.y;
+        const xFromYDist = lPt.x + yDist * v.x;
+        if (point.x === xFromYDist) return 0;
+        const xDist = (point.x - lPt.x) / v.x;
+        const yFromXDist = lPt.y + xDist * v.y;
+        if (point.y === yFromXDist) return 0;
+        return point.y < yFromXDist ? -1 : 1;
+      }
+      /**
+       * Given another segment, returns the first non-trivial intersection
+       * between the two segments (in terms of sweep line ordering), if it exists.
+       *
+       * A 'non-trivial' intersection is one that will cause one or both of the
+       * segments to be split(). As such, 'trivial' vs. 'non-trivial' intersection:
+       *
+       *   * endpoint of segA with endpoint of segB --> trivial
+       *   * endpoint of segA with point along segB --> non-trivial
+       *   * endpoint of segB with point along segA --> non-trivial
+       *   * point along segA with point along segB --> non-trivial
+       *
+       * If no non-trivial intersection exists, return null
+       * Else, return null.
+       */
+      getIntersection(other) {
+        const tBbox = this.bbox();
+        const oBbox = other.bbox();
+        const bboxOverlap = getBboxOverlap(tBbox, oBbox);
+        if (bboxOverlap === null) return null;
+        const tlp = this.leftSE.point;
+        const trp = this.rightSE.point;
+        const olp = other.leftSE.point;
+        const orp = other.rightSE.point;
+        const touchesOtherLSE = isInBbox(tBbox, olp) && this.comparePoint(olp) === 0;
+        const touchesThisLSE = isInBbox(oBbox, tlp) && other.comparePoint(tlp) === 0;
+        const touchesOtherRSE = isInBbox(tBbox, orp) && this.comparePoint(orp) === 0;
+        const touchesThisRSE = isInBbox(oBbox, trp) && other.comparePoint(trp) === 0;
+        if (touchesThisLSE && touchesOtherLSE) {
+          if (touchesThisRSE && !touchesOtherRSE) return trp;
+          if (!touchesThisRSE && touchesOtherRSE) return orp;
+          return null;
+        }
+        if (touchesThisLSE) {
+          if (touchesOtherRSE) {
+            if (tlp.x === orp.x && tlp.y === orp.y) return null;
+          }
+          return tlp;
+        }
+        if (touchesOtherLSE) {
+          if (touchesThisRSE) {
+            if (trp.x === olp.x && trp.y === olp.y) return null;
+          }
+          return olp;
+        }
+        if (touchesThisRSE && touchesOtherRSE) return null;
+        if (touchesThisRSE) return trp;
+        if (touchesOtherRSE) return orp;
+        const pt = intersection$1(tlp, this.vector(), olp, other.vector());
+        if (pt === null) return null;
+        if (!isInBbox(bboxOverlap, pt)) return null;
+        return rounder.round(pt.x, pt.y);
+      }
+      /**
+       * Split the given segment into multiple segments on the given points.
+       *  * Each existing segment will retain its leftSE and a new rightSE will be
+       *    generated for it.
+       *  * A new segment will be generated which will adopt the original segment's
+       *    rightSE, and a new leftSE will be generated for it.
+       *  * If there are more than two points given to split on, new segments
+       *    in the middle will be generated with new leftSE and rightSE's.
+       *  * An array of the newly generated SweepEvents will be returned.
+       *
+       * Warning: input array of points is modified
+       */
+      split(point) {
+        const newEvents = [];
+        const alreadyLinked = point.events !== void 0;
+        const newLeftSE = new SweepEvent(point, true);
+        const newRightSE = new SweepEvent(point, false);
+        const oldRightSE = this.rightSE;
+        this.replaceRightSE(newRightSE);
+        newEvents.push(newRightSE);
+        newEvents.push(newLeftSE);
+        const newSeg = new _Segment(newLeftSE, oldRightSE, this.rings.slice(), this.windings.slice());
+        if (SweepEvent.comparePoints(newSeg.leftSE.point, newSeg.rightSE.point) > 0) {
+          newSeg.swapEvents();
+        }
+        if (SweepEvent.comparePoints(this.leftSE.point, this.rightSE.point) > 0) {
+          this.swapEvents();
+        }
+        if (alreadyLinked) {
+          newLeftSE.checkForConsuming();
+          newRightSE.checkForConsuming();
+        }
+        return newEvents;
+      }
+      /* Swap which event is left and right */
+      swapEvents() {
+        const tmpEvt = this.rightSE;
+        this.rightSE = this.leftSE;
+        this.leftSE = tmpEvt;
+        this.leftSE.isLeft = true;
+        this.rightSE.isLeft = false;
+        for (let i = 0, iMax = this.windings.length; i < iMax; i++) {
+          this.windings[i] *= -1;
+        }
+      }
+      /* Consume another segment. We take their rings under our wing
+       * and mark them as consumed. Use for perfectly overlapping segments */
+      consume(other) {
+        let consumer = this;
+        let consumee = other;
+        while (consumer.consumedBy) consumer = consumer.consumedBy;
+        while (consumee.consumedBy) consumee = consumee.consumedBy;
+        const cmp2 = _Segment.compare(consumer, consumee);
+        if (cmp2 === 0) return;
+        if (cmp2 > 0) {
+          const tmp = consumer;
+          consumer = consumee;
+          consumee = tmp;
+        }
+        if (consumer.prev === consumee) {
+          const tmp = consumer;
+          consumer = consumee;
+          consumee = tmp;
+        }
+        for (let i = 0, iMax = consumee.rings.length; i < iMax; i++) {
+          const ring = consumee.rings[i];
+          const winding = consumee.windings[i];
+          const index2 = consumer.rings.indexOf(ring);
+          if (index2 === -1) {
+            consumer.rings.push(ring);
+            consumer.windings.push(winding);
+          } else consumer.windings[index2] += winding;
+        }
+        consumee.rings = null;
+        consumee.windings = null;
+        consumee.consumedBy = consumer;
+        consumee.leftSE.consumedBy = consumer.leftSE;
+        consumee.rightSE.consumedBy = consumer.rightSE;
+      }
+      /* The first segment previous segment chain that is in the result */
+      prevInResult() {
+        if (this._prevInResult !== void 0) return this._prevInResult;
+        if (!this.prev) this._prevInResult = null;
+        else if (this.prev.isInResult()) this._prevInResult = this.prev;
+        else this._prevInResult = this.prev.prevInResult();
+        return this._prevInResult;
+      }
+      beforeState() {
+        if (this._beforeState !== void 0) return this._beforeState;
+        if (!this.prev) this._beforeState = {
+          rings: [],
+          windings: [],
+          multiPolys: []
+        };
+        else {
+          const seg = this.prev.consumedBy || this.prev;
+          this._beforeState = seg.afterState();
+        }
+        return this._beforeState;
+      }
+      afterState() {
+        if (this._afterState !== void 0) return this._afterState;
+        const beforeState = this.beforeState();
+        this._afterState = {
+          rings: beforeState.rings.slice(0),
+          windings: beforeState.windings.slice(0),
+          multiPolys: []
+        };
+        const ringsAfter = this._afterState.rings;
+        const windingsAfter = this._afterState.windings;
+        const mpsAfter = this._afterState.multiPolys;
+        for (let i = 0, iMax = this.rings.length; i < iMax; i++) {
+          const ring = this.rings[i];
+          const winding = this.windings[i];
+          const index2 = ringsAfter.indexOf(ring);
+          if (index2 === -1) {
+            ringsAfter.push(ring);
+            windingsAfter.push(winding);
+          } else windingsAfter[index2] += winding;
+        }
+        const polysAfter = [];
+        const polysExclude = [];
+        for (let i = 0, iMax = ringsAfter.length; i < iMax; i++) {
+          if (windingsAfter[i] === 0) continue;
+          const ring = ringsAfter[i];
+          const poly = ring.poly;
+          if (polysExclude.indexOf(poly) !== -1) continue;
+          if (ring.isExterior) polysAfter.push(poly);
+          else {
+            if (polysExclude.indexOf(poly) === -1) polysExclude.push(poly);
+            const index2 = polysAfter.indexOf(ring.poly);
+            if (index2 !== -1) polysAfter.splice(index2, 1);
+          }
+        }
+        for (let i = 0, iMax = polysAfter.length; i < iMax; i++) {
+          const mp = polysAfter[i].multiPoly;
+          if (mpsAfter.indexOf(mp) === -1) mpsAfter.push(mp);
+        }
+        return this._afterState;
+      }
+      /* Is this segment part of the final result? */
+      isInResult() {
+        if (this.consumedBy) return false;
+        if (this._isInResult !== void 0) return this._isInResult;
+        const mpsBefore = this.beforeState().multiPolys;
+        const mpsAfter = this.afterState().multiPolys;
+        switch (operation.type) {
+          case "union": {
+            const noBefores = mpsBefore.length === 0;
+            const noAfters = mpsAfter.length === 0;
+            this._isInResult = noBefores !== noAfters;
+            break;
+          }
+          case "intersection": {
+            let least;
+            let most;
+            if (mpsBefore.length < mpsAfter.length) {
+              least = mpsBefore.length;
+              most = mpsAfter.length;
+            } else {
+              least = mpsAfter.length;
+              most = mpsBefore.length;
+            }
+            this._isInResult = most === operation.numMultiPolys && least < most;
+            break;
+          }
+          case "xor": {
+            const diff = Math.abs(mpsBefore.length - mpsAfter.length);
+            this._isInResult = diff % 2 === 1;
+            break;
+          }
+          case "difference": {
+            const isJustSubject = (mps) => mps.length === 1 && mps[0].isSubject;
+            this._isInResult = isJustSubject(mpsBefore) !== isJustSubject(mpsAfter);
+            break;
+          }
+          default:
+            throw new Error(`Unrecognized operation type found ${operation.type}`);
+        }
+        return this._isInResult;
+      }
+    };
+    var RingIn = class {
+      constructor(geomRing, poly, isExterior) {
+        if (!Array.isArray(geomRing) || geomRing.length === 0) {
+          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+        }
+        this.poly = poly;
+        this.isExterior = isExterior;
+        this.segments = [];
+        if (typeof geomRing[0][0] !== "number" || typeof geomRing[0][1] !== "number") {
+          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+        }
+        const firstPoint = rounder.round(geomRing[0][0], geomRing[0][1]);
+        this.bbox = {
+          ll: {
+            x: firstPoint.x,
+            y: firstPoint.y
+          },
+          ur: {
+            x: firstPoint.x,
+            y: firstPoint.y
+          }
+        };
+        let prevPoint = firstPoint;
+        for (let i = 1, iMax = geomRing.length; i < iMax; i++) {
+          if (typeof geomRing[i][0] !== "number" || typeof geomRing[i][1] !== "number") {
+            throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+          }
+          let point = rounder.round(geomRing[i][0], geomRing[i][1]);
+          if (point.x === prevPoint.x && point.y === prevPoint.y) continue;
+          this.segments.push(Segment.fromRing(prevPoint, point, this));
+          if (point.x < this.bbox.ll.x) this.bbox.ll.x = point.x;
+          if (point.y < this.bbox.ll.y) this.bbox.ll.y = point.y;
+          if (point.x > this.bbox.ur.x) this.bbox.ur.x = point.x;
+          if (point.y > this.bbox.ur.y) this.bbox.ur.y = point.y;
+          prevPoint = point;
+        }
+        if (firstPoint.x !== prevPoint.x || firstPoint.y !== prevPoint.y) {
+          this.segments.push(Segment.fromRing(prevPoint, firstPoint, this));
+        }
+      }
+      getSweepEvents() {
+        const sweepEvents = [];
+        for (let i = 0, iMax = this.segments.length; i < iMax; i++) {
+          const segment = this.segments[i];
+          sweepEvents.push(segment.leftSE);
+          sweepEvents.push(segment.rightSE);
+        }
+        return sweepEvents;
+      }
+    };
+    var PolyIn = class {
+      constructor(geomPoly, multiPoly) {
+        if (!Array.isArray(geomPoly)) {
+          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+        }
+        this.exteriorRing = new RingIn(geomPoly[0], this, true);
+        this.bbox = {
+          ll: {
+            x: this.exteriorRing.bbox.ll.x,
+            y: this.exteriorRing.bbox.ll.y
+          },
+          ur: {
+            x: this.exteriorRing.bbox.ur.x,
+            y: this.exteriorRing.bbox.ur.y
+          }
+        };
+        this.interiorRings = [];
+        for (let i = 1, iMax = geomPoly.length; i < iMax; i++) {
+          const ring = new RingIn(geomPoly[i], this, false);
+          if (ring.bbox.ll.x < this.bbox.ll.x) this.bbox.ll.x = ring.bbox.ll.x;
+          if (ring.bbox.ll.y < this.bbox.ll.y) this.bbox.ll.y = ring.bbox.ll.y;
+          if (ring.bbox.ur.x > this.bbox.ur.x) this.bbox.ur.x = ring.bbox.ur.x;
+          if (ring.bbox.ur.y > this.bbox.ur.y) this.bbox.ur.y = ring.bbox.ur.y;
+          this.interiorRings.push(ring);
+        }
+        this.multiPoly = multiPoly;
+      }
+      getSweepEvents() {
+        const sweepEvents = this.exteriorRing.getSweepEvents();
+        for (let i = 0, iMax = this.interiorRings.length; i < iMax; i++) {
+          const ringSweepEvents = this.interiorRings[i].getSweepEvents();
+          for (let j = 0, jMax = ringSweepEvents.length; j < jMax; j++) {
+            sweepEvents.push(ringSweepEvents[j]);
+          }
+        }
+        return sweepEvents;
+      }
+    };
+    var MultiPolyIn = class {
+      constructor(geom, isSubject) {
+        if (!Array.isArray(geom)) {
+          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
+        }
+        try {
+          if (typeof geom[0][0][0] === "number") geom = [geom];
+        } catch (ex) {
+        }
+        this.polys = [];
+        this.bbox = {
+          ll: {
+            x: Number.POSITIVE_INFINITY,
+            y: Number.POSITIVE_INFINITY
+          },
+          ur: {
+            x: Number.NEGATIVE_INFINITY,
+            y: Number.NEGATIVE_INFINITY
+          }
+        };
+        for (let i = 0, iMax = geom.length; i < iMax; i++) {
+          const poly = new PolyIn(geom[i], this);
+          if (poly.bbox.ll.x < this.bbox.ll.x) this.bbox.ll.x = poly.bbox.ll.x;
+          if (poly.bbox.ll.y < this.bbox.ll.y) this.bbox.ll.y = poly.bbox.ll.y;
+          if (poly.bbox.ur.x > this.bbox.ur.x) this.bbox.ur.x = poly.bbox.ur.x;
+          if (poly.bbox.ur.y > this.bbox.ur.y) this.bbox.ur.y = poly.bbox.ur.y;
+          this.polys.push(poly);
+        }
+        this.isSubject = isSubject;
+      }
+      getSweepEvents() {
+        const sweepEvents = [];
+        for (let i = 0, iMax = this.polys.length; i < iMax; i++) {
+          const polySweepEvents = this.polys[i].getSweepEvents();
+          for (let j = 0, jMax = polySweepEvents.length; j < jMax; j++) {
+            sweepEvents.push(polySweepEvents[j]);
+          }
+        }
+        return sweepEvents;
+      }
+    };
+    var RingOut = class _RingOut {
+      /* Given the segments from the sweep line pass, compute & return a series
+       * of closed rings from all the segments marked to be part of the result */
+      static factory(allSegments) {
+        const ringsOut = [];
+        for (let i = 0, iMax = allSegments.length; i < iMax; i++) {
+          const segment = allSegments[i];
+          if (!segment.isInResult() || segment.ringOut) continue;
+          let prevEvent = null;
+          let event = segment.leftSE;
+          let nextEvent = segment.rightSE;
+          const events = [event];
+          const startingPoint = event.point;
+          const intersectionLEs = [];
+          while (true) {
+            prevEvent = event;
+            event = nextEvent;
+            events.push(event);
+            if (event.point === startingPoint) break;
+            while (true) {
+              const availableLEs = event.getAvailableLinkedEvents();
+              if (availableLEs.length === 0) {
+                const firstPt = events[0].point;
+                const lastPt = events[events.length - 1].point;
+                throw new Error(`Unable to complete output ring starting at [${firstPt.x}, ${firstPt.y}]. Last matching segment found ends at [${lastPt.x}, ${lastPt.y}].`);
+              }
+              if (availableLEs.length === 1) {
+                nextEvent = availableLEs[0].otherSE;
+                break;
+              }
+              let indexLE = null;
+              for (let j = 0, jMax = intersectionLEs.length; j < jMax; j++) {
+                if (intersectionLEs[j].point === event.point) {
+                  indexLE = j;
+                  break;
+                }
+              }
+              if (indexLE !== null) {
+                const intersectionLE = intersectionLEs.splice(indexLE)[0];
+                const ringEvents = events.splice(intersectionLE.index);
+                ringEvents.unshift(ringEvents[0].otherSE);
+                ringsOut.push(new _RingOut(ringEvents.reverse()));
+                continue;
+              }
+              intersectionLEs.push({
+                index: events.length,
+                point: event.point
+              });
+              const comparator = event.getLeftmostComparator(prevEvent);
+              nextEvent = availableLEs.sort(comparator)[0].otherSE;
+              break;
+            }
+          }
+          ringsOut.push(new _RingOut(events));
+        }
+        return ringsOut;
+      }
+      constructor(events) {
+        this.events = events;
+        for (let i = 0, iMax = events.length; i < iMax; i++) {
+          events[i].segment.ringOut = this;
+        }
+        this.poly = null;
+      }
+      getGeom() {
+        let prevPt = this.events[0].point;
+        const points = [prevPt];
+        for (let i = 1, iMax = this.events.length - 1; i < iMax; i++) {
+          const pt2 = this.events[i].point;
+          const nextPt2 = this.events[i + 1].point;
+          if (compareVectorAngles(pt2, prevPt, nextPt2) === 0) continue;
+          points.push(pt2);
+          prevPt = pt2;
+        }
+        if (points.length === 1) return null;
+        const pt = points[0];
+        const nextPt = points[1];
+        if (compareVectorAngles(pt, prevPt, nextPt) === 0) points.shift();
+        points.push(points[0]);
+        const step = this.isExteriorRing() ? 1 : -1;
+        const iStart = this.isExteriorRing() ? 0 : points.length - 1;
+        const iEnd = this.isExteriorRing() ? points.length : -1;
+        const orderedPoints = [];
+        for (let i = iStart; i != iEnd; i += step) orderedPoints.push([points[i].x, points[i].y]);
+        return orderedPoints;
+      }
+      isExteriorRing() {
+        if (this._isExteriorRing === void 0) {
+          const enclosing = this.enclosingRing();
+          this._isExteriorRing = enclosing ? !enclosing.isExteriorRing() : true;
+        }
+        return this._isExteriorRing;
+      }
+      enclosingRing() {
+        if (this._enclosingRing === void 0) {
+          this._enclosingRing = this._calcEnclosingRing();
+        }
+        return this._enclosingRing;
+      }
+      /* Returns the ring that encloses this one, if any */
+      _calcEnclosingRing() {
+        let leftMostEvt = this.events[0];
+        for (let i = 1, iMax = this.events.length; i < iMax; i++) {
+          const evt = this.events[i];
+          if (SweepEvent.compare(leftMostEvt, evt) > 0) leftMostEvt = evt;
+        }
+        let prevSeg = leftMostEvt.segment.prevInResult();
+        let prevPrevSeg = prevSeg ? prevSeg.prevInResult() : null;
+        while (true) {
+          if (!prevSeg) return null;
+          if (!prevPrevSeg) return prevSeg.ringOut;
+          if (prevPrevSeg.ringOut !== prevSeg.ringOut) {
+            if (prevPrevSeg.ringOut.enclosingRing() !== prevSeg.ringOut) {
+              return prevSeg.ringOut;
+            } else return prevSeg.ringOut.enclosingRing();
+          }
+          prevSeg = prevPrevSeg.prevInResult();
+          prevPrevSeg = prevSeg ? prevSeg.prevInResult() : null;
+        }
+      }
+    };
+    var PolyOut = class {
+      constructor(exteriorRing) {
+        this.exteriorRing = exteriorRing;
+        exteriorRing.poly = this;
+        this.interiorRings = [];
+      }
+      addInterior(ring) {
+        this.interiorRings.push(ring);
+        ring.poly = this;
+      }
+      getGeom() {
+        const geom = [this.exteriorRing.getGeom()];
+        if (geom[0] === null) return null;
+        for (let i = 0, iMax = this.interiorRings.length; i < iMax; i++) {
+          const ringGeom = this.interiorRings[i].getGeom();
+          if (ringGeom === null) continue;
+          geom.push(ringGeom);
+        }
+        return geom;
+      }
+    };
+    var MultiPolyOut = class {
+      constructor(rings) {
+        this.rings = rings;
+        this.polys = this._composePolys(rings);
+      }
+      getGeom() {
+        const geom = [];
+        for (let i = 0, iMax = this.polys.length; i < iMax; i++) {
+          const polyGeom = this.polys[i].getGeom();
+          if (polyGeom === null) continue;
+          geom.push(polyGeom);
+        }
+        return geom;
+      }
+      _composePolys(rings) {
+        const polys = [];
+        for (let i = 0, iMax = rings.length; i < iMax; i++) {
+          const ring = rings[i];
+          if (ring.poly) continue;
+          if (ring.isExteriorRing()) polys.push(new PolyOut(ring));
+          else {
+            const enclosingRing = ring.enclosingRing();
+            if (!enclosingRing.poly) polys.push(new PolyOut(enclosingRing));
+            enclosingRing.poly.addInterior(ring);
+          }
+        }
+        return polys;
+      }
+    };
+    var SweepLine = class {
+      constructor(queue) {
+        let comparator = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : Segment.compare;
+        this.queue = queue;
+        this.tree = new SplayTree__default["default"](comparator);
+        this.segments = [];
+      }
+      process(event) {
+        const segment = event.segment;
+        const newEvents = [];
+        if (event.consumedBy) {
+          if (event.isLeft) this.queue.remove(event.otherSE);
+          else this.tree.remove(segment);
+          return newEvents;
+        }
+        const node = event.isLeft ? this.tree.add(segment) : this.tree.find(segment);
+        if (!node) throw new Error(`Unable to find segment #${segment.id} [${segment.leftSE.point.x}, ${segment.leftSE.point.y}] -> [${segment.rightSE.point.x}, ${segment.rightSE.point.y}] in SweepLine tree.`);
+        let prevNode = node;
+        let nextNode = node;
+        let prevSeg = void 0;
+        let nextSeg = void 0;
+        while (prevSeg === void 0) {
+          prevNode = this.tree.prev(prevNode);
+          if (prevNode === null) prevSeg = null;
+          else if (prevNode.key.consumedBy === void 0) prevSeg = prevNode.key;
+        }
+        while (nextSeg === void 0) {
+          nextNode = this.tree.next(nextNode);
+          if (nextNode === null) nextSeg = null;
+          else if (nextNode.key.consumedBy === void 0) nextSeg = nextNode.key;
+        }
+        if (event.isLeft) {
+          let prevMySplitter = null;
+          if (prevSeg) {
+            const prevInter = prevSeg.getIntersection(segment);
+            if (prevInter !== null) {
+              if (!segment.isAnEndpoint(prevInter)) prevMySplitter = prevInter;
+              if (!prevSeg.isAnEndpoint(prevInter)) {
+                const newEventsFromSplit = this._splitSafely(prevSeg, prevInter);
+                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
+                  newEvents.push(newEventsFromSplit[i]);
+                }
+              }
+            }
+          }
+          let nextMySplitter = null;
+          if (nextSeg) {
+            const nextInter = nextSeg.getIntersection(segment);
+            if (nextInter !== null) {
+              if (!segment.isAnEndpoint(nextInter)) nextMySplitter = nextInter;
+              if (!nextSeg.isAnEndpoint(nextInter)) {
+                const newEventsFromSplit = this._splitSafely(nextSeg, nextInter);
+                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
+                  newEvents.push(newEventsFromSplit[i]);
+                }
+              }
+            }
+          }
+          if (prevMySplitter !== null || nextMySplitter !== null) {
+            let mySplitter = null;
+            if (prevMySplitter === null) mySplitter = nextMySplitter;
+            else if (nextMySplitter === null) mySplitter = prevMySplitter;
+            else {
+              const cmpSplitters = SweepEvent.comparePoints(prevMySplitter, nextMySplitter);
+              mySplitter = cmpSplitters <= 0 ? prevMySplitter : nextMySplitter;
+            }
+            this.queue.remove(segment.rightSE);
+            newEvents.push(segment.rightSE);
+            const newEventsFromSplit = segment.split(mySplitter);
+            for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
+              newEvents.push(newEventsFromSplit[i]);
+            }
+          }
+          if (newEvents.length > 0) {
+            this.tree.remove(segment);
+            newEvents.push(event);
+          } else {
+            this.segments.push(segment);
+            segment.prev = prevSeg;
+          }
+        } else {
+          if (prevSeg && nextSeg) {
+            const inter = prevSeg.getIntersection(nextSeg);
+            if (inter !== null) {
+              if (!prevSeg.isAnEndpoint(inter)) {
+                const newEventsFromSplit = this._splitSafely(prevSeg, inter);
+                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
+                  newEvents.push(newEventsFromSplit[i]);
+                }
+              }
+              if (!nextSeg.isAnEndpoint(inter)) {
+                const newEventsFromSplit = this._splitSafely(nextSeg, inter);
+                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
+                  newEvents.push(newEventsFromSplit[i]);
+                }
+              }
+            }
+          }
+          this.tree.remove(segment);
+        }
+        return newEvents;
+      }
+      /* Safely split a segment that is currently in the datastructures
+       * IE - a segment other than the one that is currently being processed. */
+      _splitSafely(seg, pt) {
+        this.tree.remove(seg);
+        const rightSE = seg.rightSE;
+        this.queue.remove(rightSE);
+        const newEvents = seg.split(pt);
+        newEvents.push(rightSE);
+        if (seg.consumedBy === void 0) this.tree.add(seg);
+        return newEvents;
+      }
+    };
+    var POLYGON_CLIPPING_MAX_QUEUE_SIZE = typeof process !== "undefined" && process.env.POLYGON_CLIPPING_MAX_QUEUE_SIZE || 1e6;
+    var POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS = typeof process !== "undefined" && process.env.POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS || 1e6;
+    var Operation = class {
+      run(type, geom, moreGeoms) {
+        operation.type = type;
+        rounder.reset();
+        const multipolys = [new MultiPolyIn(geom, true)];
+        for (let i = 0, iMax = moreGeoms.length; i < iMax; i++) {
+          multipolys.push(new MultiPolyIn(moreGeoms[i], false));
+        }
+        operation.numMultiPolys = multipolys.length;
+        if (operation.type === "difference") {
+          const subject = multipolys[0];
+          let i = 1;
+          while (i < multipolys.length) {
+            if (getBboxOverlap(multipolys[i].bbox, subject.bbox) !== null) i++;
+            else multipolys.splice(i, 1);
+          }
+        }
+        if (operation.type === "intersection") {
+          for (let i = 0, iMax = multipolys.length; i < iMax; i++) {
+            const mpA = multipolys[i];
+            for (let j = i + 1, jMax = multipolys.length; j < jMax; j++) {
+              if (getBboxOverlap(mpA.bbox, multipolys[j].bbox) === null) return [];
+            }
+          }
+        }
+        const queue = new SplayTree__default["default"](SweepEvent.compare);
+        for (let i = 0, iMax = multipolys.length; i < iMax; i++) {
+          const sweepEvents = multipolys[i].getSweepEvents();
+          for (let j = 0, jMax = sweepEvents.length; j < jMax; j++) {
+            queue.insert(sweepEvents[j]);
+            if (queue.size > POLYGON_CLIPPING_MAX_QUEUE_SIZE) {
+              throw new Error("Infinite loop when putting segment endpoints in a priority queue (queue size too big).");
+            }
+          }
+        }
+        const sweepLine = new SweepLine(queue);
+        let prevQueueSize = queue.size;
+        let node = queue.pop();
+        while (node) {
+          const evt = node.key;
+          if (queue.size === prevQueueSize) {
+            const seg = evt.segment;
+            throw new Error(`Unable to pop() ${evt.isLeft ? "left" : "right"} SweepEvent [${evt.point.x}, ${evt.point.y}] from segment #${seg.id} [${seg.leftSE.point.x}, ${seg.leftSE.point.y}] -> [${seg.rightSE.point.x}, ${seg.rightSE.point.y}] from queue.`);
+          }
+          if (queue.size > POLYGON_CLIPPING_MAX_QUEUE_SIZE) {
+            throw new Error("Infinite loop when passing sweep line over endpoints (queue size too big).");
+          }
+          if (sweepLine.segments.length > POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS) {
+            throw new Error("Infinite loop when passing sweep line over endpoints (too many sweep line segments).");
+          }
+          const newEvents = sweepLine.process(evt);
+          for (let i = 0, iMax = newEvents.length; i < iMax; i++) {
+            const evt2 = newEvents[i];
+            if (evt2.consumedBy === void 0) queue.insert(evt2);
+          }
+          prevQueueSize = queue.size;
+          node = queue.pop();
+        }
+        rounder.reset();
+        const ringsOut = RingOut.factory(sweepLine.segments);
+        const result = new MultiPolyOut(ringsOut);
+        return result.getGeom();
+      }
+    };
+    var operation = new Operation();
+    var union = function(geom) {
+      for (var _len = arguments.length, moreGeoms = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
+        moreGeoms[_key - 1] = arguments[_key];
+      }
+      return operation.run("union", geom, moreGeoms);
+    };
+    var intersection = function(geom) {
+      for (var _len2 = arguments.length, moreGeoms = new Array(_len2 > 1 ? _len2 - 1 : 0), _key2 = 1; _key2 < _len2; _key2++) {
+        moreGeoms[_key2 - 1] = arguments[_key2];
+      }
+      return operation.run("intersection", geom, moreGeoms);
+    };
+    var xor = function(geom) {
+      for (var _len3 = arguments.length, moreGeoms = new Array(_len3 > 1 ? _len3 - 1 : 0), _key3 = 1; _key3 < _len3; _key3++) {
+        moreGeoms[_key3 - 1] = arguments[_key3];
+      }
+      return operation.run("xor", geom, moreGeoms);
+    };
+    var difference = function(subjectGeom) {
+      for (var _len4 = arguments.length, clippingGeoms = new Array(_len4 > 1 ? _len4 - 1 : 0), _key4 = 1; _key4 < _len4; _key4++) {
+        clippingGeoms[_key4 - 1] = arguments[_key4];
+      }
+      return operation.run("difference", subjectGeom, clippingGeoms);
+    };
+    var index = {
+      union,
+      intersection,
+      xor,
+      difference
+    };
+    module.exports = index;
+  }
+});
+
 // node_modules/jpeg-js/lib/encoder.js
 var require_encoder = __commonJS({
   "node_modules/jpeg-js/lib/encoder.js"(exports, module) {
@@ -2178,1709 +3881,6 @@ var require_jpeg_js = __commonJS({
       encode,
       decode: decode3
     };
-  }
-});
-
-// node_modules/splaytree/dist/splaytree.umd.cjs
-var require_splaytree_umd = __commonJS({
-  "node_modules/splaytree/dist/splaytree.umd.cjs"(exports, module) {
-    (function(e, t) {
-      typeof exports == `object` && typeof module < `u` ? module.exports = t() : typeof define == `function` && define.amd ? define([], t) : (e = typeof globalThis < `u` ? globalThis : e || self, e.SplayTree = t());
-    })(exports, function() {
-      var e = class {
-        constructor(e2, t2) {
-          this.next = null, this.key = e2, this.data = t2, this.left = null, this.right = null;
-        }
-      };
-      function t(e2, t2) {
-        return e2 > t2 ? 1 : e2 < t2 ? -1 : 0;
-      }
-      function n(t2, n2, r2) {
-        let i2 = new e(null, null), a2 = i2, o3 = i2;
-        for (; ; ) {
-          let e2 = r2(t2, n2.key);
-          if (e2 < 0) {
-            if (n2.left === null) break;
-            if (r2(t2, n2.left.key) < 0) {
-              let e3 = n2.left;
-              if (n2.left = e3.right, e3.right = n2, n2 = e3, n2.left === null) break;
-            }
-            o3.left = n2, o3 = n2, n2 = n2.left;
-          } else if (e2 > 0) {
-            if (n2.right === null) break;
-            if (r2(t2, n2.right.key) > 0) {
-              let e3 = n2.right;
-              if (n2.right = e3.left, e3.left = n2, n2 = e3, n2.right === null) break;
-            }
-            a2.right = n2, a2 = n2, n2 = n2.right;
-          } else break;
-        }
-        return a2.right = n2.left, o3.left = n2.right, n2.left = i2.right, n2.right = i2.left, n2;
-      }
-      function r(t2, r2, i2, a2) {
-        let o3 = new e(t2, r2);
-        if (i2 === null) return o3.left = o3.right = null, o3;
-        i2 = n(t2, i2, a2);
-        let s2 = a2(t2, i2.key);
-        return s2 < 0 ? (o3.left = i2.left, o3.right = i2, i2.left = null) : s2 >= 0 && (o3.right = i2.right, o3.left = i2, i2.right = null), o3;
-      }
-      function i(e2, t2, r2) {
-        let i2 = null, a2 = null;
-        if (t2) {
-          t2 = n(e2, t2, r2);
-          let o3 = r2(t2.key, e2);
-          o3 === 0 ? (i2 = t2.left, a2 = t2.right) : o3 < 0 ? (a2 = t2.right, t2.right = null, i2 = t2) : (i2 = t2.left, t2.left = null, a2 = t2);
-        }
-        return { left: i2, right: a2 };
-      }
-      function a(e2, t2, r2) {
-        return t2 === null ? e2 : e2 === null ? t2 : (t2 = n(e2.key, t2, r2), t2.left = e2, t2);
-      }
-      function o2(e2, t2, n2, r2, i2) {
-        if (e2) {
-          r2(`${t2}${n2 ? `\u2514\u2500\u2500 ` : `\u251C\u2500\u2500 `}${i2(e2)}
-`);
-          let a2 = t2 + (n2 ? `    ` : `\u2502   `);
-          e2.left && o2(e2.left, a2, false, r2, i2), e2.right && o2(e2.right, a2, true, r2, i2);
-        }
-      }
-      var s = class {
-        constructor(e2 = t) {
-          this._root = null, this._size = 0, this._comparator = e2;
-        }
-        insert(e2, t2) {
-          return this._size++, this._root = r(e2, t2, this._root, this._comparator);
-        }
-        add(t2, r2) {
-          let i2 = new e(t2, r2);
-          this._root === null && (i2.left = i2.right = null, this._size++, this._root = i2);
-          let a2 = this._comparator, o3 = n(t2, this._root, a2), s2 = a2(t2, o3.key);
-          return s2 === 0 ? this._root = o3 : (s2 < 0 ? (i2.left = o3.left, i2.right = o3, o3.left = null) : s2 > 0 && (i2.right = o3.right, i2.left = o3, o3.right = null), this._size++, this._root = i2), this._root;
-        }
-        remove(e2) {
-          this._root = this._remove(e2, this._root, this._comparator);
-        }
-        _remove(e2, t2, r2) {
-          let i2;
-          return t2 === null ? null : (t2 = n(e2, t2, r2), r2(e2, t2.key) === 0 ? (t2.left === null ? i2 = t2.right : (i2 = n(e2, t2.left, r2), i2.right = t2.right), this._size--, i2) : t2);
-        }
-        pop() {
-          let e2 = this._root;
-          if (e2) {
-            for (; e2.left; ) e2 = e2.left;
-            return this._root = n(e2.key, this._root, this._comparator), this._root = this._remove(e2.key, this._root, this._comparator), { key: e2.key, data: e2.data };
-          }
-          return null;
-        }
-        findStatic(e2) {
-          let t2 = this._root, n2 = this._comparator;
-          for (; t2; ) {
-            let r2 = n2(e2, t2.key);
-            if (r2 === 0) return t2;
-            t2 = r2 < 0 ? t2.left : t2.right;
-          }
-          return null;
-        }
-        find(e2) {
-          return this._root && (this._root = n(e2, this._root, this._comparator), this._comparator(e2, this._root.key) !== 0) ? null : this._root;
-        }
-        contains(e2) {
-          let t2 = this._root, n2 = this._comparator;
-          for (; t2; ) {
-            let r2 = n2(e2, t2.key);
-            if (r2 === 0) return true;
-            t2 = r2 < 0 ? t2.left : t2.right;
-          }
-          return false;
-        }
-        forEach(e2, t2) {
-          let n2 = this._root, r2 = [], i2 = false;
-          for (; !i2; ) n2 === null ? r2.length === 0 ? i2 = true : (n2 = r2.pop(), e2.call(t2, n2), n2 = n2.right) : (r2.push(n2), n2 = n2.left);
-          return this;
-        }
-        range(e2, t2, n2, r2) {
-          let i2 = [], a2 = this._comparator, o3 = this._root, s2;
-          for (; i2.length !== 0 || o3; ) if (o3) i2.push(o3), o3 = o3.left;
-          else {
-            if (o3 = i2.pop(), s2 = a2(o3.key, t2), s2 > 0) break;
-            if (a2(o3.key, e2) >= 0 && n2.call(r2, o3)) return this;
-            o3 = o3.right;
-          }
-          return this;
-        }
-        keys() {
-          let e2 = [];
-          return this.forEach(({ key: t2 }) => {
-            e2.push(t2);
-          }), e2;
-        }
-        values() {
-          let e2 = [];
-          return this.forEach(({ data: t2 }) => {
-            e2.push(t2);
-          }), e2;
-        }
-        min() {
-          return this._root ? this.minNode(this._root).key : null;
-        }
-        max() {
-          return this._root ? this.maxNode(this._root).key : null;
-        }
-        minNode(e2 = this._root) {
-          if (e2) for (; e2.left; ) e2 = e2.left;
-          return e2;
-        }
-        maxNode(e2 = this._root) {
-          if (e2) for (; e2.right; ) e2 = e2.right;
-          return e2;
-        }
-        at(e2) {
-          let t2 = this._root, n2 = false, r2 = 0, i2 = [];
-          for (; !n2; ) if (t2) i2.push(t2), t2 = t2.left;
-          else if (i2.length > 0) {
-            if (t2 = i2.pop(), r2 === e2) return t2;
-            r2++, t2 = t2.right;
-          } else n2 = true;
-          return null;
-        }
-        next(e2) {
-          let t2 = this._root, n2 = null;
-          if (e2.right) {
-            for (n2 = e2.right; n2.left; ) n2 = n2.left;
-            return n2;
-          }
-          let r2 = this._comparator;
-          for (; t2; ) {
-            let i2 = r2(e2.key, t2.key);
-            if (i2 === 0) break;
-            i2 < 0 ? (n2 = t2, t2 = t2.left) : t2 = t2.right;
-          }
-          return n2;
-        }
-        prev(e2) {
-          let t2 = this._root, n2 = null;
-          if (e2.left !== null) {
-            for (n2 = e2.left; n2.right; ) n2 = n2.right;
-            return n2;
-          }
-          let r2 = this._comparator;
-          for (; t2; ) {
-            let i2 = r2(e2.key, t2.key);
-            if (i2 === 0) break;
-            i2 < 0 ? t2 = t2.left : (n2 = t2, t2 = t2.right);
-          }
-          return n2;
-        }
-        clear() {
-          return this._root = null, this._size = 0, this;
-        }
-        toList() {
-          return u(this._root);
-        }
-        load(e2, t2 = [], n2 = false) {
-          let r2 = e2.length, i2 = this._comparator;
-          if (n2 && p(e2, t2, 0, r2 - 1, i2), this._root === null) this._root = c(e2, t2, 0, r2), this._size = r2;
-          else {
-            let n3 = f(this.toList(), l(e2, t2), i2);
-            r2 = this._size + r2, this._root = d({ head: n3 }, 0, r2), this._size = r2;
-          }
-          return this;
-        }
-        isEmpty() {
-          return this._root === null;
-        }
-        get size() {
-          return this._size;
-        }
-        get root() {
-          return this._root;
-        }
-        toString(e2 = (e3) => String(e3.key)) {
-          let t2 = [];
-          return o2(this._root, ``, true, (e3) => t2.push(e3), e2), t2.join(``);
-        }
-        update(e2, t2, o3) {
-          let s2 = this._comparator;
-          this._root === null ? this._size++ : (this._root = n(e2, this._root, s2), s2(e2, this._root.key) !== 0 && this._size++);
-          let { left: c2, right: l2 } = i(e2, this._root, s2);
-          s2(e2, t2) < 0 ? l2 = r(t2, o3, l2, s2) : c2 = r(t2, o3, c2, s2), this._root = a(c2, l2, s2);
-        }
-        split(e2) {
-          return i(e2, this._root, this._comparator);
-        }
-        *[Symbol.iterator]() {
-          let e2 = this._root, t2 = [], n2 = false;
-          for (; !n2; ) e2 === null ? t2.length === 0 ? n2 = true : (e2 = t2.pop(), yield e2, e2 = e2.right) : (t2.push(e2), e2 = e2.left);
-        }
-      };
-      function c(t2, n2, r2, i2) {
-        let a2 = i2 - r2;
-        if (a2 > 0) {
-          let o3 = r2 + Math.floor(a2 / 2), s2 = t2[o3], l2 = n2[o3], u2 = new e(s2, l2);
-          return u2.left = c(t2, n2, r2, o3), u2.right = c(t2, n2, o3 + 1, i2), u2;
-        }
-        return null;
-      }
-      function l(t2, n2) {
-        let r2 = new e(null, null), i2 = r2;
-        for (let r4 = 0; r4 < t2.length; r4++) i2 = i2.next = new e(t2[r4], n2[r4]);
-        return i2.next = null, r2.next;
-      }
-      function u(t2) {
-        let n2 = t2, r2 = [], i2 = false, a2 = new e(null, null), o3 = a2;
-        for (; !i2; ) n2 ? (r2.push(n2), n2 = n2.left) : r2.length > 0 ? (n2 = o3 = o3.next = r2.pop(), n2 = n2.right) : i2 = true;
-        return o3.next = null, a2.next;
-      }
-      function d(e2, t2, n2) {
-        let r2 = n2 - t2;
-        if (r2 > 0) {
-          let i2 = t2 + Math.floor(r2 / 2), a2 = d(e2, t2, i2), o3 = e2.head;
-          return o3.left = a2, e2.head = e2.head.next, o3.right = d(e2, i2 + 1, n2), o3;
-        }
-        return null;
-      }
-      function f(t2, n2, r2) {
-        let i2 = new e(null, null), a2 = i2, o3 = t2, s2 = n2;
-        for (; o3 !== null && s2 !== null; ) r2(o3.key, s2.key) < 0 ? (a2.next = o3, o3 = o3.next) : (a2.next = s2, s2 = s2.next), a2 = a2.next;
-        return o3 === null ? s2 !== null && (a2.next = s2) : a2.next = o3, i2.next;
-      }
-      function p(e2, t2, n2, r2, i2) {
-        if (n2 >= r2) return;
-        let a2 = e2[n2 + r2 >> 1], o3 = n2 - 1, s2 = r2 + 1;
-        for (; ; ) {
-          do
-            o3++;
-          while (i2(e2[o3], a2) < 0);
-          do
-            s2--;
-          while (i2(e2[s2], a2) > 0);
-          if (o3 >= s2) break;
-          let n3 = e2[o3];
-          e2[o3] = e2[s2], e2[s2] = n3, n3 = t2[o3], t2[o3] = t2[s2], t2[s2] = n3;
-        }
-        p(e2, t2, n2, s2, i2), p(e2, t2, s2 + 1, r2, i2);
-      }
-      return s;
-    });
-  }
-});
-
-// node_modules/polygon-clipping/dist/polygon-clipping.cjs.js
-var require_polygon_clipping_cjs = __commonJS({
-  "node_modules/polygon-clipping/dist/polygon-clipping.cjs.js"(exports, module) {
-    "use strict";
-    var SplayTree = require_splaytree_umd();
-    function _interopDefaultLegacy(e) {
-      return e && typeof e === "object" && "default" in e ? e : { "default": e };
-    }
-    var SplayTree__default = /* @__PURE__ */ _interopDefaultLegacy(SplayTree);
-    var isInBbox = (bbox, point) => {
-      return bbox.ll.x <= point.x && point.x <= bbox.ur.x && bbox.ll.y <= point.y && point.y <= bbox.ur.y;
-    };
-    var getBboxOverlap = (b1, b2) => {
-      if (b2.ur.x < b1.ll.x || b1.ur.x < b2.ll.x || b2.ur.y < b1.ll.y || b1.ur.y < b2.ll.y) return null;
-      const lowerX = b1.ll.x < b2.ll.x ? b2.ll.x : b1.ll.x;
-      const upperX = b1.ur.x < b2.ur.x ? b1.ur.x : b2.ur.x;
-      const lowerY = b1.ll.y < b2.ll.y ? b2.ll.y : b1.ll.y;
-      const upperY = b1.ur.y < b2.ur.y ? b1.ur.y : b2.ur.y;
-      return {
-        ll: {
-          x: lowerX,
-          y: lowerY
-        },
-        ur: {
-          x: upperX,
-          y: upperY
-        }
-      };
-    };
-    var epsilon$1 = Number.EPSILON;
-    if (epsilon$1 === void 0) epsilon$1 = Math.pow(2, -52);
-    var EPSILON_SQ = epsilon$1 * epsilon$1;
-    var cmp = (a, b) => {
-      if (-epsilon$1 < a && a < epsilon$1) {
-        if (-epsilon$1 < b && b < epsilon$1) {
-          return 0;
-        }
-      }
-      const ab2 = a - b;
-      if (ab2 * ab2 < EPSILON_SQ * a * b) {
-        return 0;
-      }
-      return a < b ? -1 : 1;
-    };
-    var PtRounder = class {
-      constructor() {
-        this.reset();
-      }
-      reset() {
-        this.xRounder = new CoordRounder();
-        this.yRounder = new CoordRounder();
-      }
-      round(x, y) {
-        return {
-          x: this.xRounder.round(x),
-          y: this.yRounder.round(y)
-        };
-      }
-    };
-    var CoordRounder = class {
-      constructor() {
-        this.tree = new SplayTree__default["default"]();
-        this.round(0);
-      }
-      // Note: this can rounds input values backwards or forwards.
-      //       You might ask, why not restrict this to just rounding
-      //       forwards? Wouldn't that allow left endpoints to always
-      //       remain left endpoints during splitting (never change to
-      //       right). No - it wouldn't, because we snap intersections
-      //       to endpoints (to establish independence from the segment
-      //       angle for t-intersections).
-      round(coord) {
-        const node = this.tree.add(coord);
-        const prevNode = this.tree.prev(node);
-        if (prevNode !== null && cmp(node.key, prevNode.key) === 0) {
-          this.tree.remove(coord);
-          return prevNode.key;
-        }
-        const nextNode = this.tree.next(node);
-        if (nextNode !== null && cmp(node.key, nextNode.key) === 0) {
-          this.tree.remove(coord);
-          return nextNode.key;
-        }
-        return coord;
-      }
-    };
-    var rounder = new PtRounder();
-    var epsilon = 11102230246251565e-32;
-    var splitter = 134217729;
-    var resulterrbound = (3 + 8 * epsilon) * epsilon;
-    function sum(elen, e, flen, f, h) {
-      let Q, Qnew, hh, bvirt;
-      let enow = e[0];
-      let fnow = f[0];
-      let eindex = 0;
-      let findex = 0;
-      if (fnow > enow === fnow > -enow) {
-        Q = enow;
-        enow = e[++eindex];
-      } else {
-        Q = fnow;
-        fnow = f[++findex];
-      }
-      let hindex = 0;
-      if (eindex < elen && findex < flen) {
-        if (fnow > enow === fnow > -enow) {
-          Qnew = enow + Q;
-          hh = Q - (Qnew - enow);
-          enow = e[++eindex];
-        } else {
-          Qnew = fnow + Q;
-          hh = Q - (Qnew - fnow);
-          fnow = f[++findex];
-        }
-        Q = Qnew;
-        if (hh !== 0) {
-          h[hindex++] = hh;
-        }
-        while (eindex < elen && findex < flen) {
-          if (fnow > enow === fnow > -enow) {
-            Qnew = Q + enow;
-            bvirt = Qnew - Q;
-            hh = Q - (Qnew - bvirt) + (enow - bvirt);
-            enow = e[++eindex];
-          } else {
-            Qnew = Q + fnow;
-            bvirt = Qnew - Q;
-            hh = Q - (Qnew - bvirt) + (fnow - bvirt);
-            fnow = f[++findex];
-          }
-          Q = Qnew;
-          if (hh !== 0) {
-            h[hindex++] = hh;
-          }
-        }
-      }
-      while (eindex < elen) {
-        Qnew = Q + enow;
-        bvirt = Qnew - Q;
-        hh = Q - (Qnew - bvirt) + (enow - bvirt);
-        enow = e[++eindex];
-        Q = Qnew;
-        if (hh !== 0) {
-          h[hindex++] = hh;
-        }
-      }
-      while (findex < flen) {
-        Qnew = Q + fnow;
-        bvirt = Qnew - Q;
-        hh = Q - (Qnew - bvirt) + (fnow - bvirt);
-        fnow = f[++findex];
-        Q = Qnew;
-        if (hh !== 0) {
-          h[hindex++] = hh;
-        }
-      }
-      if (Q !== 0 || hindex === 0) {
-        h[hindex++] = Q;
-      }
-      return hindex;
-    }
-    function estimate(elen, e) {
-      let Q = e[0];
-      for (let i = 1; i < elen; i++) Q += e[i];
-      return Q;
-    }
-    function vec(n) {
-      return new Float64Array(n);
-    }
-    var ccwerrboundA = (3 + 16 * epsilon) * epsilon;
-    var ccwerrboundB = (2 + 12 * epsilon) * epsilon;
-    var ccwerrboundC = (9 + 64 * epsilon) * epsilon * epsilon;
-    var B = vec(4);
-    var C1 = vec(8);
-    var C2 = vec(12);
-    var D = vec(16);
-    var u = vec(4);
-    function orient2dadapt(ax, ay, bx, by, cx, cy, detsum) {
-      let acxtail, acytail, bcxtail, bcytail;
-      let bvirt, c, ahi, alo, bhi, blo, _i, _j, _0, s1, s0, t1, t0, u3;
-      const acx = ax - cx;
-      const bcx = bx - cx;
-      const acy = ay - cy;
-      const bcy = by - cy;
-      s1 = acx * bcy;
-      c = splitter * acx;
-      ahi = c - (c - acx);
-      alo = acx - ahi;
-      c = splitter * bcy;
-      bhi = c - (c - bcy);
-      blo = bcy - bhi;
-      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
-      t1 = acy * bcx;
-      c = splitter * acy;
-      ahi = c - (c - acy);
-      alo = acy - ahi;
-      c = splitter * bcx;
-      bhi = c - (c - bcx);
-      blo = bcx - bhi;
-      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
-      _i = s0 - t0;
-      bvirt = s0 - _i;
-      B[0] = s0 - (_i + bvirt) + (bvirt - t0);
-      _j = s1 + _i;
-      bvirt = _j - s1;
-      _0 = s1 - (_j - bvirt) + (_i - bvirt);
-      _i = _0 - t1;
-      bvirt = _0 - _i;
-      B[1] = _0 - (_i + bvirt) + (bvirt - t1);
-      u3 = _j + _i;
-      bvirt = u3 - _j;
-      B[2] = _j - (u3 - bvirt) + (_i - bvirt);
-      B[3] = u3;
-      let det = estimate(4, B);
-      let errbound = ccwerrboundB * detsum;
-      if (det >= errbound || -det >= errbound) {
-        return det;
-      }
-      bvirt = ax - acx;
-      acxtail = ax - (acx + bvirt) + (bvirt - cx);
-      bvirt = bx - bcx;
-      bcxtail = bx - (bcx + bvirt) + (bvirt - cx);
-      bvirt = ay - acy;
-      acytail = ay - (acy + bvirt) + (bvirt - cy);
-      bvirt = by - bcy;
-      bcytail = by - (bcy + bvirt) + (bvirt - cy);
-      if (acxtail === 0 && acytail === 0 && bcxtail === 0 && bcytail === 0) {
-        return det;
-      }
-      errbound = ccwerrboundC * detsum + resulterrbound * Math.abs(det);
-      det += acx * bcytail + bcy * acxtail - (acy * bcxtail + bcx * acytail);
-      if (det >= errbound || -det >= errbound) return det;
-      s1 = acxtail * bcy;
-      c = splitter * acxtail;
-      ahi = c - (c - acxtail);
-      alo = acxtail - ahi;
-      c = splitter * bcy;
-      bhi = c - (c - bcy);
-      blo = bcy - bhi;
-      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
-      t1 = acytail * bcx;
-      c = splitter * acytail;
-      ahi = c - (c - acytail);
-      alo = acytail - ahi;
-      c = splitter * bcx;
-      bhi = c - (c - bcx);
-      blo = bcx - bhi;
-      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
-      _i = s0 - t0;
-      bvirt = s0 - _i;
-      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
-      _j = s1 + _i;
-      bvirt = _j - s1;
-      _0 = s1 - (_j - bvirt) + (_i - bvirt);
-      _i = _0 - t1;
-      bvirt = _0 - _i;
-      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
-      u3 = _j + _i;
-      bvirt = u3 - _j;
-      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
-      u[3] = u3;
-      const C1len = sum(4, B, 4, u, C1);
-      s1 = acx * bcytail;
-      c = splitter * acx;
-      ahi = c - (c - acx);
-      alo = acx - ahi;
-      c = splitter * bcytail;
-      bhi = c - (c - bcytail);
-      blo = bcytail - bhi;
-      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
-      t1 = acy * bcxtail;
-      c = splitter * acy;
-      ahi = c - (c - acy);
-      alo = acy - ahi;
-      c = splitter * bcxtail;
-      bhi = c - (c - bcxtail);
-      blo = bcxtail - bhi;
-      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
-      _i = s0 - t0;
-      bvirt = s0 - _i;
-      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
-      _j = s1 + _i;
-      bvirt = _j - s1;
-      _0 = s1 - (_j - bvirt) + (_i - bvirt);
-      _i = _0 - t1;
-      bvirt = _0 - _i;
-      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
-      u3 = _j + _i;
-      bvirt = u3 - _j;
-      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
-      u[3] = u3;
-      const C2len = sum(C1len, C1, 4, u, C2);
-      s1 = acxtail * bcytail;
-      c = splitter * acxtail;
-      ahi = c - (c - acxtail);
-      alo = acxtail - ahi;
-      c = splitter * bcytail;
-      bhi = c - (c - bcytail);
-      blo = bcytail - bhi;
-      s0 = alo * blo - (s1 - ahi * bhi - alo * bhi - ahi * blo);
-      t1 = acytail * bcxtail;
-      c = splitter * acytail;
-      ahi = c - (c - acytail);
-      alo = acytail - ahi;
-      c = splitter * bcxtail;
-      bhi = c - (c - bcxtail);
-      blo = bcxtail - bhi;
-      t0 = alo * blo - (t1 - ahi * bhi - alo * bhi - ahi * blo);
-      _i = s0 - t0;
-      bvirt = s0 - _i;
-      u[0] = s0 - (_i + bvirt) + (bvirt - t0);
-      _j = s1 + _i;
-      bvirt = _j - s1;
-      _0 = s1 - (_j - bvirt) + (_i - bvirt);
-      _i = _0 - t1;
-      bvirt = _0 - _i;
-      u[1] = _0 - (_i + bvirt) + (bvirt - t1);
-      u3 = _j + _i;
-      bvirt = u3 - _j;
-      u[2] = _j - (u3 - bvirt) + (_i - bvirt);
-      u[3] = u3;
-      const Dlen = sum(C2len, C2, 4, u, D);
-      return D[Dlen - 1];
-    }
-    function orient2d(ax, ay, bx, by, cx, cy) {
-      const detleft = (ay - cy) * (bx - cx);
-      const detright = (ax - cx) * (by - cy);
-      const det = detleft - detright;
-      const detsum = Math.abs(detleft + detright);
-      if (Math.abs(det) >= ccwerrboundA * detsum) return det;
-      return -orient2dadapt(ax, ay, bx, by, cx, cy, detsum);
-    }
-    var crossProduct = (a, b) => a.x * b.y - a.y * b.x;
-    var dotProduct = (a, b) => a.x * b.x + a.y * b.y;
-    var compareVectorAngles = (basePt, endPt1, endPt2) => {
-      const res = orient2d(basePt.x, basePt.y, endPt1.x, endPt1.y, endPt2.x, endPt2.y);
-      if (res > 0) return -1;
-      if (res < 0) return 1;
-      return 0;
-    };
-    var length = (v) => Math.sqrt(dotProduct(v, v));
-    var sineOfAngle = (pShared, pBase, pAngle) => {
-      const vBase = {
-        x: pBase.x - pShared.x,
-        y: pBase.y - pShared.y
-      };
-      const vAngle = {
-        x: pAngle.x - pShared.x,
-        y: pAngle.y - pShared.y
-      };
-      return crossProduct(vAngle, vBase) / length(vAngle) / length(vBase);
-    };
-    var cosineOfAngle = (pShared, pBase, pAngle) => {
-      const vBase = {
-        x: pBase.x - pShared.x,
-        y: pBase.y - pShared.y
-      };
-      const vAngle = {
-        x: pAngle.x - pShared.x,
-        y: pAngle.y - pShared.y
-      };
-      return dotProduct(vAngle, vBase) / length(vAngle) / length(vBase);
-    };
-    var horizontalIntersection = (pt, v, y) => {
-      if (v.y === 0) return null;
-      return {
-        x: pt.x + v.x / v.y * (y - pt.y),
-        y
-      };
-    };
-    var verticalIntersection = (pt, v, x) => {
-      if (v.x === 0) return null;
-      return {
-        x,
-        y: pt.y + v.y / v.x * (x - pt.x)
-      };
-    };
-    var intersection$1 = (pt1, v1, pt2, v2) => {
-      if (v1.x === 0) return verticalIntersection(pt2, v2, pt1.x);
-      if (v2.x === 0) return verticalIntersection(pt1, v1, pt2.x);
-      if (v1.y === 0) return horizontalIntersection(pt2, v2, pt1.y);
-      if (v2.y === 0) return horizontalIntersection(pt1, v1, pt2.y);
-      const kross = crossProduct(v1, v2);
-      if (kross == 0) return null;
-      const ve = {
-        x: pt2.x - pt1.x,
-        y: pt2.y - pt1.y
-      };
-      const d1 = crossProduct(ve, v1) / kross;
-      const d2 = crossProduct(ve, v2) / kross;
-      const x1 = pt1.x + d2 * v1.x, x2 = pt2.x + d1 * v2.x;
-      const y1 = pt1.y + d2 * v1.y, y2 = pt2.y + d1 * v2.y;
-      const x = (x1 + x2) / 2;
-      const y = (y1 + y2) / 2;
-      return {
-        x,
-        y
-      };
-    };
-    var SweepEvent = class _SweepEvent {
-      // for ordering sweep events in the sweep event queue
-      static compare(a, b) {
-        const ptCmp = _SweepEvent.comparePoints(a.point, b.point);
-        if (ptCmp !== 0) return ptCmp;
-        if (a.point !== b.point) a.link(b);
-        if (a.isLeft !== b.isLeft) return a.isLeft ? 1 : -1;
-        return Segment.compare(a.segment, b.segment);
-      }
-      // for ordering points in sweep line order
-      static comparePoints(aPt, bPt) {
-        if (aPt.x < bPt.x) return -1;
-        if (aPt.x > bPt.x) return 1;
-        if (aPt.y < bPt.y) return -1;
-        if (aPt.y > bPt.y) return 1;
-        return 0;
-      }
-      // Warning: 'point' input will be modified and re-used (for performance)
-      constructor(point, isLeft) {
-        if (point.events === void 0) point.events = [this];
-        else point.events.push(this);
-        this.point = point;
-        this.isLeft = isLeft;
-      }
-      link(other) {
-        if (other.point === this.point) {
-          throw new Error("Tried to link already linked events");
-        }
-        const otherEvents = other.point.events;
-        for (let i = 0, iMax = otherEvents.length; i < iMax; i++) {
-          const evt = otherEvents[i];
-          this.point.events.push(evt);
-          evt.point = this.point;
-        }
-        this.checkForConsuming();
-      }
-      /* Do a pass over our linked events and check to see if any pair
-       * of segments match, and should be consumed. */
-      checkForConsuming() {
-        const numEvents = this.point.events.length;
-        for (let i = 0; i < numEvents; i++) {
-          const evt1 = this.point.events[i];
-          if (evt1.segment.consumedBy !== void 0) continue;
-          for (let j = i + 1; j < numEvents; j++) {
-            const evt2 = this.point.events[j];
-            if (evt2.consumedBy !== void 0) continue;
-            if (evt1.otherSE.point.events !== evt2.otherSE.point.events) continue;
-            evt1.segment.consume(evt2.segment);
-          }
-        }
-      }
-      getAvailableLinkedEvents() {
-        const events = [];
-        for (let i = 0, iMax = this.point.events.length; i < iMax; i++) {
-          const evt = this.point.events[i];
-          if (evt !== this && !evt.segment.ringOut && evt.segment.isInResult()) {
-            events.push(evt);
-          }
-        }
-        return events;
-      }
-      /**
-       * Returns a comparator function for sorting linked events that will
-       * favor the event that will give us the smallest left-side angle.
-       * All ring construction starts as low as possible heading to the right,
-       * so by always turning left as sharp as possible we'll get polygons
-       * without uncessary loops & holes.
-       *
-       * The comparator function has a compute cache such that it avoids
-       * re-computing already-computed values.
-       */
-      getLeftmostComparator(baseEvent) {
-        const cache4 = /* @__PURE__ */ new Map();
-        const fillCache = (linkedEvent) => {
-          const nextEvent = linkedEvent.otherSE;
-          cache4.set(linkedEvent, {
-            sine: sineOfAngle(this.point, baseEvent.point, nextEvent.point),
-            cosine: cosineOfAngle(this.point, baseEvent.point, nextEvent.point)
-          });
-        };
-        return (a, b) => {
-          if (!cache4.has(a)) fillCache(a);
-          if (!cache4.has(b)) fillCache(b);
-          const {
-            sine: asine,
-            cosine: acosine
-          } = cache4.get(a);
-          const {
-            sine: bsine,
-            cosine: bcosine
-          } = cache4.get(b);
-          if (asine >= 0 && bsine >= 0) {
-            if (acosine < bcosine) return 1;
-            if (acosine > bcosine) return -1;
-            return 0;
-          }
-          if (asine < 0 && bsine < 0) {
-            if (acosine < bcosine) return -1;
-            if (acosine > bcosine) return 1;
-            return 0;
-          }
-          if (bsine < asine) return -1;
-          if (bsine > asine) return 1;
-          return 0;
-        };
-      }
-    };
-    var segmentId = 0;
-    var Segment = class _Segment {
-      /* This compare() function is for ordering segments in the sweep
-       * line tree, and does so according to the following criteria:
-       *
-       * Consider the vertical line that lies an infinestimal step to the
-       * right of the right-more of the two left endpoints of the input
-       * segments. Imagine slowly moving a point up from negative infinity
-       * in the increasing y direction. Which of the two segments will that
-       * point intersect first? That segment comes 'before' the other one.
-       *
-       * If neither segment would be intersected by such a line, (if one
-       * or more of the segments are vertical) then the line to be considered
-       * is directly on the right-more of the two left inputs.
-       */
-      static compare(a, b) {
-        const alx = a.leftSE.point.x;
-        const blx = b.leftSE.point.x;
-        const arx = a.rightSE.point.x;
-        const brx = b.rightSE.point.x;
-        if (brx < alx) return 1;
-        if (arx < blx) return -1;
-        const aly = a.leftSE.point.y;
-        const bly = b.leftSE.point.y;
-        const ary = a.rightSE.point.y;
-        const bry = b.rightSE.point.y;
-        if (alx < blx) {
-          if (bly < aly && bly < ary) return 1;
-          if (bly > aly && bly > ary) return -1;
-          const aCmpBLeft = a.comparePoint(b.leftSE.point);
-          if (aCmpBLeft < 0) return 1;
-          if (aCmpBLeft > 0) return -1;
-          const bCmpARight = b.comparePoint(a.rightSE.point);
-          if (bCmpARight !== 0) return bCmpARight;
-          return -1;
-        }
-        if (alx > blx) {
-          if (aly < bly && aly < bry) return -1;
-          if (aly > bly && aly > bry) return 1;
-          const bCmpALeft = b.comparePoint(a.leftSE.point);
-          if (bCmpALeft !== 0) return bCmpALeft;
-          const aCmpBRight = a.comparePoint(b.rightSE.point);
-          if (aCmpBRight < 0) return 1;
-          if (aCmpBRight > 0) return -1;
-          return 1;
-        }
-        if (aly < bly) return -1;
-        if (aly > bly) return 1;
-        if (arx < brx) {
-          const bCmpARight = b.comparePoint(a.rightSE.point);
-          if (bCmpARight !== 0) return bCmpARight;
-        }
-        if (arx > brx) {
-          const aCmpBRight = a.comparePoint(b.rightSE.point);
-          if (aCmpBRight < 0) return 1;
-          if (aCmpBRight > 0) return -1;
-        }
-        if (arx !== brx) {
-          const ay = ary - aly;
-          const ax = arx - alx;
-          const by = bry - bly;
-          const bx = brx - blx;
-          if (ay > ax && by < bx) return 1;
-          if (ay < ax && by > bx) return -1;
-        }
-        if (arx > brx) return 1;
-        if (arx < brx) return -1;
-        if (ary < bry) return -1;
-        if (ary > bry) return 1;
-        if (a.id < b.id) return -1;
-        if (a.id > b.id) return 1;
-        return 0;
-      }
-      /* Warning: a reference to ringWindings input will be stored,
-       *  and possibly will be later modified */
-      constructor(leftSE, rightSE, rings, windings) {
-        this.id = ++segmentId;
-        this.leftSE = leftSE;
-        leftSE.segment = this;
-        leftSE.otherSE = rightSE;
-        this.rightSE = rightSE;
-        rightSE.segment = this;
-        rightSE.otherSE = leftSE;
-        this.rings = rings;
-        this.windings = windings;
-      }
-      static fromRing(pt1, pt2, ring) {
-        let leftPt, rightPt, winding;
-        const cmpPts = SweepEvent.comparePoints(pt1, pt2);
-        if (cmpPts < 0) {
-          leftPt = pt1;
-          rightPt = pt2;
-          winding = 1;
-        } else if (cmpPts > 0) {
-          leftPt = pt2;
-          rightPt = pt1;
-          winding = -1;
-        } else throw new Error(`Tried to create degenerate segment at [${pt1.x}, ${pt1.y}]`);
-        const leftSE = new SweepEvent(leftPt, true);
-        const rightSE = new SweepEvent(rightPt, false);
-        return new _Segment(leftSE, rightSE, [ring], [winding]);
-      }
-      /* When a segment is split, the rightSE is replaced with a new sweep event */
-      replaceRightSE(newRightSE) {
-        this.rightSE = newRightSE;
-        this.rightSE.segment = this;
-        this.rightSE.otherSE = this.leftSE;
-        this.leftSE.otherSE = this.rightSE;
-      }
-      bbox() {
-        const y1 = this.leftSE.point.y;
-        const y2 = this.rightSE.point.y;
-        return {
-          ll: {
-            x: this.leftSE.point.x,
-            y: y1 < y2 ? y1 : y2
-          },
-          ur: {
-            x: this.rightSE.point.x,
-            y: y1 > y2 ? y1 : y2
-          }
-        };
-      }
-      /* A vector from the left point to the right */
-      vector() {
-        return {
-          x: this.rightSE.point.x - this.leftSE.point.x,
-          y: this.rightSE.point.y - this.leftSE.point.y
-        };
-      }
-      isAnEndpoint(pt) {
-        return pt.x === this.leftSE.point.x && pt.y === this.leftSE.point.y || pt.x === this.rightSE.point.x && pt.y === this.rightSE.point.y;
-      }
-      /* Compare this segment with a point.
-       *
-       * A point P is considered to be colinear to a segment if there
-       * exists a distance D such that if we travel along the segment
-       * from one * endpoint towards the other a distance D, we find
-       * ourselves at point P.
-       *
-       * Return value indicates:
-       *
-       *   1: point lies above the segment (to the left of vertical)
-       *   0: point is colinear to segment
-       *  -1: point lies below the segment (to the right of vertical)
-       */
-      comparePoint(point) {
-        if (this.isAnEndpoint(point)) return 0;
-        const lPt = this.leftSE.point;
-        const rPt = this.rightSE.point;
-        const v = this.vector();
-        if (lPt.x === rPt.x) {
-          if (point.x === lPt.x) return 0;
-          return point.x < lPt.x ? 1 : -1;
-        }
-        const yDist = (point.y - lPt.y) / v.y;
-        const xFromYDist = lPt.x + yDist * v.x;
-        if (point.x === xFromYDist) return 0;
-        const xDist = (point.x - lPt.x) / v.x;
-        const yFromXDist = lPt.y + xDist * v.y;
-        if (point.y === yFromXDist) return 0;
-        return point.y < yFromXDist ? -1 : 1;
-      }
-      /**
-       * Given another segment, returns the first non-trivial intersection
-       * between the two segments (in terms of sweep line ordering), if it exists.
-       *
-       * A 'non-trivial' intersection is one that will cause one or both of the
-       * segments to be split(). As such, 'trivial' vs. 'non-trivial' intersection:
-       *
-       *   * endpoint of segA with endpoint of segB --> trivial
-       *   * endpoint of segA with point along segB --> non-trivial
-       *   * endpoint of segB with point along segA --> non-trivial
-       *   * point along segA with point along segB --> non-trivial
-       *
-       * If no non-trivial intersection exists, return null
-       * Else, return null.
-       */
-      getIntersection(other) {
-        const tBbox = this.bbox();
-        const oBbox = other.bbox();
-        const bboxOverlap = getBboxOverlap(tBbox, oBbox);
-        if (bboxOverlap === null) return null;
-        const tlp = this.leftSE.point;
-        const trp = this.rightSE.point;
-        const olp = other.leftSE.point;
-        const orp = other.rightSE.point;
-        const touchesOtherLSE = isInBbox(tBbox, olp) && this.comparePoint(olp) === 0;
-        const touchesThisLSE = isInBbox(oBbox, tlp) && other.comparePoint(tlp) === 0;
-        const touchesOtherRSE = isInBbox(tBbox, orp) && this.comparePoint(orp) === 0;
-        const touchesThisRSE = isInBbox(oBbox, trp) && other.comparePoint(trp) === 0;
-        if (touchesThisLSE && touchesOtherLSE) {
-          if (touchesThisRSE && !touchesOtherRSE) return trp;
-          if (!touchesThisRSE && touchesOtherRSE) return orp;
-          return null;
-        }
-        if (touchesThisLSE) {
-          if (touchesOtherRSE) {
-            if (tlp.x === orp.x && tlp.y === orp.y) return null;
-          }
-          return tlp;
-        }
-        if (touchesOtherLSE) {
-          if (touchesThisRSE) {
-            if (trp.x === olp.x && trp.y === olp.y) return null;
-          }
-          return olp;
-        }
-        if (touchesThisRSE && touchesOtherRSE) return null;
-        if (touchesThisRSE) return trp;
-        if (touchesOtherRSE) return orp;
-        const pt = intersection$1(tlp, this.vector(), olp, other.vector());
-        if (pt === null) return null;
-        if (!isInBbox(bboxOverlap, pt)) return null;
-        return rounder.round(pt.x, pt.y);
-      }
-      /**
-       * Split the given segment into multiple segments on the given points.
-       *  * Each existing segment will retain its leftSE and a new rightSE will be
-       *    generated for it.
-       *  * A new segment will be generated which will adopt the original segment's
-       *    rightSE, and a new leftSE will be generated for it.
-       *  * If there are more than two points given to split on, new segments
-       *    in the middle will be generated with new leftSE and rightSE's.
-       *  * An array of the newly generated SweepEvents will be returned.
-       *
-       * Warning: input array of points is modified
-       */
-      split(point) {
-        const newEvents = [];
-        const alreadyLinked = point.events !== void 0;
-        const newLeftSE = new SweepEvent(point, true);
-        const newRightSE = new SweepEvent(point, false);
-        const oldRightSE = this.rightSE;
-        this.replaceRightSE(newRightSE);
-        newEvents.push(newRightSE);
-        newEvents.push(newLeftSE);
-        const newSeg = new _Segment(newLeftSE, oldRightSE, this.rings.slice(), this.windings.slice());
-        if (SweepEvent.comparePoints(newSeg.leftSE.point, newSeg.rightSE.point) > 0) {
-          newSeg.swapEvents();
-        }
-        if (SweepEvent.comparePoints(this.leftSE.point, this.rightSE.point) > 0) {
-          this.swapEvents();
-        }
-        if (alreadyLinked) {
-          newLeftSE.checkForConsuming();
-          newRightSE.checkForConsuming();
-        }
-        return newEvents;
-      }
-      /* Swap which event is left and right */
-      swapEvents() {
-        const tmpEvt = this.rightSE;
-        this.rightSE = this.leftSE;
-        this.leftSE = tmpEvt;
-        this.leftSE.isLeft = true;
-        this.rightSE.isLeft = false;
-        for (let i = 0, iMax = this.windings.length; i < iMax; i++) {
-          this.windings[i] *= -1;
-        }
-      }
-      /* Consume another segment. We take their rings under our wing
-       * and mark them as consumed. Use for perfectly overlapping segments */
-      consume(other) {
-        let consumer = this;
-        let consumee = other;
-        while (consumer.consumedBy) consumer = consumer.consumedBy;
-        while (consumee.consumedBy) consumee = consumee.consumedBy;
-        const cmp2 = _Segment.compare(consumer, consumee);
-        if (cmp2 === 0) return;
-        if (cmp2 > 0) {
-          const tmp = consumer;
-          consumer = consumee;
-          consumee = tmp;
-        }
-        if (consumer.prev === consumee) {
-          const tmp = consumer;
-          consumer = consumee;
-          consumee = tmp;
-        }
-        for (let i = 0, iMax = consumee.rings.length; i < iMax; i++) {
-          const ring = consumee.rings[i];
-          const winding = consumee.windings[i];
-          const index2 = consumer.rings.indexOf(ring);
-          if (index2 === -1) {
-            consumer.rings.push(ring);
-            consumer.windings.push(winding);
-          } else consumer.windings[index2] += winding;
-        }
-        consumee.rings = null;
-        consumee.windings = null;
-        consumee.consumedBy = consumer;
-        consumee.leftSE.consumedBy = consumer.leftSE;
-        consumee.rightSE.consumedBy = consumer.rightSE;
-      }
-      /* The first segment previous segment chain that is in the result */
-      prevInResult() {
-        if (this._prevInResult !== void 0) return this._prevInResult;
-        if (!this.prev) this._prevInResult = null;
-        else if (this.prev.isInResult()) this._prevInResult = this.prev;
-        else this._prevInResult = this.prev.prevInResult();
-        return this._prevInResult;
-      }
-      beforeState() {
-        if (this._beforeState !== void 0) return this._beforeState;
-        if (!this.prev) this._beforeState = {
-          rings: [],
-          windings: [],
-          multiPolys: []
-        };
-        else {
-          const seg = this.prev.consumedBy || this.prev;
-          this._beforeState = seg.afterState();
-        }
-        return this._beforeState;
-      }
-      afterState() {
-        if (this._afterState !== void 0) return this._afterState;
-        const beforeState = this.beforeState();
-        this._afterState = {
-          rings: beforeState.rings.slice(0),
-          windings: beforeState.windings.slice(0),
-          multiPolys: []
-        };
-        const ringsAfter = this._afterState.rings;
-        const windingsAfter = this._afterState.windings;
-        const mpsAfter = this._afterState.multiPolys;
-        for (let i = 0, iMax = this.rings.length; i < iMax; i++) {
-          const ring = this.rings[i];
-          const winding = this.windings[i];
-          const index2 = ringsAfter.indexOf(ring);
-          if (index2 === -1) {
-            ringsAfter.push(ring);
-            windingsAfter.push(winding);
-          } else windingsAfter[index2] += winding;
-        }
-        const polysAfter = [];
-        const polysExclude = [];
-        for (let i = 0, iMax = ringsAfter.length; i < iMax; i++) {
-          if (windingsAfter[i] === 0) continue;
-          const ring = ringsAfter[i];
-          const poly = ring.poly;
-          if (polysExclude.indexOf(poly) !== -1) continue;
-          if (ring.isExterior) polysAfter.push(poly);
-          else {
-            if (polysExclude.indexOf(poly) === -1) polysExclude.push(poly);
-            const index2 = polysAfter.indexOf(ring.poly);
-            if (index2 !== -1) polysAfter.splice(index2, 1);
-          }
-        }
-        for (let i = 0, iMax = polysAfter.length; i < iMax; i++) {
-          const mp = polysAfter[i].multiPoly;
-          if (mpsAfter.indexOf(mp) === -1) mpsAfter.push(mp);
-        }
-        return this._afterState;
-      }
-      /* Is this segment part of the final result? */
-      isInResult() {
-        if (this.consumedBy) return false;
-        if (this._isInResult !== void 0) return this._isInResult;
-        const mpsBefore = this.beforeState().multiPolys;
-        const mpsAfter = this.afterState().multiPolys;
-        switch (operation.type) {
-          case "union": {
-            const noBefores = mpsBefore.length === 0;
-            const noAfters = mpsAfter.length === 0;
-            this._isInResult = noBefores !== noAfters;
-            break;
-          }
-          case "intersection": {
-            let least;
-            let most;
-            if (mpsBefore.length < mpsAfter.length) {
-              least = mpsBefore.length;
-              most = mpsAfter.length;
-            } else {
-              least = mpsAfter.length;
-              most = mpsBefore.length;
-            }
-            this._isInResult = most === operation.numMultiPolys && least < most;
-            break;
-          }
-          case "xor": {
-            const diff = Math.abs(mpsBefore.length - mpsAfter.length);
-            this._isInResult = diff % 2 === 1;
-            break;
-          }
-          case "difference": {
-            const isJustSubject = (mps) => mps.length === 1 && mps[0].isSubject;
-            this._isInResult = isJustSubject(mpsBefore) !== isJustSubject(mpsAfter);
-            break;
-          }
-          default:
-            throw new Error(`Unrecognized operation type found ${operation.type}`);
-        }
-        return this._isInResult;
-      }
-    };
-    var RingIn = class {
-      constructor(geomRing, poly, isExterior) {
-        if (!Array.isArray(geomRing) || geomRing.length === 0) {
-          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
-        }
-        this.poly = poly;
-        this.isExterior = isExterior;
-        this.segments = [];
-        if (typeof geomRing[0][0] !== "number" || typeof geomRing[0][1] !== "number") {
-          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
-        }
-        const firstPoint = rounder.round(geomRing[0][0], geomRing[0][1]);
-        this.bbox = {
-          ll: {
-            x: firstPoint.x,
-            y: firstPoint.y
-          },
-          ur: {
-            x: firstPoint.x,
-            y: firstPoint.y
-          }
-        };
-        let prevPoint = firstPoint;
-        for (let i = 1, iMax = geomRing.length; i < iMax; i++) {
-          if (typeof geomRing[i][0] !== "number" || typeof geomRing[i][1] !== "number") {
-            throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
-          }
-          let point = rounder.round(geomRing[i][0], geomRing[i][1]);
-          if (point.x === prevPoint.x && point.y === prevPoint.y) continue;
-          this.segments.push(Segment.fromRing(prevPoint, point, this));
-          if (point.x < this.bbox.ll.x) this.bbox.ll.x = point.x;
-          if (point.y < this.bbox.ll.y) this.bbox.ll.y = point.y;
-          if (point.x > this.bbox.ur.x) this.bbox.ur.x = point.x;
-          if (point.y > this.bbox.ur.y) this.bbox.ur.y = point.y;
-          prevPoint = point;
-        }
-        if (firstPoint.x !== prevPoint.x || firstPoint.y !== prevPoint.y) {
-          this.segments.push(Segment.fromRing(prevPoint, firstPoint, this));
-        }
-      }
-      getSweepEvents() {
-        const sweepEvents = [];
-        for (let i = 0, iMax = this.segments.length; i < iMax; i++) {
-          const segment = this.segments[i];
-          sweepEvents.push(segment.leftSE);
-          sweepEvents.push(segment.rightSE);
-        }
-        return sweepEvents;
-      }
-    };
-    var PolyIn = class {
-      constructor(geomPoly, multiPoly) {
-        if (!Array.isArray(geomPoly)) {
-          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
-        }
-        this.exteriorRing = new RingIn(geomPoly[0], this, true);
-        this.bbox = {
-          ll: {
-            x: this.exteriorRing.bbox.ll.x,
-            y: this.exteriorRing.bbox.ll.y
-          },
-          ur: {
-            x: this.exteriorRing.bbox.ur.x,
-            y: this.exteriorRing.bbox.ur.y
-          }
-        };
-        this.interiorRings = [];
-        for (let i = 1, iMax = geomPoly.length; i < iMax; i++) {
-          const ring = new RingIn(geomPoly[i], this, false);
-          if (ring.bbox.ll.x < this.bbox.ll.x) this.bbox.ll.x = ring.bbox.ll.x;
-          if (ring.bbox.ll.y < this.bbox.ll.y) this.bbox.ll.y = ring.bbox.ll.y;
-          if (ring.bbox.ur.x > this.bbox.ur.x) this.bbox.ur.x = ring.bbox.ur.x;
-          if (ring.bbox.ur.y > this.bbox.ur.y) this.bbox.ur.y = ring.bbox.ur.y;
-          this.interiorRings.push(ring);
-        }
-        this.multiPoly = multiPoly;
-      }
-      getSweepEvents() {
-        const sweepEvents = this.exteriorRing.getSweepEvents();
-        for (let i = 0, iMax = this.interiorRings.length; i < iMax; i++) {
-          const ringSweepEvents = this.interiorRings[i].getSweepEvents();
-          for (let j = 0, jMax = ringSweepEvents.length; j < jMax; j++) {
-            sweepEvents.push(ringSweepEvents[j]);
-          }
-        }
-        return sweepEvents;
-      }
-    };
-    var MultiPolyIn = class {
-      constructor(geom, isSubject) {
-        if (!Array.isArray(geom)) {
-          throw new Error("Input geometry is not a valid Polygon or MultiPolygon");
-        }
-        try {
-          if (typeof geom[0][0][0] === "number") geom = [geom];
-        } catch (ex) {
-        }
-        this.polys = [];
-        this.bbox = {
-          ll: {
-            x: Number.POSITIVE_INFINITY,
-            y: Number.POSITIVE_INFINITY
-          },
-          ur: {
-            x: Number.NEGATIVE_INFINITY,
-            y: Number.NEGATIVE_INFINITY
-          }
-        };
-        for (let i = 0, iMax = geom.length; i < iMax; i++) {
-          const poly = new PolyIn(geom[i], this);
-          if (poly.bbox.ll.x < this.bbox.ll.x) this.bbox.ll.x = poly.bbox.ll.x;
-          if (poly.bbox.ll.y < this.bbox.ll.y) this.bbox.ll.y = poly.bbox.ll.y;
-          if (poly.bbox.ur.x > this.bbox.ur.x) this.bbox.ur.x = poly.bbox.ur.x;
-          if (poly.bbox.ur.y > this.bbox.ur.y) this.bbox.ur.y = poly.bbox.ur.y;
-          this.polys.push(poly);
-        }
-        this.isSubject = isSubject;
-      }
-      getSweepEvents() {
-        const sweepEvents = [];
-        for (let i = 0, iMax = this.polys.length; i < iMax; i++) {
-          const polySweepEvents = this.polys[i].getSweepEvents();
-          for (let j = 0, jMax = polySweepEvents.length; j < jMax; j++) {
-            sweepEvents.push(polySweepEvents[j]);
-          }
-        }
-        return sweepEvents;
-      }
-    };
-    var RingOut = class _RingOut {
-      /* Given the segments from the sweep line pass, compute & return a series
-       * of closed rings from all the segments marked to be part of the result */
-      static factory(allSegments) {
-        const ringsOut = [];
-        for (let i = 0, iMax = allSegments.length; i < iMax; i++) {
-          const segment = allSegments[i];
-          if (!segment.isInResult() || segment.ringOut) continue;
-          let prevEvent = null;
-          let event = segment.leftSE;
-          let nextEvent = segment.rightSE;
-          const events = [event];
-          const startingPoint = event.point;
-          const intersectionLEs = [];
-          while (true) {
-            prevEvent = event;
-            event = nextEvent;
-            events.push(event);
-            if (event.point === startingPoint) break;
-            while (true) {
-              const availableLEs = event.getAvailableLinkedEvents();
-              if (availableLEs.length === 0) {
-                const firstPt = events[0].point;
-                const lastPt = events[events.length - 1].point;
-                throw new Error(`Unable to complete output ring starting at [${firstPt.x}, ${firstPt.y}]. Last matching segment found ends at [${lastPt.x}, ${lastPt.y}].`);
-              }
-              if (availableLEs.length === 1) {
-                nextEvent = availableLEs[0].otherSE;
-                break;
-              }
-              let indexLE = null;
-              for (let j = 0, jMax = intersectionLEs.length; j < jMax; j++) {
-                if (intersectionLEs[j].point === event.point) {
-                  indexLE = j;
-                  break;
-                }
-              }
-              if (indexLE !== null) {
-                const intersectionLE = intersectionLEs.splice(indexLE)[0];
-                const ringEvents = events.splice(intersectionLE.index);
-                ringEvents.unshift(ringEvents[0].otherSE);
-                ringsOut.push(new _RingOut(ringEvents.reverse()));
-                continue;
-              }
-              intersectionLEs.push({
-                index: events.length,
-                point: event.point
-              });
-              const comparator = event.getLeftmostComparator(prevEvent);
-              nextEvent = availableLEs.sort(comparator)[0].otherSE;
-              break;
-            }
-          }
-          ringsOut.push(new _RingOut(events));
-        }
-        return ringsOut;
-      }
-      constructor(events) {
-        this.events = events;
-        for (let i = 0, iMax = events.length; i < iMax; i++) {
-          events[i].segment.ringOut = this;
-        }
-        this.poly = null;
-      }
-      getGeom() {
-        let prevPt = this.events[0].point;
-        const points = [prevPt];
-        for (let i = 1, iMax = this.events.length - 1; i < iMax; i++) {
-          const pt2 = this.events[i].point;
-          const nextPt2 = this.events[i + 1].point;
-          if (compareVectorAngles(pt2, prevPt, nextPt2) === 0) continue;
-          points.push(pt2);
-          prevPt = pt2;
-        }
-        if (points.length === 1) return null;
-        const pt = points[0];
-        const nextPt = points[1];
-        if (compareVectorAngles(pt, prevPt, nextPt) === 0) points.shift();
-        points.push(points[0]);
-        const step = this.isExteriorRing() ? 1 : -1;
-        const iStart = this.isExteriorRing() ? 0 : points.length - 1;
-        const iEnd = this.isExteriorRing() ? points.length : -1;
-        const orderedPoints = [];
-        for (let i = iStart; i != iEnd; i += step) orderedPoints.push([points[i].x, points[i].y]);
-        return orderedPoints;
-      }
-      isExteriorRing() {
-        if (this._isExteriorRing === void 0) {
-          const enclosing = this.enclosingRing();
-          this._isExteriorRing = enclosing ? !enclosing.isExteriorRing() : true;
-        }
-        return this._isExteriorRing;
-      }
-      enclosingRing() {
-        if (this._enclosingRing === void 0) {
-          this._enclosingRing = this._calcEnclosingRing();
-        }
-        return this._enclosingRing;
-      }
-      /* Returns the ring that encloses this one, if any */
-      _calcEnclosingRing() {
-        let leftMostEvt = this.events[0];
-        for (let i = 1, iMax = this.events.length; i < iMax; i++) {
-          const evt = this.events[i];
-          if (SweepEvent.compare(leftMostEvt, evt) > 0) leftMostEvt = evt;
-        }
-        let prevSeg = leftMostEvt.segment.prevInResult();
-        let prevPrevSeg = prevSeg ? prevSeg.prevInResult() : null;
-        while (true) {
-          if (!prevSeg) return null;
-          if (!prevPrevSeg) return prevSeg.ringOut;
-          if (prevPrevSeg.ringOut !== prevSeg.ringOut) {
-            if (prevPrevSeg.ringOut.enclosingRing() !== prevSeg.ringOut) {
-              return prevSeg.ringOut;
-            } else return prevSeg.ringOut.enclosingRing();
-          }
-          prevSeg = prevPrevSeg.prevInResult();
-          prevPrevSeg = prevSeg ? prevSeg.prevInResult() : null;
-        }
-      }
-    };
-    var PolyOut = class {
-      constructor(exteriorRing) {
-        this.exteriorRing = exteriorRing;
-        exteriorRing.poly = this;
-        this.interiorRings = [];
-      }
-      addInterior(ring) {
-        this.interiorRings.push(ring);
-        ring.poly = this;
-      }
-      getGeom() {
-        const geom = [this.exteriorRing.getGeom()];
-        if (geom[0] === null) return null;
-        for (let i = 0, iMax = this.interiorRings.length; i < iMax; i++) {
-          const ringGeom = this.interiorRings[i].getGeom();
-          if (ringGeom === null) continue;
-          geom.push(ringGeom);
-        }
-        return geom;
-      }
-    };
-    var MultiPolyOut = class {
-      constructor(rings) {
-        this.rings = rings;
-        this.polys = this._composePolys(rings);
-      }
-      getGeom() {
-        const geom = [];
-        for (let i = 0, iMax = this.polys.length; i < iMax; i++) {
-          const polyGeom = this.polys[i].getGeom();
-          if (polyGeom === null) continue;
-          geom.push(polyGeom);
-        }
-        return geom;
-      }
-      _composePolys(rings) {
-        const polys = [];
-        for (let i = 0, iMax = rings.length; i < iMax; i++) {
-          const ring = rings[i];
-          if (ring.poly) continue;
-          if (ring.isExteriorRing()) polys.push(new PolyOut(ring));
-          else {
-            const enclosingRing = ring.enclosingRing();
-            if (!enclosingRing.poly) polys.push(new PolyOut(enclosingRing));
-            enclosingRing.poly.addInterior(ring);
-          }
-        }
-        return polys;
-      }
-    };
-    var SweepLine = class {
-      constructor(queue) {
-        let comparator = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : Segment.compare;
-        this.queue = queue;
-        this.tree = new SplayTree__default["default"](comparator);
-        this.segments = [];
-      }
-      process(event) {
-        const segment = event.segment;
-        const newEvents = [];
-        if (event.consumedBy) {
-          if (event.isLeft) this.queue.remove(event.otherSE);
-          else this.tree.remove(segment);
-          return newEvents;
-        }
-        const node = event.isLeft ? this.tree.add(segment) : this.tree.find(segment);
-        if (!node) throw new Error(`Unable to find segment #${segment.id} [${segment.leftSE.point.x}, ${segment.leftSE.point.y}] -> [${segment.rightSE.point.x}, ${segment.rightSE.point.y}] in SweepLine tree.`);
-        let prevNode = node;
-        let nextNode = node;
-        let prevSeg = void 0;
-        let nextSeg = void 0;
-        while (prevSeg === void 0) {
-          prevNode = this.tree.prev(prevNode);
-          if (prevNode === null) prevSeg = null;
-          else if (prevNode.key.consumedBy === void 0) prevSeg = prevNode.key;
-        }
-        while (nextSeg === void 0) {
-          nextNode = this.tree.next(nextNode);
-          if (nextNode === null) nextSeg = null;
-          else if (nextNode.key.consumedBy === void 0) nextSeg = nextNode.key;
-        }
-        if (event.isLeft) {
-          let prevMySplitter = null;
-          if (prevSeg) {
-            const prevInter = prevSeg.getIntersection(segment);
-            if (prevInter !== null) {
-              if (!segment.isAnEndpoint(prevInter)) prevMySplitter = prevInter;
-              if (!prevSeg.isAnEndpoint(prevInter)) {
-                const newEventsFromSplit = this._splitSafely(prevSeg, prevInter);
-                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
-                  newEvents.push(newEventsFromSplit[i]);
-                }
-              }
-            }
-          }
-          let nextMySplitter = null;
-          if (nextSeg) {
-            const nextInter = nextSeg.getIntersection(segment);
-            if (nextInter !== null) {
-              if (!segment.isAnEndpoint(nextInter)) nextMySplitter = nextInter;
-              if (!nextSeg.isAnEndpoint(nextInter)) {
-                const newEventsFromSplit = this._splitSafely(nextSeg, nextInter);
-                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
-                  newEvents.push(newEventsFromSplit[i]);
-                }
-              }
-            }
-          }
-          if (prevMySplitter !== null || nextMySplitter !== null) {
-            let mySplitter = null;
-            if (prevMySplitter === null) mySplitter = nextMySplitter;
-            else if (nextMySplitter === null) mySplitter = prevMySplitter;
-            else {
-              const cmpSplitters = SweepEvent.comparePoints(prevMySplitter, nextMySplitter);
-              mySplitter = cmpSplitters <= 0 ? prevMySplitter : nextMySplitter;
-            }
-            this.queue.remove(segment.rightSE);
-            newEvents.push(segment.rightSE);
-            const newEventsFromSplit = segment.split(mySplitter);
-            for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
-              newEvents.push(newEventsFromSplit[i]);
-            }
-          }
-          if (newEvents.length > 0) {
-            this.tree.remove(segment);
-            newEvents.push(event);
-          } else {
-            this.segments.push(segment);
-            segment.prev = prevSeg;
-          }
-        } else {
-          if (prevSeg && nextSeg) {
-            const inter = prevSeg.getIntersection(nextSeg);
-            if (inter !== null) {
-              if (!prevSeg.isAnEndpoint(inter)) {
-                const newEventsFromSplit = this._splitSafely(prevSeg, inter);
-                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
-                  newEvents.push(newEventsFromSplit[i]);
-                }
-              }
-              if (!nextSeg.isAnEndpoint(inter)) {
-                const newEventsFromSplit = this._splitSafely(nextSeg, inter);
-                for (let i = 0, iMax = newEventsFromSplit.length; i < iMax; i++) {
-                  newEvents.push(newEventsFromSplit[i]);
-                }
-              }
-            }
-          }
-          this.tree.remove(segment);
-        }
-        return newEvents;
-      }
-      /* Safely split a segment that is currently in the datastructures
-       * IE - a segment other than the one that is currently being processed. */
-      _splitSafely(seg, pt) {
-        this.tree.remove(seg);
-        const rightSE = seg.rightSE;
-        this.queue.remove(rightSE);
-        const newEvents = seg.split(pt);
-        newEvents.push(rightSE);
-        if (seg.consumedBy === void 0) this.tree.add(seg);
-        return newEvents;
-      }
-    };
-    var POLYGON_CLIPPING_MAX_QUEUE_SIZE = typeof process !== "undefined" && process.env.POLYGON_CLIPPING_MAX_QUEUE_SIZE || 1e6;
-    var POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS = typeof process !== "undefined" && process.env.POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS || 1e6;
-    var Operation = class {
-      run(type, geom, moreGeoms) {
-        operation.type = type;
-        rounder.reset();
-        const multipolys = [new MultiPolyIn(geom, true)];
-        for (let i = 0, iMax = moreGeoms.length; i < iMax; i++) {
-          multipolys.push(new MultiPolyIn(moreGeoms[i], false));
-        }
-        operation.numMultiPolys = multipolys.length;
-        if (operation.type === "difference") {
-          const subject = multipolys[0];
-          let i = 1;
-          while (i < multipolys.length) {
-            if (getBboxOverlap(multipolys[i].bbox, subject.bbox) !== null) i++;
-            else multipolys.splice(i, 1);
-          }
-        }
-        if (operation.type === "intersection") {
-          for (let i = 0, iMax = multipolys.length; i < iMax; i++) {
-            const mpA = multipolys[i];
-            for (let j = i + 1, jMax = multipolys.length; j < jMax; j++) {
-              if (getBboxOverlap(mpA.bbox, multipolys[j].bbox) === null) return [];
-            }
-          }
-        }
-        const queue = new SplayTree__default["default"](SweepEvent.compare);
-        for (let i = 0, iMax = multipolys.length; i < iMax; i++) {
-          const sweepEvents = multipolys[i].getSweepEvents();
-          for (let j = 0, jMax = sweepEvents.length; j < jMax; j++) {
-            queue.insert(sweepEvents[j]);
-            if (queue.size > POLYGON_CLIPPING_MAX_QUEUE_SIZE) {
-              throw new Error("Infinite loop when putting segment endpoints in a priority queue (queue size too big).");
-            }
-          }
-        }
-        const sweepLine = new SweepLine(queue);
-        let prevQueueSize = queue.size;
-        let node = queue.pop();
-        while (node) {
-          const evt = node.key;
-          if (queue.size === prevQueueSize) {
-            const seg = evt.segment;
-            throw new Error(`Unable to pop() ${evt.isLeft ? "left" : "right"} SweepEvent [${evt.point.x}, ${evt.point.y}] from segment #${seg.id} [${seg.leftSE.point.x}, ${seg.leftSE.point.y}] -> [${seg.rightSE.point.x}, ${seg.rightSE.point.y}] from queue.`);
-          }
-          if (queue.size > POLYGON_CLIPPING_MAX_QUEUE_SIZE) {
-            throw new Error("Infinite loop when passing sweep line over endpoints (queue size too big).");
-          }
-          if (sweepLine.segments.length > POLYGON_CLIPPING_MAX_SWEEPLINE_SEGMENTS) {
-            throw new Error("Infinite loop when passing sweep line over endpoints (too many sweep line segments).");
-          }
-          const newEvents = sweepLine.process(evt);
-          for (let i = 0, iMax = newEvents.length; i < iMax; i++) {
-            const evt2 = newEvents[i];
-            if (evt2.consumedBy === void 0) queue.insert(evt2);
-          }
-          prevQueueSize = queue.size;
-          node = queue.pop();
-        }
-        rounder.reset();
-        const ringsOut = RingOut.factory(sweepLine.segments);
-        const result = new MultiPolyOut(ringsOut);
-        return result.getGeom();
-      }
-    };
-    var operation = new Operation();
-    var union = function(geom) {
-      for (var _len = arguments.length, moreGeoms = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
-        moreGeoms[_key - 1] = arguments[_key];
-      }
-      return operation.run("union", geom, moreGeoms);
-    };
-    var intersection = function(geom) {
-      for (var _len2 = arguments.length, moreGeoms = new Array(_len2 > 1 ? _len2 - 1 : 0), _key2 = 1; _key2 < _len2; _key2++) {
-        moreGeoms[_key2 - 1] = arguments[_key2];
-      }
-      return operation.run("intersection", geom, moreGeoms);
-    };
-    var xor = function(geom) {
-      for (var _len3 = arguments.length, moreGeoms = new Array(_len3 > 1 ? _len3 - 1 : 0), _key3 = 1; _key3 < _len3; _key3++) {
-        moreGeoms[_key3 - 1] = arguments[_key3];
-      }
-      return operation.run("xor", geom, moreGeoms);
-    };
-    var difference = function(subjectGeom) {
-      for (var _len4 = arguments.length, clippingGeoms = new Array(_len4 > 1 ? _len4 - 1 : 0), _key4 = 1; _key4 < _len4; _key4++) {
-        clippingGeoms[_key4 - 1] = arguments[_key4];
-      }
-      return operation.run("difference", subjectGeom, clippingGeoms);
-    };
-    var index = {
-      union,
-      intersection,
-      xor,
-      difference
-    };
-    module.exports = index;
   }
 });
 
@@ -14090,6 +14090,7 @@ function applyEdits(map, edits, project) {
 }
 
 // src/layout.mjs
+var import_polygon_clipping = __toESM(require_polygon_clipping_cjs(), 1);
 var sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 var dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 var cross = (a, b) => a[0] * b[1] - a[1] * b[0];
@@ -14159,6 +14160,37 @@ function straight(b, depth = 0.9) {
   const ring = b.ring.filter((_, i) => !drop.has(i));
   return drop.size && ring.length > 2 ? ring : null;
 }
+function apart(list2) {
+  const box = (r) => [Math.min(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[0])), Math.max(...r.map((p) => p[1]))], order = list2.map((b) => ({ b, size: area(b.ring), box: box(b.ring) })).sort((x, y) => y.size - x.size || (x.b.id < y.b.id ? -1 : 1)), gone = /* @__PURE__ */ new Set(), poly = (b) => [b.ring, ...b.holes].map((r) => [...r, r[0]]);
+  order.forEach((s, i) => {
+    for (let j = 0; j < i; j++) {
+      const o2 = order[j];
+      if (gone.has(o2.b) || o2.box[0] >= s.box[2] || o2.box[2] <= s.box[0] || o2.box[1] >= s.box[3] || o2.box[3] <= s.box[1]) continue;
+      let left;
+      try {
+        left = import_polygon_clipping.default.difference(poly(s.b), poly(o2.b));
+      } catch {
+        continue;
+      }
+      const size = (q) => area(q[0].slice(0, -1)) + q.slice(1).reduce((k, h) => k - Math.abs(area(h.slice(0, -1))), 0), own = size(poly(s.b)), rest = left.map((q) => ({ q, k: Math.abs(size(q)) })).sort((x, y) => y.k - x.k), all = rest.reduce((k, x) => k + x.k, 0);
+      if (own - all < 0.2) continue;
+      if (all < own * 0.4 || !rest.length || rest[0].k < 12) {
+        if ((s.b.floors ?? 0) > (o2.b.floors ?? 99)) continue;
+        gone.add(s.b);
+        return;
+      }
+      const ring = clean(rest[0].q[0]);
+      if (ring.length < 3) {
+        gone.add(s.b);
+        return;
+      }
+      s.b.ring = ring;
+      s.b.holes = rest[0].q.slice(1).map((h) => clean(h, false)).filter((h) => h.length > 2 && Math.abs(area(h)) > 6);
+      s.box = box(ring);
+    }
+  });
+  return list2.filter((b) => !gone.has(b));
+}
 var lines = (g) => g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : [];
 var polygons = (g) => g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
 function layout(map, { street } = {}) {
@@ -14172,7 +14204,7 @@ function layout(map, { street } = {}) {
   const wanted = street?.toLocaleLowerCase();
   const main2 = wanted ? roads.filter((r) => r.name?.toLocaleLowerCase().includes(wanted)) : roads;
   if (wanted && !main2.length) throw new Error(`No street called "${street}" in this area. Found: ${[...new Set(roads.map((r) => r.name).filter(Boolean))].join(", ") || "none"}`);
-  const buildings = [];
+  let buildings = [];
   for (const b of map.building) {
     if (b.is_underground) continue;
     polygons(b.geometry).forEach((poly, i) => {
@@ -14182,6 +14214,7 @@ function layout(map, { street } = {}) {
       buildings.push({ holes, id: i ? `${b.id}-${i}` : b.id, ring, floors: b.num_floors ?? null, height: b.height ?? null, wall: b.facade_color ?? null, material: b.facade_material ?? null, roofShape: b.roof_shape ?? null, roofColor: b.roof_color ?? null, name: b.names?.primary ?? null, class: b.class ?? null, fresh: !!b.fresh, seen: b.sources?.map((s2) => s2.update_time).filter(Boolean).sort().at(-1)?.toString().slice(0, 10) ?? null, subtype: b.subtype ?? null });
     });
   }
+  buildings = apart(buildings);
   const boxes = buildings.map((b) => [Math.min(...b.ring.map((p) => p[0])), Math.min(...b.ring.map((p) => p[1])), Math.max(...b.ring.map((p) => p[0])), Math.max(...b.ring.map((p) => p[1]))]);
   const nearest = (p, d, skip2, max) => {
     let best = max;
@@ -14246,6 +14279,7 @@ function layout(map, { street } = {}) {
   const rails = map.segment.filter((r) => r.class === "tram").flatMap((r) => lines(r.geometry).map((l) => l.map(P)));
   const lawns = (map.land_use ?? []).filter((r) => ["grass", "garden", "flowerbed", "park", "village_green"].includes(r.class)).flatMap((r) => polygons(r.geometry).map((g) => ({ kind: r.class, ring: clean(g[0].map(P)), holes: g.slice(1).map((h) => clean(h.map(P), false)) }))).filter((g) => g.ring.length > 2 && area(g.ring) > 1);
   return {
+    gates: points(map.infrastructure.filter((o2) => ["gate", "lift_gate", "entrance", "kissing_gate", "cattle_grid"].includes(o2.class)), () => ({})),
     rails,
     lawns,
     barriers,
@@ -14951,6 +14985,7 @@ var Side = class {
     this.m.face(g, [p(u0, d1, z), p(u1, d1, z), p(m, d1, z + h)], c);
     this.m.face(g, [p(u0, d0, z), p(u0, d1, z), p(m, d1, z + h), p(m, d0, z + h)], c, 0.95);
     this.m.face(g, [p(u1, d1, z), p(u1, d0, z), p(m, d0, z + h), p(m, d1, z + h)], c, 0.95);
+    this.m.face(g, [p(u0, d0, z), p(u1, d0, z), p(u1, d1, z), p(u0, d1, z)], c, 0.5);
   }
   // A sloped sheet from the line (d0,z0) up to (d1,z1), with its lower edge visible.
   slope(g, c, u0, u1, [d0, z0], [d1, z1], thick, back2 = false) {
@@ -15049,12 +15084,12 @@ var SURFACES = {
 var cache2 = /* @__PURE__ */ new Map();
 function surface(name) {
   if (cache2.has(name)) return cache2.get(name);
-  const { f, bump } = SURFACES[name], tone = Buffer.alloc(N * N * 4), bumps = Buffer.alloc(N * N * 4), h = new Float32Array(N * N);
+  const { f, bump } = SURFACES[name], tone2 = Buffer.alloc(N * N * 4), bumps = Buffer.alloc(N * N * 4), h = new Float32Array(N * N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const [t, z] = f((i + 0.5) / N, (j + 0.5) / N), o2 = (j * N + i) * 4, c = Math.max(0, Math.min(255, Math.round(t * 255)));
     h[j * N + i] = z;
-    tone[o2] = tone[o2 + 1] = tone[o2 + 2] = c;
-    tone[o2 + 3] = 255;
+    tone2[o2] = tone2[o2 + 1] = tone2[o2 + 2] = c;
+    tone2[o2 + 3] = 255;
   }
   const at = (i, j) => h[(j + N) % N * N + (i + N) % N];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -15064,7 +15099,7 @@ function surface(name) {
     bumps[o2 + 2] = Math.round((1 / l * 0.5 + 0.5) * 255);
     bumps[o2 + 3] = 255;
   }
-  const pack2 = (data, q) => import_jpeg_js.default.encode({ data, width: N, height: N }, q).data, out = { tone: pack2(tone, 82), bumps: pack2(bumps, 88) };
+  const pack2 = (data, q) => import_jpeg_js.default.encode({ data, width: N, height: N }, q).data, out = { tone: pack2(tone2, 82), bumps: pack2(bumps, 88) };
   cache2.set(name, out);
   return out;
 }
@@ -15531,6 +15566,7 @@ function lunette(F, c, u0, u1, d, z, h) {
     return [m + w * x, z + h * (1 - x * x)];
   });
   F.m.face("trim", [F.at(u0, d, z), F.at(u1, d, z), ...p.slice(1, -1).reverse().map(([u, y]) => F.at(u, d, y))], c);
+  F.m.face("trim", [F.at(u0, 0, z), F.at(u1, 0, z), F.at(u1, d, z), F.at(u0, d, z)], c, 0.5);
   const f = ([u, y]) => F.at(m + (u - m) * 0.72, d + 4e-3, z + 0.05 + (y - z) * 0.62);
   F.m.face("trim", [f(p[0]), f(p[n]), ...p.slice(1, -1).reverse().map(f)], c, 0.72);
   for (let i = 1; i <= n; i++) F.m.face("trim", [F.at(p[i - 1][0], d, p[i - 1][1]), F.at(p[i][0], d, p[i][1]), F.at(p[i][0], 0, p[i][1]), F.at(p[i - 1][0], 0, p[i - 1][1])], c, 0.95);
@@ -15878,10 +15914,10 @@ function terrain(map, roads) {
   const road = (p) => {
     let sum = 0, total = 0, most = 0;
     for (const q of segments(p)) {
-      const d = [q.b[0] - q.a[0], q.b[1] - q.a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - q.a[0]) * d[0] + (p[1] - q.a[1]) * d[1]) / l)) : 0, c = [q.a[0] + d[0] * t, q.a[1] + d[1] * t], away2 = dist(p, c);
-      const w = 1 - smooth((away2 - q.half) / 6);
+      const d = [q.b[0] - q.a[0], q.b[1] - q.a[1]], l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - q.a[0]) * d[0] + (p[1] - q.a[1]) * d[1]) / l)) : 0, c = [q.a[0] + d[0] * t, q.a[1] + d[1] * t], away3 = dist(p, c);
+      const w = 1 - smooth((away3 - q.half) / 6);
       if (w <= 0) continue;
-      const k = w / (0.3 + away2) ** 2;
+      const k = w / (0.3 + away3) ** 2;
       sum += k * s.soft(c);
       total += k;
       most = Math.max(most, w);
@@ -15901,8 +15937,19 @@ function terrain(map, roads) {
   };
   return { real: s !== FLAT, zero: s.sea + shift, edge: edge2, road, raise: raise2, walk: (p) => road(p) + raise2(p) };
 }
-function pieces(points, ok = () => true) {
-  const out = [];
+function crossings(line, size) {
+  if (!size) return line;
+  const out = [line[0]];
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], at = [];
+    for (const k of [0, 1]) for (let c = Math.floor(Math.min(a[k], b[k]) / size) + 1; c * size < Math.max(a[k], b[k]); c++) at.push((c * size - a[k]) / (b[k] - a[k]));
+    for (const t of at.sort((x, y) => x - y)) if (t > 1e-4 && t < 1 - 1e-4) out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    out.push(b);
+  }
+  return out;
+}
+function pieces(points, ok = () => true, size = 0) {
+  const out = [], sector = (p, q) => `${Math.floor((p[0] + q[0]) / 2 / size)},${Math.floor((p[1] + q[1]) / 2 / size)}`;
   let a = 0;
   const fits = (i, j) => {
     const A = points[i], B = points[j], L = dist(A, B) || 1;
@@ -15918,7 +15965,7 @@ function pieces(points, ok = () => true) {
       a = i;
       continue;
     }
-    if (!fits(a, i)) {
+    if (!fits(a, i) || size && i - 1 > a && sector(points[a], points[a + 1]) !== sector(points[i - 1], points[i])) {
       out.push([points[a], points[i - 1]]);
       a = i - 1;
     }
@@ -15971,7 +16018,7 @@ function plan(map, { street, prefer, cards = {}, edits, roofs: roofs2 = {}, rese
     if (b && !b.number && n2.number && (!on || !n2.street || n2.street.toLocaleLowerCase().includes(on.toLocaleLowerCase().replace(/^(ulica|ul\.)\s+/, "")))) b.number = n2.number;
   }
   for (const b of l.buildings) {
-    const round2 = b.edges.reduce((s2, e2) => s2 + e2.L, 0), free = b.edges.reduce((s2, e2) => s2 + (e2.free > 2.5 ? e2.L : 0), 0) / round2;
+    const round3 = b.edges.reduce((s2, e2) => s2 + e2.L, 0), free = b.edges.reduce((s2, e2) => s2 + (e2.free > 2.5 ? e2.L : 0), 0) / round3;
     b.card = checkCard(cards[b.id] ?? {}, b.id);
     b.style = style(b, b.card, front(b)?.L ?? Math.max(...b.edges.map((e2) => e2.L)), area(b.ring), free);
   }
@@ -15990,7 +16037,7 @@ function plan(map, { street, prefer, cards = {}, edits, roofs: roofs2 = {}, rese
   });
   return l;
 }
-function collision(b, height) {
+function collision(b, height, crooked = false) {
   let best = null;
   for (const e of b.edges) {
     const u = b.ring.map((p) => (p[0] - e.a[0]) * e.t[0] + (p[1] - e.a[1]) * e.t[1]), v = b.ring.map((p) => (p[0] - e.a[0]) * e.out[0] + (p[1] - e.a[1]) * e.out[1]), r = { u0: Math.min(...u), u1: Math.max(...u), v0: Math.min(...v), v1: Math.max(...v), e };
@@ -16001,8 +16048,11 @@ function collision(b, height) {
     const u = (u0 + u1) / 2, v = (v0 + v1) / 2;
     return { at: [e.a[0] + e.t[0] * u + e.out[0] * v, e.a[1] + e.t[1] * u + e.out[1] * v], size: [u1 - u0, height, v1 - v0], turn: Math.atan2(e.t[1], e.t[0]) * 180 / Math.PI };
   };
-  if (!b.holes.length && area(b.ring) / best.area > 0.93) return [box(best.e, best.u0, best.u1, best.v0, best.v1)];
-  return [...b.edges, ...b.inner].filter((e) => e.L > 0.4).map((e) => box(e, 0, e.L, -0.6, 0));
+  const corners = [[best.u0, best.v0], [best.u1, best.v0], [best.u1, best.v1], [best.u0, best.v1]].map(([u, v]) => [best.e.a[0] + best.e.t[0] * u + best.e.out[0] * v, best.e.a[1] + best.e.t[1] * u + best.e.out[1] * v]);
+  if (!crooked && !b.holes.length && area(b.ring) / best.area > 0.93 && corners.every((p) => away(p, b) < 0.12)) return [box(best.e, best.u0, best.u1, best.v0, best.v1)];
+  const outside = (p) => away(p, b) > 0.06 || b.holes.some((h) => inside(p, h) && Math.min(...h.map((q, i) => toSegment(p, q, h[(i + 1) % h.length]))) > 0.06);
+  const thick = (e) => [0.6, 0.45, 0.3, 0.2].find((d) => ![0.02, 0.25, 0.5, 0.75, 0.98].some((k) => outside([e.a[0] + e.t[0] * e.L * k - e.out[0] * d, e.a[1] + e.t[1] * e.L * k - e.out[1] * d]))) ?? 0.12;
+  return [...b.edges, ...b.inner].filter((e) => e.L > 0.15).map((e) => box(e, 0, e.L, -thick(e), 0));
 }
 var facade = (b, l, lang) => ({ street: front(b)?.street || "Building", signs: [...new Map(b.kinds.map((q) => [signFor(q, lang), { text: signFor(q, lang), room: roomOf(q), category: q }])).values()].filter((q) => q.text), number: b.number, below: (p) => l.ground.walk(p) - b.base });
 function extent(l) {
@@ -16041,13 +16091,13 @@ function opening(F, o2, look2, r, { bars = "cross", glass, dep = DEP, clear = fa
     const [u, y] = line[i - 1], [v, z] = line[i];
     face("wall", [p(u, -dep, y), p(v, -dep, z), p(v, 0, z), p(u, 0, y)], wall, [0.42, 0.42, 0.7, 0.7]);
   }
-  if (z0 > 0.02) face("wall", [p(a, 0, z0), p(b, 0, z0), p(b, -dep, z0), p(a, -dep, z0)], look2.trim, [0.95, 0.95, 0.7, 0.7]);
+  face("wall", [p(a, 0, z0), p(b, 0, z0), p(b, -dep, z0), p(a, -dep, z0)], look2.trim, [0.95, 0.95, 0.7, 0.7]);
   const w = 0.07, fr = look2.frame, d = -dep + 0.04, inn = inset(line, a, b, w), q = (u, z) => p(u, d, z);
   face("trim", [q(a, z0), q(a + w, z0 + w), inn[0].length && q(...inn[0]), q(...line[0])], fr, [0.85, 0.85, 0.75, 0.6]);
   face("trim", [q(b - w, z0 + w), q(b, z0), q(...line.at(-1)), q(...inn.at(-1))], fr, [0.85, 0.85, 0.6, 0.75]);
   face("trim", [q(a, z0), q(b, z0), q(b - w, z0 + w), q(a + w, z0 + w)], fr, 0.9);
   for (let i = 1; i < line.length; i++) face("trim", [q(...inn[i - 1]), q(...inn[i]), q(...line[i]), q(...line[i - 1])], fr, 0.6);
-  const gd = d - 0.025, zt = inn[0][1], lo = r.range(0.8, 1.1), flat = [[a + w, z0 + w], [b - w, z0 + w], ...[...inn].reverse()], pts = flat.map(([u, z]) => p(u, gd, z));
+  const gd = d - 0.025, zt = inn[0][1], lo = r.range(0.8, 1.1), flat = [[a + w, z0 + w], [b - w, z0 + w], ...[...inn].reverse()], pts = [[a + 0.015, z0 + 0.015], [b - 0.015, z0 + 0.015], ...inset(line, a, b, 0.015).reverse()].map(([u, z]) => p(u, gd, z));
   if (clear) face("pane", pts, "#ffffff");
   else if (glass) face("glass", pts, glass, [lo, lo, ...inn.map(() => lo * 0.7)]);
   else {
@@ -16133,20 +16183,21 @@ function balcony(F, look2, a, b, z, low, stone) {
 }
 function steps(F, u0, u1) {
   const drop = -F.below((u0 + u1) / 2), n = Math.ceil(drop / 0.17);
+  if (drop > 0.07) F.stairs?.push({ a: F.at((u0 + u1) / 2, 0, 0), b: F.at((u0 + u1) / 2, n * 0.3, -drop), wide: u1 - u0 });
   if (drop > 0.07) for (let i = 0; i < n; i++) F.box("wall", "#8a867f", u0, u1, 0, (n - i) * 0.3, -drop - 0.1, -drop * i / n, "flrt", 0.95);
 }
 var heightOf = (s) => s.groundHeight + s.floorHeight * (s.floors - 1);
 function pier(F, c, u0, u1, z0, z1, H, { courses = 0, s = 1 } = {}) {
-  const tone = (z) => s * ramp(0.68, 1, z / 1.1) * ramp(0.8, 1, (H - z) / 0.9), cuts = [z0, ...[1.1, H - 0.9].filter((z) => z > z0 + 0.05 && z < z1 - 0.05), z1];
+  const tone2 = (z) => s * ramp(0.68, 1, z / 1.1) * ramp(0.8, 1, (H - z) / 0.9), cuts = [z0, ...[1.1, H - 0.9].filter((z) => z > z0 + 0.05 && z < z1 - 0.05), z1];
   if (!courses) {
-    for (let i = 1; i < cuts.length; i++) F.wall("wall", c, u0, u1, cuts[i - 1], cuts[i], { s0: tone(cuts[i - 1]), s1: tone(cuts[i]) });
+    for (let i = 1; i < cuts.length; i++) F.wall("wall", c, u0, u1, cuts[i - 1], cuts[i], { s0: tone2(cuts[i - 1]), s1: tone2(cuts[i]) });
     return;
   }
   const n = Math.max(1, Math.round((z1 - z0) / courses)), h = (z1 - z0) / n;
   for (let i = 0; i < n; i++) {
     const y = z0 + i * h;
-    F.wall("wall", c, u0, u1, y, y + h - 0.035, { s0: tone(y), s1: tone(y + h) });
-    F.wall("wall", c, u0, u1, y + h - 0.035, y + h, { s0: 0.5 * tone(y), s1: 0.62 * tone(y) });
+    F.wall("wall", c, u0, u1, y, y + h - 0.035, { s0: tone2(y), s1: tone2(y + h) });
+    F.wall("wall", c, u0, u1, y + h - 0.035, y + h, { s0: 0.5 * tone2(y), s1: 0.62 * tone2(y) });
   }
 }
 function bays(L, s) {
@@ -16181,9 +16232,53 @@ function row(F, L, holes, c, z0, z1, H, o2 = {}) {
   }
   piers(F, c, u, L, z0, z1, H, o2);
 }
+var HIGH = 1.3;
+function dry(F, holes) {
+  const left = holes.flatMap((h) => {
+    const mid = F.below((h.a + h.b) / 2), up = Math.max(F.below(h.a), mid, F.below(h.b)), door = h.z0 < 0.2, low = door ? up : up + 0.15, top2 = h.line[0][1];
+    if (door && mid < -HIGH) return [];
+    if (low <= h.z0 + (door ? 0.03 : 0)) return [h];
+    return top2 - low < (door ? 1.95 : 0.7) ? [] : [{ ...h, z0: low }];
+  });
+  return left.map((h) => h.door0 && !left.some((o2) => o2.door && o2.a === h.door0.a) ? { ...h, span: null, door0: null, closed: true } : h);
+}
 var hole = (a, b, z0, z1, rise, color, more) => ({ a, b, z0, line: top(a, b, z1, rise), color, ...more });
 function shopRoom(F, h, room, r) {
-  const deep = Math.max(0.9, Math.min(2.6, (F.deep ?? 3) - 0.5)), { a, b, z0 } = h, zt = h.line[0][1], f = Math.min(z0, 0.05), top2 = zt + 0.25, d0 = -0.24, d1 = -deep, p = (u, d, z) => F.at(u, d, z), [l, t, e, s] = shopCell(room), g = (q2, k, uv) => F.m.face("shop", q2, "#ffffff", k, uv), flip = r.next() < 0.5, [x0, x1] = flip ? [e, l] : [l, e], wide = Math.min(1, (b - a) / 4.5), m0 = x0 + (x1 - x0) * r.range(0, 1 - wide), m1 = m0 + (x1 - x0) * wide, q = (x1 - x0) * 0.3;
+  let { a, b } = h, deep = Math.max(0.9, Math.min(2.6, (F.deep ?? 3) - 0.5));
+  const shut = (u, v) => F.wall("trim", "#4a4640", u, v, Math.min(h.z0, 0.05), h.line[0][1] + 0.25, { d: -0.26, s0: 0.7, s1: 0.9 });
+  if (F.corner?.[0] && a < 1) {
+    deep = 0.92;
+    shut(a, Math.min(b, 1));
+    a = 1;
+  }
+  if (F.corner?.[1] && b > F.L - 1) {
+    deep = 0.92;
+    shut(Math.max(a, F.L - 1), b);
+    b = F.L - 1;
+  }
+  if (F.holds) {
+    const fits = (u, d) => F.holds(u, d), row2 = (d) => {
+      let x = a, y2 = b;
+      while (x < y2 && !(fits(x, 0.3) && fits(x, d))) x += 0.1;
+      while (y2 > x && !(fits(y2, 0.3) && fits(y2, d))) y2 -= 0.1;
+      return [x, y2];
+    };
+    let best = null;
+    for (const d of [deep, 1.8, 1.3, 0.92, 0.6]) if (d <= deep) {
+      const [x, y2] = row2(d);
+      if (!best || y2 - x > (best.y - best.x) * 1.15 + 0.1) best = { x, y: y2, d };
+    }
+    if (best.x > a + 0.01) shut(a, best.x);
+    if (best.y < b - 0.01) shut(Math.max(best.x, best.y), b);
+    a = best.x;
+    b = best.y;
+    deep = best.d;
+  }
+  if (b - a < 0.4) {
+    if (b > a) shut(a, b);
+    return;
+  }
+  const { z0 } = h, zt = h.line[0][1], f = Math.min(z0, 0.05), top2 = zt + 0.25, d1 = -deep, p = (u, d, z) => F.at(u, d, z), [l, t, e, s] = shopCell(room), g = (q2, k, uv) => F.m.face("shop", q2, "#ffffff", k, uv), flip = r.next() < 0.5, [x0, x1] = flip ? [e, l] : [l, e], wide = Math.min(1, (b - a) / 4.5), d0 = -0.2, m0 = x0 + (x1 - x0) * r.range(0, 1 - wide), m1 = m0 + (x1 - x0) * wide, q = (x1 - x0) * 0.3;
   g([p(a, d1, f), p(b, d1, f), p(b, d1, top2), p(a, d1, top2)], [0.8, 0.8, 1, 1], [[m0, s], [m1, s], [m1, t], [m0, t]]);
   g([p(a, d0, f), p(a, d1, f), p(a, d1, top2), p(a, d0, top2)], [0.6, 0.75, 0.9, 0.7], [[x0 + q, s], [x0, s], [x0, t], [x0 + q, t]]);
   g([p(b, d1, f), p(b, d0, f), p(b, d0, top2), p(b, d1, top2)], [0.75, 0.6, 0.7, 0.9], [[x1, s], [x1 - q, s], [x1 - q, t], [x1, t]]);
@@ -16192,11 +16287,11 @@ function shopRoom(F, h, room, r) {
   g([p(a, d1, top2), p(b, d1, top2), p(b, d0, top2), p(a, d0, top2)], 0.85, [[x0, t + (s - t) * 0.07], [x1, t + (s - t) * 0.07], [x1, t], [x0, t]]);
   const y = Math.max(z0, 0.3), c = r.pick(["#8c7a62", "#d6d0c4", "#4a4540"]);
   F.box("trim", c, a + 0.06, b - 0.06, -0.85, -0.27, f, y, "fkt", 0.8);
-  const at = (u) => p(u, -0.56, 0), tone = r.pick(["#33363d", "#7a4a3c", "#c8bda8", "#3c5a56", "#a88a5a"]);
+  const at = (u) => p(u, -0.56, 0), tone2 = r.pick(["#33363d", "#7a4a3c", "#c8bda8", "#3c5a56", "#a88a5a"]);
   for (let u = a + 0.45; u < b - 0.3; u += room === "clothes" ? r.range(0.75, 1) : r.range(0.32, 0.6)) {
     const o2 = at(u);
     if (room === "clothes") {
-      const w = r.pick(["#2c3038", "#8a5a48", "#c9c0b0", "#4a6258", tone]);
+      const w = r.pick(["#2c3038", "#8a5a48", "#c9c0b0", "#4a6258", tone2]);
       tube(F.m, "trim", "#ddd6c8", o2, 0.05, 0.06, y, y + 0.75, 6);
       tube(F.m, "trim", darker(w, 0.7), o2, 0.15, 0.13, y + 0.42, y + 0.85, 8);
       tube(F.m, "trim", w, o2, 0.12, 0.19, y + 0.85, y + 1.32, 8);
@@ -16213,28 +16308,29 @@ function shopRoom(F, h, room, r) {
       }
     } else {
       const w = r.range(0.1, 0.2), k = r.range(0.15, 0.42);
-      F.box("trim", r.pick(["#a63c2e", "#d0a63a", "#3d6a8c", "#dcd6c8", "#4c7a44", "#22384f", tone]), u - w, u + w, -0.7, -0.44, y, y + k, "flrt");
+      F.box("trim", r.pick(["#a63c2e", "#d0a63a", "#3d6a8c", "#dcd6c8", "#4c7a44", "#22384f", tone2]), u - w, u + w, -0.7, -0.44, y, y + k, "flrt");
       if (r.next() < 0.5) F.box("trim", "#e6e0d2", u - w * 0.6, u + w * 0.6, -0.66, -0.48, y + k, y + k + 0.16, "flrt");
     }
   }
 }
 function shopFront(F, look2, h, r, signs) {
   if (h.door) {
-    opening(F, { ...h, z0: 0.02 }, { ...look2, frame: look2.shopFrame }, r, { bars: "none", dep: 0.3, clear: true });
+    opening(F, { ...h, z0: h.z0 + 0.02 }, { ...look2, frame: look2.shopFrame }, r, { bars: "none", dep: 0.3, clear: true });
     steps(F, h.a, h.b);
     const u = h.hinge ? h.a + 0.2 : h.b - 0.24;
-    F.box("trim", "#9a9c9d", u, u + 0.04, -0.24, -0.19, 0.95, 1.35, "flrt");
+    F.box("trim", "#9a9c9d", u, u + 0.04, -0.24, -0.19, h.z0 + 0.95, h.z0 + 1.35, "flrt");
     return;
   }
   opening(F, h, { ...look2, frame: look2.shopFrame }, r, { bars: h.b - h.a > 1.9 ? "side" : "none", dep: 0.2, clear: true });
   const zt = h.line[0][1], sign = signs.shift(), text = sign?.text, board = r.pick(["#1f2528", "#21352c", "#4f2023", "#1d2c3f", "#3c342b", "#b9ae94"]);
-  const room = sign?.room ?? r.pick(["plain", "clothes", "food", "office", "books"]), span = h.span ?? h, dr = h.door0 ?? { a: h.a, b: h.b };
-  F.doors.push({ kind: "shop", u: (dr.a + dr.b) / 2, room, category: sign?.category ?? null });
-  shopRoom(F, { ...h, a: span.a, b: span.b }, room, r);
-  F.box("trim", board, span.a - 0.05, span.b + 0.05, 0, 0.09, zt + 0.1, zt + 0.6);
-  if (text) F.texts.push({ text, at: F.at((span.a + span.b) / 2, 0.1, zt + 0.35), t: F.t, n: F.n, w: span.b - span.a, h: 0.42, dark: board === "#b9ae94" });
+  const room = sign?.room ?? r.pick(["plain", "clothes", "food", "office", "books"]), span2 = h.span ?? h, dr = h.door0 ?? { a: h.a, b: h.b };
+  if (!h.closed) F.doors.push({ kind: "shop", u: (dr.a + dr.b) / 2, room, category: sign?.category ?? null });
+  shopRoom(F, { ...h, a: span2.a, b: span2.b }, room, r);
+  F.box("trim", board, span2.a - 0.05, span2.b + 0.05, 0, 0.09, zt + 0.1, zt + 0.6);
+  if (text) F.texts.push({ text, at: F.at((span2.a + span2.b) / 2, 0.1, zt + 0.35), t: F.t, n: F.n, w: span2.b - span2.a, h: 0.42, dark: board === "#b9ae94" });
   if (r.next() < 0.28) {
     const c = r.pick(["#5f2022", "#2b4436", "#a89c7f", "#2d3e55"]);
+    if (zt - 0.62 - F.below((h.a + h.b) / 2) < 2) return;
     F.slope("trim", c, h.a, h.b, [1.15, zt - 0.42], [0.02, zt + 0.08], 0.02);
     F.box("trim", c, h.a, h.b, 1.13, 1.15, zt - 0.62, zt - 0.42, "fk");
   }
@@ -16246,27 +16342,27 @@ function shopHoles(a, b, z1, color, left) {
 }
 function gateway(F, s, look2, h, number) {
   F.doors.push({ kind: "gate", u: (h.a + h.b) / 2 });
-  const d = -0.42, { a, b, line } = h, zs = line[0][1], c = (a + b) / 2, p = (u, e, z) => F.at(u, e, z);
-  F.m.face("wall", [p(a, 0, 0), p(a, d, 0), p(a, d, zs), p(a, 0, zs)], h.color, [0.65, 0.4, 0.45, 0.8]);
-  F.m.face("wall", [p(b, d, 0), p(b, 0, 0), p(b, 0, zs), p(b, d, zs)], h.color, [0.4, 0.65, 0.8, 0.45]);
+  const d = -0.42, { a, b, line } = h, zs = line[0][1], c = (a + b) / 2, g = h.z0, p = (u, e, z) => F.at(u, e, z);
+  F.m.face("wall", [p(a, 0, g), p(a, d, g), p(a, d, zs), p(a, 0, zs)], h.color, [0.65, 0.4, 0.45, 0.8]);
+  F.m.face("wall", [p(b, d, g), p(b, 0, g), p(b, 0, zs), p(b, d, zs)], h.color, [0.4, 0.65, 0.8, 0.45]);
   for (let i = 1; i < line.length; i++) {
     const [u, y2] = line[i - 1], [v, z] = line[i];
     F.m.face("wall", [p(u, d, y2), p(v, d, z), p(v, 0, z), p(u, 0, y2)], h.color, [0.35, 0.35, 0.65, 0.65]);
   }
-  F.m.face("trim", [p(a, d, 0), p(b, d, 0), ...[...line].reverse().map(([u, z]) => p(u, d, z))], s.door, [0.6, 0.6, ...line.map(() => 0.55)]);
+  F.m.face("trim", [p(a, d, g), p(b, d, g), ...[...line].reverse().map(([u, z]) => p(u, d, z))], s.door, [0.6, 0.6, ...line.map(() => 0.55)]);
   const y = zs - 0.55, dark = darker(s.door, 0.72);
   for (const [u0, u1] of [[a + 0.08, c - 0.04], [c + 0.04, b - 0.08]]) {
-    F.box("trim", s.door, u0, u1, d, d + 0.05, 0.06, y, "flrt", 0.95);
-    for (const [z0, z1] of [[0.2, 0.85], [0.98, y - 0.12]]) {
-      F.wall("trim", dark, u0 + 0.12, u1 - 0.12, z0, z1, { d: d + 0.052, s0: 0.8, s1: 0.6 });
-      F.box("trim", s.door, u0 + 0.19, u1 - 0.19, d + 0.05, d + 0.075, z0 + 0.07, z1 - 0.07, "flrtb");
+    F.box("trim", s.door, u0, u1, d, d + 0.05, g + 0.06, y, "flrt", 0.95);
+    for (const [z0, z1] of [[g + 0.2, g + 0.85], [g + 0.98, y - 0.12]]) {
+      F.wall("trim", dark, u0 + 0.12, u1 - 0.12, z0, z1, { d: d + 0.058, s0: 0.8, s1: 0.6 });
+      F.box("trim", s.door, u0 + 0.19, u1 - 0.19, d + 0.05, d + 0.08, z0 + 0.07, z1 - 0.07, "flrtb");
     }
   }
   F.box("trim", s.door, a, b, d, d + 0.08, y, y + 0.08, "ftb");
-  F.box("trim", "#8b7a4b", c + 0.09, c + 0.12, d + 0.05, d + 0.11, 1, 1.18, "flr");
+  F.box("trim", "#8b7a4b", c + 0.09, c + 0.12, d + 0.05, d + 0.11, g + 1, g + 1.18, "flr");
   const fan = line.map(([u, z]) => [c + (u - c) * 0.86, y + 0.1 + (z - y - 0.1) * 0.86]);
   F.m.face("glass", [p(c + (a - c) * 0.86, d + 0.012, y + 0.12), p(c + (b - c) * 0.86, d + 0.012, y + 0.12), ...fan.reverse().map(([u, z]) => p(u, d + 0.012, z))], "#20282d", 0.9);
-  F.wall("wall", STONE, a, b, 0, 0.05, { d: d + 0.02 });
+  F.wall("wall", STONE, a, b, g, g + 0.05, { d: d + 0.02 });
   if (s.surround) {
     surround(F, h, s.trim, 0.18, 0.09);
     const k = Math.max(...line.map((q) => q[1]));
@@ -16335,20 +16431,21 @@ function oriel(F, o2, s, { u0, u1, z0, z1, fh }, r) {
   F.m.face("trim", ring(0.35, z0 - Math.min(1, D)).reverse(), t, 0.5);
 }
 function tenement(F, L, s, r, signs, number) {
-  const { bays: n, groundHeight: gh, floorHeight: fh, floors, windowWidth: ww, windowHeight: wh } = s, X = bays(L, s), bw = L / n, H = heightOf(s), balc = new Set(s.balconies.map((b) => b.join())), look2 = { trim: s.trim, frame: s.frame, shopFrame: s.shopFrame ?? "#202225" }, accent = s.accent ?? s.trim, round2 = (f) => Array.isArray(s.arches) && s.arches.includes(f), part2 = (k) => ({ u0: X(Math.min(n - 1, k.bay)), u1: X(k.bay + (k.bays ?? 1)) }), mid = s.centre && { ...part2(s.centre), color: s.centre.wall ?? s.wall }, bay = s.oriel && { ...part2(s.oriel), from: Math.min(floors - 1, s.oriel.from ?? 1), to: Math.min(floors - 1, s.oriel.to ?? floors - 1) }, courses = s.ornament > 0 && !s.shops ? 0.42 : s.ornament > 1 ? 0.42 : 0;
+  const { bays: n, groundHeight: gh, floorHeight: fh, floors, windowWidth: ww, windowHeight: wh } = s, X = bays(L, s), bw = L / n, H = heightOf(s), balc = new Set(s.balconies.map((b) => b.join())), look2 = { trim: s.trim, frame: s.frame, shopFrame: s.shopFrame ?? "#202225" }, accent = s.accent ?? s.trim, round3 = (f) => Array.isArray(s.arches) && s.arches.includes(f), part2 = (k) => ({ u0: X(Math.min(n - 1, k.bay)), u1: X(k.bay + (k.bays ?? 1)) }), mid = s.centre && { ...part2(s.centre), color: s.centre.wall ?? s.wall }, bay = s.oriel && { ...part2(s.oriel), from: Math.min(floors - 1, s.oriel.from ?? 1), to: Math.min(floors - 1, s.oriel.to ?? floors - 1) }, courses = s.ornament > 0 && !s.shops ? 0.42 : s.ornament > 1 ? 0.42 : 0;
   const holes = [];
   for (let i = 0; i < n; ) {
     const gate = i === s.gate, wide = !gate && s.shops && i + 1 < n && i + 1 !== s.gate && bw < 3.4 ? 2 : 1, u0 = X(i), u1 = X(i + wide), c = (u0 + u1) / 2;
     if (gate) {
       const w = Math.min(2.7, (u1 - u0) * 0.86) / 2, z = Math.min(gh - 0.55, 3.7);
-      holes.push(hole(c - w, c + w, 0, z, round2(0) ? w : s.arches === true ? Math.min(w, 0.9) : 0.25, s.ground, { kind: "gate" }));
+      holes.push(hole(c - w, c + w, 0, z, round3(0) ? w : s.arches === true ? Math.min(w, 0.9) : 0.25, s.ground, { kind: "gate" }));
     } else if (s.shops) holes.push(...shopHoles(u0 + 0.3, u1 - 0.3, gh - 0.95, s.ground, i % 2 === 0));
     else {
       const w = Math.min(ww, bw * 0.8) / 2;
-      holes.push(hole(c - w, c + w, 1.1, Math.min(gh - 0.55, 1.1 + wh), round2(0) ? w : s.arches === true ? 0.2 : 0, s.ground, { kind: "window" }));
+      holes.push(hole(c - w, c + w, 1.1, Math.min(gh - 0.55, 1.1 + wh), round3(0) ? w : s.arches === true ? 0.2 : 0, s.ground, { kind: "window" }));
     }
     i += wide;
   }
+  holes.splice(0, holes.length, ...dry(F, holes));
   row(F, L, holes, s.ground, 0, floors > 1 ? gh : H, floors > 1 ? 99 : H, { courses });
   for (const h of holes) {
     if (h.kind === "gate") {
@@ -16376,7 +16473,7 @@ function tenement(F, L, s, r, signs, number) {
       const z = gh + fh * (f - 1), last = f === floors - 1, line = [];
       for (let i = 0; i < n; i++) {
         const c = (X(i) + X(i + 1)) / 2, door = balc.has(`${f},${i}`), y = Math.min(z + 0.8 + wh, z + fh - 0.32);
-        line.push(hole(c - ww / 2, c + ww / 2, door ? z + 0.04 : z + 0.8, y, round2(f) ? ww / 2 : s.arches === true && (last || f === 1) ? 0.22 : 0, mid && c > mid.u0 && c < mid.u1 ? mid.color : s.wall, { door, i }));
+        line.push(hole(c - ww / 2, c + ww / 2, door ? z + 0.04 : z + 0.8, y, round3(f) ? ww / 2 : s.arches === true && (last || f === 1) ? 0.22 : 0, mid && c > mid.u0 && c < mid.u1 ? mid.color : s.wall, { door, i }));
       }
       if (bay && f >= bay.from && f <= bay.to) {
         for (let i = line.length - 1; i >= 0; i--) if (line[i].b > bay.u0 && line[i].a < bay.u1) line.splice(i, 1);
@@ -16464,6 +16561,7 @@ function panel(F, L, s, r, signs, number) {
         line.push(hole(c - w, c + w, z + 0.88, z + 0.88 + Math.min(s.windowHeight, h - 1.2), 0, s.wall, {}));
       }
     }
+    if (!f) line.splice(0, line.length, ...dry(F, line));
     row(F, L, line, s.wall, z, z + h, H);
     for (const q of line) {
       if (q.kind === "entry") {
@@ -16491,6 +16589,7 @@ function modern(F, L, s, r, signs, number) {
   for (let f = 0; f < floors; f++) {
     const z = f ? gh + fh * (f - 1) : 0, h = f ? fh : gh, line = [], m = (i) => f ? 0.2 : i === Math.floor(n / 2) ? 0.5 : 0.2;
     for (let i = 0; i < n; i++) line.push(...f ? [hole(i * bw + m(i), (i + 1) * bw - m(i), z + 0.55, z + h - 0.3, 0, s.wall, { sill: false })] : shopHoles(i * bw + m(i), (i + 1) * bw - m(i), h - 0.95, s.wall, i % 2 === 0));
+    if (!f) line.splice(0, line.length, ...dry(F, line));
     row(F, L, line, s.wall, z, z + h, H);
     for (const q of line) if (f) {
       opening(F, q, look2, r, { bars: "half", dep: 0.3 });
@@ -16509,13 +16608,17 @@ function cottage(F, L, s, r, signs, number) {
       const c = (i + 0.5) * bw, d = !f && i === door, w = d ? 0.52 : Math.min(s.windowWidth / 2, bw * 0.4);
       line.push(hole(c - w, c + w, d ? 0.16 : z + 0.95, d ? 2.3 : z + 0.95 + Math.min(1.4, h - 1.3), 0, s.wall, { d }));
     }
+    if (!f) line.splice(0, line.length, ...dry(F, line));
     row(F, L, line, s.wall, z, z + h, H);
     for (const q of line) {
       if (q.d) {
         F.doors.push({ kind: "door", u: (q.a + q.b) / 2 });
         steps(F, q.a - 0.3, q.b + 0.3);
         opening(F, q, { ...look2, frame: s.door }, r, { bars: "none", glass: darker(s.door, 0.8) });
-        F.box("wall", STONE, q.a - 0.3, q.b + 0.3, 0, 0.9, 0, 0.15);
+        if (-F.below((q.a + q.b) / 2) <= 0.07) {
+          F.box("wall", STONE, q.a - 0.3, q.b + 0.3, 0, 0.9, -0.1, 0.15);
+          F.stairs.push({ a: F.at((q.a + q.b) / 2, 0, 0.15), b: F.at((q.a + q.b) / 2, 0.9, 0.15), wide: q.b - q.a + 0.6 });
+        }
         F.slope("roof", s.roofColor, q.a - 0.4, q.b + 0.4, [1.1, 2.45], [0, 2.85], 0.06);
         if (number) F.texts.push({ text: number, at: F.at(q.b + 0.35, 0.01, 1.8), t: F.t, n: F.n, w: 0.35, h: 0.28, dark: true });
       } else {
@@ -16534,13 +16637,14 @@ function shed(F, L, s, r) {
     const c = (i + 0.5) * bw;
     line.push(hole(c - 1.2, c + 1.2, 0, Math.min(2.4, H - 0.3), 0, s.wall, {}));
   }
+  line.splice(0, line.length, ...dry(F, line));
   row(F, L, line, s.wall, 0, H, H);
   for (const q of line) {
     F.doors.push({ kind: "door", u: (q.a + q.b) / 2 });
     const p = (u, z2) => F.at(u, -0.12, z2), z = q.line[0][1];
-    F.m.face("trim", [p(q.a, 0), p(q.b, 0), p(q.b, z), p(q.a, z)], s.door, [0.7, 0.7, 0.95, 0.95]);
-    for (let y = 0.5; y < z - 0.2; y += 0.5) F.wall("trim", s.door, q.a, q.b, y, y + 0.03, { d: -0.115, s0: 0.5, s1: 0.5 });
-    for (const u of [q.a, q.b]) F.m.face("wall", u === q.a ? [F.at(u, 0, 0), F.at(u, -0.12, 0), F.at(u, -0.12, z), F.at(u, 0, z)] : [F.at(u, -0.12, 0), F.at(u, 0, 0), F.at(u, 0, z), F.at(u, -0.12, z)], s.wall, 0.6);
+    F.m.face("trim", [p(q.a, q.z0), p(q.b, q.z0), p(q.b, z), p(q.a, z)], s.door, [0.7, 0.7, 0.95, 0.95]);
+    for (let y = q.z0 + 0.5; y < z - 0.2; y += 0.5) F.wall("trim", s.door, q.a, q.b, y, y + 0.03, { d: -0.115, s0: 0.5, s1: 0.5 });
+    for (const u of [q.a, q.b]) F.m.face("wall", u === q.a ? [F.at(u, 0, q.z0), F.at(u, -0.12, q.z0), F.at(u, -0.12, z), F.at(u, 0, z)] : [F.at(u, -0.12, q.z0), F.at(u, 0, q.z0), F.at(u, 0, z), F.at(u, -0.12, z)], s.wall, 0.6);
   }
   F.box("trim", s.trim, 0, L, 0, 0.12, H - 0.1, H + 0.06);
 }
@@ -16552,6 +16656,7 @@ function plain(F, L, s, r) {
       const c = (i + 0.5) * bw;
       line.push(hole(c - w, c + w, z + 0.95, z + 0.95 + Math.min(1.5, h - 1.3), 0, s.wall, {}));
     }
+    if (!f) line.splice(0, line.length, ...dry(F, line));
     row(F, L, line, s.wall, z, z + h, H);
     for (const q of line) simple(F, q, look2, r);
   }
@@ -16565,6 +16670,7 @@ function distant(F, L, s, r) {
   } else pier(F, s.wall, 0, L, 0, H, H);
   for (let f = 0; f < s.floors; f++) for (let i = 0; i < n; i++) {
     const z = (f ? s.groundHeight + s.floorHeight * (f - 1) : 0) + (F.street ? 0.8 : 0.95), c = (i + 0.5) * bw;
+    if (!f && F.below(c) > z - 0.05) continue;
     if (!f && shop) {
       const [l, t, e, v] = shopCell(r.pick(["plain", "clothes", "food", "office"])), k = (e - l) * 0.55, x = l + (e - l - k) * r.next();
       F.card("shop", "#ffffff", c - bw / 2 + 0.25, c + bw / 2 - 0.25, 0.45, gh - 0.95, [x, t, x + k, v], { d: 0.04, s0: 0.5, s1: 0.4 });
@@ -16649,16 +16755,25 @@ function weather(F, L, s, r, front2) {
 }
 var KIND = { tenement, panel, modern, house: cottage, shed };
 function house(b, s, { signs = [], number = null, below = () => 0, far = b.far } = {}) {
-  const m = new Mesh(), texts = [], doors = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter((e2) => e2.street !== null).sort(frontFirst), main2 = fronts[0], H = heightOf(s);
+  const m = new Mesh(), texts = [], doors = [], stairs = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter((e2) => e2.street !== null).sort(frontFirst), main2 = fronts[0], H = heightOf(s);
   const side2 = (e2) => {
     const F = new Side(m, e2);
     F.texts = texts;
+    F.stairs = stairs;
     F.holes = [];
     F.doors = [];
     F.deep = 3;
     F.below = (u) => below([e2.a[0] + e2.t[0] * u + e2.out[0] * 0.15, e2.a[1] + e2.t[1] * u + e2.out[1] * 0.15]);
     return F;
   };
+  const within = (F) => (u, d) => {
+    const p = F.at(u, -d, 0);
+    return [[0.08, 0], [-0.08, 0], [0, 0.08], [0, -0.08]].every(([x, y]) => {
+      const q = [p[0] + x, p[1] + y];
+      return inside(q, b.ring) && !b.holes.some((h) => inside(q, h));
+    });
+  };
+  const open3 = [];
   for (const e2 of b.edges) {
     if (far) {
       const F2 = side2(e2);
@@ -16666,35 +16781,58 @@ function house(b, s, { signs = [], number = null, below = () => 0, far = b.far }
       F2.front = main2?.L ?? e2.L;
       F2.main = e2 === main2 && !b.far;
       if ((F2.street || e2.free > 2.5) && e2.L > 2) distant(F2, e2.L, s, r);
-      else pier(F2, s.wall, 0, e2.L, 0, H, H);
+      else pier(F2, s.wall, 0, e2.L, 0, H + 0.04, H);
       continue;
     }
     const F = side2(e2), around = ["house", "panel"].includes(s.style) && e2.free > 2.5 && e2.L > 3;
+    const facade2 = (x) => x === main2 || x.street !== null && x.L >= 1.8, at = b.edges.indexOf(e2), next = [b.edges.at(at - 1), b.edges[(at + 1) % b.edges.length]];
+    F.L = e2.L;
+    F.corner = next.map(facade2);
+    F.holds = within(F);
     if (e2 === main2 || around || e2.street !== null && e2.L >= 1.8) {
       const q = e2 === main2 ? s : { ...s, bays: Math.max(1, Math.round(s.bays * e2.L / (main2?.L ?? e2.L))), gate: -1, balconies: [], oriel: null, crown: null, centre: null, shops: s.shops && e2.street !== null };
       q.windowWidth = Math.min(s.windowWidth, e2.L / q.bays * 0.8);
       if (e2 !== main2) q.wide = null;
       F.deep = depthOf(b, e2);
       KIND[s.style](F, e2.L, q, r, e2 === main2 ? [...signs] : [], e2 === main2 ? number : null);
-      for (const d of F.doors) doors.push({ ...d, at: F.at(d.u, 0, 0), n: F.n });
+      for (const d of F.doors) doors.push({ ...d, at: F.at(d.u, 0, Math.max(0, F.below(d.u))), n: F.n });
+      open3.push([e2, F]);
       weather(F, e2.L, q, dice(`${b.id}/wear${b.edges.indexOf(e2)}`), true);
     } else if (e2.free > 3 && e2.L > 2.4 && s.style !== "shed") {
       plain(F, e2.L, s, r);
+      open3.push([e2, F]);
       weather(F, e2.L, s, dice(`${b.id}/wear${b.edges.indexOf(e2)}`), false);
-    } else pier(F, s.wall, 0, e2.L, 0, H, H);
+    } else pier(F, s.wall, 0, e2.L, 0, H + 0.04, H);
   }
-  for (const e2 of b.inner) e2.L > 2.4 && e2.free > 3 && !far ? plain(side2(e2), e2.L, s, r) : pier(side2(e2), s.wall, 0, e2.L, 0, H, H);
+  for (const e2 of b.inner) e2.L > 2.4 && e2.free > 3 && !far ? ((F) => {
+    plain(F, e2.L, s, r);
+    open3.push([e2, F]);
+  })(side2(e2)) : pier(side2(e2), s.wall, 0, e2.L, 0, H + 0.04, H);
+  if (!far) for (const [e2, F] of open3) {
+    const D = 0.5, fits = (u2) => {
+      const p = F.at(u2, -D, 0);
+      return inside(p, b.ring) && !b.holes.some((h) => inside(p, h));
+    }, ends = [0.02, 0.3, 0.6, 1].filter((u2) => u2 < e2.L / 2), u0 = ends.find(fits), u1 = ends.map((u2) => e2.L - u2).find(fits);
+    if (u0 === void 0 || u1 === void 0 || !fits(e2.L / 2)) continue;
+    const first = F.holes.filter((h) => h.z0 < 1.6).sort((p, q) => p.a - q.a), top2 = Math.min(H, Math.max(0, ...first.map((h) => Math.max(...h.line.map((q) => q[1])))) + 0.3), c = darker(s.wall, 0.45);
+    F.wall("wall", c, u0, u1, top2, H + 0.03, { d: -D });
+    let u = u0;
+    for (const h of [...first, { a: u1 }]) {
+      F.wall("wall", c, u, Math.min(u1, h.a - 0.02), -0.2, top2, { d: -0.1 });
+      u = Math.max(u, (h.b ?? 0) + 0.02);
+    }
+  }
   for (const e2 of [...b.edges, ...b.inner]) {
     const F = side2(e2), n = Math.ceil(e2.L / 4);
     for (let i = 0; i < n; i++) {
       const u = e2.L * i / n, v = e2.L * (i + 1) / n, y = F.below(u), z = F.below(v);
-      if (Math.min(y, z) < -0.02) m.face("wall", [F.at(u, 0.01, Math.min(0, y) - 0.25), F.at(v, 0.01, Math.min(0, z) - 0.25), F.at(v, 0.01, 0.02), F.at(u, 0.01, 0.02)], STONE, [0.7, 0.7, 0.95, 0.95]);
+      if (Math.min(y, z) < 0.06) m.face("wall", [F.at(u, 0.01, Math.min(0, y) - 0.25), F.at(v, 0.01, Math.min(0, z) - 0.25), F.at(v, 0.01, 0.02), F.at(u, 0.01, 0.02)], STONE, [0.7, 0.7, 0.95, 0.95]);
     }
   }
   const e = main2 ?? [...b.edges].sort((x, y) => y.L - x.L)[0];
   roof(side2(e), b, e.L, far ? { ...s, dormers: false } : s, dice(`${b.id}/roof`), depthOf(b, e));
   if (far) m.merge("trim", "wall");
-  return { mesh: m, texts, doors, height: H };
+  return { mesh: m, texts, doors, stairs, height: H };
 }
 
 // src/trees.mjs
@@ -16742,7 +16880,7 @@ function branches(m, name, H, far) {
 }
 
 // src/street.mjs
-var import_polygon_clipping = __toESM(require_polygon_clipping_cjs(), 1);
+var import_polygon_clipping2 = __toESM(require_polygon_clipping_cjs(), 1);
 
 // src/things.mjs
 var o = [0, 0];
@@ -16780,6 +16918,8 @@ function car(m, c, paint, far) {
     return [[x, w1, z1], [x, w1 * 0.86, z - 5e-3], [x, 0, z + 0.02], [x, -w1 * 0.86, z - 5e-3], [x, -w1, z1]];
   });
   m.skin("carpaint", roof2, paint);
+  m.face("carpaint", roof2.at(-1), paint, 0.9);
+  m.face("carpaint", [...roof2[0]].reverse(), paint, 0.9);
   const G = "#14181b", D = "#1a1c1e";
   for (const s of [1, -1]) {
     const q = (pts, g, col, k, out = 0) => {
@@ -17016,7 +17156,7 @@ function cut(op, first, ...rest) {
     return typeof c === "number" ? Math.round(c * k) / k : c.map(move);
   });
   for (const k of [0, 1024, 731, 397]) try {
-    return import_polygon_clipping.default[op](...k ? near(k) : all);
+    return import_polygon_clipping2.default[op](...k ? near(k) : all);
   } catch {
   }
   return op === "intersection" ? [] : typeof first[0][0][0] === "number" ? [first] : first;
@@ -17048,7 +17188,10 @@ var LINES = ["tertiary", "secondary", "primary", "trunk"];
 var TILE = 96;
 var CELL = 4;
 function ground(l, box, { tile = TILE, from = box } = {}) {
-  const g = l.ground, tiles = /* @__PURE__ */ new Map(), ok = (p) => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3], on = (p, z) => [p[0], p[1], g.road(p) + z], up = (p) => [p[0], p[1], g.walk(p)];
+  const g = l.ground, tiles = /* @__PURE__ */ new Map(), ok = (p) => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3], flat = (p, z) => [p[0], p[1], g.road(p) + z], on = flat, yard = (p, z) => {
+    const e = g.edge(p);
+    return [p[0], p[1], g.road(p) + z + (e > 0 ? g.raise(p) * Math.min(1, e) : 0)];
+  }, up = (p) => [p[0], p[1], g.walk(p)];
   const at = (p) => {
     const k = `${Math.floor((p[0] - from[0]) / tile)}_${Math.floor((p[1] - from[1]) / tile)}`;
     if (!tiles.has(k)) tiles.set(k, new Mesh());
@@ -17059,24 +17202,35 @@ function ground(l, box, { tile = TILE, from = box } = {}) {
   const crossed = (p, skip2) => drawn.some((r) => r.i !== skip2 && r.class !== "service" && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 1.5));
   const drives = (p) => drawn.some((r) => r.class === "service" && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 0.3));
   drawn.forEach((r) => {
+    const on2 = r.class === "service" ? yard : flat;
     const look2 = r.look ?? {}, [L, R] = ribbon(r.line, r.half), joins = r.class === "service" && drawn.some((o2) => o2.look?.kerb === false && [r.line[0], r.line.at(-1)].some((p) => o2.line.some((q, i) => i && toSegment(p, o2.line[i - 1], q) < o2.half + 6))), [kind, own] = joins ? ["stone", "#75726d"] : SURFACE[r.class] ?? ["asphalt", r.class === "service" ? "#5a5a5a" : "#4c4d50"], c = look2.road ?? own, z = (r.class === "service" ? 2e-3 : 0.01) + r.layer * 3e-3, n = r.line.length;
     const [KL, KR] = ribbon(r.line, r.half + 0.16), d = dice(`road${r.id}`);
     for (let i = 1; i < n; i++) {
-      if (!ok(r.line[i - 1]) || !ok(r.line[i])) continue;
+      if (!ok(r.line[i - 1]) && !ok(r.line[i])) continue;
       const M0 = r.line[i - 1], M1 = r.line[i], s = d.range(0.93, 1.05), m = at(M0);
       if (look2.strip) {
         const k = Math.min(r.half - 0.2, look2.strip / 2) / r.half, at2 = (p, q) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k], [r0, r1, l0, l1] = [at2(M0, R[i - 1]), at2(M1, R[i]), at2(M0, L[i - 1]), at2(M1, L[i])], slabs2 = look2.slabs ?? "#b1ada5", y = z + 0.03 * (1 - k);
-        m.face(kind, [on(r0, y), on(r1, y), on(M1, z + 0.03), on(M0, z + 0.03)], c, [s * 0.93, s * 0.93, s, s]);
-        m.face(kind, [on(M0, z + 0.03), on(M1, z + 0.03), on(l1, y), on(l0, y)], c, [s, s, s * 0.93, s * 0.93]);
-        m.face("pavement", [on(R[i - 1], z), on(R[i], z), on(r1, y), on(r0, y)], slabs2, s);
-        m.face("pavement", [on(l0, y), on(l1, y), on(L[i], z), on(L[i - 1], z)], slabs2, s);
+        m.face(kind, [on2(r0, y), on2(r1, y), on2(M1, z + 0.03), on2(M0, z + 0.03)], c, [s * 0.93, s * 0.93, s, s]);
+        m.face(kind, [on2(M0, z + 0.03), on2(M1, z + 0.03), on2(l1, y), on2(l0, y)], c, [s, s, s * 0.93, s * 0.93]);
+        m.face("pavement", [on2(R[i - 1], z), on2(R[i], z), on2(r1, y), on2(r0, y)], slabs2, s);
+        m.face("pavement", [on2(l0, y), on2(l1, y), on2(L[i], z), on2(L[i - 1], z)], slabs2, s);
       } else {
-        m.face(kind, [on(R[i - 1], z), on(R[i], z), on(M1, z + 0.03), on(M0, z + 0.03)], c, [0.72, 0.72, s, s]);
-        m.face(kind, [on(M0, z + 0.03), on(M1, z + 0.03), on(L[i], z), on(L[i - 1], z)], c, [s, s, 0.72, 0.72]);
+        m.face(kind, [on2(R[i - 1], z), on2(R[i], z), on2(M1, z + 0.03), on2(M0, z + 0.03)], c, [0.72, 0.72, s, s]);
+        m.face(kind, [on2(M0, z + 0.03), on2(M1, z + 0.03), on2(L[i], z), on2(L[i - 1], z)], c, [s, s, 0.72, 0.72]);
       }
-      if (r.class === "service") continue;
+      if (r.class === "service") {
+        const side2 = (a, b) => {
+          const [A, B] = [on2(a, 0), on2(b, 0)], [C, D] = [up(a), up(b)];
+          if (Math.max(C[2] - A[2], D[2] - B[2]) > 4e-3 && !inRoad(a, r.i) && !inRoad(b, r.i)) m.face("kerb", [[...a, A[2] - 0.05], [...b, B[2] - 0.05], D, C], "#8f8c86", 0.75);
+        };
+        side2(L[i - 1], L[i]);
+        side2(R[i], R[i - 1]);
+        if (i === 1) side2(R[0], L[0]);
+        if (i === n - 1) side2(L[i], R[i]);
+        continue;
+      }
       const lie = (kind2, v, half2, long, along = 0.5) => {
-        const t = [M1[0] - M0[0], M1[1] - M0[1]], l2 = Math.hypot(...t) || 1, u = t.map((q) => q / l2), c2 = [M0[0] + t[0] * along - u[1] * v, M0[1] + t[1] * along + u[0] * v], [x0, y0, x1, y1] = markCell(kind2, d), p = (a, b) => on([c2[0] + u[0] * a - u[1] * b, c2[1] + u[1] * a + u[0] * b], z + 0.03 * Math.max(0, 1 - Math.abs(v) / r.half) + 0.014);
+        const t = [M1[0] - M0[0], M1[1] - M0[1]], l2 = Math.hypot(...t) || 1, u = t.map((q) => q / l2), c2 = [M0[0] + t[0] * along - u[1] * v, M0[1] + t[1] * along + u[0] * v], [x0, y0, x1, y1] = markCell(kind2, d), p = (a, b) => on2([c2[0] + u[0] * a - u[1] * b, c2[1] + u[1] * a + u[0] * b], z + 0.03 * Math.max(0, 1 - Math.abs(v) / r.half) + 0.014);
         m.face("mark", [p(-long, -half2), p(long, -half2), p(long, half2), p(-long, half2)], "#ffffff", 1, [[x0, y1], [x1, y1], [x1, y0], [x0, y0]]);
       };
       if (i % 11 === 4) lie("manhole", d.range(-0.8, 0.8), 0.34, 0.34);
@@ -17091,7 +17245,7 @@ function ground(l, box, { tile = TILE, from = box } = {}) {
       const stripe = (v, w) => {
         const k = (p, q2, e) => {
           const f = e / r.half;
-          return on([p[0] + (q2[0] - p[0]) * f, p[1] + (q2[1] - p[1]) * f], z + 0.03 * (1 - f) + 8e-3);
+          return on2([p[0] + (q2[0] - p[0]) * f, p[1] + (q2[1] - p[1]) * f], z + 0.03 * (1 - f) + 8e-3);
         }, [E0, E1] = v < 0 ? [R[i - 1], R[i]] : [L[i - 1], L[i]], a = Math.abs(v);
         const q = [k(M0, E0, a + w), k(M1, E1, a + w), k(M1, E1, a - w), k(M0, E0, a - w)];
         m.face("paint", v < 0 ? q : q.reverse(), "#c9c8c2", 0.9);
@@ -17107,11 +17261,16 @@ function ground(l, box, { tile = TILE, from = box } = {}) {
           return [x, y, dip ? Math.min(g.road(p) + 0.03, h + 4e-3) : h + 4e-3];
         };
         if (under) {
-          put([on(a, 0), on(b, 0), on(f, 0), on(e, 0)], 0.85);
+          put([on2(a, 0), on2(b, 0), on2(f, 0), on2(e, 0)], 0.85);
           continue;
         }
         put([lift(a), lift(b), lift(f), lift(e)], 1);
-        put([on(a, 0), on(b, 0), lift(b), lift(a)], 0.7);
+        put([on2(a, 0), on2(b, 0), lift(b), lift(a)], 0.7);
+        const deep = (p) => {
+          const q = lift(p);
+          return [q[0], q[1], q[2] - 0.15];
+        };
+        put([deep(f), deep(e), lift(e), lift(f)], 0.8);
       }
     }
   });
@@ -17159,19 +17318,20 @@ function ground(l, box, { tile = TILE, from = box } = {}) {
       at(c.at).face("paint", [p(-1.7, d + 0.5), p(1.7, d + 0.5), p(1.7, d), p(-1.7, d)], "#d9d7d0", 0.95);
     }
   }
-  for (const { kind, line } of l.barriers) {
-    const e = even(line), [h, w, c] = { fence: [1.5, 0.02, "#2e3436"], wall: [2, 0.12, "#a79c8a"], retaining_wall: [1.1, 0.15, "#8f897e"], hedge: [1.3, 0.35, "#46622c"] }[kind];
-    for (let i = 1; i < e.length; i++) {
-      const [a, b] = [e[i - 1], e[i]], L = dist(a, b), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], z = Math.min(g.walk(a), g.walk(b)), F = new Side(at(a), { a, t, out: [t[1], -t[0]] });
-      if (!ok(a) || !ok(b) || l.buildings.some((q) => inside([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q.ring))) continue;
-      if (kind === "fence") {
-        F.box("metal", c, 0, 0.05, -0.025, 0.025, z, z + h + 0.05, "flrkt");
-        for (const q of [0.15, h - 0.1]) F.box("metal", c, 0, L, -0.015, 0.015, z + q, z + q + 0.035, "fkt");
-        for (let u = 0.17; u < L; u += 0.17) F.box("metal", c, u, u + 0.016, -8e-3, 8e-3, z + 0.05, z + h, "fk");
-      } else {
-        F.box(kind === "hedge" ? "grass" : "wall", c, 0, L, -w, w, z - 0.3, z + h, "fkt" + (i === 1 ? "l" : "") + (i === e.length - 1 ? "r" : ""));
-        if (kind === "wall") F.box("trim", "#8d8780", 0, L, -w - 0.04, w + 0.04, z + h, z + h + 0.06, "fkt");
+  for (const { kind, a, b, z, h, w, top: top2 } of fences(l)) {
+    if (!ok(a) || !ok(b)) continue;
+    const c = FENCE[kind][2], L = dist(a, b), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], F = new Side(at(a), { a, t, out: [t[1], -t[0]] });
+    if (kind === "fence") {
+      for (const u of [0, L - 0.05]) F.box("metal", c, u, u + 0.05, -0.025, 0.025, z - 0.3, top2 + 0.05, "flrkt");
+      for (const q of [0.15, h - 0.1]) F.box("metal", c, 0, L, -0.015, 0.015, z + q, z + q + 0.035, "fktb");
+      const n = Math.max(1, Math.round(L / 0.19));
+      for (let i = 1; i < n; i++) {
+        const u = L * i / n;
+        F.box("metal", c, u - 8e-3, u + 8e-3, -8e-3, 8e-3, z + 0.05, top2, "flrk");
       }
+    } else {
+      F.box(kind === "hedge" ? "grass" : "wall", c, 0, L, -w, w, z - 0.3, top2, "fktlr");
+      if (kind === "wall") F.box("trim", "#8d8780", -0.02, L + 0.02, -w - 0.04, w + 0.04, top2, top2 + 0.06, "fktblr");
     }
   }
   const quads = drawn.flatMap((r) => {
@@ -17183,11 +17343,32 @@ function ground(l, box, { tile = TILE, from = box } = {}) {
     return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
   }, roadBoxes = quads.map(bound), lawnBoxes = lawns.map(bound), hit = (list2, boxes, c) => list2.filter((_, i) => boxes[i][0] < c[2] && boxes[i][2] > c[0] && boxes[i][1] < c[3] && boxes[i][3] > c[1]);
   const houses = l.buildings.map((b) => ({ b, box: bound([b.ring]) }));
-  const draw = (m, kind, poly, color) => m.flat(kind, poly[0].slice(0, -1), poly.slice(1).map((h) => h.slice(0, -1)), g.walk, color);
-  for (let x = box[0]; x < box[2]; x += CELL) for (let y = box[1]; y < box[3]; y += CELL) {
-    const c = [x, y, Math.min(x + CELL, box[2]), Math.min(y + CELL, box[3])], corners = [[c[0], c[1]], [c[2], c[1]], [c[2], c[3]], [c[0], c[3]]], mid = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];
+  const bends = (c) => {
+    const z = [0, 0.5, 1].map((u) => [0, 0.5, 1].map((v) => g.walk([c[0] + (c[2] - c[0]) * u, c[1] + (c[3] - c[1]) * v]))), at2 = (i, j) => (z[0][0] * (2 - i) * (2 - j) + z[2][0] * i * (2 - j) + z[0][2] * (2 - i) * j + z[2][2] * i * j) / 4;
+    return z.some((r, i) => r.some((v, j) => Math.abs(v - at2(i, j)) > 0.06));
+  };
+  const cells = [];
+  const split = (c) => {
+    if (c[2] - c[0] > 1 && bends(c)) {
+      const [x, y] = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];
+      for (const q of [[c[0], c[1], x, y], [x, c[1], c[2], y], [c[0], y, x, c[3]], [x, y, c[2], c[3]]]) split(q);
+    } else cells.push(c);
+  };
+  for (let x = box[0]; x < box[2]; x += CELL) for (let y = box[1]; y < box[3]; y += CELL) split([x, y, Math.min(x + CELL, box[2]), Math.min(y + CELL, box[3])]);
+  const around = (c) => [[c[0], c[1]], [c[2], c[1]], [c[2], c[3]], [c[0], c[3]]], edge2 = (p, q) => `${p},${q}`, sides = new Set(cells.flatMap((c) => around(c).map((p, i, a) => edge2(p, a[(i + 1) % 4]))));
+  for (const c of cells) {
+    const [x, y] = c, corners = around(c), mid = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];
+    const [q00, q10, q11, q01] = corners.map(g.walk), lerp = (a, b, t) => a + (b - a) * t, side2 = (v) => Math.abs(v) < 1e-6;
+    const height = (p) => side2(p[0] - c[0]) ? lerp(q00, q01, (p[1] - c[1]) / (c[3] - c[1])) : side2(p[0] - c[2]) ? lerp(q10, q11, (p[1] - c[1]) / (c[3] - c[1])) : side2(p[1] - c[1]) ? lerp(q00, q10, (p[0] - c[0]) / (c[2] - c[0])) : side2(p[1] - c[3]) ? lerp(q01, q11, (p[0] - c[0]) / (c[2] - c[0])) : g.walk(p);
+    const draw = (m2, kind, poly, color2) => m2.flat(kind, poly[0].slice(0, -1), poly.slice(1).map((h) => h.slice(0, -1)), height, color2);
     if (houses.some(({ b, box: h }) => h[0] < c[0] && h[2] > c[2] && h[1] < c[1] && h[3] > c[3] && [...corners, mid].every((p) => inside(p, b.ring) && !b.holes.some((q) => inside(p, q))) && ![b.ring, ...b.holes].some((r) => r.some((p) => p[0] > c[0] && p[0] < c[2] && p[1] > c[1] && p[1] < c[3])))) continue;
     const m = at(mid), R = hit(quads, roadBoxes, c), G = hit(lawns, lawnBoxes, c), square2 = [[...corners, corners[0]]], s = dice(`${Math.round(x)},${Math.round(y)}`).range(0.95, 1.04), color = darker("#a09b92", s);
+    const o2 = Math.min(0.25, (c[2] - c[0]) / 8), low = Math.min(...[c[0] - o2, (c[0] + c[2]) / 2, c[2] + o2].flatMap((u) => [c[1] - o2, (c[1] + c[3]) / 2, c[3] + o2].map((v) => Math.min(g.road([u, v]), g.walk([u, v]))))) - 0.06;
+    m.face("pavement", [[c[0] - o2, c[1] - o2, low], [c[2] + o2, c[1] - o2, low], [c[2] + o2, c[3] + o2, low], [c[0] - o2, c[3] + o2, low]], "#5f5b54");
+    if (c[2] - c[0] < CELL - 0.01 && !R.length) corners.forEach((p, i) => {
+      const q = corners[(i + 1) % 4];
+      if (!sides.has(edge2(q, p))) m.face("pavement", [[...p, low], [...q, low], up(q), up(p)], "#5f5b54");
+    });
     if (!R.length && !G.length) {
       m.face("pavement", [corners[0], corners[1], corners[2]].map(up), color);
       m.face("pavement", [corners[0], corners[2], corners[3]].map(up), color);
@@ -17200,7 +17381,37 @@ function ground(l, box, { tile = TILE, from = box } = {}) {
   }
   return tiles;
 }
-function footing(l, box) {
+var FENCE = { fence: [1.5, 0.02, "#2e3436"], wall: [2, 0.12, "#a79c8a"], retaining_wall: [1.1, 0.15, "#8f897e"], hedge: [1.3, 0.35, "#46622c"] };
+function fences(l) {
+  if (l.fenced) return l.fenced;
+  const g = l.ground, out = [], near = (p, line, r) => line.some((q, i) => i && toSegment(p, line[i - 1], q) < r), ways = [...l.drives.map((r) => [r.line, WIDTH.service / 2 + 0.2]), ...l.paths.map((r) => [r.line, 0.9])], walls = l.buildings.map((b) => ({ b, box: [Math.min(...b.ring.map((p) => p[0])), Math.min(...b.ring.map((p) => p[1])), Math.max(...b.ring.map((p) => p[0])), Math.max(...b.ring.map((p) => p[1]))] }));
+  const free = (p) => g.edge(p) > 0.15 && !l.gates.some((q) => dist(q.at, p) < 1) && !ways.some(([line, r]) => near(p, line, r)) && !walls.some(({ b, box }) => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3] && inside(p, b.ring) && !b.holes.some((h) => inside(p, h)));
+  for (const { kind, line } of l.barriers) {
+    const [h, w] = FENCE[kind];
+    for (let i = 1; i < line.length; i++) {
+      const A = line[i - 1], B = line[i], L = dist(A, B), P = (u) => [A[0] + (B[0] - A[0]) * u / L, A[1] + (B[1] - A[1]) * u / L];
+      if (L < 0.1) continue;
+      const n = Math.ceil(L / 0.2), open3 = Array.from({ length: n }, (_, k) => free(P(L * (k + 0.5) / n)));
+      for (let k = 0; k < n; ) {
+        if (!open3[k]) {
+          k++;
+          continue;
+        }
+        let e = k;
+        while (e < n && open3[e]) e++;
+        const u0 = L * k / n, long = L * (e - k) / n, m = Math.ceil(long / 3);
+        k = e;
+        if (long < 0.3) continue;
+        for (let q = 0; q < m; q++) {
+          const a = P(u0 + long * q / m), b = P(u0 + long * (q + 1) / m), za = g.walk(a), zb = g.walk(b), z = Math.min(za, zb);
+          out.push({ kind, a, b, z, h, w, top: z + h });
+        }
+      }
+    }
+  }
+  return l.fenced = out;
+}
+function footing(l, box, sector) {
   const g = l.ground, roads = [], tiles = [], ok = (p) => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3];
   const slab = ([a, b], width) => {
     const L = dist(a, b);
@@ -17209,8 +17420,8 @@ function footing(l, box) {
   for (const r of l.roads) {
     const line = even(r.line), half2 = WIDTH[r.class] / 2;
     if (line.length < 2) continue;
-    for (const p of pieces(line.map((p2) => [...p2, g.road(p2) + 0.03]), (a, b) => ok(a) && ok(b))) roads.push({ ...slab(p, half2 * 2), stone: r.class in SURFACE });
-    for (const [off, width] of [[0.9, 1.76], [2.9, 2.3]]) for (const side2 of ribbon(line, half2 + off)) for (const p of pieces(side2.map((p2) => [...p2, g.walk(p2)]), (a, b) => ok(a) && ok(b) && g.edge(a) > off - 0.2 && g.edge(b) > off - 0.2)) tiles.push(slab(p, width));
+    for (const p of pieces(crossings(line, sector).map((p2) => [...p2, g.road(p2) + 0.03]), (a, b) => ok(a) || ok(b), sector)) roads.push({ ...slab(p, half2 * 2), stone: r.class in SURFACE });
+    for (const [off, width] of [[0.9, 1.76], [2.9, 2.3]]) for (const side2 of ribbon(line, half2 + off)) for (const p of pieces(crossings(side2, sector).map((p2) => [...p2, g.walk(p2)]), (a, b) => (ok(a) || ok(b)) && g.edge(a) > off - 0.2 && g.edge(b) > off - 0.2, sector)) tiles.push(slab(p, width));
   }
   const houses = l.buildings.map((b) => ({ b, x: b.ring.map((p) => p[0]), y: b.ring.map((p) => p[1]) })).map(({ b, x, y }) => ({ b, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] }));
   const tile = (x, y, w, d) => {
@@ -17225,7 +17436,7 @@ function footing(l, box) {
     if (houses.some(({ b: b2, box: h }) => h[0] < x && h[2] > X && h[1] < y && h[3] > Y2 && pts.every((p) => inside(p, b2.ring) && !b2.holes.some((q) => inside(p, q))))) return;
     if (w > 4 && (w > 16 || e < reach2)) return split();
     const f = e < reach2 ? (p) => g.road(p) - 0.02 : g.walk, z = pts.map(f), mean = z.reduce((s, q) => s + q) / 25, sx = pts.reduce((s, p, i) => s + (p[0] - a) * (z[i] - mean), 0) / pts.reduce((s, p) => s + (p[0] - a) ** 2, 0), sy = pts.reduce((s, p, i) => s + (p[1] - b) * (z[i] - mean), 0) / pts.reduce((s, p) => s + (p[1] - b) ** 2, 0);
-    if (w > 4 && pts.some((p, i) => Math.abs(mean + sx * (p[0] - a) + sy * (p[1] - b) - z[i]) > (e > 8 ? w > 8 ? 0.15 : 0.25 : 0.08))) return split();
+    if (w > 1 && pts.some((p, i) => Math.abs(mean + sx * (p[0] - a) + sy * (p[1] - b) - z[i]) > (w > 4 ? 0.06 : 0.08))) return split();
     tiles.push({ at: [a, b, mean], size: [(X - x) * Math.hypot(1, sx) + 0.02, (Y2 - y) * Math.hypot(1, sy) + 0.02], turn: 0, climb: [sx, -sy] });
   };
   for (let x = box[0]; x < box[2]; x += 32) for (let y = box[1]; y < box[3]; y += 32) tile(x, y, 32, 32);
@@ -17289,12 +17500,14 @@ function kit({ far = false, names = Object.keys(THINGS) } = {}) {
       tube(m, "metal", I2, h, 0.13, 0.05, 5.08, 5.22, 10);
       tube(m, "metal", I2, h, 0.31, 0.13, 4.92, 5.08, 12);
       tube(m, "metal", I2, h, 0.29, 0.31, 4.88, 4.92, 12);
+      tube(m, "metal", I2, h, 0.2, 0.29, 4.88, 4.88, 12);
       tube(m, "light", "#ffeecb", h, 0.05, 0.24, 4.68, 4.88, 10);
       m.face("light", Array.from({ length: 8 }, (_, i) => [h[0] + 0.05 * Math.cos(-Math.PI * i / 4), h[1] + 0.05 * Math.sin(-Math.PI * i / 4), 4.68]), "#ffeecb");
     }
     if (!green) return;
     const r = dice("basket");
     tube(m, "metal", "#2e2c28", o2, 0.2, 0.42, 3.2, 3.5, 10);
+    tube(m, "metal", "#2e2c28", o2, 0, 0.2, 3.2, 3.2, 10);
     for (let i = 0, n = far ? 40 : 260; i < n; i++) {
       const w = 1 - 1.45 * (i + 0.5) / n, a = i * 2.39996, q = Math.sqrt(1 - w * w), k = 0.55 * r.range(0.85, 1.12), c = [q * Math.cos(a) * k, q * Math.sin(a) * k, 3.55 + w * 0.42], s = far ? 0.16 : r.range(0.05, 0.085), t = r.next() * 6.3, u = [-Math.sin(a) * Math.cos(t), Math.cos(a) * Math.cos(t), Math.sin(t)], v = [Math.sin(a) * Math.sin(t), -Math.cos(a) * Math.sin(t), Math.cos(t)], at = (e, f) => c.map((h, j) => h + u[j] * e * s + v[j] * f * s);
       m.face("leaf", [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], r.next() < 0.38 ? r.pick(["#c2496a", "#d8d0d6", "#a53a78"]) : r.pick(["#4b6a2c", "#5f7f38", "#3f5c27"]), 0.65 + 0.3 * w + r.range(-0.1, 0.1));
@@ -17349,19 +17562,44 @@ function kit({ far = false, names = Object.keys(THINGS) } = {}) {
       for (let i = 0, n = Math.round(R * 150); i < n; i++) {
         const w = 1 - 2 * (i + 0.5) / n, a = i * 2.39996 + r.next() * 0.4, q = Math.sqrt(1 - w * w), N2 = [q * Math.cos(a), q * Math.sin(a), w], k = R * r.range(0.82, 1.1), c = [x + N2[0] * k, y + N2[1] * k, z + N2[2] * k * 0.85];
         const tilt = [N2[0] + r.range(-0.7, 0.7), N2[1] + r.range(-0.7, 0.7), N2[2] + r.range(-0.3, 0.7)], l = Math.hypot(...tilt), T2 = tilt.map((e) => e / l), turn2 = r.next() * Math.PI, U0 = Math.abs(T2[2]) > 0.9 ? [1, 0, 0] : [-T2[1], T2[0], 0], ul = Math.hypot(...U0), u0 = U0.map((e) => e / ul), v0 = [T2[1] * u0[2] - T2[2] * u0[1], T2[2] * u0[0] - T2[0] * u0[2], T2[0] * u0[1] - T2[1] * u0[0]], u = u0.map((e, j) => e * Math.cos(turn2) + v0[j] * Math.sin(turn2)), v2 = v0.map((e, j) => e * Math.cos(turn2) - u0[j] * Math.sin(turn2)), s = r.range(0.1, 0.17);
-        const at = (e, f) => c.map((h, j) => h + u[j] * e * s + v2[j] * f * s), tone = 0.5 + 0.5 * Math.max(0, Math.min(1, (c[2] - H) / 3.4)) + r.range(-0.1, 0.12);
-        m.face("leaf", [at(-1.4, 0), at(-0.1, -0.62), at(1.4, 0), at(0.1, 0.62)], r.pick(G), tone);
+        const at = (e, f) => c.map((h, j) => h + u[j] * e * s + v2[j] * f * s), tone2 = 0.5 + 0.5 * Math.max(0, Math.min(1, (c[2] - H) / 3.4)) + r.range(-0.1, 0.12);
+        m.face("leaf", [at(-1.4, 0), at(-0.1, -0.62), at(1.4, 0), at(0.1, 0.62)], r.pick(G), tone2);
       }
     }
   });
   return out;
 }
+var LEAN = /^(car|cafe|bench|rack|planter)/;
 function placements(l, box, buildings, { cars = 0.45 } = {}) {
+  const g = l.ground, level = (p) => g.edge(p) < 0 ? g.road(p) + 0.02 : g.walk(p), corners = (k, p, turn2, more = 0) => {
+    const a = turn2 * Math.PI / 180, [w, , d] = BODY[k], c = Math.cos(a), s = Math.sin(a);
+    return [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([u, v]) => {
+      const x = u * (w / 2 + more), y = v * (d / 2 + more);
+      return [p[0] + x * c - y * s, p[1] + x * s + y * c];
+    });
+  };
   const kind = { street_lamp: "lamp", bench: "bench", waste_basket: "bin", bollard: "bollard", traffic_signals: "signal", bus_stop: "shelter", bicycle_parking: "rack", fire_hydrant: "hydrant" }, out = [];
   const put = (k, p, turn2, size) => {
-    if (p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3] && !buildings.some((b) => inside(p, b.ring))) out.push([k, p[0], p[1], l.ground.edge(p) < 0 ? l.ground.road(p) + 0.02 : l.ground.walk(p), turn2, size]);
+    if (p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3]) {
+      const foot = corners(k, p, turn2);
+      if (buildings.some((b) => [p, ...foot].some((q) => inside(q, b.ring)))) return;
+      if (!k.startsWith("car") && fences(l).some((f) => toSegment(p, f.a, f.b) < f.w + 0.15)) return;
+      const z = foot.map(level), lean = LEAN.test(k) ? (() => {
+        const [w, , d] = BODY[k], a = turn2 * Math.PI / 180, u = (z[0] + z[3] - z[1] - z[2]) / (2 * w), v = (z[0] + z[1] - z[2] - z[3]) / (2 * d);
+        return [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)];
+      })() : null;
+      out.push([k, p[0], p[1], lean ? z.reduce((s, q) => s + q) / 4 : level(p), turn2, size, lean && Math.hypot(...lean) > 4e-3 ? lean : null]);
+    }
   };
-  for (const o2 of l.objects) {
+  const aside = (p, far) => {
+    let q = p;
+    for (let i = 0; i < 4 && g.edge(q) < far; i++) {
+      const h = 0.1, dx = g.edge([q[0] + h, q[1]]) - g.edge([q[0] - h, q[1]]), dy = g.edge([q[0], q[1] + h]) - g.edge([q[0], q[1] - h]), n = Math.hypot(dx, dy) || 1, k = far + 0.02 - g.edge(q);
+      q = [q[0] + dx / n * k, q[1] + dy / n * k];
+    }
+    return q;
+  };
+  for (const { ...o2 } of l.objects) {
     let best = Infinity, turn2 = 0, look2 = {};
     for (const r of l.roads) r.line.forEach((q, i) => {
       const p = r.line[i - 1], d = p ? toSegment(o2.at, p, q) : Infinity;
@@ -17373,9 +17611,15 @@ function placements(l, box, buildings, { cars = 0.45 } = {}) {
       }
     });
     if (["signal", "shelter", "hydrant"].includes(kind[o2.kind]) && l.ground.edge(o2.at) < (o2.kind === "bus_stop" ? 1.2 : 0.4)) {
-      const a = (turn2 - 90) * Math.PI / 180, k = (o2.kind === "bus_stop" ? 1.2 : 0.4) - l.ground.edge(o2.at);
-      put(kind[o2.kind], [o2.at[0] - Math.cos(a) * k, o2.at[1] - Math.sin(a) * k], turn2, 1);
+      const a = (turn2 - 90) * Math.PI / 180, k = (o2.kind === "bus_stop" ? 1.2 : 0.4) - l.ground.edge(o2.at), at = [o2.at[0] - Math.cos(a) * k, o2.at[1] - Math.sin(a) * k];
+      if (l.ground.edge(at) > 0.1) put(kind[o2.kind], at, turn2, 1);
       continue;
+    }
+    const deep = l.ground.edge(o2.at);
+    if (deep < 0.35 && o2.kind !== "bollard") {
+      if (deep < -1.6) continue;
+      o2.at = aside(o2.at, 0.4);
+      if (l.ground.edge(o2.at) < 0.2) continue;
     }
     put(o2.kind === "street_lamp" && look2.lamp === "double" ? look2.baskets ? "lamp_basket" : "lamp_double" : kind[o2.kind], o2.at, turn2, 1);
   }
@@ -17432,18 +17676,712 @@ function placements(l, box, buildings, { cars = 0.45 } = {}) {
   }
   for (const b of buildings) if (!b.far) for (const e of b.edges.filter((e2) => e2.main && e2.L > 6)) {
     const d = dice(`${b.id}/front`), eat = b.kinds?.some((k) => /restaurant|cafe|coffee|bar$|eatery|pub/.test(k ?? "")), at = (u, v) => [e.a[0] + e.t[0] * u + e.out[0] * v, e.a[1] + e.t[1] * u + e.out[1] * v], face = Math.atan2(e.t[1], e.t[0]) * 180 / Math.PI, room = (u, v) => l.ground.edge(at(u, v));
+    const doors = () => b.doors ?? house(b, b.style, facade(b, l, "pl")).doors, way = (u, r) => {
+      const p = at(u, 0);
+      return doors().every((q) => dist(q.at, p) > r);
+    };
     if (eat && d.next() < 0.6) {
       for (let u = d.range(1.8, Math.max(2, e.L - 6)), n = 0, k = `cafe${Math.floor(d.next() * 4)}`; n < 3 && u < e.L - 1.6; u += d.range(3, 3.5), n++) if (room(u, 2.3) > 1.2 && clear(at(u, 2.3), 1.9)) put(k, at(u, d.range(2.1, 2.5)), d.range(0, 360), 1);
     }
-    if (d.next() < 0.3 && room(0.9, 0.5) > 1.4 && clear(at(0.9, 0.45), 1)) put("planter", at(0.9, 0.45), face, 1);
-    if (d.next() < 0.14 && room(e.L - 0.8, 0.3) > 1.2 && clear(at(e.L - 0.8, 0.3), 1)) put("cabinet", at(e.L - 0.8, 0.3), face, 1);
+    if (d.next() < 0.3 && room(0.9, 0.5) > 1.4 && way(0.9, 1.3) && clear(at(0.9, 0.45), 1)) put("planter", at(0.9, 0.45), face, 1);
+    if (d.next() < 0.14 && room(e.L - 0.8, 0.3) > 1.2 && way(e.L - 0.8, 1.2) && clear(at(e.L - 0.8, 0.3), 1)) put("cabinet", at(e.L - 0.8, 0.3), face, 1);
   }
   for (const o2 of l.extra ?? []) put(o2.kind, o2.at, o2.towards ? Math.atan2(o2.towards[1] - o2.at[1], o2.towards[0] - o2.at[0]) * 180 / Math.PI + (o2.kind.startsWith("car") ? 0 : 90) : 0, 1);
   l.trees.forEach((t) => {
-    const r = dice(`t${t.at.map(Math.round)}`);
-    put(`tree${Math.floor(r.next() * 3)}`, t.at, r.next() * 360, t.height ? Math.max(0.5, Math.min(3, t.height / 6.2)) : r.range(0.85, 1.35));
+    const r = dice(`t${t.at.map(Math.round)}`), e = g.edge(t.at), p = e < 0.35 && e > -1.6 ? aside(t.at, 0.45) : t.at;
+    if (g.edge(p) < 0.2) return;
+    put(`tree${Math.floor(r.next() * 3)}`, p, r.next() * 360, t.height ? Math.max(0.5, Math.min(3, t.height / 6.2)) : r.range(0.85, 1.35));
   });
   return out;
+}
+
+// src/rays.mjs
+var Scene = class {
+  // take(kind) says which surfaces count. Every part keeps its mesh, so a repair knows what to change.
+  constructor(parts, take = () => true) {
+    this.parts = parts;
+    let n = 0;
+    const lists = parts.map(({ mesh, move }, part2) => Object.entries(mesh.groups).filter(([k]) => take(k)).map(([kind, g]) => {
+      n += g.idx.length / 3;
+      return { kind, g, part: part2, move };
+    })).flat();
+    this.p = new Float32Array(n * 9);
+    this.group = new Uint32Array(n);
+    this.index = new Uint32Array(n);
+    this.lists = lists;
+    this.count = n;
+    let t = 0;
+    lists.forEach(({ g, move }, q) => {
+      for (let i = 0; i < g.idx.length; i += 3, t++) {
+        this.group[t] = q;
+        this.index[t] = i;
+        for (let k = 0; k < 3; k++) {
+          const o2 = g.idx[i + k] * 3, c = move ? move(g.pos[o2], g.pos[o2 + 1], g.pos[o2 + 2]) : [g.pos[o2], g.pos[o2 + 1], g.pos[o2 + 2]];
+          this.p.set(c, t * 9 + k * 3);
+        }
+      }
+    });
+    this.build();
+  }
+  build() {
+    const n = this.count, P = this.p, lo = new Float32Array(n * 3), hi = new Float32Array(n * 3), mid = new Float32Array(n * 3), order = this.order = Uint32Array.from({ length: n }, (_, i) => i);
+    for (let t = 0; t < n; t++) for (let k = 0; k < 3; k++) {
+      const a2 = P[t * 9 + k], b2 = P[t * 9 + 3 + k], c = P[t * 9 + 6 + k];
+      lo[t * 3 + k] = Math.min(a2, b2, c);
+      hi[t * 3 + k] = Math.max(a2, b2, c);
+      mid[t * 3 + k] = (lo[t * 3 + k] + hi[t * 3 + k]) / 2;
+    }
+    const box = this.box = new Float32Array(Math.max(1, n) * 12), a = this.a = new Uint32Array(Math.max(1, n) * 2), b = this.b = new Uint32Array(Math.max(1, n) * 2);
+    let used = 1;
+    const BINS = 12, stack = [[0, 0, n]];
+    while (stack.length) {
+      const [node, from, to] = stack.pop(), B = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity], C = [...B];
+      for (let i2 = from; i2 < to; i2++) {
+        const t = order[i2] * 3;
+        for (let k = 0; k < 3; k++) {
+          if (lo[t + k] < B[k]) B[k] = lo[t + k];
+          if (hi[t + k] > B[k + 3]) B[k + 3] = hi[t + k];
+          if (mid[t + k] < C[k]) C[k] = mid[t + k];
+          if (mid[t + k] > C[k + 3]) C[k + 3] = mid[t + k];
+        }
+      }
+      box.set(B, node * 6);
+      const axis = [0, 1, 2].reduce((m, k) => C[k + 3] - C[k] > C[m + 3] - C[m] ? k : m, 0), wide = C[axis + 3] - C[axis];
+      if (to - from <= 4 || !(wide > 1e-6)) {
+        a[node] = from;
+        b[node] = 2147483648 | to - from;
+        continue;
+      }
+      const bins = Array.from({ length: BINS }, () => [0, Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]), bin = (t) => Math.min(BINS - 1, Math.floor((mid[t * 3 + axis] - C[axis]) / wide * BINS));
+      for (let i2 = from; i2 < to; i2++) {
+        const t = order[i2], q = bins[bin(t)];
+        q[0]++;
+        for (let k = 0; k < 3; k++) {
+          if (lo[t * 3 + k] < q[k + 1]) q[k + 1] = lo[t * 3 + k];
+          if (hi[t * 3 + k] > q[k + 4]) q[k + 4] = hi[t * 3 + k];
+        }
+      }
+      const sweep = (list2) => {
+        const s = [0, Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+        return list2.map((q) => {
+          s[0] += q[0];
+          for (let k = 1; k < 4; k++) {
+            s[k] = Math.min(s[k], q[k]);
+            s[k + 3] = Math.max(s[k + 3], q[k + 3]);
+          }
+          const [x, y, z] = [s[4] - s[1], s[5] - s[2], s[6] - s[3]];
+          return s[0] ? s[0] * (x * y + y * z + z * x) : 0;
+        });
+      };
+      const left = sweep(bins), right = sweep([...bins].reverse()).reverse();
+      let best = 0;
+      for (let i2 = 1; i2 < BINS - 1; i2++) if (left[i2] + right[i2 + 1] < left[best] + right[best + 1]) best = i2;
+      let i = from, j = to - 1;
+      while (i <= j) {
+        if (bin(order[i]) <= best) i++;
+        else {
+          const t = order[i];
+          order[i] = order[j];
+          order[j--] = t;
+        }
+      }
+      if (i === from || i === to) i = from + to >> 1;
+      a[node] = used;
+      b[node] = 0;
+      stack.push([used, from, i], [used + 1, i, to]);
+      used += 2;
+    }
+  }
+  // The first triangle on the way. back: whether its reverse side is seen. seen(t) can let a surface pass.
+  hit(o2, d, far = Infinity, from = 0) {
+    const { box, a, b, order, p } = this, inv = [1 / d[0], 1 / d[1], 1 / d[2]], stack = [0];
+    let best = -1, near = far, turn2 = 0;
+    if (!this.count) return null;
+    const enter2 = (q) => {
+      let x = from, y = near;
+      for (let k = 0; k < 3; k++) {
+        const u = (box[q * 6 + k] - o2[k]) * inv[k], v = (box[q * 6 + k + 3] - o2[k]) * inv[k];
+        if (u < v) {
+          if (u > x) x = u;
+          if (v < y) y = v;
+        } else {
+          if (v > x) x = v;
+          if (u < y) y = u;
+        }
+      }
+      return x <= y * 1.000001 ? x : Infinity;
+    };
+    while (stack.length) {
+      const q = stack.pop();
+      if (enter2(q) === Infinity) continue;
+      if (b[q] >>> 31) {
+        const n = b[q] & 2147483647;
+        for (let i = a[q]; i < a[q] + n; i++) {
+          const t = order[i], k = t * 9, ax = p[k], ay = p[k + 1], az = p[k + 2], ux = p[k + 3] - ax, uy = p[k + 4] - ay, uz = p[k + 5] - az, vx = p[k + 6] - ax, vy = p[k + 7] - ay, vz = p[k + 8] - az;
+          const hx = d[1] * vz - d[2] * vy, hy = d[2] * vx - d[0] * vz, hz = d[0] * vy - d[1] * vx, det = ux * hx + uy * hy + uz * hz;
+          if (Math.abs(det) < 1e-12) continue;
+          const f = 1 / det, sx = o2[0] - ax, sy = o2[1] - ay, sz = o2[2] - az, u = f * (sx * hx + sy * hy + sz * hz);
+          if (u < -1e-6 || u > 1.000001) continue;
+          const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, v = f * (d[0] * qx + d[1] * qy + d[2] * qz);
+          if (v < -1e-6 || u + v > 1.000001) continue;
+          const s = f * (vx * qx + vy * qy + vz * qz);
+          if (s > from && s < near) {
+            near = s;
+            best = t;
+            turn2 = det;
+          }
+        }
+      } else {
+        const l = a[q], x = enter2(l), y = enter2(l + 1);
+        if (x < y) {
+          if (y < Infinity) stack.push(l + 1);
+          stack.push(l);
+        } else {
+          if (x < Infinity) stack.push(l);
+          if (y < Infinity) stack.push(l + 1);
+        }
+      }
+    }
+    return best < 0 ? null : { t: near, tri: best, back: turn2 < 0 };
+  }
+  // Is anything drawn within r of this point?
+  close(c, r, test) {
+    if (!this.count) return false;
+    const { box, a, b, order } = this, stack = [0];
+    while (stack.length) {
+      const q = stack.pop();
+      let s = 0;
+      for (let k = 0; k < 3; k++) {
+        const v = Math.max(box[q * 6 + k] - c[k], 0, c[k] - box[q * 6 + k + 3]);
+        s += v * v;
+      }
+      if (s > r * r) continue;
+      if (b[q] >>> 31) {
+        const n = b[q] & 2147483647;
+        for (let i = a[q]; i < a[q] + n; i++) if (away2(this.p, order[i] * 9, c) <= r && (!test || test(order[i]))) return true;
+      } else stack.push(a[q], a[q] + 1);
+    }
+    return false;
+  }
+  kind(t) {
+    return this.lists[this.group[t]].kind;
+  }
+  part(t) {
+    return this.parts[this.lists[this.group[t]].part];
+  }
+  corners(t) {
+    return [0, 3, 6].map((k) => [this.p[t * 9 + k], this.p[t * 9 + k + 1], this.p[t * 9 + k + 2]]);
+  }
+  normal(t) {
+    const [a, b, c] = this.corners(t), u = b.map((v2, k) => v2 - a[k]), v = c.map((w, k) => w - a[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1;
+    return n.map((q) => q / l);
+  }
+};
+var Drawn = class {
+  constructor(parts, take) {
+    this.main = new Scene(parts, take);
+    this.take = take;
+    this.news = [];
+    this.more = null;
+  }
+  get count() {
+    return this.main.count + (this.more?.count ?? 0);
+  }
+  // A face that belongs to a part from now on. It counts after the next call of update().
+  add(part2, make) {
+    const mesh = new Mesh();
+    make(mesh);
+    make(part2.mesh);
+    this.news.push({ mesh, as: part2 });
+  }
+  update() {
+    this.more = this.news.length ? new Scene(this.news, this.take) : null;
+  }
+  hit(o2, d, far = Infinity, from = 0) {
+    for (let k = 0; k < 20; k++) {
+      const a = this.main.hit(o2, d, far, from), b = this.more?.hit(o2, d, a ? a.t : far, from), h = b ? { ...b, tri: b.tri + this.main.count } : a;
+      if (!h || !this.part(h.tri).gone) return h;
+      from = h.t + 1e-4;
+    }
+    return null;
+  }
+  close(c, r, test) {
+    const n = this.main.count;
+    return this.main.close(c, r, test) || !!this.more?.close(c, r, test && ((t) => test(t + n)));
+  }
+  of(t) {
+    return t < this.main.count ? [this.main, t] : [this.more, t - this.main.count];
+  }
+  kind(t) {
+    const [s, i] = this.of(t);
+    return s.kind(i);
+  }
+  part(t) {
+    const [s, i] = this.of(t), p = s.part(i);
+    return p.as ?? p;
+  }
+  corners(t) {
+    const [s, i] = this.of(t);
+    return s.corners(i);
+  }
+  normal(t) {
+    const [s, i] = this.of(t);
+    return s.normal(i);
+  }
+  // The points of a triangle in its mesh.
+  source(t) {
+    const [s, i] = this.of(t);
+    return { g: s.lists[s.group[i]].g, at: s.index[i], news: s !== this.main };
+  }
+};
+function away2(p, k, c) {
+  const a = [p[k], p[k + 1], p[k + 2]], b = [p[k + 3], p[k + 4], p[k + 5]], d = [p[k + 6], p[k + 7], p[k + 8]], sub2 = (x, y) => [x[0] - y[0], x[1] - y[1], x[2] - y[2]], dot = (x, y) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2], u = sub2(b, a), v = sub2(d, a), w = sub2(c, a);
+  const uu = dot(u, u), uv = dot(u, v), vv = dot(v, v), wu = dot(w, u), wv = dot(w, v), D = uu * vv - uv * uv;
+  if (D > 1e-12) {
+    const s = (vv * wu - uv * wv) / D, t = (uu * wv - uv * wu) / D;
+    if (s >= 0 && t >= 0 && s + t <= 1) return Math.hypot(w[0] - s * u[0] - t * v[0], w[1] - s * u[1] - t * v[1], w[2] - s * u[2] - t * v[2]);
+  }
+  let m = Infinity;
+  for (const [x, y] of [[a, b], [b, d], [d, a]]) {
+    const e = sub2(y, x), q = sub2(c, x), t = Math.max(0, Math.min(1, dot(q, e) / (dot(e, e) || 1)));
+    m = Math.min(m, Math.hypot(q[0] - t * e[0], q[1] - t * e[1], q[2] - t * e[2]));
+  }
+  return m;
+}
+var Solids = class {
+  constructor(cell = 8) {
+    this.cell = cell;
+    this.grid = /* @__PURE__ */ new Map();
+  }
+  add(s, owner) {
+    const [x, y, z, w] = s.rotation, axis = (v) => {
+      const t = [2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])];
+      const q = [v[0] + w * t[0] + y * t[2] - z * t[1], v[1] + w * t[1] + z * t[0] - x * t[2], v[2] + w * t[2] + x * t[1] - y * t[0]];
+      return [q[0], -q[2], q[1]];
+    };
+    const b = { s, owner, floor: s.tag === "ground" || s.tag === "road", c: [s.position[0], -s.position[2], s.position[1]], ax: [axis([1, 0, 0]), axis([0, 1, 0]), axis([0, 0, 1])], h: s.box.map((v) => v / 2) };
+    if (s.tag === "prop") b.c = b.c.map((v, k) => v + b.ax[1][k] * b.h[1]);
+    const e = [0, 1].map((k) => b.h.reduce((q, h, i) => q + h * Math.abs(b.ax[i][k]), 0));
+    b.cells = [];
+    for (let i = Math.floor((b.c[0] - e[0]) / this.cell); i <= Math.floor((b.c[0] + e[0]) / this.cell); i++) for (let j = Math.floor((b.c[1] - e[1]) / this.cell); j <= Math.floor((b.c[1] + e[1]) / this.cell); j++) {
+      const k = `${i},${j}`;
+      if (!this.grid.has(k)) this.grid.set(k, /* @__PURE__ */ new Set());
+      this.grid.get(k).add(b);
+      b.cells.push(k);
+    }
+    return b;
+  }
+  drop(b) {
+    for (const k of b.cells) this.grid.get(k).delete(b);
+  }
+  /** The boxes at a point, and those that may lie up to r metres beside it. */
+  near(p, r) {
+    const out = /* @__PURE__ */ new Set(), [x0, x1, y0, y1] = [p[0] - r, p[0] + r, p[1] - r, p[1] + r].map((v) => Math.floor(v / this.cell));
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (const b of this.grid.get(`${x},${y}`) ?? []) out.add(b);
+    return [...out];
+  }
+  at(p) {
+    return this.grid.get(`${Math.floor(p[0] / this.cell)},${Math.floor(p[1] / this.cell)}`) ?? [];
+  }
+  // The first box on the way. test(box) chooses which ones count.
+  hit(o2, d, far, test = () => true) {
+    const seen = /* @__PURE__ */ new Set(), step = this.cell / 3, flat = Math.hypot(d[0], d[1]);
+    let best = null, t = far;
+    for (let k = 0; k <= far + step; k += step) {
+      if (best && k * flat > t * flat + this.cell * 1.5) break;
+      for (const b of this.at([o2[0] + d[0] * k, o2[1] + d[1] * k])) {
+        if (seen.has(b)) continue;
+        seen.add(b);
+        if (!test(b)) continue;
+        const q = enter(b, o2, d);
+        if (q !== null && q < t) {
+          t = q;
+          best = b;
+        }
+      }
+      if (flat < 1e-6) break;
+    }
+    return best && { t, box: best };
+  }
+};
+function enter(b, o2, d) {
+  let near = 0, far = Infinity;
+  for (let i = 0; i < 3; i++) {
+    const x = b.ax[i], p = (o2[0] - b.c[0]) * x[0] + (o2[1] - b.c[1]) * x[1] + (o2[2] - b.c[2]) * x[2], v = d[0] * x[0] + d[1] * x[1] + d[2] * x[2];
+    if (Math.abs(v) < 1e-9) {
+      if (Math.abs(p) > b.h[i]) return null;
+      continue;
+    }
+    const t = (-b.h[i] - p) / v, u = (b.h[i] - p) / v;
+    near = Math.max(near, Math.min(t, u));
+    far = Math.min(far, Math.max(t, u));
+  }
+  return near <= far ? near : null;
+}
+
+// src/patrol.mjs
+var EYE = 1.65;
+var KNEE = 0.5;
+var CHEST = 1.2;
+var FAR = 90;
+var THIN = /* @__PURE__ */ new Set(["leaf", "twig", "mark", "light", "paint"]);
+var BOTH = /* @__PURE__ */ new Set(["trim", "glass", "metal", "sign", "carpaint", "cloth", "pane", "shop", "window", "lit", "mark", "pavement", "grass", "kerb"]);
+var SOFT = /* @__PURE__ */ new Set(["cloth", "sign", "pane", "glass", "grass"]);
+var PROBLEMS = { gap: "gaps in walls", hole: "holes in the ground", flicker: "surfaces that flicker", ghost: "invisible walls", open: "walls to walk through", floor: "ground that is not where feet are", object: "objects in walls or in the air", door: "doors that cannot be used" };
+function stops(l, box, r, many) {
+  const ok = (p) => p[0] > box[0] + 1 && p[0] < box[2] - 1 && p[1] > box[1] + 1 && p[1] < box[3] - 1, street = [];
+  for (const s of [...l.roads, ...l.paths]) for (let i = 1; i < s.line.length; i++) {
+    const a = s.line[i - 1], b = s.line[i], L = dist(a, b), t = [(b[0] - a[0]) / (L || 1), (b[1] - a[1]) / (L || 1)];
+    for (let d = r.next() * 5; d < L; d += 5) {
+      const o2 = (r.next() * 2 - 1) * 9, p = [a[0] + t[0] * d - t[1] * o2, a[1] + t[1] * d + t[0] * o2];
+      if (ok(p)) street.push(p);
+    }
+  }
+  const out = [];
+  for (let i = 0; i < many; i++) out.push(street.length && i % 5 < 3 ? street[Math.floor(r.next() * street.length)] : [box[0] + 1 + r.next() * (box[2] - box[0] - 2), box[1] + 1 + r.next() * (box[3] - box[1] - 2)]);
+  return out;
+}
+function patrol({ l, box, houses, grounds, tiles, props, block: block2, walls, points = 700, rounds = 6, seed = "patrol" }) {
+  const g = l.ground, r = dice(seed), log = Object.fromEntries(Object.keys(PROBLEMS).map((k) => [k, { found: 0, repaired: 0 }])), mine = (p) => p[0] >= box[0] && p[0] < box[2] && p[1] >= box[1] && p[1] < box[3];
+  const rings = houses.map(({ b, tall }) => ({ b, tall, x0: Math.min(...b.ring.map((p) => p[0])), y0: Math.min(...b.ring.map((p) => p[1])), x1: Math.max(...b.ring.map((p) => p[0])), y1: Math.max(...b.ring.map((p) => p[1])) })), within = (p, m = 0) => rings.find((q) => p[0] > q.x0 - m && p[0] < q.x1 + m && p[1] > q.y0 - m && p[1] < q.y1 + m && (inside(p, q.b.ring) || m && q.b.ring.some((a, i) => toSegment(p, a, q.b.ring[(i + 1) % q.b.ring.length]) < m)) && !q.b.holes.some((h) => inside(p, h)));
+  const boxes = new Solids();
+  for (const h of houses) for (const s of h.solids) boxes.add(s, h);
+  const land = { solids: tiles, own: null };
+  for (const s of tiles) boxes.add(s, land);
+  for (const p of props) p.box = boxes.add(p.solid, p);
+  const level = (p) => g.edge(p) < 0 ? g.road(p) : g.walk(p), mendBox = (owner) => (p) => owner === land ? mine(p) : owner.own;
+  let looks = 0, walked = 0, late = 0, left = [];
+  const linings = houses.map(lining);
+  const near = [box[0] - 24, box[1] - 24, box[2] + 24, box[3] + 24];
+  let spots = stops(l, box, r, points), again = [];
+  const S = new Drawn([...houses, ...linings, ...grounds.map((q) => Object.assign(q, { ground: true })), ...props.map((p) => Object.assign(p, { prop: true }))], (k) => !THIN.has(k));
+  for (let round3 = 1; round3 <= rounds; round3++) {
+    S.update();
+    const live = props.filter((p) => !p.gone), found = [], fresh = round3 > 1 ? stops(l, box, r, Math.ceil(points / 2)) : [];
+    const note = (kind, at, fix) => {
+      found.push({ kind, at, fix });
+    }, once = /* @__PURE__ */ new Set(), first = (k) => !once.has(k) && once.add(k);
+    const upright = standing(S), look2 = (o2, d, far, clear) => {
+      let h = S.hit(o2, d, far), was = null;
+      for (let k = 0; k < 12 && h; k++) {
+        const part2 = S.part(h.tri), wall2 = h.back && !BOTH.has(S.kind(h.tri));
+        if (wall2 && part2.b) was ??= h;
+        else if (!(wall2 && part2.lining) && !(clear && S.kind(h.tri) === "pane")) break;
+        h = S.hit(o2, d, far, h.t + 1e-3);
+      }
+      return was && !(h && [S.part(h.tri), S.part(h.tri).house].includes(S.part(was.tri))) ? was : h;
+    };
+    const drawn = (p) => {
+      const top2 = level(p) + 2.2;
+      let from = 0;
+      for (let i = 0; i < 8; i++) {
+        const h = S.hit([p[0], p[1], top2], [0, 0, -1], 12, from);
+        if (!h) return null;
+        if (S.part(h.tri).ground && Math.abs(S.normal(h.tri)[2]) > 0.5 && !["metal"].includes(S.kind(h.tri))) {
+          if (h.t > 1.6) return { z: top2 - h.t, tri: h.tri };
+        }
+        from = h.t + 1e-4;
+      }
+      return null;
+    };
+    if (round3 < 3) for (const b of all()) {
+      if (b.floor && b.owner === land) {
+        const u = b.ax[0], v = b.ax[2];
+        for (const [x, y] of [[0, 0], [0.8, 0.8], [0.8, -0.8], [-0.8, 0.8], [-0.8, -0.8]]) {
+          const p = [0, 1].map((k) => b.c[k] + b.ax[1][k] * b.h[1] + u[k] * b.h[0] * x + v[k] * b.h[2] * y);
+          if (!mine(p) || within(p)) continue;
+          const base = level(p), top2 = boxes.hit([p[0], p[1], base + 2.2], [0, 0, -1], 14, (q) => q.floor);
+          if (top2?.box !== b) continue;
+          const low = drawn(p), off = low ? low.z - (base + 2.2 - top2.t) : 0;
+          if (Math.abs(off) > slack(b)) {
+            if (first(b)) note("floor", [...p, low.z], () => refit(b, drawn));
+            break;
+          }
+        }
+      } else if (!b.floor && !b.owner.prop && b.h[2] < 1 && mendBox(b.owner)(b.c) && !shown(b, S).every(Boolean) && first(b)) note("ghost", b.c, () => trim(b, S));
+    }
+    const stand2 = [...round3 > 1 ? again.slice(0, points) : spots, ...fresh].filter((p) => !within(p, 0.35));
+    for (const p of stand2) {
+      const low = drawn(p), base = level(p);
+      walked++;
+      if (!low) {
+        if (mine(p)) note("hole", [...p, base], () => plug(p, base));
+        continue;
+      }
+      const foot = boxes.hit([p[0], p[1], base + 2.2], [0, 0, -1], 14, (b) => b.floor && b.owner === land), up = foot ? base + 2.2 - foot.t : null;
+      const onSteps = boxes.hit([p[0], p[1], base + 2.2], [0, 0, -1], 14, (b) => b.floor && b.owner !== land);
+      if (mine(p) && !(onSteps && foot && onSteps.t < foot.t) && (up === null || Math.abs(low.z - up) > slack(foot.box) + 0.01)) {
+        if (!foot || first(foot.box)) note("floor", [...p, low.z], () => foot ? refit(foot.box, drawn, low.z - up) : lay(p, drawn));
+      }
+      if (boxes.hit([p[0], p[1], base + 1], [0, 0, 1], 0.01, (b) => !b.floor)) continue;
+      const eye = [p[0], p[1], base + EYE], aim = seams(rings, p, r);
+      for (let i = 0; i < 90; i++) {
+        let d;
+        if (i < aim.length) {
+          const v = aim[i].map((q, k) => q - eye[k]), n = Math.hypot(...v);
+          d = v.map((q) => q / n);
+        } else {
+          const a = r.next() * Math.PI * 2, q = [-0.35, -0.12, -0.03, 0.08, 0.25, 0.6][i % 6] + (r.next() - 0.5) * 0.12;
+          d = [Math.cos(a) * Math.cos(q), Math.sin(a) * Math.cos(q), Math.sin(q)];
+        }
+        const h = look2(eye, d, FAR, true);
+        looks++;
+        if (!h) {
+          const q = under(eye, d);
+          if (q && mine(q)) note("hole", q, () => plug(q, q[2]));
+          continue;
+        }
+        const at = eye.map((v, k) => v + d[k] * h.t), part2 = S.part(h.tri), kind = S.kind(h.tri);
+        if (part2.prop || part2.lining) continue;
+        const own = part2.ground ? mine(at) : part2.own;
+        if (h.back && !BOTH.has(kind)) {
+          if (own && first(h.tri)) note("gap", at, () => skin(part2, S, h.tri));
+          continue;
+        }
+        if (i % 3 === 0 && own && !part2.ground) {
+          const n = S.normal(h.tri), c = Math.abs(n[0] * d[0] + n[1] * d[1] + n[2] * d[2]);
+          if (c > 0.1) {
+            const o2 = S.hit(eye, d, h.t + 2e-3 / c, h.t + 2e-5);
+            if (o2 && S.part(o2.tri) === part2 && !o2.back && same(n, S.normal(o2.tri)) && !match(S, h.tri, o2.tri) && first(o2.tri)) note("flicker", at, () => sink(part2, S, o2.tri));
+          }
+        }
+      }
+      for (const z of [KNEE, CHEST]) for (let i = 0; i < 14; i++) {
+        const a = r.next() * Math.PI * 2, d = [Math.cos(a), Math.sin(a), 0], o2 = [p[0], p[1], base + z], s = boxes.hit(o2, d, 30), reach2 = s ? s.t : 30;
+        const h = look2(o2, d, reach2 + 3);
+        const at = (t) => [o2[0] + d[0] * t, o2[1] + d[1] * t, o2[2]];
+        if (s && !s.box.floor && !(h && h.t < s.t + 0.3)) {
+          const q = at(s.t);
+          if (!s.box.owner.prop && mendBox(s.box.owner)(q) && !S.close(q, 0.45, upright) && first(s.box)) note("ghost", q, () => trim(s.box, S));
+        }
+        if (h && h.t < reach2 - (s?.box.floor && s.box.owner.b ? 0.7 : 0.25)) {
+          const part2 = S.part(h.tri), q = at(h.t), n = S.normal(h.tri);
+          if (part2.prop || part2.ground || part2.lining || !part2.own || SOFT.has(S.kind(h.tri)) || Math.abs(n[2]) > 0.6 || boxes.near(q, 0.4).some((b) => span(b, q) < 0.4)) continue;
+          if (first(h.tri)) note("open", q, () => wall(part2, S, h.tri, base, q));
+        }
+      }
+    }
+    for (const p of live) if (p.own && round3 < rounds + 1) {
+      const c = p.box.c, half2 = p.box.h[1], reach2 = Math.max(0.05, p.box.h[0] - 0.05), low = drawn(p.at);
+      let hit = within(p.at);
+      if (!hit) for (const [k, s] of [[0, 1], [0, -1], [2, 1], [2, -1]]) {
+        const v = p.box.ax[k].map((q) => q * s), h = S.hit([c[0], c[1], c[2] - half2 + Math.min(half2, 0.6)], v, k ? Math.max(0.05, p.box.h[2] - 0.05) : reach2, 1e-3);
+        if (h && !S.part(h.tri).prop && !S.part(h.tri).ground) hit = true;
+      }
+      if (hit) note("object", p.at, () => {
+        p.gone = true;
+        boxes.drop(p.box);
+        return true;
+      });
+      else if (low && Math.abs(low.z - p.at[2]) > 0.15) note("object", p.at, () => p.set?.(low.z) ? (boxes.drop(p.box), p.box = boxes.add(p.solid, p), true) : false);
+    }
+    for (const h of houses) if (h.own) for (const d of h.b.doors ?? []) {
+      const q = [d.at[0] + d.n[0] * 0.75, d.at[1] + d.n[1] * 0.75, d.at[2] + h.b.base + 1], block3 = boxes.near(q, 0.25).find((b) => !b.floor && b.owner !== h && span(b, q) < 0.25);
+      if (block3) note("door", q, () => {
+        if (block3.owner.prop) {
+          if (!block3.owner.own) return false;
+          block3.owner.gone = true;
+          boxes.drop(block3);
+        } else h.b.doors = h.b.doors.filter((q2) => q2 !== d);
+        return true;
+      });
+    }
+    left = [];
+    again = [];
+    for (const f of found) {
+      again.push(f.at);
+      if (f.fix()) {
+        log[f.kind].found++;
+        log[f.kind].repaired++;
+        if (round3 === rounds) late++;
+      } else left.push(f);
+    }
+    if (!found.length || round3 === rounds) break;
+    const old = spots;
+    again = old.filter((p) => again.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 25));
+    spots = [...old, ...fresh];
+  }
+  for (const f of left) log[f.kind].found++;
+  for (const q of linings) q.house.mesh.join(q.mesh);
+  return { report: { looks, walked, late, problems: log, left: left.map((q) => ({ what: PROBLEMS[q.kind], at: [q.at[0], q.at[2] ?? 0, -q.at[1]].map((v) => Math.round(v * 100) / 100) })) } };
+  function under(o2, d) {
+    if (d[2] > 0.3) return null;
+    let t = 1;
+    while (t < FAR) {
+      const p = [o2[0] + d[0] * t, o2[1] + d[1] * t];
+      if (p[0] < near[0] || p[1] < near[1] || p[0] > near[2] || p[1] > near[3]) return null;
+      const z = o2[2] + d[2] * t;
+      const low = level(p);
+      if (z < low - 0.12) return within(p) ? null : [...p, low];
+      t += Math.max(0.5, (z - low) / 2);
+    }
+    return null;
+  }
+  function ownGround(p) {
+    return grounds.find((q) => q.has(p));
+  }
+  function plug(p, z) {
+    const m = ownGround(p);
+    if (!m) return false;
+    const low = Math.min(...[-1.5, 0, 1.5].flatMap((x) => [-1.5, 0, 1.5].map((y) => level([p[0] + x, p[1] + y])))) - 0.08, f = (x, y) => [p[0] + x, p[1] + y, Math.min(low, z - 0.02)];
+    S.add(m, (q) => q.face("pavement", [f(-1.5, -1.5), f(1.5, -1.5), f(1.5, 1.5), f(-1.5, 1.5)], "#5f5b54"));
+    return true;
+  }
+  function lining(part2) {
+    const b = part2.b, m = new Mesh(), low = Math.min(...b.ring.map(level), b.base) - 0.4, top2 = b.base + part2.tall, dark = "#4a4640", k = ["brick", "concrete", "limestone"].find((q) => part2.mesh.groups[q]) ?? "wall";
+    for (const e of [...b.edges, ...b.inner]) {
+      const p = (u, z) => [e.a[0] + e.t[0] * u - e.out[0] * 0.012, e.a[1] + e.t[1] * u - e.out[1] * 0.012, z];
+      m.face(k, [p(e.L, low), p(0, low), p(0, top2), p(e.L, top2)], dark, 0.7);
+    }
+    m.flat(k, b.ring, b.holes, low, dark, 0.6);
+    m.flat(k, b.ring, b.holes, top2, dark, 0.6, true);
+    return { mesh: m, lining: true, house: part2 };
+  }
+  function skin(part2, S3, t) {
+    const [a, b, c] = S3.corners(t);
+    S3.add(part2, (q) => q.face(S3.kind(t), [a, c, b], part2.ground ? "#5f5b54" : "#6a655d", 0.7));
+    return true;
+  }
+  function sink(part2, S3, t) {
+    const { g: q, at: i, news } = S3.source(t), n = S3.normal(t);
+    if (news) return false;
+    const ids = [.../* @__PURE__ */ new Set([q.idx[i], q.idx[i + 1], q.idx[i + 2]])], mates = new Set(ids);
+    for (let k = Math.max(0, i - 18); k < Math.min(q.idx.length, i + 21); k += 3) {
+      const f = [q.idx[k], q.idx[k + 1], q.idx[k + 2]];
+      if (f.some((v) => mates.has(v))) f.forEach((v) => mates.add(v));
+    }
+    for (const v of mates) for (let k = 0; k < 3; k++) q.pos[v * 3 + k] -= n[k] * 0.01;
+    const p = S3.main.p;
+    for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) p[t * 9 + k * 3 + j] -= n[j] * 0.01;
+    return true;
+  }
+  function all() {
+    return new Set([...boxes.grid.values()].flatMap((v) => [...v]));
+  }
+  function standing(S3) {
+    return (t) => !(S3.part(t).ground && Math.abs(S3.normal(t)[2]) > 0.5);
+  }
+  function shown(b, S3) {
+    const upright = standing(S3), L = b.h[0] * 2, n = Math.max(1, Math.ceil(L / 0.8));
+    return Array.from({ length: n }, (_, i) => {
+      const u = -b.h[0] + (i + 0.5) * L / n, c = [0, 1, 2].map((k) => b.c[k] + b.ax[0][k] * u), z = level(c);
+      return [KNEE, CHEST, 0.9, 1.7].some((h) => S3.close([c[0], c[1], z + h], b.h[2] + 0.4, upright));
+    });
+  }
+  function swap(old, list2) {
+    const at = old.owner.solids.indexOf(old.s);
+    boxes.drop(old);
+    old.owner.solids.splice(at, at < 0 ? 0 : 1, ...list2);
+    for (const s of list2) boxes.add(s, old.owner);
+    return true;
+  }
+  function trim(b, S3) {
+    if (b.h[2] > 1 && b.owner.b) {
+      const was = b.owner.solids.filter((s) => s.tag === "building"), next = walls(b.owner);
+      const all0 = [...all()];
+      for (const q of all0.filter((q2) => was.includes(q2.s))) boxes.drop(q);
+      b.owner.solids.splice(0, b.owner.solids.length, ...b.owner.solids.filter((s) => !was.includes(s)), ...next);
+      for (const s of next) boxes.add(s, b.owner);
+      return true;
+    }
+    const seen = shown(b, S3), L = b.h[0] * 2, n = seen.length, list2 = [];
+    if (seen.every(Boolean)) return false;
+    for (let i = 0; i < n; ) {
+      if (!seen[i]) {
+        i++;
+        continue;
+      }
+      let j = i;
+      while (j < n && seen[j]) j++;
+      const u = -b.h[0] + (i + j) / 2 * L / n, w = (j - i) * L / n;
+      list2.push({ ...b.s, position: b.s.position.map((v, k) => round2(v + (k === 0 ? b.ax[0][0] : k === 1 ? b.ax[0][2] : -b.ax[0][1]) * u)), box: [round2(w), b.s.box[1], b.s.box[2]] });
+      i = j;
+    }
+    return swap(b, list2);
+  }
+  function wall(part2, S3, t, base, at) {
+    const beside = part2.b.edges.some((e) => toSegment(at, e.a, [e.a[0] + e.t[0] * e.L, e.a[1] + e.t[1] * e.L]) < 0.5), lost = beside ? walls(part2).filter((s2) => {
+      const b = boxes.add(s2, part2), near2 = span(b, at) < 0.5, c2 = b.c, twin = boxes.near(c2, 0.1).some((q) => q !== b && !q.floor && q.owner === part2 && span(q, c2) < 0.1);
+      if (!near2 || twin) boxes.drop(b);
+      return near2 && !twin;
+    }) : [];
+    if (lost.length) {
+      part2.solids.push(...lost);
+      return true;
+    }
+    const c = S3.corners(t), n = S3.normal(t), l2 = Math.hypot(n[0], n[1]), d = [-n[1] / l2, n[0] / l2], u = c.map((p) => p[0] * d[0] + p[1] * d[1]), v = c.map((p) => (p[0] * n[0] + p[1] * n[1]) / l2), z = c.map((p) => p[2]), lo = Math.min(...z), hi = Math.max(...z), tall = Math.abs(n[2]) < 0.1 && lo < base + 1, z0 = tall ? Math.min(lo, base - 0.3) : lo, z1 = tall && hi > base + 1.5 ? Math.max(hi, base + 2) : hi, U = [Math.min(...u), Math.max(...u)], V = [Math.min(...v), Math.max(...v)], deep = Math.max(0.12, V[1] - V[0]), mu = (U[0] + U[1]) / 2, mv = V[1] - deep / 2, x = d[0] * mu + n[0] / l2 * mv, y = d[1] * mu + n[1] / l2 * mv, a = Math.atan2(d[1], d[0]) / 2;
+    if (U[1] - U[0] < 0.05) return false;
+    const s = { name: part2.solids.find((q) => q.tag === "building")?.name ?? "Building", position: [x, (z0 + z1) / 2, -y].map(round2), rotation: [0, round2(Math.sin(a)), 0, round2(Math.cos(a))], tag: "building", surface: part2.solids.find((q) => q.tag === "building")?.surface ?? "Concrete", box: [round2(U[1] - U[0]), round2(z1 - z0), round2(deep)] };
+    if (boxes.near([x, y], 0.02).some((b) => !b.floor && b.owner === part2 && span(b, [x, y, (z0 + z1) / 2]) < 0.02 && b.h[0] * 2 >= s.box[0] - 0.02 && b.h[1] * 2 >= s.box[1] - 0.02)) return false;
+    part2.solids.push(s);
+    boxes.add(s, part2);
+    return true;
+  }
+  function refit(b, drawn) {
+    if (!b.floor) return false;
+    const flat = (v2) => {
+      const n = Math.hypot(v2[0], v2[1]);
+      return [v2[0] / n, v2[1] / n, n];
+    }, u = flat(b.ax[0]), v = flat(b.ax[2]), W = b.h[0] * 2 * u[2], D = b.h[2] * 2 * v[2], top2 = [0, 1].map((k) => b.c[k] + b.ax[1][k] * b.h[1]), list2 = [], turn2 = Math.atan2(u[1], u[0]) * 180 / Math.PI;
+    const fit = (x0, x1, y0, y1) => {
+      const w = x1 - x0, d = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, P = (x, y) => [top2[0] + u[0] * x + v[0] * y, top2[1] + u[1] * x + v[1] * y], pts = [];
+      for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+        const q = P(cx + i * w * 0.98 / 2, cy + j * d * 0.98 / 2), h = drawn(q);
+        pts.push([i * w / 2, j * d / 2, (h ? h.z : level(q)) - (b.s.tag === "ground" && g.edge(q) < 0 ? 0.05 : 0)]);
+      }
+      const m = pts.reduce((s, q) => s + q[2], 0) / 9, sx = pts.reduce((s, q) => s + q[0] * (q[2] - m), 0) / pts.reduce((s, q) => s + q[0] ** 2, 0), sy = pts.reduce((s, q) => s + q[1] * (q[2] - m), 0) / pts.reduce((s, q) => s + q[1] ** 2, 0), off = Math.max(...pts.map((q) => Math.abs(m + sx * q[0] + sy * q[1] - q[2])));
+      if (off > 0.7 * (0.1 + 0.12 * Math.min(2, Math.hypot(sx, sy))) && Math.max(w, d) > 1.1) {
+        const X = w > d * 0.6 ? [x0, cx, x1] : [x0, x1], Y2 = d > w * 0.6 ? [y0, cy, y1] : [y0, y1];
+        for (let i = 1; i < X.length; i++) for (let j = 1; j < Y2.length; j++) fit(X[i - 1], X[i], Y2[j - 1], Y2[j]);
+        return;
+      }
+      const over = b.s.tag === "ground" ? Math.max(0, ...pts.filter((q) => g.edge(P(cx + q[0] * 0.98, cy + q[1] * 0.98)) < 0).map((q) => m + sx * q[0] + sy * q[1] - q[2])) : 0;
+      list2.push(block2({ at: [...P(cx, cy), m - Math.min(0.07, over)], size: [w * Math.hypot(1, sx) + 0.02, d * Math.hypot(1, sy) + 0.02], turn: turn2, climb: [sx, sy] }, b.s.tag, b.s.surface));
+    };
+    if (Math.max(W, D) < 1.1) return false;
+    fit(-W / 2, W / 2, -D / 2, D / 2);
+    return swap(b, list2);
+  }
+  function lay(p, drawn) {
+    const z = (x, y) => drawn([p[0] + x, p[1] + y])?.z ?? level([p[0] + x, p[1] + y]), sx = z(0.5, 0) - z(-0.5, 0), sy = z(0, 0.5) - z(0, -0.5), s = block2({ at: [...p, z(0, 0)], size: [1.04, 1.04], turn: 0, climb: [sx, -sy] }, ...g.edge(p) < 0 ? ["road", "Asphalt"] : ["ground", "Pavement"]);
+    tiles.push(s);
+    boxes.add(s, land);
+    return true;
+  }
+}
+var slack = (b) => 0.1 + 0.12 * Math.min(2, Math.hypot(b.ax[1][0], b.ax[1][1]) / Math.abs(b.ax[1][2] || 1));
+var round2 = (v) => Math.round(v * 1e3) / 1e3;
+var same = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] > 0.99;
+var tone = (S, t) => {
+  const { g, at } = S.source(t);
+  return g.col[g.idx[at] * 3];
+};
+var match = (S, a, b) => S.kind(a) === S.kind(b) && tone(S, a) === tone(S, b);
+var span = (b, p) => Math.hypot(...[0, 1, 2].map((i) => Math.max(0, Math.abs([0, 1, 2].reduce((s, k) => s + (p[k] - b.c[k]) * b.ax[i][k], 0)) - b.h[i])));
+function seams(rings, p, r) {
+  const out = [];
+  for (const q of rings) {
+    if (p[0] < q.x0 - 30 || p[0] > q.x1 + 30 || p[1] < q.y0 - 30 || p[1] > q.y1 + 30) continue;
+    const R = q.b.ring, i = Math.floor(r.next() * R.length), a = R[i], c = R[(i + 1) % R.length], t = r.next(), top2 = q.tall ?? 6, j = () => (r.next() - 0.5) * 0.12;
+    out.push([a[0] + j(), a[1] + j(), q.b.base + r.next() * top2], [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, q.b.base + (r.next() < 0.5 ? r.next() * 0.4 : top2 + j())]);
+  }
+  return out.slice(0, 30);
+}
+function together(list2) {
+  const out = { looks: 0, walked: 0, late: 0, problems: Object.fromEntries(Object.keys(PROBLEMS).map((k) => [k, { found: 0, repaired: 0 }])), left: [] };
+  for (const r of list2) {
+    for (const k of ["looks", "walked", "late"]) out[k] += r[k];
+    for (const [k, v] of Object.entries(r.problems)) {
+      out.problems[k].found += v.found;
+      out.problems[k].repaired += v.repaired;
+    }
+    out.left.push(...r.left);
+  }
+  return out;
+}
+function summary(r, file) {
+  const n = Object.entries(r.problems).filter(([, v]) => v.found).map(([k, v]) => `${PROBLEMS[k]} ${v.repaired} of ${v.found}`);
+  return `Patrol: stood in ${r.walked} places at eye level and looked ${r.looks} times. ${n.length ? `Repaired: ${n.join(", ")}.` : "Nothing to repair."}${r.late ? ` ${r.late} of these were repaired after the last walk and not looked at again.` : ""}${r.left.length ? ` Still open: ${r.left.length}, listed in ${file}.` : ""}`;
 }
 
 // node_modules/meshoptimizer/meshopt_encoder.js
@@ -19135,33 +20073,33 @@ var letters_default = { "0": [565, [[23, 350, 23, 350, 25, 409, 32, 460, 43, 508
 // src/gltf.mjs
 var LOOK = {
   wall: ["plaster"],
-  trim: ["plaster", { roughnessFactor: 0.8 }],
+  trim: ["plaster", { roughnessFactor: 0.8 }, { doubleSided: true }],
   brick: ["brick"],
   concrete: ["concrete"],
   limestone: ["concrete"],
   roof: ["roof"],
   cap: ["metal"],
-  glass: [null, { roughnessFactor: 0.07, metallicFactor: 0.25 }],
-  metal: [null, { roughnessFactor: 0.45, metallicFactor: 0.5 }],
+  glass: [null, { roughnessFactor: 0.07, metallicFactor: 0.25 }, { doubleSided: true }],
+  metal: [null, { roughnessFactor: 0.45, metallicFactor: 0.5 }, { doubleSided: true }],
   wood: ["wood"],
   asphalt: ["asphalt"],
   stone: ["stone"],
-  pavement: ["pavement"],
-  kerb: ["concrete"],
+  pavement: ["pavement", {}, { doubleSided: true }],
+  kerb: ["concrete", {}, { doubleSided: true }],
   paint: [null, { roughnessFactor: 0.75 }],
-  grass: ["grass"],
+  grass: ["grass", {}, { doubleSided: true }],
   leaf: [null, { roughnessFactor: 0.75 }, { doubleSided: true }],
   twig: [null, { roughnessFactor: 0.9 }, { doubleSided: true }],
   red: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [1, 0.05, 0.03], extensions: { KHR_materials_emissive_strength: { emissiveStrength: 6 } } }],
   amber: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [1, 0.42, 0.06], extensions: { KHR_materials_emissive_strength: { emissiveStrength: 9 } } }],
   light: [null, { roughnessFactor: 0.4 }, { emissiveFactor: [0.5, 0.42, 0.28] }],
-  sign: [null, { roughnessFactor: 0.6 }],
-  window: ["/windows", { roughnessFactor: 0.08, metallicFactor: 0.2 }],
-  lit: ["/windows", { roughnessFactor: 0.08, metallicFactor: 0.2 }, { emissiveFactor: [0.35, 0.35, 0.35] }],
-  shop: ["/shops", { roughnessFactor: 0.8 }, { emissiveFactor: [0.3, 0.3, 0.3] }],
+  sign: [null, { roughnessFactor: 0.6 }, { doubleSided: true }],
+  window: ["/windows", { roughnessFactor: 0.08, metallicFactor: 0.2 }, { doubleSided: true }],
+  lit: ["/windows", { roughnessFactor: 0.08, metallicFactor: 0.2 }, { emissiveFactor: [0.35, 0.35, 0.35], doubleSided: true }],
+  shop: ["/shops", { roughnessFactor: 0.8 }, { emissiveFactor: [0.3, 0.3, 0.3], doubleSided: true }],
   mark: ["/marks", { roughnessFactor: 0.95 }, { alphaMode: "BLEND" }],
-  pane: [null, { roughnessFactor: 0.04, metallicFactor: 0.9, baseColorFactor: [0.75, 0.8, 0.82, 0.16] }, { alphaMode: "BLEND" }],
-  carpaint: [null, { roughnessFactor: 0.32, metallicFactor: 0.25 }],
+  pane: [null, { roughnessFactor: 0.04, metallicFactor: 0.9, baseColorFactor: [0.75, 0.8, 0.82, 0.16] }, { alphaMode: "BLEND", doubleSided: true }],
+  carpaint: [null, { roughnessFactor: 0.32, metallicFactor: 0.25 }, { doubleSided: true }],
   cloth: [null, { roughnessFactor: 0.9 }, { doubleSided: true }]
 };
 await MeshoptEncoder.ready;
@@ -19214,8 +20152,8 @@ var Gltf = class {
     if (s) {
       let t = this.known.get(`/${name}`);
       if (!t) {
-        const { tone, bumps } = surface(name);
-        this.known.set(`/${name}`, t = [this.picture(tone), this.picture(bumps)]);
+        const { tone: tone2, bumps } = surface(name);
+        this.known.set(`/${name}`, t = [this.picture(tone2), this.picture(bumps)]);
       }
       const scale = this.light ? { extensions: { KHR_texture_transform: { scale: [1 / UNIT, 1 / UNIT] } } } : {};
       m.pbrMetallicRoughness.baseColorTexture = { index: t[0], ...scale };
@@ -19382,6 +20320,11 @@ var spin = (deg) => {
   return [0, r3(Math.sin(a)), 0, r3(Math.cos(a))];
 };
 var middle = (b) => [0, 1].map((k) => b.ring.reduce((s, p) => s + p[k], 0) / b.ring.length);
+var stand = (deg, lean) => {
+  if (!lean) return spin(deg);
+  const [, sy, , cy] = spin(deg), n = [-lean[0], 1, lean[1]], l = Math.hypot(...n), k = Math.sqrt((1 + 1 / l) / 2), x = n[2] / l / (2 * k), z = -n[0] / l / (2 * k);
+  return [x * cy - z * sy, k * sy, z * cy + x * sy, k * cy].map((v) => +v.toFixed(5));
+};
 var solidNode = ({ name, position, rotation, ...extras }) => ({ name, translation: position, rotation, extras });
 var propInfo = (n) => {
   const b = BODY[n].map(r3);
@@ -19399,19 +20342,60 @@ function raise(b, l, lang) {
   }, h = house(b, b.style, o2);
   b.doors = h.doors;
   for (const t of h.texts) write(h.mesh, { ...t, at: t.at.map((v, k) => v + (t.n[k] ?? 0) * 0.02) });
-  const deep = Math.max(0, ...b.ring.map((p) => b.base - l.ground.walk(p))) + 0.5, name = b.number ? `${o2.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`;
-  return { near: ready2(h.mesh), far: ready2(house(b, b.style, { ...o2, far: true }).mesh), solids: collision(b, h.height + deep).map((c) => ({ name, position: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), tag: "building", surface: { plaster: "Plaster", brick: "Brick", concrete: "Concrete", stone: "Limestone" }[b.style.wallMaterial], box: c.size.map(r3) })) };
+  const deep = Math.max(0, ...b.edges.flatMap((e) => {
+    const n = Math.ceil(e.L / 3);
+    return Array.from({ length: n + 1 }, (_, i) => b.base - l.ground.walk([e.a[0] + e.t[0] * e.L * i / n + e.out[0] * 0.3, e.a[1] + e.t[1] * e.L * i / n + e.out[1] * 0.3]));
+  })) + 0.5, name = b.number ? `${o2.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`;
+  b.stairs = h.stairs.map(({ a, b: e, wide }) => ({ a: [a[0], a[1], a[2] + b.base], b: [e[0], e[1], e[2] + b.base], wide }));
+  const stop = (crooked) => collision(b, h.height + deep, crooked).map((c) => ({ name, position: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), tag: "building", surface: { plaster: "Plaster", brick: "Brick", concrete: "Concrete", stone: "Limestone" }[b.style.wallMaterial], box: c.size.map(r3) }));
+  return { b, tall: h.height, near: ready2(h.mesh), far: ready2(house(b, b.style, { ...o2, far: true }).mesh), walls: () => stop(true), solids: [...b.stairs.map(ramp2), ...stop(false)] };
 }
-function slabs(l, box, thick = 1) {
-  const slab = (c, tag, surface3) => {
-    const a = c.turn * Math.PI / 180, R = [Math.cos(a), c.climb[0], -Math.sin(a)], B = [Math.sin(a), c.climb[1], Math.cos(a)], unit2 = (v) => {
-      const q = Math.hypot(...v);
-      return v.map((e) => e / q);
-    }, cross4 = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], x = unit2(R), y = unit2(cross4(B, R)), z = cross4(x, y), top2 = [c.at[0], c.at[2], -c.at[1]];
-    return { name: tag, position: top2.map((v, k) => r3(v - y[k] * thick / 2)), rotation: quaternion(x, y, z).map((v) => +v.toFixed(5)), tag, surface: surface3, box: [r3(c.size[0]), thick, r3(c.size[1])] };
+function tilted(c, tag, surface3, thick) {
+  const a = c.turn * Math.PI / 180, R = [Math.cos(a), c.climb[0], -Math.sin(a)], B = [Math.sin(a), c.climb[1], Math.cos(a)], unit2 = (v) => {
+    const q = Math.hypot(...v);
+    return v.map((e) => e / q);
+  }, cross4 = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], x = unit2(R), y = unit2(cross4(B, R)), z = cross4(x, y), top2 = [c.at[0], c.at[2], -c.at[1]];
+  return { name: tag, position: top2.map((v, k) => r3(v - y[k] * thick / 2)), rotation: quaternion(x, y, z).map((v) => +v.toFixed(5)), tag, surface: surface3, box: [r3(c.size[0]), thick, r3(c.size[1])] };
+}
+var ramp2 = ({ a, b, wide }) => {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return tilted({ at: [0, 1, 2].map((k) => (a[k] + b[k]) / 2), size: [Math.hypot(L, b[2] - a[2]), wide], turn: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, climb: [(b[2] - a[2]) / L, 0] }, "ground", "Concrete", 0.3);
+};
+function slabs(l, box, { thick = 1, sector } = {}) {
+  const slab = (c, tag, surface3) => tilted(c, tag, surface3, thick);
+  const feet = footing(l, box, sector);
+  const stops2 = fences(l).filter(({ a, b }) => [a, b].every((p) => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3])).map(({ kind, a, b, z, w, top: top2 }) => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), wide = Math.max(0.1, 2 * w);
+    return { name: kind, position: Y([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (z - 0.3 + top2) / 2]), rotation: spin(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI), tag: "building", surface: { fence: "Metal", hedge: "Grass" }[kind] ?? "Concrete", box: [r3(L), r3(top2 - z + 0.3), r3(wide)] };
+  });
+  return [...feet.roads.map((c) => slab(c, "road", c.stone ? "Cobblestone" : "Asphalt")), ...feet.tiles.map((c) => slab(c, "ground", "Pavement")), ...stops2];
+}
+function tend(l, box, { houses, ground: map, cell, tiles, places: places2, own = () => true, ...more }) {
+  const parts = kit({ names: [...new Set(places2.map((p) => p[0]))] }), turn2 = (q) => {
+    const [x, y, z, w] = q;
+    return (v) => {
+      const t = [2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])];
+      return [v[0] + w * t[0] + y * t[2] - z * t[1], v[1] + w * t[1] + z * t[0] - x * t[2], v[2] + w * t[2] + x * t[1] - y * t[0]];
+    };
   };
-  const feet = footing(l, box);
-  return [...feet.roads.map((c) => slab(c, "road", c.stone ? "Cobblestone" : "Asphalt")), ...feet.tiles.map((c) => slab(c, "ground", "Pavement"))];
+  const props = places2.map((p) => {
+    const at = () => {
+      const t = propAt(p);
+      return { tag: "prop", name: p[0], position: t.position, rotation: t.rotation, box: BODY[p[0]].map((v) => v * p[5]) };
+    }, spinner = turn2(stand(p[4], p[6]));
+    return { p, mesh: parts[p[0]], move: (x, y, z) => {
+      const v = spinner([x * p[5], z * p[5], -y * p[5]]);
+      return [v[0] + p[1], -v[2] + p[2], v[1] + p[3]];
+    }, get at() {
+      return p.slice(1, 4);
+    }, solid: at(), own: own([p[1], p[2]]), set(z) {
+      p[3] = z;
+      this.solid = at();
+      return true;
+    } };
+  });
+  const grounds = [...map].map(([k, mesh]) => ({ mesh, has: (p) => cell(p.slice(0, 2)) === k })), out = patrol({ l, box, houses: houses.map((h) => Object.assign(h, { mesh: h.near, own: own(middle(h.b)) })), grounds, tiles, props, walls: (h) => h.walls(), block: (c, tag, surface3) => tilted(c, tag, surface3, 1), ...more });
+  return { places: places2.filter((_, i) => !props[i].gone), report: out.report };
 }
 function about(l, box, name, draft) {
   const mid = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
@@ -19427,7 +20411,7 @@ function about(l, box, name, draft) {
   }
   return { name, ...draft && { draft }, credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] };
 }
-var propAt = ([n, x, y, z, turn2, size]) => ({ shape: n, position: Y([x, y, z]), rotation: spin(turn2), scale: [size, size, size].map(r3) });
+var propAt = ([n, x, y, z, turn2, size, lean]) => ({ shape: n, position: Y([x, y, z]), rotation: stand(turn2, lean), scale: [size, size, size].map(r3) });
 var LYING = ["pavement", "asphalt", "stone", "grass", "paint", "sign", "mark", "pane"];
 function kitFile(names, kinds, light = true) {
   const G = new Gltf({ light });
@@ -19449,10 +20433,13 @@ function kitFile(names, kinds, light = true) {
   for (const m of G.materials) if (LYING.includes(m.name)) m.extras = { cast: false };
   return G.toBuffer({ credit: CREDIT });
 }
-function city(l, { lang = "pl", name = "City", light = true, cars, draft = false } = {}) {
+function city(l, { lang = "pl", name = "City", light = true, cars, draft = false, check = true, log } = {}) {
   const box = extent(l), G = new Gltf({ light }), F = new Gltf({ light }), S = new Gltf({ light }), near = /* @__PURE__ */ new Map(), far = /* @__PURE__ */ new Map();
-  for (const b of l.buildings) {
-    const at = middle(b), key = at.map((v, k) => Math.floor((v - box[k]) / TILE2)).join("_"), h = raise(b, l, lang), add2 = (map, m) => {
+  const cell = (p) => p.map((v, k) => Math.floor((v - box[k]) / TILE2)).join("_"), houses = l.buildings.map((b) => raise(b, l, lang)), floor2 = ground(l, box), tiles = slabs(l, box);
+  let places2 = placements(l, box, l.buildings, { cars }), report = null;
+  if (check) ({ places: places2, report } = tend(l, box, { houses, ground: floor2, cell, tiles, places: places2, log }));
+  for (const h of houses) {
+    const key = cell(middle(h.b)), add2 = (map, m) => {
       if (!map.has(key)) map.set(key, new Mesh());
       map.get(key).join(m);
     };
@@ -19462,23 +20449,23 @@ function city(l, { lang = "pl", name = "City", light = true, cars, draft = false
   }
   const list2 = (m) => [...m].sort((a, b) => a[0] < b[0] ? -1 : 1);
   for (const [k, m] of list2(near)) G.group(`near_${k}`, m, { solid: false });
-  for (const [k, m] of ground(l, box)) G.group(`ground_${k}`, m, { solid: false });
+  for (const [k, m] of floor2) G.group(`ground_${k}`, m, { solid: false });
   for (const [k, m] of list2(far)) F.group(`near_${k}`, m, { solid: false });
-  const places2 = placements(l, box, l.buildings, { cars }), used = new Set(places2.map((p) => p[0]));
+  const used = new Set(places2.map((p) => p[0]));
   for (const [g, low] of [[G, false], [F, true]]) {
     const parts = {};
     for (const [n, m] of Object.entries(kit({ far: low, names: [...used] }))) if (used.has(n)) parts[n] = Object.entries(m.groups).map(([k, q]) => g.mesh(`${n}_${k}`, k, q));
     const once = /* @__PURE__ */ new Set();
-    for (const [n, x, y, z, turn2, size] of places2) {
+    for (const [n, x, y, z, turn2, size, lean] of places2) {
       if (low && once.has(n)) continue;
       once.add(n);
-      const i = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: spin(turn2), ...size !== 1 && { scale: [size, size, size].map(r3) }, extras: propInfo(n) });
+      const i = g.node(low ? { name: n } : { name: n, translation: Y([x, y, z]), rotation: stand(turn2, lean), ...size !== 1 && { scale: [size, size, size].map(r3) }, extras: propInfo(n) });
       for (const p of parts[n]) g.node({ ...p }, i);
     }
   }
-  for (const c of slabs(l, box)) S.node(solidNode(c));
+  for (const c of tiles) S.node(solidNode(c));
   const extras = about(l, box, name, draft);
-  return { main: G.toBuffer(extras), far: F.toBuffer(extras), solid: S.toBuffer(extras), stats: { buildings: l.buildings.length, triangles: G.triangles, far: F.triangles, meshes: G.meshes.length, props: places2.length, solids: S.nodes.length } };
+  return { main: G.toBuffer(extras), far: F.toBuffer(extras), solid: S.toBuffer(extras), report, stats: { buildings: l.buildings.length, triangles: G.triangles, far: F.triangles, meshes: G.meshes.length, props: places2.length, solids: S.nodes.length } };
 }
 function quaternion(x, y, z) {
   const t = x[0] + y[1] + z[2];
@@ -19823,7 +20810,7 @@ var cross3 = (a, b, c, d) => {
   const s = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
   return s(a, b, c) !== s(a, b, d) && s(c, d, a) !== s(c, d, b);
 };
-function match(l, pictures, each = 2) {
+function match2(l, pictures, each = 2) {
   const out = [], hidden = (p, m, own) => l.buildings.some((b) => b.id !== own && b.ring.some((q, i) => cross3(p, m, q, b.ring[(i + 1) % b.ring.length])));
   for (const b of l.buildings.filter((b2) => b2.street && !b2.far)) {
     const found = [];
@@ -19854,7 +20841,7 @@ function view(p, to, facing, wide, W = 900, H = 900) {
 }
 async function photos(l, box, { log = () => {
 }, most = 40, titled = 12 } = {}) {
-  const radius = Math.min(500, l.project([box[2], box[3]])[1]), [A, B] = await Promise.allSettled([search(box, l.project), commons(box, l.project, radius)]), found = A.value ?? [], other = (B.value ?? []).slice(0, titled), pairs = match(l, found).slice(0, most), files = [], index = [], cache4 = /* @__PURE__ */ new Map();
+  const radius = Math.min(500, l.project([box[2], box[3]])[1]), [A, B] = await Promise.allSettled([search(box, l.project), commons(box, l.project, radius)]), found = A.value ?? [], other = (B.value ?? []).slice(0, titled), pairs = match2(l, found).slice(0, most), files = [], index = [], cache4 = /* @__PURE__ */ new Map();
   if (A.reason && B.reason) throw new Error(`No street pictures could be loaded: ${A.reason.message}`);
   for (const [name, r] of [["Panoramax", A], ["Wikimedia Commons", B]]) if (r.reason) log(`${name} did not answer: ${r.reason.message}`);
   log(`${found.length} pictures on Panoramax, showing ${new Set(pairs.map((p) => p.building)).size} of these houses. ${B.value?.length ?? 0} pictures on Wikimedia Commons.`);
@@ -19952,10 +20939,10 @@ async function study(game) {
   return { tool, version, revision, served: served ?? "", code: code ?? "", bare: !tool && !own && !!page, map: /type=["']importmap["']/.test(page), addons: /["']three\/addons\/["']/.test(page), found: !!pkg || !!page };
 }
 async function install(web, game, { name, say = console.log } = {}) {
-  const files = await readdir(web).catch(() => []), maps = files.filter((f) => f.endsWith("-solid.glb")).map((f) => f.slice(0, -10)), same = (m) => m === name || plainName(m) === plainName(name);
+  const files = await readdir(web).catch(() => []), maps = files.filter((f) => f.endsWith("-solid.glb")).map((f) => f.slice(0, -10)), same2 = (m) => m === name || plainName(m) === plainName(name);
   const world = JSON.parse(await read(join2(web, "world", "world.json")) ?? "null"), town2 = world?.info.name;
   if (town2 !== void 0 && !maps.includes(town2)) maps.push(town2);
-  const pick = name ? maps.find(same) : maps.length === 1 ? maps[0] : null, sectors = pick != null && pick === town2;
+  const pick = name ? maps.find(same2) : maps.length === 1 ? maps[0] : null, sectors = pick != null && pick === town2;
   if (!maps.length) throw new Error("No web version yet. Run build --for web first.");
   if (!pick) throw new Error(`Say which map with --name: ${maps.join(", ")}`);
   game = resolve2(game);
@@ -20054,21 +21041,25 @@ function prepare(map, { cards = {}, edits } = {}) {
   }
   return { map: applyEdits(map, edits, P), objects: edits?.objects ?? [] };
 }
-function block(cut2, box, { cards = {}, roofs: roofs2 = {}, research, objects = [], prefer, lang = "pl", cars, light = true } = {}) {
+function block(cut2, box, { cards = {}, roofs: roofs2 = {}, research, objects = [], prefer, lang = "pl", cars, light = true, check = true } = {}) {
   const map = cut2(box), names = map.segment.map((r) => r.names?.primary?.toLocaleLowerCase()).filter(Boolean), l = plan(map, { prefer, roofs: roofs2, research, edits: { objects }, cards: Object.fromEntries(Object.entries(cards).filter(([k]) => !k.startsWith("street:") || names.some((q) => q.includes(k.slice(7).toLocaleLowerCase())))) });
   const wide = [box[0] - MARGIN, box[1] - MARGIN, box[2] + MARGIN, box[3] + MARGIN], sectors = /* @__PURE__ */ new Map(), kinds = /* @__PURE__ */ new Set(), shapes = /* @__PURE__ */ new Set();
   for (let x = box[0]; x < box[2]; x += SIZE2) for (let y = box[1]; y < box[3]; y += SIZE2) sectors.set(idOf([x + 1, y + 1]), { near: new Mesh(), far: new Mesh(), floor: new Mesh(), solids: [], props: [], places: [], houses: 0 });
   const own = (p) => sectors.get(idOf(p)), flat = (p) => own([p[0], -p[2]]);
   const mine = l.buildings.filter((b) => own(middle(b))), stats = { buildings: mine.length, real: 0 };
-  for (const b of mine) {
-    const s = own(middle(b)), h = raise(b, l, lang);
+  const floor2 = ground(l, wide, { tile: SIZE2, from: [0, 0] }), tiles = slabs(l, wide, { sector: SIZE2 });
+  const near = check ? l.buildings.filter((b) => b.ring.some((p) => p[0] > wide[0] && p[0] < wide[2] && p[1] > wide[1] && p[1] < wide[3])) : [], raised = [.../* @__PURE__ */ new Set([...mine, ...near])].map((b) => raise(b, l, lang));
+  let things2 = placements(l, wide, l.buildings, { cars }), report = null;
+  if (check) ({ places: things2, report } = tend(l, box, { houses: raised, ground: floor2, cell: (p) => p.map((v) => Math.floor(v / SIZE2)).join("_"), tiles, places: things2, own: (p) => !!own(p) }));
+  for (const h of raised.slice(0, mine.length)) {
+    const b = h.b, s = own(middle(b));
     s.near.join(h.near);
     s.far.join(h.far);
     s.solids.push(...h.solids);
     s.houses++;
     if (b.style.origin.wall !== "guess") stats.real++;
   }
-  for (const [k, m] of ground(l, wide, { tile: SIZE2, from: [0, 0] })) {
+  for (const [k, m] of floor2) {
     const [x, y] = k.split("_").map(Number), s = sectors.get(`${x}_${-y - 1}`);
     if (!s) continue;
     s.floor = m;
@@ -20078,8 +21069,8 @@ function block(cut2, box, { cards = {}, roofs: roofs2 = {}, research, objects = 
       s.far.join(one2);
     }
   }
-  for (const c of slabs(l, wide)) flat(c.position)?.solids.push(c);
-  for (const p of placements(l, wide, l.buildings, { cars })) {
+  for (const c of tiles) flat(c.position)?.solids.push(c);
+  for (const p of things2) {
     const s = own([p[1], p[2]]);
     if (s) {
       shapes.add(p[0]);
@@ -20118,13 +21109,13 @@ function block(cut2, box, { cards = {}, roofs: roofs2 = {}, research, objects = 
     return out;
   });
   const box0 = l.streets.length && box[0] <= 0 && box[2] > 0 && box[1] <= 0 && box[3] > 0 ? about(l, [-200, -200, 200, 200], "", false) : null;
-  return { files, kinds: [...kinds], shapes: [...shapes], stats, roads: what.roads.map((r, i) => [order[i].id, r]), areas: what.areas, places: what.places, start: box0 && { start: box0.start, look: box0.look, seaLevel: box0.seaLevel } };
+  return { report, files, kinds: [...kinds], shapes: [...shapes], stats, roads: what.roads.map((r, i) => [order[i].id, r]), areas: what.areas, places: what.places, start: box0 && { start: box0.start, look: box0.look, seaLevel: box0.seaLevel } };
 }
 
 // src/town.mjs
-async function town(map, to, { name, cards, roofs: roofs2, edits, research, prefer, lang, cars, light = true, draft = false, threads = Math.min(6, Math.max(1, availableParallelism() - 1)), log = () => {
+async function town(map, to, { name, cards, roofs: roofs2, edits, research, prefer, lang, cars, light = true, draft = false, check = true, threads = Math.min(6, Math.max(1, availableParallelism() - 1)), log = () => {
 } }) {
-  const ready2 = prepare(map, { cards, edits }), { list: list2, whole } = blocks2(ready2.map), options = { cards, roofs: roofs2, research, objects: ready2.objects, prefer, lang, cars, light }, sectors = [], kinds = /* @__PURE__ */ new Set(), shapes = /* @__PURE__ */ new Set(), roads = /* @__PURE__ */ new Map(), areas = /* @__PURE__ */ new Map(), places2 = [], total = { buildings: 0, real: 0, triangles: 0, solids: 0, props: 0, known: 0, bytes: 0 };
+  const ready2 = prepare(map, { cards, edits }), { list: list2, whole } = blocks2(ready2.map), options = { cards, roofs: roofs2, research, objects: ready2.objects, prefer, lang, cars, light, check }, reports = [], sectors = [], kinds = /* @__PURE__ */ new Set(), shapes = /* @__PURE__ */ new Set(), roads = /* @__PURE__ */ new Map(), areas = /* @__PURE__ */ new Map(), places2 = [], total = { buildings: 0, real: 0, triangles: 0, solids: 0, props: 0, known: 0, bytes: 0 };
   let start, done = 0;
   for (const d of ["near", "far", "data"]) await mkdir2(join3(to, d), { recursive: true });
   for (const d of ["near", "far", "data"]) for (const f of await readdir2(join3(to, d))) if (/^-?\d+_-?\d+\.(glb|json)$/.test(f)) await rm2(join3(to, d, f));
@@ -20147,6 +21138,7 @@ async function town(map, to, { name, cards, roofs: roofs2, edits, research, pref
     places2.push(...r.places);
     for (const [id, road] of r.roads) if (!roads.has(id)) roads.set(id, road);
     for (const a of r.areas) areas.set(JSON.stringify(a.ring), a);
+    if (r.report) reports.push(r.report);
     total.buildings += r.stats.buildings;
     total.real += r.stats.real;
     log(`${++done} of ${list2.length} blocks, ${total.buildings} buildings`);
@@ -20183,7 +21175,7 @@ async function town(map, to, { name, cards, roofs: roofs2, edits, research, pref
   await writeFile(join3(to, "kit.glb"), kit2);
   await writeFile(join3(to, "places.json"), JSON.stringify({ format: "cobblecat-places", version: 1, name, credit: CREDIT, places: places2, roads: [...roads.values()], areas: [...areas.values()] }));
   await writeFile(join3(to, "world.json"), JSON.stringify(world));
-  return { ...total, sectors: sectors.length, metres: [whole[2] - whole[0], whole[3] - whole[1]] };
+  return { ...total, report: reports.length ? together(reports) : null, sectors: sectors.length, metres: [whole[2] - whole[0], whole[3] - whole[1]] };
 }
 function helper() {
   if (isMainThread || !workerData?.town) return false;
@@ -20216,6 +21208,8 @@ var HELP = `cobblecat: a real street for browser games and other engines
         --for engine   plain .glb files for Godot, Unity, Unreal, Blender
         --draft        build before the research is done, marked as a draft
         --sectors      a whole district or town in pieces of 64 m that load around the player
+        --no-patrol    skip the walk through the finished map that finds and repairs gaps,
+                       invisible walls, wrong ground and misplaced objects
   install [game folder] [--name <name>]    copy the web version into a three.js game and show how to load it
   view [--port 5173]                       open the web version on this computer
 
@@ -20257,7 +21251,7 @@ async function look(map, l, o2, dir, say) {
   return 0;
 }
 async function main(argv, say = console.log) {
-  const { values: o2, positionals: [cmd, where] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: "string" }, radius: { type: "string", default: "120" }, street: { type: "string" }, dir: { type: "string", default: ".cobblecat" }, name: { type: "string" }, lang: { type: "string", default: "pl" }, cars: { type: "string", default: "0.45" }, for: { type: "string", default: "web" }, port: { type: "string", default: "5173" }, help: { type: "boolean" }, draft: { type: "boolean" }, sectors: { type: "boolean" }, town: { type: "string" }, wms: { type: "string" }, layer: { type: "string" } } });
+  const { values: o2, positionals: [cmd, where] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: "string" }, radius: { type: "string", default: "120" }, street: { type: "string" }, dir: { type: "string", default: ".cobblecat" }, name: { type: "string" }, lang: { type: "string", default: "pl" }, cars: { type: "string", default: "0.45" }, for: { type: "string", default: "web" }, port: { type: "string", default: "5173" }, help: { type: "boolean" }, draft: { type: "boolean" }, sectors: { type: "boolean" }, "no-patrol": { type: "boolean" }, town: { type: "string" }, wms: { type: "string" }, layer: { type: "string" } } });
   const dir = resolve3(o2.dir), mapFile = join4(dir, "map.json"), cardsFile = join4(dir, "cards.json");
   if (o2.help || !["fetch", "look", "photos", "research", "list", "build", "view", "install"].includes(cmd)) {
     say(HELP);
@@ -20287,6 +21281,12 @@ async function main(argv, say = console.log) {
   }
   const map = await json(mapFile);
   if (!map) throw new Error("No map yet. Run fetch first.");
+  const told = async (r) => {
+    const f = join4(dir, "patrol.json");
+    if (!r) return;
+    await writeFile2(f, JSON.stringify(r, null, 1));
+    say(summary(r, f));
+  };
   if (cmd === "build" && o2.sectors) {
     if (!["web", "engine"].includes(o2.for)) throw new Error("--for must be web or engine");
     const cars2 = Number(o2.cars), title = o2.name ?? o2.street ?? "City", to = join4(dir, o2.for, "world"), cards2 = await json(cardsFile, {}), edits2 = await json(join4(dir, "edits.json")), roofs2 = await json(join4(dir, "roofs.json"), {}), research = await json(join4(dir, "research.json"));
@@ -20295,11 +21295,12 @@ async function main(argv, say = console.log) {
     if (left2.length && !o2.draft) throw new Error(`${o2.street ? `Look the street up on the internet first (see: cobblecat research). Missing:
 - ${left2.join("\n- ")}` : "Name the most important street with --street and look it up first (see: cobblecat research)."}
 With --draft the town is built anyway and marked as a draft.`);
-    const n = await town(map, to, { name: title, cards: cards2, roofs: roofs2, edits: edits2, research, prefer: o2.street, lang: o2.lang, cars: cars2, light: o2.for === "web", draft: left2.length > 0, log: say });
+    const n = await town(map, to, { name: title, cards: cards2, roofs: roofs2, edits: edits2, research, prefer: o2.street, lang: o2.lang, cars: cars2, light: o2.for === "web", draft: left2.length > 0, check: !o2["no-patrol"], log: say });
     if (o2.for === "web") for (const f of ["city.js", "mood.js", "film.js"]) await writeFile2(join4(dir, "web", f), await readFile4(new URL(f, import.meta.url)));
     say(`${join4(to, "world.json")}
 ${n.sectors} sectors, ${n.metres.join(" x ")} m, ${n.buildings} buildings: ${n.triangles} triangles, ${n.props} lamps, trees, cars and benches, ${n.solids} collision boxes, ${n.known} known places. ${(n.bytes / 1e6).toFixed(0)} MB in all, a game loads only what is near.
 Real wall colour: ${n.real}. The other fronts are a guess.`);
+    await told(n.report);
     return 0;
   }
   const cards = await json(cardsFile, {}), edits = await json(join4(dir, "edits.json")), done = await json(join4(dir, "research.json")), l = plan(map, { street: o2.street, cards, edits, roofs: await json(join4(dir, "roofs.json"), {}), research: done }), stray = Object.keys(cards).filter((id) => !id.startsWith("street:") && !l.buildings.some((b) => b.id === id));
@@ -20337,13 +21338,14 @@ Real wall colour: ${n.real}. The other fronts are a guess.`);
 With --draft the street is built anyway and marked as a draft.`);
   if (!(cars >= 0 && cars <= 1)) throw new Error("--cars must be between 0 and 1");
   {
-    const title = o2.name ?? o2.street ?? "City", file = title.replace(/[^\p{L}\p{N}_-]+/gu, "-"), to = join4(dir, o2.for), out = city(l, { lang: o2.lang, name: title, light: o2.for === "web", cars, draft: left.length > 0 }), where2 = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), here = (f) => readFile4(new URL(f, import.meta.url));
+    const title = o2.name ?? o2.street ?? "City", file = title.replace(/[^\p{L}\p{N}_-]+/gu, "-"), to = join4(dir, o2.for), out = city(l, { lang: o2.lang, name: title, light: o2.for === "web", cars, draft: left.length > 0, check: !o2["no-patrol"] }), where2 = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), here = (f) => readFile4(new URL(f, import.meta.url));
     const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where2)], ...o2.for === "web" ? [["city.js", await here("./city.js")], ["mood.js", await here("./mood.js")], ["film.js", await here("./film.js")], ["walk.js", await here("./walk.js")], ["index.html", web_default.replaceAll("{{lang}}", o2.lang === "pl" ? "pl" : "en").replaceAll("{{name}}", () => text).replaceAll("{{file}}", () => encodeURIComponent(`${file}.glb`))]] : []];
     await mkdir3(to, { recursive: true });
     for (const [f, body] of files) await writeFile2(join4(to, f), body);
     say(`${files.map((f) => join4(to, f[0])).join("\n")}
 ${n.buildings} buildings: ${n.triangles} triangles in ${n.meshes} meshes, ${n.far} for the distant version, ${n.props} lamps, trees and benches, ${n.solids} collision boxes, ${where2.places.filter((p) => p.source !== "guess").length} known places. ${((out.main.length + out.far.length + out.solid.length) / 1e6).toFixed(1)} MB.
 ${truth}`);
+    await told(out.report);
     return 0;
   }
 }

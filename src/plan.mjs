@@ -36,16 +36,21 @@ export function plan(map, { street, prefer, cards = {}, edits, roofs = {}, resea
   l.buildings.forEach((b, i) => { const c = b.style.origin.wall === 'guess' && l.buildings.slice(0, i).some(o => o.style.wall === b.style.wall && dist(o.ring[0], b.ring[0]) < 45); if (c) b.style = { ...b.style, wall: style({ ...b, id: `${b.id}#2` }, { ...b.card, style: b.style.style }).wall } })
   return l
 }
-// One box when the outline is nearly a rectangle, else one thin box per wall.
-export function collision(b, height) {
+// One box when the outline is a rectangle, else one box per wall, so nobody bumps into an empty corner.
+// crooked: one box for each wall, whatever the shape.
+export function collision(b, height, crooked = false) {
   let best = null
   for (const e of b.edges) {
     const u = b.ring.map(p => (p[0] - e.a[0]) * e.t[0] + (p[1] - e.a[1]) * e.t[1]), v = b.ring.map(p => (p[0] - e.a[0]) * e.out[0] + (p[1] - e.a[1]) * e.out[1]), r = { u0: Math.min(...u), u1: Math.max(...u), v0: Math.min(...v), v1: Math.max(...v), e }
     r.area = (r.u1 - r.u0) * (r.v1 - r.v0); if (!best || r.area < best.area) best = r
   }
   const box = (e, u0, u1, v0, v1) => { const u = (u0 + u1) / 2, v = (v0 + v1) / 2; return { at: [e.a[0] + e.t[0] * u + e.out[0] * v, e.a[1] + e.t[1] * u + e.out[1] * v], size: [u1 - u0, height, v1 - v0], turn: (Math.atan2(e.t[1], e.t[0]) * 180) / Math.PI } }
-  if (!b.holes.length && area(b.ring) / best.area > 0.93) return [box(best.e, best.u0, best.u1, best.v0, best.v1)]
-  return [...b.edges, ...b.inner].filter(e => e.L > 0.4).map(e => box(e, 0, e.L, -0.6, 0))
+  const corners = [[best.u0, best.v0], [best.u1, best.v0], [best.u1, best.v1], [best.u0, best.v1]].map(([u, v]) => [best.e.a[0] + best.e.t[0] * u + best.e.out[0] * v, best.e.a[1] + best.e.t[1] * u + best.e.out[1] * v])
+  if (!crooked && !b.holes.length && area(b.ring) / best.area > 0.93 && corners.every(p => away(p, b) < 0.12)) return [box(best.e, best.u0, best.u1, best.v0, best.v1)]
+  // A wall gets thinner where its back would stick out of a sharp corner or a narrow house.
+  const outside = p => away(p, b) > 0.06 || b.holes.some(h => inside(p, h) && Math.min(...h.map((q, i) => toSegment(p, q, h[(i + 1) % h.length]))) > 0.06)
+  const thick = e => [0.6, 0.45, 0.3, 0.2].find(d => ![0.02, 0.25, 0.5, 0.75, 0.98].some(k => outside([e.a[0] + e.t[0] * e.L * k - e.out[0] * d, e.a[1] + e.t[1] * e.L * k - e.out[1] * d]))) ?? 0.12
+  return [...b.edges, ...b.inner].filter(e => e.L > 0.15).map(e => box(e, 0, e.L, -thick(e), 0))
 }
 // What the generator needs to know about one house besides its look.
 export const facade = (b, l, lang) => ({ street: front(b)?.street || 'Building', signs: [...new Map(b.kinds.map(q => [signFor(q, lang), { text: signFor(q, lang), room: roomOf(q), category: q }])).values()].filter(q => q.text), number: b.number, below: p => l.ground.walk(p) - b.base })

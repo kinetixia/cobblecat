@@ -24,12 +24,14 @@ function opening(F, o, look, r, { bars = 'cross', glass, dep = DEP, clear = fals
   const { a, b, z0 } = o, line = o.line, zs = line[0][1], p = (u, d, z) => F.at(u, d, z), face = (g, q, c, s) => F.m.face(g, q, c, s), wall = o.color
   face('wall', [p(a, 0, z0), p(a, -dep, z0), p(a, -dep, zs), p(a, 0, zs)], wall, [0.9, 0.55, 0.5, 0.85]); face('wall', [p(b, -dep, z0), p(b, 0, z0), p(b, 0, zs), p(b, -dep, zs)], wall, [0.55, 0.9, 0.85, 0.5])
   for (let i = 1; i < line.length; i++) { const [u, y] = line[i - 1], [v, z] = line[i]; face('wall', [p(u, -dep, y), p(v, -dep, z), p(v, 0, z), p(u, 0, y)], wall, [0.42, 0.42, 0.7, 0.7]) }
-  if (z0 > 0.02) face('wall', [p(a, 0, z0), p(b, 0, z0), p(b, -dep, z0), p(a, -dep, z0)], look.trim, [0.95, 0.95, 0.7, 0.7])
+  face('wall', [p(a, 0, z0), p(b, 0, z0), p(b, -dep, z0), p(a, -dep, z0)], look.trim, [0.95, 0.95, 0.7, 0.7])
   const w = 0.07, fr = look.frame, d = -dep + 0.04, inn = inset(line, a, b, w), q = (u, z) => p(u, d, z)
   face('trim', [q(a, z0), q(a + w, z0 + w), inn[0].length && q(...inn[0]), q(...line[0])], fr, [0.85, 0.85, 0.75, 0.6]); face('trim', [q(b - w, z0 + w), q(b, z0), q(...line.at(-1)), q(...inn.at(-1))], fr, [0.85, 0.85, 0.6, 0.75])
   face('trim', [q(a, z0), q(b, z0), q(b - w, z0 + w), q(a + w, z0 + w)], fr, 0.9)
   for (let i = 1; i < line.length; i++) face('trim', [q(...inn[i - 1]), q(...inn[i]), q(...line[i]), q(...line[i - 1])], fr, 0.6)
-  const gd = d - 0.025, zt = inn[0][1], lo = r.range(0.8, 1.1), flat = [[a + w, z0 + w], [b - w, z0 + w], ...[...inn].reverse()], pts = flat.map(([u, z]) => p(u, gd, z))
+  const gd = d - 0.025, zt = inn[0][1], lo = r.range(0.8, 1.1), flat = [[a + w, z0 + w], [b - w, z0 + w], ...[...inn].reverse()],
+    // the glass reaches under the frame, or a slanted look slips in between the two
+    pts = [[a + 0.015, z0 + 0.015], [b - 0.015, z0 + 0.015], ...inset(line, a, b, 0.015).reverse()].map(([u, z]) => p(u, gd, z))
   if (clear) face('pane', pts, '#ffffff')
   else if (glass) face('glass', pts, glass, [lo, lo, ...inn.map(() => lo * 0.7)])
   else { const { group, cell: [l, t, e, s] } = pane(r), hi = Math.max(...inn.map(k => k[1])); F.m.face(group, pts, '#ffffff', [lo, lo, ...inn.map(() => lo * 0.75)], flat.map(([u, z]) => [l + ((u - a - w) / (b - a - 2 * w)) * (e - l), s + ((z - z0 - w) / (hi - z0 - w)) * (t - s)])) }
@@ -73,6 +75,7 @@ function balcony(F, look, a, b, z, low, stone) {
 // Stone steps down to the pavement when the door is higher than the ground in front of it.
 function steps(F, u0, u1) {
   const drop = -F.below((u0 + u1) / 2), n = Math.ceil(drop / 0.17)
+  if (drop > 0.07) F.stairs?.push({ a: F.at((u0 + u1) / 2, 0, 0), b: F.at((u0 + u1) / 2, n * 0.3, -drop), wide: u1 - u0 })
   if (drop > 0.07) for (let i = 0; i < n; i++) F.box('wall', '#8a867f', u0, u1, 0, (n - i) * 0.3, -drop - 0.1, (-drop * i) / n, 'flrt', 0.95)
 }
 export const heightOf = s => s.groundHeight + s.floorHeight * (s.floors - 1)
@@ -103,11 +106,36 @@ function row(F, L, holes, c, z0, z1, H, o = {}) {
   for (const h of holes) { piers(F, c, u, h.a, z0, z1, H, o); u = h.b; if (h.z0 > z0 + 0.004) { const sill = h.sill !== false, m = Math.max(z0, h.z0 - 0.7); if (m > z0 + 0.05) pier(F, h.color, h.a, h.b, z0, m, H); F.wall('wall', h.color, h.a, h.b, m, h.z0, { s0: ramp(0.68, 0.98, m / 1.1), s1: sill ? 0.76 : 0.95 }) } const eave = H - 0.9, most = Math.max(...h.line.map(q => q[1])); if (z1 > eave + 0.05 && eave > most + 0.05) { above(F, h, eave, 1); F.wall('wall', h.color, h.a, h.b, eave, z1, { s1: ramp(0.8, 1, (H - z1) / 0.9) }) } else above(F, h, z1, ramp(0.8, 1, (H - z1) / 0.9)) }
   piers(F, c, u, L, z0, z1, H, o)
 }
+// On a slope the pavement can lie higher than the ground floor. Doors move up with it, and what would be buried is left out.
+const HIGH = 1.3
+function dry(F, holes) {
+  const left = holes.flatMap(h => {
+    const mid = F.below((h.a + h.b) / 2), up = Math.max(F.below(h.a), mid, F.below(h.b)), door = h.z0 < 0.2, low = door ? up : up + 0.15, top = h.line[0][1]
+    // Nobody climbs a dozen steps from the street into a shop: high above the ground there is no door.
+    if (door && mid < -HIGH) return []
+    if (low <= h.z0 + (door ? 0.03 : 0)) return [h]
+    return top - low < (door ? 1.95 : 0.7) ? [] : [{ ...h, z0: low, }]
+  })
+  // A shop whose door is gone shows only its window.
+  return left.map(h => (h.door0 && !left.some(o => o.door && o.a === h.door0.a) ? { ...h, span: null, door0: null, closed: true } : h))
+}
 const hole = (a, b, z0, z1, rise, color, more) => ({ a, b, z0, line: top(a, b, z1, rise), color, ...more })
 
 // The room of a shop: painted walls and floor, and a few real things right behind the glass.
 function shopRoom(F, h, room, r) {
-  const deep = Math.max(0.9, Math.min(2.6, (F.deep ?? 3) - 0.5)), { a, b, z0 } = h, zt = h.line[0][1], f = Math.min(z0, 0.05), top = zt + 0.25, d0 = -0.24, d1 = -deep, p = (u, d, z) => F.at(u, d, z), [l, t, e, s] = shopCell(room), g = (q, k, uv) => F.m.face('shop', q, '#ffffff', k, uv), flip = r.next() < 0.5, [x0, x1] = flip ? [e, l] : [l, e], wide = Math.min(1, (b - a) / 4.5), m0 = x0 + (x1 - x0) * r.range(0, 1 - wide), m1 = m0 + (x1 - x0) * wide, q = (x1 - x0) * 0.3
+  let { a, b } = h, deep = Math.max(0.9, Math.min(2.6, (F.deep ?? 3) - 0.5))
+  // Two shops that meet at the corner of a house would stand in each other. The last metre of both is closed by a panel.
+  const shut = (u, v) => F.wall('trim', '#4a4640', u, v, Math.min(h.z0, 0.05), h.line[0][1] + 0.25, { d: -0.26, s0: 0.7, s1: 0.9 })
+  if (F.corner?.[0] && a < 1) { deep = 0.92; shut(a, Math.min(b, 1)); a = 1 }
+  if (F.corner?.[1] && b > F.L - 1) { deep = 0.92; shut(Math.max(a, F.L - 1), b); b = F.L - 1 }
+  // In a narrow house, or at a corner that is not square, the room is less deep and stops before it would come out of the next wall.
+  if (F.holds) {
+    const fits = (u, d) => F.holds(u, d), row = d => { let x = a, y = b; while (x < y && !(fits(x, 0.3) && fits(x, d))) x += 0.1; while (y > x && !(fits(y, 0.3) && fits(y, d))) y -= 0.1; return [x, y] }
+    let best = null; for (const d of [deep, 1.8, 1.3, 0.92, 0.6]) if (d <= deep) { const [x, y] = row(d); if (!best || y - x > (best.y - best.x) * 1.15 + 0.1) best = { x, y, d } }
+    if (best.x > a + 0.01) shut(a, best.x); if (best.y < b - 0.01) shut(Math.max(best.x, best.y), b); a = best.x; b = best.y; deep = best.d
+  }
+  if (b - a < 0.4) { if (b > a) shut(a, b); return }
+  const { z0 } = h, zt = h.line[0][1], f = Math.min(z0, 0.05), top = zt + 0.25, d1 = -deep, p = (u, d, z) => F.at(u, d, z), [l, t, e, s] = shopCell(room), g = (q, k, uv) => F.m.face('shop', q, '#ffffff', k, uv), flip = r.next() < 0.5, [x0, x1] = flip ? [e, l] : [l, e], wide = Math.min(1, (b - a) / 4.5), d0 = -0.2, m0 = x0 + (x1 - x0) * r.range(0, 1 - wide), m1 = m0 + (x1 - x0) * wide, q = (x1 - x0) * 0.3
   g([p(a, d1, f), p(b, d1, f), p(b, d1, top), p(a, d1, top)], [0.8, 0.8, 1, 1], [[m0, s], [m1, s], [m1, t], [m0, t]])
   g([p(a, d0, f), p(a, d1, f), p(a, d1, top), p(a, d0, top)], [0.6, 0.75, 0.9, 0.7], [[x0 + q, s], [x0, s], [x0, t], [x0 + q, t]]); g([p(b, d1, f), p(b, d0, f), p(b, d0, top), p(b, d1, top)], [0.75, 0.6, 0.7, 0.9], [[x1, s], [x1 - q, s], [x1 - q, t], [x1, t]])
   const floor = s - (s - t) * 0.04; g([p(a, d0, f), p(b, d0, f), p(b, d1, f), p(a, d1, f)], [0.8, 0.8, 0.9, 0.9], [[l, floor], [e, floor], [e, floor], [l, floor]]); g([p(a, d1, top), p(b, d1, top), p(b, d0, top), p(a, d0, top)], 0.85, [[x0, t + (s - t) * 0.07], [x1, t + (s - t) * 0.07], [x1, t], [x0, t]])
@@ -122,14 +150,14 @@ function shopRoom(F, h, room, r) {
 }
 function shopFront(F, look, h, r, signs) {
   // the door of the shop, with a step if the pavement is lower
-  if (h.door) { opening(F, { ...h, z0: 0.02 }, { ...look, frame: look.shopFrame }, r, { bars: 'none', dep: 0.3, clear: true }); steps(F, h.a, h.b); const u = h.hinge ? h.a + 0.2 : h.b - 0.24; F.box('trim', '#9a9c9d', u, u + 0.04, -0.24, -0.19, 0.95, 1.35, 'flrt'); return }
+  if (h.door) { opening(F, { ...h, z0: h.z0 + 0.02 }, { ...look, frame: look.shopFrame }, r, { bars: 'none', dep: 0.3, clear: true }); steps(F, h.a, h.b); const u = h.hinge ? h.a + 0.2 : h.b - 0.24; F.box('trim', '#9a9c9d', u, u + 0.04, -0.24, -0.19, h.z0 + 0.95, h.z0 + 1.35, 'flrt'); return }
   opening(F, h, { ...look, frame: look.shopFrame }, r, { bars: h.b - h.a > 1.9 ? 'side' : 'none', dep: 0.2, clear: true })
   const zt = h.line[0][1], sign = signs.shift(), text = sign?.text, board = r.pick(['#1f2528', '#21352c', '#4f2023', '#1d2c3f', '#3c342b', '#b9ae94'])
-  const room = sign?.room ?? r.pick(['plain', 'clothes', 'food', 'office', 'books']), span = h.span ?? h, dr = h.door0 ?? { a: h.a, b: h.b }; F.doors.push({ kind: 'shop', u: (dr.a + dr.b) / 2, room, category: sign?.category ?? null })
+  const room = sign?.room ?? r.pick(['plain', 'clothes', 'food', 'office', 'books']), span = h.span ?? h, dr = h.door0 ?? { a: h.a, b: h.b }; if (!h.closed) F.doors.push({ kind: 'shop', u: (dr.a + dr.b) / 2, room, category: sign?.category ?? null })
   shopRoom(F, { ...h, a: span.a, b: span.b }, room, r)
   F.box('trim', board, span.a - 0.05, span.b + 0.05, 0, 0.09, zt + 0.1, zt + 0.6)
   if (text) F.texts.push({ text, at: F.at((span.a + span.b) / 2, 0.1, zt + 0.35), t: F.t, n: F.n, w: span.b - span.a, h: 0.42, dark: board === '#b9ae94' })
-  if (r.next() < 0.28) { const c = r.pick(['#5f2022', '#2b4436', '#a89c7f', '#2d3e55']); F.slope('trim', c, h.a, h.b, [1.15, zt - 0.42], [0.02, zt + 0.08], 0.02); F.box('trim', c, h.a, h.b, 1.13, 1.15, zt - 0.62, zt - 0.42, 'fk') }
+  if (r.next() < 0.28) { const c = r.pick(['#5f2022', '#2b4436', '#a89c7f', '#2d3e55']); if (zt - 0.62 - F.below((h.a + h.b) / 2) < 2) return; F.slope('trim', c, h.a, h.b, [1.15, zt - 0.42], [0.02, zt + 0.08], 0.02); F.box('trim', c, h.a, h.b, 1.13, 1.15, zt - 0.62, zt - 0.42, 'fk') }
 }
 // A shop front of one opening becomes a door and a window when there is room for both.
 function shopHoles(a, b, z1, color, left) {
@@ -139,18 +167,18 @@ function shopHoles(a, b, z1, color, left) {
 }
 function gateway(F, s, look, h, number) {
   F.doors.push({ kind: 'gate', u: (h.a + h.b) / 2 })
-  const d = -0.42, { a, b, line } = h, zs = line[0][1], c = (a + b) / 2, p = (u, e, z) => F.at(u, e, z)
-  F.m.face('wall', [p(a, 0, 0), p(a, d, 0), p(a, d, zs), p(a, 0, zs)], h.color, [0.65, 0.4, 0.45, 0.8]); F.m.face('wall', [p(b, d, 0), p(b, 0, 0), p(b, 0, zs), p(b, d, zs)], h.color, [0.4, 0.65, 0.8, 0.45])
+  const d = -0.42, { a, b, line } = h, zs = line[0][1], c = (a + b) / 2, g = h.z0, p = (u, e, z) => F.at(u, e, z)
+  F.m.face('wall', [p(a, 0, g), p(a, d, g), p(a, d, zs), p(a, 0, zs)], h.color, [0.65, 0.4, 0.45, 0.8]); F.m.face('wall', [p(b, d, g), p(b, 0, g), p(b, 0, zs), p(b, d, zs)], h.color, [0.4, 0.65, 0.8, 0.45])
   for (let i = 1; i < line.length; i++) { const [u, y] = line[i - 1], [v, z] = line[i]; F.m.face('wall', [p(u, d, y), p(v, d, z), p(v, 0, z), p(u, 0, y)], h.color, [0.35, 0.35, 0.65, 0.65]) }
-  F.m.face('trim', [p(a, d, 0), p(b, d, 0), ...[...line].reverse().map(([u, z]) => p(u, d, z))], s.door, [0.6, 0.6, ...line.map(() => 0.55)])
+  F.m.face('trim', [p(a, d, g), p(b, d, g), ...[...line].reverse().map(([u, z]) => p(u, d, z))], s.door, [0.6, 0.6, ...line.map(() => 0.55)])
   const y = zs - 0.55, dark = darker(s.door, 0.72)
   for (const [u0, u1] of [[a + 0.08, c - 0.04], [c + 0.04, b - 0.08]]) {
-    F.box('trim', s.door, u0, u1, d, d + 0.05, 0.06, y, 'flrt', 0.95)
-    for (const [z0, z1] of [[0.2, 0.85], [0.98, y - 0.12]]) { F.wall('trim', dark, u0 + 0.12, u1 - 0.12, z0, z1, { d: d + 0.052, s0: 0.8, s1: 0.6 }); F.box('trim', s.door, u0 + 0.19, u1 - 0.19, d + 0.05, d + 0.075, z0 + 0.07, z1 - 0.07, 'flrtb') }
+    F.box('trim', s.door, u0, u1, d, d + 0.05, g + 0.06, y, 'flrt', 0.95)
+    for (const [z0, z1] of [[g + 0.2, g + 0.85], [g + 0.98, y - 0.12]]) { F.wall('trim', dark, u0 + 0.12, u1 - 0.12, z0, z1, { d: d + 0.058, s0: 0.8, s1: 0.6 }); F.box('trim', s.door, u0 + 0.19, u1 - 0.19, d + 0.05, d + 0.08, z0 + 0.07, z1 - 0.07, 'flrtb') }
   }
-  F.box('trim', s.door, a, b, d, d + 0.08, y, y + 0.08, 'ftb'); F.box('trim', '#8b7a4b', c + 0.09, c + 0.12, d + 0.05, d + 0.11, 1.0, 1.18, 'flr')
+  F.box('trim', s.door, a, b, d, d + 0.08, y, y + 0.08, 'ftb'); F.box('trim', '#8b7a4b', c + 0.09, c + 0.12, d + 0.05, d + 0.11, g + 1, g + 1.18, 'flr')
   const fan = line.map(([u, z]) => [c + (u - c) * 0.86, y + 0.1 + (z - y - 0.1) * 0.86]); F.m.face('glass', [p(c + (a - c) * 0.86, d + 0.012, y + 0.12), p(c + (b - c) * 0.86, d + 0.012, y + 0.12), ...fan.reverse().map(([u, z]) => p(u, d + 0.012, z))], '#20282d', 0.9)
-  F.wall('wall', STONE, a, b, 0, 0.05, { d: d + 0.02 })
+  F.wall('wall', STONE, a, b, g, g + 0.05, { d: d + 0.02 })
   if (s.surround) { surround(F, h, s.trim, 0.18, 0.09); const k = Math.max(...line.map(q => q[1])); F.box('trim', s.trim, c - 0.13, c + 0.13, 0, 0.17, k - 0.06, k + 0.34) }
   if (number) { const u = b + 0.3; F.box('trim', '#1c3c74', u, u + 0.34, 0, 0.02, 2.15, 2.43); F.texts.push({ text: number, at: F.at(u + 0.17, 0.03, 2.29), t: F.t, n: F.n, w: 0.3, h: 0.22 }) }
 }
@@ -192,6 +220,7 @@ function tenement(F, L, s, r, signs, number) {
     else { const w = Math.min(ww, bw * 0.8) / 2; holes.push(hole(c - w, c + w, 1.1, Math.min(gh - 0.55, 1.1 + wh), round(0) ? w : s.arches === true ? 0.2 : 0, s.ground, { kind: 'window' })) }
     i += wide
   }
+  holes.splice(0, holes.length, ...dry(F, holes))
   row(F, L, holes, s.ground, 0, floors > 1 ? gh : H, floors > 1 ? 99 : H, { courses })
   for (const h of holes) {
     if (h.kind === 'gate') { gateway(F, s, look, h, number); steps(F, h.a, h.b) }
@@ -249,6 +278,7 @@ function panel(F, L, s, r, signs, number) {
       else if (f && loggia(i)) line.push(hole(c - 1.1, c + 1.1, z + 0.02, z + 2.25, 0, s.wall, { kind: 'loggia', sill: false }))
       else { const w = Math.min(entry(i) ? 0.45 : s.windowWidth / 2, bw * 0.42); line.push(hole(c - w, c + w, z + 0.88, z + 0.88 + Math.min(s.windowHeight, h - 1.2), 0, s.wall, {})) }
     }
+    if (!f) line.splice(0, line.length, ...dry(F, line))
     row(F, L, line, s.wall, z, z + h, H)
     for (const q of line) {
       if (q.kind === 'entry') { F.doors.push({ kind: 'door', u: (q.a + q.b) / 2 }); steps(F, q.a - 0.2, q.b + 0.2); opening(F, q, { ...look, frame: s.door }, r, { bars: 'half', glass: '#2b3338' }); F.box('trim', s.trim, q.a - 0.5, q.b + 0.5, 0, 1.4, 2.55, 2.7); if (number) F.texts.push({ text: number, at: F.at(q.b + 0.4, 0.01, 2.1), t: F.t, n: F.n, w: 0.4, h: 0.3, dark: true }) }
@@ -265,6 +295,7 @@ function modern(F, L, s, r, signs, number) {
   for (let f = 0; f < floors; f++) {
     const z = f ? gh + fh * (f - 1) : 0, h = f ? fh : gh, line = [], m = i => (f ? 0.2 : i === Math.floor(n / 2) ? 0.5 : 0.2)
     for (let i = 0; i < n; i++) line.push(...(f ? [hole(i * bw + m(i), (i + 1) * bw - m(i), z + 0.55, z + h - 0.3, 0, s.wall, { sill: false })] : shopHoles(i * bw + m(i), (i + 1) * bw - m(i), h - 0.95, s.wall, i % 2 === 0)))
+    if (!f) line.splice(0, line.length, ...dry(F, line))
     row(F, L, line, s.wall, z, z + h, H)
     for (const q of line) if (f) { opening(F, q, look, r, { bars: 'half', dep: 0.3 }); F.box('trim', s.trim, q.a, q.b, 0, 0.05, q.z0 - 0.05, q.z0, 'ftb') } else shopFront(F, look, q, r, signs)
     if (f) F.box('trim', s.trim, 0, L, 0, 0.06, z - 0.12, z + 0.08)
@@ -277,16 +308,17 @@ function cottage(F, L, s, r, signs, number) {
   for (let f = 0; f < s.floors; f++) {
     const z = f ? s.groundHeight + s.floorHeight * (f - 1) : 0, h = f ? s.floorHeight : s.groundHeight, line = []
     for (let i = 0; i < n; i++) { const c = (i + 0.5) * bw, d = !f && i === door, w = d ? 0.52 : Math.min(s.windowWidth / 2, bw * 0.4); line.push(hole(c - w, c + w, d ? 0.16 : z + 0.95, d ? 2.3 : z + 0.95 + Math.min(1.4, h - 1.3), 0, s.wall, { d })) }
+    if (!f) line.splice(0, line.length, ...dry(F, line))
     row(F, L, line, s.wall, z, z + h, H)
-    for (const q of line) { if (q.d) { F.doors.push({ kind: 'door', u: (q.a + q.b) / 2 }); steps(F, q.a - 0.3, q.b + 0.3); opening(F, q, { ...look, frame: s.door }, r, { bars: 'none', glass: darker(s.door, 0.8) }); F.box('wall', STONE, q.a - 0.3, q.b + 0.3, 0, 0.9, 0, 0.15); F.slope('roof', s.roofColor, q.a - 0.4, q.b + 0.4, [1.1, 2.45], [0, 2.85], 0.06); if (number) F.texts.push({ text: number, at: F.at(q.b + 0.35, 0.01, 1.8), t: F.t, n: F.n, w: 0.35, h: 0.28, dark: true }) } else { opening(F, q, look, r, { bars: 'half' }); F.box('trim', s.trim, q.a - 0.08, q.b + 0.08, 0, 0.12, q.z0 - 0.06, q.z0); surround(F, q, s.trim, 0.09, 0.03) } }
+    for (const q of line) { if (q.d) { F.doors.push({ kind: 'door', u: (q.a + q.b) / 2 }); steps(F, q.a - 0.3, q.b + 0.3); opening(F, q, { ...look, frame: s.door }, r, { bars: 'none', glass: darker(s.door, 0.8) }); if (-F.below((q.a + q.b) / 2) <= 0.07) { F.box('wall', STONE, q.a - 0.3, q.b + 0.3, 0, 0.9, -0.1, 0.15); F.stairs.push({ a: F.at((q.a + q.b) / 2, 0, 0.15), b: F.at((q.a + q.b) / 2, 0.9, 0.15), wide: q.b - q.a + 0.6 }) } F.slope('roof', s.roofColor, q.a - 0.4, q.b + 0.4, [1.1, 2.45], [0, 2.85], 0.06); if (number) F.texts.push({ text: number, at: F.at(q.b + 0.35, 0.01, 1.8), t: F.t, n: F.n, w: 0.35, h: 0.28, dark: true }) } else { opening(F, q, look, r, { bars: 'half' }); F.box('trim', s.trim, q.a - 0.08, q.b + 0.08, 0, 0.12, q.z0 - 0.06, q.z0); surround(F, q, s.trim, 0.09, 0.03) } }
   }
   F.box('wall', STONE, 0, L, 0, 0.04, 0, 0.35, 'flrt', 0.85); F.box('trim', '#5f6366', -0.3, L + 0.3, 0.32, 0.44, H - 0.06, H + 0.04, 'flrb')
 }
 function shed(F, L, s, r) {
   const H = heightOf(s), n = Math.max(1, Math.floor(L / 3.2)), bw = L / n, line = []
   if (L > 3) for (let i = 0; i < n; i++) { const c = (i + 0.5) * bw; line.push(hole(c - 1.2, c + 1.2, 0, Math.min(2.4, H - 0.3), 0, s.wall, {})) }
-  row(F, L, line, s.wall, 0, H, H)
-  for (const q of line) { F.doors.push({ kind: 'door', u: (q.a + q.b) / 2 }); const p = (u, z) => F.at(u, -0.12, z), z = q.line[0][1]; F.m.face('trim', [p(q.a, 0), p(q.b, 0), p(q.b, z), p(q.a, z)], s.door, [0.7, 0.7, 0.95, 0.95]); for (let y = 0.5; y < z - 0.2; y += 0.5) F.wall('trim', s.door, q.a, q.b, y, y + 0.03, { d: -0.115, s0: 0.5, s1: 0.5 }); for (const u of [q.a, q.b]) F.m.face('wall', u === q.a ? [F.at(u, 0, 0), F.at(u, -0.12, 0), F.at(u, -0.12, z), F.at(u, 0, z)] : [F.at(u, -0.12, 0), F.at(u, 0, 0), F.at(u, 0, z), F.at(u, -0.12, z)], s.wall, 0.6) }
+  line.splice(0, line.length, ...dry(F, line)); row(F, L, line, s.wall, 0, H, H)
+  for (const q of line) { F.doors.push({ kind: 'door', u: (q.a + q.b) / 2 }); const p = (u, z) => F.at(u, -0.12, z), z = q.line[0][1]; F.m.face('trim', [p(q.a, q.z0), p(q.b, q.z0), p(q.b, z), p(q.a, z)], s.door, [0.7, 0.7, 0.95, 0.95]); for (let y = q.z0 + 0.5; y < z - 0.2; y += 0.5) F.wall('trim', s.door, q.a, q.b, y, y + 0.03, { d: -0.115, s0: 0.5, s1: 0.5 }); for (const u of [q.a, q.b]) F.m.face('wall', u === q.a ? [F.at(u, 0, q.z0), F.at(u, -0.12, q.z0), F.at(u, -0.12, z), F.at(u, 0, z)] : [F.at(u, -0.12, q.z0), F.at(u, 0, q.z0), F.at(u, 0, z), F.at(u, -0.12, z)], s.wall, 0.6) }
   F.box('trim', s.trim, 0, L, 0, 0.12, H - 0.1, H + 0.06)
 }
 // Courtyard and side walls: same openings, no ornament.
@@ -295,6 +327,7 @@ function plain(F, L, s, r) {
   for (let f = 0; f < s.floors; f++) {
     const z = f ? s.groundHeight + s.floorHeight * (f - 1) : 0, h = f ? s.floorHeight : s.groundHeight, line = []
     for (let i = 0; i < n; i++) { const c = (i + 0.5) * bw; line.push(hole(c - w, c + w, z + 0.95, z + 0.95 + Math.min(1.5, h - 1.3), 0, s.wall, {})) }
+    if (!f) line.splice(0, line.length, ...dry(F, line))
     row(F, L, line, s.wall, z, z + h, H)
     for (const q of line) simple(F, q, look, r)
   }
@@ -306,6 +339,7 @@ function distant(F, L, s, r) {
   if (F.street) { pier(F, s.ground, 0, L, 0, gh, 99); if (gh < H) pier(F, s.wall, 0, L, gh, H, H) } else pier(F, s.wall, 0, L, 0, H, H)
   for (let f = 0; f < s.floors; f++) for (let i = 0; i < n; i++) {
     const z = (f ? s.groundHeight + s.floorHeight * (f - 1) : 0) + (F.street ? 0.8 : 0.95), c = (i + 0.5) * bw
+    if (!f && F.below(c) > z - 0.05) continue
     if (!f && shop) { const [l, t, e, v] = shopCell(r.pick(['plain', 'clothes', 'food', 'office'])), k = (e - l) * 0.55, x = l + (e - l - k) * r.next(); F.card('shop', '#ffffff', c - bw / 2 + 0.25, c + bw / 2 - 0.25, 0.45, gh - 0.95, [x, t, x + k, v], { d: 0.04, s0: 0.5, s1: 0.4 }); continue }
     F.wall('trim', F.street && s.surround ? s.trim : s.frame, c - w - 0.1, c + w + 0.1, z - 0.1, z + h + 0.1, { d: 0.02, s0: 0.95, s1: 0.85 }); const q = pane(r); F.card(q.group, '#ffffff', c - w, c + w, z, z + h, q.cell, { d: 0.04, s1: 0.75 })
   }
@@ -352,27 +386,40 @@ function weather(F, L, s, r, front) {
 const KIND = { tenement, panel, modern, house: cottage, shed }
 // `below` gives the height of the ground at a point, measured from the ground floor of this house.
 export function house(b, s, { signs = [], number = null, below = () => 0, far = b.far } = {}) {
-  const m = new Mesh(), texts = [], doors = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter(e => e.street !== null).sort(frontFirst), main = fronts[0], H = heightOf(s)
-  const side = e => { const F = new Side(m, e); F.texts = texts; F.holes = []; F.doors = []; F.deep = 3; F.below = u => below([e.a[0] + e.t[0] * u + e.out[0] * 0.15, e.a[1] + e.t[1] * u + e.out[1] * 0.15]); return F }
+  const m = new Mesh(), texts = [], doors = [], stairs = [], r = dice(`${b.id}/parts`), fronts = b.edges.filter(e => e.street !== null).sort(frontFirst), main = fronts[0], H = heightOf(s)
+  const side = e => { const F = new Side(m, e); F.texts = texts; F.stairs = stairs; F.holes = []; F.doors = []; F.deep = 3; F.below = u => below([e.a[0] + e.t[0] * u + e.out[0] * 0.15, e.a[1] + e.t[1] * u + e.out[1] * 0.15]); return F }
+  // Is this point of the house, counted along and behind a wall, well inside it?
+  const within = F => (u, d) => { const p = F.at(u, -d, 0); return [[0.08, 0], [-0.08, 0], [0, 0.08], [0, -0.08]].every(([x, y]) => { const q = [p[0] + x, p[1] + y]; return inside(q, b.ring) && !b.holes.some(h => inside(q, h)) }) }
+  const open = []
   for (const e of b.edges) {
-    if (far) { const F = side(e); F.street = e.street !== null && !b.far; F.front = main?.L ?? e.L; F.main = e === main && !b.far; if ((F.street || e.free > 2.5) && e.L > 2) distant(F, e.L, s, r); else pier(F, s.wall, 0, e.L, 0, H, H); continue }
+    if (far) { const F = side(e); F.street = e.street !== null && !b.far; F.front = main?.L ?? e.L; F.main = e === main && !b.far; if ((F.street || e.free > 2.5) && e.L > 2) distant(F, e.L, s, r); else pier(F, s.wall, 0, e.L, 0, H + 0.04, H); continue }
     const F = side(e), around = ['house', 'panel'].includes(s.style) && e.free > 2.5 && e.L > 3
+    const facade = x => x === main || (x.street !== null && x.L >= 1.8), at = b.edges.indexOf(e), next = [b.edges.at(at - 1), b.edges[(at + 1) % b.edges.length]]
+    F.L = e.L; F.corner = next.map(facade); F.holds = within(F)
     if (e === main || around || (e.street !== null && e.L >= 1.8)) {
       const q = e === main ? s : { ...s, bays: Math.max(1, Math.round((s.bays * e.L) / (main?.L ?? e.L))), gate: -1, balconies: [], oriel: null, crown: null, centre: null, shops: s.shops && e.street !== null }
       q.windowWidth = Math.min(s.windowWidth, (e.L / q.bays) * 0.8); if (e !== main) q.wide = null; F.deep = depthOf(b, e)
-      KIND[s.style](F, e.L, q, r, e === main ? [...signs] : [], e === main ? number : null); for (const d of F.doors) doors.push({ ...d, at: F.at(d.u, 0, 0), n: F.n }); weather(F, e.L, q, dice(`${b.id}/wear${b.edges.indexOf(e)}`), true)
-    } else if (e.free > 3 && e.L > 2.4 && s.style !== 'shed') { plain(F, e.L, s, r); weather(F, e.L, s, dice(`${b.id}/wear${b.edges.indexOf(e)}`), false) }
-    else pier(F, s.wall, 0, e.L, 0, H, H)
+      KIND[s.style](F, e.L, q, r, e === main ? [...signs] : [], e === main ? number : null); for (const d of F.doors) doors.push({ ...d, at: F.at(d.u, 0, Math.max(0, F.below(d.u))), n: F.n }); open.push([e, F]); weather(F, e.L, q, dice(`${b.id}/wear${b.edges.indexOf(e)}`), true)
+    } else if (e.free > 3 && e.L > 2.4 && s.style !== 'shed') { plain(F, e.L, s, r); open.push([e, F]); weather(F, e.L, s, dice(`${b.id}/wear${b.edges.indexOf(e)}`), false) }
+    else pier(F, s.wall, 0, e.L, 0, H + 0.04, H)
   }
-  for (const e of b.inner) (e.L > 2.4 && e.free > 3 && !far ? plain(side(e), e.L, s, r) : pier(side(e), s.wall, 0, e.L, 0, H, H))
+  for (const e of b.inner) (e.L > 2.4 && e.free > 3 && !far ? (F => { plain(F, e.L, s, r); open.push([e, F]) })(side(e)) : pier(side(e), s.wall, 0, e.L, 0, H + 0.04, H))
+  // A plain wall behind every wall with openings. Should a hair be missing between two pieces in front, this shows and not the street behind.
+  if (!far) for (const [e, F] of open) {
+    const D = 0.5, fits = u => { const p = F.at(u, -D, 0); return inside(p, b.ring) && !b.holes.some(h => inside(p, h)) }, ends = [0.02, 0.3, 0.6, 1].filter(u => u < e.L / 2), u0 = ends.find(fits), u1 = ends.map(u => e.L - u).find(fits)
+    if (u0 === undefined || u1 === undefined || !fits(e.L / 2)) continue
+    const first = F.holes.filter(h => h.z0 < 1.6).sort((p, q) => p.a - q.a), top = Math.min(H, Math.max(0, ...first.map(h => Math.max(...h.line.map(q => q[1])))) + 0.3), c = darker(s.wall, 0.45)
+    F.wall('wall', c, u0, u1, top, H + 0.03, { d: -D })
+    let u = u0; for (const h of [...first, { a: u1 }]) { F.wall('wall', c, u, Math.min(u1, h.a - 0.02), -0.2, top, { d: -0.1 }); u = Math.max(u, (h.b ?? 0) + 0.02) }
+  }
   // On a slope the walls go down until they meet the ground.
   for (const e of [...b.edges, ...b.inner]) {
     const F = side(e), n = Math.ceil(e.L / 4)
-    for (let i = 0; i < n; i++) { const u = (e.L * i) / n, v = (e.L * (i + 1)) / n, y = F.below(u), z = F.below(v); if (Math.min(y, z) < -0.02) m.face('wall', [F.at(u, 0.01, Math.min(0, y) - 0.25), F.at(v, 0.01, Math.min(0, z) - 0.25), F.at(v, 0.01, 0.02), F.at(u, 0.01, 0.02)], STONE, [0.7, 0.7, 0.95, 0.95]) }
+    for (let i = 0; i < n; i++) { const u = (e.L * i) / n, v = (e.L * (i + 1)) / n, y = F.below(u), z = F.below(v); if (Math.min(y, z) < 0.06) m.face('wall', [F.at(u, 0.01, Math.min(0, y) - 0.25), F.at(v, 0.01, Math.min(0, z) - 0.25), F.at(v, 0.01, 0.02), F.at(u, 0.01, 0.02)], STONE, [0.7, 0.7, 0.95, 0.95]) }
   }
   const e = main ?? [...b.edges].sort((x, y) => y.L - x.L)[0]
   roof(side(e), b, e.L, far ? { ...s, dormers: false } : s, dice(`${b.id}/roof`), depthOf(b, e))
   // A house in the background needs no separate trims.
   if (far) m.merge('trim', 'wall')
-  return { mesh: m, texts, doors, height: H }
+  return { mesh: m, texts, doors, stairs, height: H }
 }

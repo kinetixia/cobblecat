@@ -22,9 +22,10 @@ Open maps are often years old and almost never know what a facade looks like. So
 | Browser | `build --street "<name>"`, then `install <game folder>` | "Browser games" below |
 | Other | `build --street "<name>" --for engine` | "Other engines" below |
 
-8. Look at the result yourself: open the page from `view` in a browser, stand on the pavement and compare it with the pictures. Fix what differs, then build again.
+8. Read the last lines of `build`. The patrol walks through the finished map at eye level, repairs gaps, holes, invisible walls, missing collision, wrong ground, misplaced objects and blocked doors, and walks again. What it could not repair is in `.cobblecat/patrol.json`: `left` has the problem and `at` as [x, y up, z] in the model. Tell the user how many are left. If a house causes them, its card or outline is often wrong: correct that and build again. Never patch the finished `.glb` by hand, the next build would lose it.
+9. Look at the result yourself: open the page from `view` in a browser, stand on the pavement and compare it with the pictures. Fix what differs, then build again.
 
-`--draft` skips the research check. Use it only when the user wants something quick, and say that it is a draft. `--cars 0` leaves out parked cars.
+`--no-patrol` saves more than half of the build time while you try things out. Never deliver a map built with it. `--draft` skips the research check. Use it only when the user wants something quick, and say that it is a draft. `--cars 0` leaves out parked cars.
 
 Always say how many buildings have real data and how much is a guess. The command prints both. Never call a guessed facade accurate.
 
@@ -102,7 +103,7 @@ Above a radius of about 400 one file gets too heavy for a browser. Then build se
 2. Do steps 3 to 6 for the street that matters most. The rest of the district stays a guess: say so.
 3. `build --sectors --street "<name>" --name <name>`, then `install <game folder>`.
 
-It writes `world/` with a `near` and a `far` model and a data file for every 64 m, and `kit.glb` with all pictures and small objects. 1.9 x 1.9 km of Łódź is 443 MB on the server, a player loads a small part of it. Tell the user the size before you put it into their git repository.
+It writes `world/` with a `near` and a `far` model and a data file for every 64 m, and `kit.glb` with all pictures and small objects. 1.9 x 1.9 km of Łódź is 512 MB on the server and takes 5 minutes to build, a player loads a small part of it. Tell the user the size before you put it into their git repository.
 
 The sectors are loaded and unloaded by `openWorld` from the ferret plugin, 0.2 or newer. `loadCity` then takes that world instead of an address:
 
@@ -164,4 +165,4 @@ The credit is: © OpenStreetMap contributors, Overture Maps Foundation, © Mapte
 
 ## For other scripts
 
-Nodes carry `extras.tag`: `road`, `ground`, `building` or `prop` (with `kind`). Road and pavement boxes are tilted to the slope and name their surface, so wheels can read it.
+Nodes carry `extras.tag`: `road`, `ground`, `building` or `prop` (with `kind`). Road and pavement boxes are tilted to the slope and name their surface, so wheels can read it. Fences, walls and hedges are `building` boxes named `fence`, `wall`, `retaining_wall` or `hedge`. Steps are walked on as a slope: a tilted `ground` box.

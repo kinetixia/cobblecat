@@ -54,11 +54,37 @@ Then ask Claude Code for a street, for example "build Piotrkowska in Łódź for
 | `look` | gets pictures from above, draws the map on them and marks what changed since the map was made |
 | `photos` | gets open pictures taken in the street and cuts out a view of each house |
 | `research` | lists what to look up on the internet about the street and its best known houses |
-| `build` | writes the model. Refuses while the research is missing, unless you ask for a draft |
+| `build` | writes the model, then walks through it and repairs what does not fit. Refuses while the research is missing, unless you ask for a draft |
 | `install` | copies the finished map into your three.js game and shows the lines to add |
 | `view` | opens the street on your computer, so you can walk it, also on a phone |
 
 Claude Code goes through the steps itself. The commands are there if you want them.
+
+## It checks its own work
+
+A generated map tends to have slits in walls, floating benches and walls that stop you although nothing is there. So before a map is saved, cobblecat walks through it. It stands in hundreds of places at eye level, looks around, bumps into things and compares what is drawn with what stops a body. What does not fit is repaired by rule, on any map, then it walks again.
+
+| It looks for | What it does |
+| --- | --- |
+| Gaps in walls, holes in the ground | closes them |
+| Surfaces that flicker | moves the hidden one back |
+| Invisible walls | cuts the collision box to what is drawn |
+| Walls you can walk through | adds the missing box |
+| Feet above or below the ground | fits the ground boxes to the slope |
+| Objects in walls or in the air | takes them away or puts them down |
+| Blocked doors | clears the way |
+
+Piotrkowska measured by a separate test, 1500 places and 357,840 looks and moves:
+
+| Found on Piotrkowska | 0.7 | 0.8 |
+| --- | --- | --- |
+| Looks that fell through the ground | 479 | 2 |
+| Looks at the back of a surface | 329 | 23 |
+| Moves through a wall | 4681 | 24 |
+| Invisible walls at buildings | 428 | 0 |
+| Doors under the ground | 44 | 0 |
+
+`build` prints what it repaired. What it could not repair is listed with its position in `patrol.json`. On very steep ground a few spots stay open: 12 in a hillside district of Porto with 620 houses.
 
 ## What is real and what is not
 
@@ -113,12 +139,13 @@ It fits together with [kimpact](https://github.com/kinetixia/kimpact) for physic
 
 | Centre of Łódź, 1.9 x 1.9 km | |
 | --- | --- |
-| Buildings | 3667 |
+| Buildings | 3656 |
 | Sectors | 900 |
-| All files | 443 MB |
-| Close sectors within 110 m of the start | 5 MB, 258,000 triangles |
-| Distant sectors up to 600 m | 25 MB, 836,000 triangles |
-| Time to build on 4 cores | 80 seconds |
+| All files | 512 MB |
+| Close sectors within 110 m of the start | 6 MB, 288,000 triangles |
+| Distant sectors up to 600 m | 29 MB, 1,044,000 triangles |
+| Time to build on 4 cores | 5 minutes, with the patrol |
+| Left open by the patrol | 20 of 8,634 finds |
 
 ## Into another engine
 
@@ -132,10 +159,10 @@ Next to the model there is `-places.json`: every shop, bank, restaurant and home
 
 | Same part of Piotrkowska | Close | Distance |
 | --- | --- | --- |
-| Buildings | 193 | 193 |
-| Triangles | 775,000 | 97,000 |
+| Buildings | 192 | 192 |
+| Triangles | 906,000 | 99,000 |
 
-- At street level Chromium drew 190 to 380 pieces and 240,000 to 430,000 triangles per frame.
+- At street level Chromium drew 190 to 410 pieces and 240,000 to 490,000 triangles per frame.
 - Lamps, trees and cars are copies of one object each.
 - Players and cars touch invisible boxes, never the detailed meshes.
 
@@ -155,7 +182,6 @@ The files land in `.cobblecat/`. Behind a proxy, set `NODE_USE_ENV_PROXY=1`.
 - Polish aerial photos (GUGiK) are written in, but the server refused our test machine, so that part has not been seen working. Satellite pictures work and show 10 m per point, enough for a new building, not for a window.
 - Wikimedia Commons sends its pictures slowly to a busy address and may answer "too many requests". Then run `photos` again later.
 - Real fronts are simplified. Sculptures and fine plasterwork are left out, and all upper floors of a house have the same height.
-- Sectors were looked at in Chromium with a simple test loader, not yet with the real one from ferret.
 - Bridges, tunnels, stairs and rivers are not built.
 
 ## Map credit

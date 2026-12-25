@@ -121,19 +121,23 @@ function dress(world, { renderer, scene, camera, day, season, land, ...rest }) {
   // New pieces arrive while the player moves. Their materials are known by name.
   function look() {
     const list = new Set(); ground.length = plain ? 1 : 0
-    scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (FLOOR.has(m.name)) ground.push(o); if (seen.has(m) || !NAMES.has(m.name)) continue; seen.add(m); list.add(m) } })
-    if (!list.size) return
-    for (const m of list) if (m.name === (season === 'winter' ? 'leaf' : 'twig')) m.visible = false
+    scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (FLOOR.has(m.name)) ground.push(o); list.add(m) } })
+    for (const m of list) wear(m)
+  }
+  function wear(m) {
+    if (seen.has(m) || !NAMES.has(m.name)) return
+    seen.add(m); const list = new Set([m]); if (m.name === (season === 'winter' ? 'leaf' : 'twig')) m.visible = false
     finish(list, season); mood.adopt(list)
   }
-  const off = [['data', (s, d) => { sectors.set(s.id ?? s, entrances(d?.places ?? [])); fresh = true; walls = null }], ['gone', s => { sectors.delete(s.id ?? s); fresh = true; walls = null }]].map(([n, f]) => world.on(n, f))
+  // ferret says when it makes a material, so a new piece is right from its first frame.
+  const off = [['material', wear], ['data', (s, d) => { sectors.set(s.id ?? s, entrances(d?.places ?? [])); fresh = true; walls = null }], ['gone', s => { sectors.delete(s.id ?? s); fresh = true; walls = null }]].map(([n, f]) => { const r = world.on(n, f); return () => (world.off ? world.off(n, f) : typeof r === 'function' && r()) })
   if (land) { plain = new THREE.Mesh(new THREE.CircleGeometry(6000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: season === 'winter' ? 0x5c574a : 0x7c8468, roughness: 1 })); plain.receiveShadow = false; plain.name = 'cobblecat-land'; scene.add(plain); ground.push(plain) }
   const city = {
     world, info, mood, light: mood.light, weather: mood.weather, setWeather: mood.setWeather, setHour: mood.setHour, start: info.start && new THREE.Vector3(...info.start), look: info.look && new THREE.Vector3(...info.look),
     get props() { return world.props }, get solids() { return world.solids }, get places() { return [...sectors.values()].flat().map(d => d.place).filter((p, i, a) => a.indexOf(p) === i) },
-    groundAt: (x, z) => world.groundAt(x, z), pushOut: (p, r) => world.pushOut(p, r), blocked: (from, to) => (walls ??= walker([...world.solids])).blocked(from, to), on: (n, f) => world.on(n, f),
+    groundAt: (x, z) => world.groundAt(x, z), pushOut: (p, r) => world.pushOut(p, r), blocked: (from, to) => (walls ??= walker([...world.solids])).blocked(from, to), on: (n, f) => world.on(n, f), off: (n, f) => world.off?.(n, f),
     placesNear: (p, r = 6) => nearest([...sectors.values()].flat(), p, r),
-    sync(prop) { world.sync(prop); mood.touch(); if (!prop || prop.kind === 'lamp') mood.lampsMoved() },
+    sync(prop) { prop ? world.sync(prop) : world.sync(); mood.touch(); if (!prop || prop.kind === 'lamp') mood.lampsMoved() },
     /** Once per frame, after world.update. */
     update(dt) {
       camera.updateWorldMatrix(true, false); eye.setFromMatrixPosition(camera.matrixWorld)

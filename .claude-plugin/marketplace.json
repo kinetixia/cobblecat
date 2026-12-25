@@ -1,5 +1,5 @@
 {
   "name": "cobblecat",
   "owner": { "name": "Kinetixia", "email": "kinetixia@proton.me" },
-  "plugins": [{ "name": "cobblecat", "version": "0.7.0", "source": "./", "category": "development", "description": "Real streets for browser games and other engines, built from open maps, satellite pictures and research." }]
+  "plugins": [{ "name": "cobblecat", "version": "0.8.0", "source": "./", "category": "development", "description": "Real streets for browser games and other engines, built from open maps, satellite pictures and research." }]
 }

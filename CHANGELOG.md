@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0
+
+- The patrol: `build` now walks through every finished map at eye level. It looks for gaps in walls, holes in the ground, flickering surfaces, invisible walls, walls without collision, ground that is not where feet are, misplaced objects and blocked doors, repairs them by rule and walks again. `patrol.json` lists what it found and what is still open. `--no-patrol` turns it off.
+- Every house is closed on the inside, so no slit shows the sky.
+- Collision follows crooked houses, courtyards, steps, fences, walls and hedges.
+- No more doors high above a slope or under the ground, no shop rooms sticking out of narrow houses.
+- Roads and their collision reach the edge of the map and of every sector. Bent ground no longer shows cracks.
+- With ferret a new sector has the right materials from its first frame. `city.sync()` without an argument and `city.dispose()` work with an opened world, and `city.off` is new.
+
 ## 0.7.0
 
 - `build --sectors`: a whole district in pieces of 64 m, so that a game keeps only what is near the player. Tried on 1.9 x 1.9 km of Łódź with 3667 buildings.
