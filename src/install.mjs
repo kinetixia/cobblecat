@@ -33,7 +33,17 @@ export async function install(web, game, { name, say = console.log } = {}) {
   const short = plainName(pick), to = join(game, s.served, 'cobblecat'), code = join(game, s.code, 'cobblecat'), show = p => relative(process.cwd(), p).split(sep).join('/') || '.'
   await mkdir(to, { recursive: true }); await mkdir(code, { recursive: true })
   let bytes = 0
-  if (sectors) {
+  if (sectors && world.archive) {
+    const file=world.archive.file
+    if(!/^[a-f0-9]{24}\.pack$/.test(file))throw Error('Unexpected map archive filename')
+    const source=join(web,'world',file)
+    bytes=(await stat(source)).size
+    if(bytes!==world.archive.bytes)throw Error('Incomplete packed world')
+    await mkdir(join(to,short),{recursive:true})
+    await copyFile(source,join(to,short,file))
+    await copyFile(join(web,'world','world.json'),join(to,short,'world.json'))
+    say('Serve .pack with HTTP byte-range support.')
+  } else if (sectors) {
     for (const d of ['near', 'far', 'data']) {
       const at = join(to, short, d); await mkdir(at, { recursive: true })
       for (const f of await readdir(at)) if (/^-?\d+_-?\d+\.(glb|json)$/.test(f)) await rm(join(at, f))
@@ -41,6 +51,8 @@ export async function install(web, game, { name, say = console.log } = {}) {
     for (const f of ['world.json', 'kit.glb', 'places.json', ...world.sectors.flatMap(q => [q.near.file, q.far.file, q.data.file])]) { await copyFile(join(web, 'world', f), join(to, short, f)); bytes += (await stat(join(to, short, f))).size }
   } else for (const end of ['.glb', '-far.glb', '-solid.glb', '-places.json']) await copyFile(join(web, pick + end), join(to, short + end))
   for (const f of ['city.js', 'mood.js', 'film.js']) await copyFile(join(web, f), join(code, f))
+  // Pre-interior exports remain installable.
+  if (await there(join(web, 'room.js'))) await copyFile(join(web, 'room.js'), join(code, 'room.js'))
   say(`${sectors ? `${show(to)}/${short}/ with ${world.sectors.length} sectors, ${Math.ceil(bytes / 1e6)} MB` : `${show(to)}/${short}.glb and its -far, -solid and -places files`}\n${show(code)}/city.js, mood.js, film.js`)
   const notes = []
   if (!s.version) notes.push(s.bare || s.map ? 'The version of three.js was not found. It has to be 0.160 or newer.' : 'three is not installed: npm install three')

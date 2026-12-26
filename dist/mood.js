@@ -170,7 +170,16 @@ if (cbOn > 0.0) {
   }
   function shineLamps() {
     if (!glow.length) return
-    const near = lampPosts().sort((a, b) => a.distanceToSquared(eye) - b.distanceToSquared(eye))
+    // Only the active lights need ranking. Never sort a district of thousands of lamps.
+    const near = [], distances = []
+    for (const post of lampPosts()) {
+      const d = post.distanceToSquared(eye)
+      if (near.length === glow.length && d >= distances.at(-1)) continue
+      let i = near.length
+      while (i && d < distances[i-1]) i--
+      near.splice(i,0,post); distances.splice(i,0,d)
+      if (near.length > glow.length) { near.pop(); distances.pop() }
+    }
     glow.forEach((g, i) => { g.intensity = near[i] ? (near[i].power ?? 42) * Math.max(night, dim * 0.7) : 0; if (near[i]) { g.position.copy(near[i]); g.updateMatrixWorld() } })
   }
 

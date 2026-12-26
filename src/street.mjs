@@ -27,6 +27,7 @@ export function ribbon(line, half) {
   return [L, R]
 }
 const even = line => { const out = [line[0]]; for (let i = 1; i < line.length; i++) { const a = out.at(-1), b = line[i], L = dist(a, b), n = Math.max(1, Math.ceil(L / 3)); if (L < 0.05) continue; for (let q = 1; q <= n; q++) out.push([a[0] + ((b[0] - a[0]) * q) / n, a[1] + ((b[1] - a[1]) * q) / n]) } return out }
+const stoneRoad = r => r.surface === 'cobblestone' || r.surface === 'sett' || r.surface === 'paving_stones' || (!r.surface && r.class in SURFACE)
 const SURFACE = { pedestrian: ['stone', '#77726b'], living_street: ['stone', '#726e68'] }
 
 // All the drawn ground, cut into square tiles so that a game can load and hide it piece by piece.
@@ -34,13 +35,13 @@ const LINES = ['tertiary', 'secondary', 'primary', 'trunk'], TILE = 96, CELL = 4
 export function ground(l, box, { tile = TILE, from = box } = {}) {
   const g = l.ground, tiles = new Map(), ok = p => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3], flat = (p, z) => [p[0], p[1], g.road(p) + z], on = flat, yard = (p, z) => { const e = g.edge(p); return [p[0], p[1], g.road(p) + z + (e > 0 ? g.raise(p) * Math.min(1, e) : 0)] }, up = p => [p[0], p[1], g.walk(p)]
   const at = p => { const k = `${Math.floor((p[0] - from[0]) / tile)}_${Math.floor((p[1] - from[1]) / tile)}`; if (!tiles.has(k)) tiles.set(k, new Mesh()); return tiles.get(k) }
-  const roads = [...l.roads, ...l.drives].map((r, i) => ({ ...r, i, layer: Math.floor(dice(`road${r.id}`).next() * 6), half: WIDTH[r.class] / 2, line: even(r.line) })).filter(r => r.line.length > 1)
+  const roads = [...l.roads, ...l.drives].map((r, i) => ({ ...r, i, layer: Math.floor(dice(`road${r.id}`).next() * 6), half: (r.width ?? WIDTH[r.class]) / 2, line: even(r.line) })).filter(r => r.line.length > 1)
   const near = r => r.line.some(ok), drawn = roads.filter(near), inRoad = (p, skip) => drawn.some(r => r.i !== skip && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half - 0.1))
   const crossed = (p, skip) => drawn.some(r => r.i !== skip && r.class !== 'service' && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 1.5))
   const drives = p => drawn.some(r => r.class === 'service' && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 0.3))
   drawn.forEach(r => {
     const on = r.class === 'service' ? yard : flat
-    const look = r.look ?? {}, [L, R] = ribbon(r.line, r.half), joins = r.class === 'service' && drawn.some(o => o.look?.kerb === false && [r.line[0], r.line.at(-1)].some(p => o.line.some((q, i) => i && toSegment(p, o.line[i - 1], q) < o.half + 6))), [kind, own] = joins ? ['stone', '#75726d'] : SURFACE[r.class] ?? ['asphalt', r.class === 'service' ? '#5a5a5a' : '#4c4d50'], c = look.road ?? own, z = (r.class === 'service' ? 0.002 : 0.01) + r.layer * 0.003, n = r.line.length
+    const look = r.look ?? {}, [L, R] = ribbon(r.line, r.half), joins = r.class === 'service' && drawn.some(o => o.look?.kerb === false && [r.line[0], r.line.at(-1)].some(p => o.line.some((q, i) => i && toSegment(p, o.line[i - 1], q) < o.half + 6))), [kind, own] = joins || stoneRoad(r) ? SURFACE[r.class] ?? ['stone', '#75726d'] : ['asphalt', r.class === 'service' ? '#5a5a5a' : '#4c4d50'], c = look.road ?? own, z = (r.class === 'service' ? 0.002 : 0.01) + r.layer * 0.003, n = r.line.length
     const [KL, KR] = ribbon(r.line, r.half + 0.16), d = dice(`road${r.id}`)
     for (let i = 1; i < n; i++) {
       if (!ok(r.line[i - 1]) && !ok(r.line[i])) continue // a road runs on to the edge of the map
@@ -165,9 +166,9 @@ export function footing(l, box, sector) {
   const g = l.ground, roads = [], tiles = [], ok = p => p[0] > box[0] && p[0] < box[2] && p[1] > box[1] && p[1] < box[3]
   const slab = ([a, b], width) => { const L = dist(a, b); return { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], size: [Math.hypot(L, b[2] - a[2]) + 0.04, width], turn: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI, climb: [(b[2] - a[2]) / L, 0] } }
   for (const r of l.roads) {
-    const line = even(r.line), half = WIDTH[r.class] / 2
+    const line = even(r.line), half = (r.width ?? WIDTH[r.class]) / 2
     if (line.length < 2) continue
-    for (const p of pieces(crossings(line, sector).map(p => [...p, g.road(p) + 0.03]), (a, b) => ok(a) || ok(b), sector)) roads.push({ ...slab(p, half * 2), stone: r.class in SURFACE })
+    for (const p of pieces(crossings(line, sector).map(p => [...p, g.road(p) + 0.03]), (a, b) => ok(a) || ok(b), sector)) roads.push({ ...slab(p, half * 2), stone: stoneRoad(r) })
     for (const [off, width] of [[0.9, 1.76], [2.9, 2.3]]) for (const side of ribbon(line, half + off)) for (const p of pieces(crossings(side, sector).map(p => [...p, g.walk(p)]), (a, b) => (ok(a) || ok(b)) && g.edge(a) > off - 0.2 && g.edge(b) > off - 0.2, sector)) tiles.push(slab(p, width))
   }
   const houses = l.buildings.map(b => ({ b, x: b.ring.map(p => p[0]), y: b.ring.map(p => p[1]) })).map(({ b, x, y }) => ({ b, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] }))
@@ -270,10 +271,10 @@ export function placements(l, box, buildings, { cars = 0.45 } = {}) {
   }
   const clear = (p, r) => !out.some(q => Math.hypot(q[1] - p[0], q[2] - p[1]) < r) && !buildings.some(b => inside(p, b.ring)), kerb = (a, b, u, v) => { const L = dist(a, b), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return [a[0] + t[0] * u - t[1] * v, a[1] + t[1] * u + t[0] * v] }, angle = (a, b) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
   // Street signs stand where they mean something: at crossings, and along streets with cars.
-  for (const c of l.crossings) { let q; for (const r of l.roads) if (r.class !== 'pedestrian') r.line.forEach((p, i) => { const a = r.line[i - 1], d = a ? toSegment(c.at, a, p) : 9; if (d < 3 && (!q || d < q.d)) q = { d, a, b: p, half: WIDTH[r.class] / 2 } }); if (q) for (const s of [1, -1]) { const L = dist(q.a, q.b), t = [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L], p = [c.at[0] + s * (t[1] * (q.half + 0.45) - t[0] * 2.1), c.at[1] + s * (-t[0] * (q.half + 0.45) - t[1] * 2.1)]; if (clear(p, 1.5)) put('sign_walk', p, angle(q.a, q.b) + (s > 0 ? -90 : 90), 1) } }
+  for (const c of l.crossings) { let q; for (const r of l.roads) if (r.class !== 'pedestrian') r.line.forEach((p, i) => { const a = r.line[i - 1], d = a ? toSegment(c.at, a, p) : 9; if (d < 3 && (!q || d < q.d)) q = { d, a, b: p, half: (r.width ?? WIDTH[r.class]) / 2 } }); if (q) for (const s of [1, -1]) { const L = dist(q.a, q.b), t = [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L], p = [c.at[0] + s * (t[1] * (q.half + 0.45) - t[0] * 2.1), c.at[1] + s * (-t[0] * (q.half + 0.45) - t[1] * 2.1)]; if (clear(p, 1.5)) put('sign_walk', p, angle(q.a, q.b) + (s > 0 ? -90 : 90), 1) } }
   // Parked cars: in a row at the kerb, with gaps, never on a crossing, a junction or a walking street.
   l.roads.forEach((r, k) => {
-    const d = dice(`cars${r.id}`), half = WIDTH[r.class] / 2
+    const d = dice(`cars${r.id}`), half = (r.width ?? WIDTH[r.class]) / 2
     if (!cars || ['pedestrian', 'secondary', 'primary', 'trunk'].includes(r.class)) return
     const line = even(r.line), long = line.slice(1).reduce((s, p, i) => s + dist(line[i], p), 0), at = u => { for (let i = 1; i < line.length; i++) { const q = dist(line[i - 1], line[i]); if (u <= q || i === line.length - 1) return [line[i - 1], line[i], u]; u -= q } }; let step = 0
     for (const s of r.class === 'living_street' ? [d.next() < 0.5 ? 1 : -1] : [1, -1]) for (let u = 9, slot = 0; u < long - 9; u += 5.4 + step, slot++) {
@@ -287,7 +288,7 @@ export function placements(l, box, buildings, { cars = 0.45 } = {}) {
   // Roads for cars get masts where the map knows of hardly any lamps.
   for (const r of l.roads) {
     if (!['residential', 'unclassified', ...LINES].includes(r.class) || r.look?.lamp) continue
-    const line = even(r.line), long = line.slice(1).reduce((s, p, i) => s + dist(line[i], p), 0), known = l.objects.filter(q => q.kind === 'street_lamp' && line.some((w, i) => i && toSegment(q.at, line[i - 1], w) < 12)).length, half = WIDTH[r.class] / 2
+    const line = even(r.line), long = line.slice(1).reduce((s, p, i) => s + dist(line[i], p), 0), known = l.objects.filter(q => q.kind === 'street_lamp' && line.some((w, i) => i && toSegment(q.at, line[i - 1], w) < 12)).length, half = (r.width ?? WIDTH[r.class]) / 2
     if (known > long / 80) continue
     let u = 0, next = 12, s = 1
     for (let i = 1; i < line.length; i++) { u += dist(line[i - 1], line[i]); if (u < next) continue; const p = kerb(line[i - 1], line[i], 0, s * (half + 0.55)); if (l.ground.edge(p) > 0.35 && clear(p, 1) && !out.some(q => q[0].startsWith('lamp') && Math.hypot(q[1] - p[0], q[2] - p[1]) < 20)) { put('lamp_road', p, angle(line[i - 1], line[i]) + (s > 0 ? 0 : 180), 1); next = u + 28; if (half > 3.4) s = -s } }

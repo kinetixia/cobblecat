@@ -37,7 +37,7 @@ function smoothed(g) {
 export function terrain(map, roads) {
   const s = surface(map), CELL = 16, REACH = 9, grid = new Map()
   for (const r of roads) for (let i = 1; i < r.line.length; i++) {
-    const a = r.line[i - 1], b = r.line[i], half = WIDTH[r.class] / 2, m = half + REACH, seg = { a, b, half, foot: r.class === 'pedestrian', flush: r.look?.kerb === false }
+    const a = r.line[i - 1], b = r.line[i], half = (r.width ?? WIDTH[r.class]) / 2, m = half + REACH, seg = { a, b, half, foot: r.class === 'pedestrian', flush: r.look?.kerb === false }
     for (let x = Math.floor((Math.min(a[0], b[0]) - m) / CELL); x <= Math.floor((Math.max(a[0], b[0]) + m) / CELL); x++) for (let y = Math.floor((Math.min(a[1], b[1]) - m) / CELL); y <= Math.floor((Math.max(a[1], b[1]) + m) / CELL); y++) { const k = `${x},${y}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(seg) }
   }
   const segments = p => grid.get(`${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)}`) ?? []

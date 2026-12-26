@@ -5,7 +5,8 @@ import { compressors } from 'hyparquet-compressors'
 const HOST = 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/'
 const LAYERS = {
   building: ['buildings', ['id', 'geometry', 'bbox', 'names', 'height', 'num_floors', 'facade_color', 'facade_material', 'roof_shape', 'roof_color', 'class', 'subtype', 'is_underground', 'sources']],
-  segment: ['transportation', ['id', 'geometry', 'bbox', 'names', 'class', 'subtype']],
+  building_part: ['buildings', ['id','building_id','geometry','bbox','height','min_height','num_floors','roof_color','facade_color']],
+  segment: ['transportation', ['id', 'geometry', 'bbox', 'names', 'class', 'subtype','width_rules','road_surface','speed_limits','prohibited_transitions','road_flags']],
   infrastructure: ['base', ['id', 'geometry', 'bbox', 'class']],
   land: ['base', ['id', 'geometry', 'bbox', 'subtype', 'class', 'height']],
   land_use: ['base', ['id', 'geometry', 'bbox', 'subtype', 'class']],

@@ -10,7 +10,7 @@ import { applyEdits } from './edits.mjs'
 import { checkCard } from './cards.mjs'
 
 export const SIZE = 64
-const BLOCK = 6, MARGIN = 64, LAYERS = ['building', 'segment', 'infrastructure', 'land_use', 'land', 'place', 'address']
+const BLOCK = 6, MARGIN = 64, LAYERS = ['building','building_part', 'segment', 'infrastructure', 'land_use', 'land', 'place', 'address']
 // The map counts to the north, a game to the south: that turns the numbers of the rows around.
 export const idOf = p => `${Math.floor(p[0] / SIZE)}_${Math.floor(-p[1] / SIZE)}`
 const touches = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]
@@ -27,16 +27,43 @@ export function blocks(map) {
 // Everything a block has to know, cut out of the map of the town.
 export function cutter(map) {
   const [w, s, e, n] = map.box, P = projector([(w + e) / 2, (s + n) / 2]), rows = Object.fromEntries(LAYERS.map(k => [k, (map[k] ?? []).filter(r => r.geometry).map(r => ({ r, b: reach(r.geometry, P) }))]))
-  const lamps = rows.infrastructure.filter(q => q.r.class === 'street_lamp'), grow = (b, m) => [b[0] - m, b[1] - m, b[2] + m, b[3] + m]
+  // A sparse grid preserves source order and avoids scanning the entire city per block.
+  const indexes = {}
+  for (const [layer,list] of Object.entries(rows)) {
+    const cells = new Map(), large = []
+    const range = b => b.map(x => Math.floor(x / 128))
+    list.forEach((row,index) => {
+      const [x,y,u,v]=range(row.b)
+      if ((u-x+1)*(v-y+1)>64) return large.push(index)
+      for (let i=x;i<=u;i++) for(let j=y;j<=v;j++){
+        const key=i+','+j
+        if(!cells.has(key)) cells.set(key,[])
+        cells.get(key).push(index)
+      }
+    })
+    indexes[layer] = box => {
+      const [x,y,u,v]=range(box)
+      if(list.length<128 || (u-x+1)*(v-y+1)>4096) return list.filter(q=>touches(q.b,box))
+      const found = new Set(large)
+      for(let i=x;i<=u;i++)for(let j=y;j<=v;j++)for(const n of cells.get(i+','+j)??[]) found.add(n)
+      return [...found].sort((a,b)=>a-b).map(n=>list[n]).filter(q=>touches(q.b,box))
+    }
+  }
+  const order = new Map(rows.infrastructure.map((q,i) => [q,i])), grow = (b, m) => [b[0] - m, b[1] - m, b[2] + m, b[3] + m]
   return box => {
     let wide = grow(box, MARGIN)
     // A long house at the border needs the neighbours of all its walls.
-    for (const { b } of rows.building) if (touches(b, box)) { const g = grow(b, 30); wide = [Math.min(wide[0], g[0]), Math.min(wide[1], g[1]), Math.max(wide[2], g[2]), Math.max(wide[3], g[3])] }
+    for (const { b } of indexes.building(box)) { const g = grow(b, 30); wide = [Math.min(wide[0], g[0]), Math.min(wide[1], g[1]), Math.max(wide[2], g[2]), Math.max(wide[3], g[3])] }
     const out = { release: map.release, box: map.box, height: map.height }
-    for (const k of LAYERS) out[k] = rows[k].filter(q => touches(q.b, wide)).map(q => q.r)
+    for (const k of LAYERS) out[k] = indexes[k](wide).map(q => q.r)
     // Whether a street gets lamp posts depends on all of its lamps, not only on those here.
-    const roads = rows.segment.filter(q => touches(q.b, wide)).map(q => grow(q.b, 12)), here = new Set(out.infrastructure)
-    for (const q of lamps) if (!here.has(q.r) && roads.some(b => touches(b, q.b))) out.infrastructure.push(q.r)
+    const roads = indexes.segment(wide).map(q => grow(q.b, 12)), here = new Set(out.infrastructure)
+    const extra = new Set()
+    for (const b of roads) {
+      if (b[0]>=wide[0] && b[1]>=wide[1] && b[2]<=wide[2] && b[3]<=wide[3]) continue
+      for (const q of indexes.infrastructure(b)) if (q.r.class==='street_lamp' && !here.has(q.r)) extra.add(q)
+    }
+    for (const q of [...extra].sort((a,b)=>order.get(a)-order.get(b))) out.infrastructure.push(q.r)
     return out
   }
 }
@@ -67,7 +94,7 @@ export function block(cut, box, { cards = {}, roofs = {}, research, objects = []
   const home = new Map(mine.map(b => [b.id, own(middle(b))])); for (const p of what.places) home.get(p.building).places.push(p)
   const files = [...sectors].map(([id, s]) => {
     const [x, z] = id.split('_').map(Number), origin = [x * SIZE, 0, z * SIZE], lo = [origin[0], Infinity, origin[2]], hi = [origin[0] + SIZE, -Infinity, origin[2] + SIZE], out = { id, houses: s.houses }
-    for (const m of [s.near, s.floor]) for (const g of Object.values(m.groups)) for (let i = 0; i < g.pos.length; i += 3) { const p = [g.pos[i], g.pos[i + 2], -g.pos[i + 1]]; for (const k of [0, 1, 2]) { if (p[k] < lo[k]) lo[k] = p[k]; if (p[k] > hi[k]) hi[k] = p[k] } }
+    for (const m of [s.near, s.floor, s.far]) for (const g of Object.values(m.groups)) for (let i = 0; i < g.pos.length; i += 3) { const p = [g.pos[i], g.pos[i + 2], -g.pos[i + 1]]; for (const k of [0, 1, 2]) { if (p[k] < lo[k]) lo[k] = p[k]; if (p[k] > hi[k]) hi[k] = p[k] } }
     if (lo[1] === Infinity) { lo[1] = 0; hi[1] = 1 }
     out.box = [...lo, ...hi].map((v, i) => (i < 3 ? Math.floor(v * 100) : Math.ceil(v * 100)) / 100)
     for (const [level, parts] of [['near', [['near', s.near], ['ground', s.floor]]], ['far', [['far', s.far]]]]) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, rm, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { fetchArea } from './overture.mjs'
@@ -60,13 +60,23 @@ export async function main(argv, say = console.log) {
     const dy = r / 111250, dx = r / (111320 * Math.cos((lat * Math.PI) / 180))
     const box = [lon - dx, lat - dy, lon + dx, lat + dy], [map, height] = await Promise.all([fetchArea(box, { log: say }), fetchHeight(box, { log: say })])
     map.height = height
-    await mkdir(dir, { recursive: true }); await writeFile(join(dir, '.gitignore'), '*\n'); await writeFile(mapFile, JSON.stringify(map)); say(`Saved ${mapFile} (Overture Maps ${map.release})`); return 0
+    await mkdir(dir, { recursive: true })
+    if (o.dir === '.cobblecat') {
+      try { await writeFile(join(dir, '.gitignore'), '*\n', { flag: 'wx' }) }
+      catch (e) { if (e.code !== 'EEXIST') throw e }
+    }
+    await writeFile(mapFile, JSON.stringify(map)); say(`Saved ${mapFile} (Overture Maps ${map.release})`); return 0
   }
   if (cmd === 'install') { await install(join(dir, 'web'), where ?? '.', { name: o.name, say }); return 0 }
   if (cmd === 'view') { const url = await serve(join(dir, 'web'), Number(o.port)); say(`${url}  (Ctrl+C stops it)`); return 0 }
   const map = await json(mapFile)
   if (!map) throw new Error('No map yet. Run fetch first.')
-  const told = async r => { const f = join(dir, 'patrol.json'); if (!r) return; await writeFile(f, JSON.stringify(r, null, 1)); say(summary(r, f)) }
+  const told = async report => {
+    const file = join(dir, 'patrol.json')
+    if (!report) return rm(file, { force: true })
+    await writeFile(file, JSON.stringify(report, null, 1))
+    say(summary(report, file))
+  }
   if (cmd === 'build' && o.sectors) {
     if (!['web', 'engine'].includes(o.for)) throw new Error('--for must be web or engine')
     const cars = Number(o.cars), title = o.name ?? o.street ?? 'City', to = join(dir, o.for, 'world'), cards = await json(cardsFile, {}), edits = await json(join(dir, 'edits.json')), roofs = await json(join(dir, 'roofs.json'), {}), research = await json(join(dir, 'research.json'))
@@ -75,7 +85,7 @@ export async function main(argv, say = console.log) {
     const left = o.street ? missing(plan(map, { street: o.street, cards: Object.fromEntries(Object.entries(cards).filter(([k]) => !k.startsWith('street:'))), roofs, edits }), research) : ['The town was not looked up']
     if (left.length && !o.draft) throw new Error(`${o.street ? `Look the street up on the internet first (see: cobblecat research). Missing:\n- ${left.join('\n- ')}` : 'Name the most important street with --street and look it up first (see: cobblecat research).'}\nWith --draft the town is built anyway and marked as a draft.`)
     const n = await town(map, to, { name: title, cards, roofs, edits, research, prefer: o.street, lang: o.lang, cars, light: o.for === 'web', draft: left.length > 0, check: !o['no-patrol'], log: say })
-    if (o.for === 'web') for (const f of ['city.js', 'mood.js', 'film.js']) await writeFile(join(dir, 'web', f), await readFile(new URL(f, import.meta.url)))
+    if (o.for === 'web') for (const f of ['city.js', 'mood.js', 'film.js', 'room.js']) await writeFile(join(dir, 'web', f), await readFile(new URL(f, import.meta.url)))
     say(`${join(to, 'world.json')}\n${n.sectors} sectors, ${n.metres.join(' x ')} m, ${n.buildings} buildings: ${n.triangles} triangles, ${n.props} lamps, trees, cars and benches, ${n.solids} collision boxes, ${n.known} known places. ${(n.bytes / 1e6).toFixed(0)} MB in all, a game loads only what is near.\nReal wall colour: ${n.real}. The other fronts are a guess.`); await told(n.report)
     return 0
   }
@@ -101,7 +111,7 @@ export async function main(argv, say = console.log) {
   if (!(cars >= 0 && cars <= 1)) throw new Error('--cars must be between 0 and 1')
   {
     const title = o.name ?? o.street ?? 'City', file = title.replace(/[^\p{L}\p{N}_-]+/gu, '-'), to = join(dir, o.for), out = city(l, { lang: o.lang, name: title, light: o.for === 'web', cars, draft: left.length > 0, check: !o['no-patrol'] }), where = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), here = f => readFile(new URL(f, import.meta.url))
-    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where)], ...(o.for === 'web' ? [['city.js', await here('./city.js')], ['mood.js', await here('./mood.js')], ['film.js', await here('./film.js')], ['walk.js', await here('./walk.js')], ['index.html', PAGE.replaceAll('{{lang}}', o.lang === 'pl' ? 'pl' : 'en').replaceAll('{{name}}', () => text).replaceAll('{{file}}', () => encodeURIComponent(`${file}.glb`))]] : [])]
+    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where)], ...(o.for === 'web' ? [['city.js', await here('./city.js')], ['mood.js', await here('./mood.js')], ['film.js', await here('./film.js')], ['room.js', await here('./room.js')], ['walk.js', await here('./walk.js')], ['index.html', PAGE.replaceAll('{{lang}}', o.lang === 'pl' ? 'pl' : 'en').replaceAll('{{name}}', () => text).replaceAll('{{file}}', () => encodeURIComponent(`${file}.glb`))]] : [])]
     await mkdir(to, { recursive: true }); for (const [f, body] of files) await writeFile(join(to, f), body)
     say(`${files.map(f => join(to, f[0])).join('\n')}\n${n.buildings} buildings: ${n.triangles} triangles in ${n.meshes} meshes, ${n.far} for the distant version, ${n.props} lamps, trees and benches, ${n.solids} collision boxes, ${where.places.filter(p => p.source !== 'guess').length} known places. ${((out.main.length + out.far.length + out.solid.length) / 1e6).toFixed(1)} MB.\n${truth}`); await told(out.report)
     return 0

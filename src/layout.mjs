@@ -32,8 +32,9 @@ export function inside(p, ring) {
   return r
 }
 export function toSegment(p, a, b) {
-  const d = sub(b, a), l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0
-  return dist(p, [a[0] + d[0] * t, a[1] + d[1] * t])
+  const dx = b[0]-a[0], dy = b[1]-a[1], length = dx*dx+dy*dy
+  const x = p[0]-a[0], y = p[1]-a[1], t = length ? Math.max(0, Math.min(1, (x*dx+y*dy)/length)) : 0
+  return Math.sqrt((x-t*dx)**2 + (y-t*dy)**2)
 }
 // Counter-clockwise ring without the closing point, tiny edges and points on a straight line.
 export function clean(ring, ccw = true) {
@@ -95,7 +96,14 @@ export function layout(map, { street } = {}) {
   for (const r of map.segment) {
     if (!ROADS.has(r.class) && !MINOR.has(r.class)) continue
     const name = r.names?.primary ?? null
-    lines(r.geometry).forEach((l, i) => (ROADS.has(r.class) ? roads : minor).push({ id: `${r.id}${i || ''}`, name, class: r.class, line: l.map(P) }))
+    const whole = rules => (Array.isArray(rules) ? rules : []).find(q => !q.between || (q.between[0]===0 && q.between[1]===1))
+    const width=whole(r.width_rules)?.width, surface=whole(r.road_surface)?.value, speed=whole(r.speed_limits)?.max_speed
+    const details={
+      width:Number.isFinite(width) && width>=1 && width<=50 ? width : WIDTH[r.class],
+      surface, speedKph:speed?.value>0 ? speed.value * (speed.unit==='mph'?1.609344:1) : undefined,
+      restrictions:r.prohibited_transitions, flags:r.road_flags
+    }
+    lines(r.geometry).forEach((l, i) => (ROADS.has(r.class) ? roads : minor).push({ id: `${r.id}${i || ''}`, name, ...details, class: r.class, line: l.map(P) }))
   }
   const wanted = street?.toLocaleLowerCase()
   const main = wanted ? roads.filter(r => r.name?.toLocaleLowerCase().includes(wanted)) : roads
@@ -111,6 +119,16 @@ export function layout(map, { street } = {}) {
     })
   }
   buildings = apart(buildings)
+  const byID=new Map(buildings.map(b=>[b.id,b]))
+  for(const part of map.building_part??[]){
+    const parent=byID.get(part.building_id)
+    if(!parent || !(part.height>0) || !part.geometry) continue
+    for(const poly of polygons(part.geometry)){
+      const ring=clean(poly[0].map(P))
+      if(ring.length<3 || area(ring)<1)continue
+      ;(parent.parts??=[]).push({ring,holes:poly.slice(1).map(h=>clean(h.map(P),false)).filter(h=>h.length>=3),height:part.height,min:part.min_height??0})
+    }
+  }
   const boxes = buildings.map(b => [Math.min(...b.ring.map(p => p[0])), Math.min(...b.ring.map(p => p[1])), Math.max(...b.ring.map(p => p[0])), Math.max(...b.ring.map(p => p[1]))])
   const nearest = (p, d, skip, max) => {
     let best = max
@@ -152,7 +170,7 @@ export function layout(map, { street } = {}) {
   const rails = map.segment.filter(r => r.class === 'tram').flatMap(r => lines(r.geometry).map(l => l.map(P)))
   const lawns = (map.land_use ?? []).filter(r => ['grass', 'garden', 'flowerbed', 'park', 'village_green'].includes(r.class)).flatMap(r => polygons(r.geometry).map(g => ({ kind: r.class, ring: clean(g[0].map(P)), holes: g.slice(1).map(h => clean(h.map(P), false)) }))).filter(g => g.ring.length > 2 && area(g.ring) > 1)
   return {
-    gates: points(map.infrastructure.filter(o => ['gate', 'lift_gate', 'entrance', 'kissing_gate', 'cattle_grid'].includes(o.class)), () => ({})), rails, lawns, barriers, trees: points((map.land ?? []).filter(r => r.class === 'tree'), r => ({ height: r.height ?? null })).filter(t => close(t.at, 60)), crossings: points(map.infrastructure.filter(o => o.class === 'crossing'), () => ({})), latitude: (s + n) / 2,
+    gates: points(map.infrastructure.filter(o => ['gate', 'lift_gate', 'entrance', 'kissing_gate', 'cattle_grid'].includes(o.class)), () => ({})), rails, lawns, barriers, trees: points((map.land ?? []).filter(r => r.class === 'tree'), r => ({ height: r.height ?? null })).filter(t => close(t.at, 60)), crossings: points(map.infrastructure.filter(o => o.class === 'crossing'), () => ({})), latitude: (s + n) / 2, longitude: (w + e) / 2,
     release: map.release, box: map.box, buildings: near, roads, drives: minor.filter(r => r.class === 'service'), paths: minor.filter(r => r.class !== 'service'), project: P, parkings: map.infrastructure.filter(o => o.class === 'parking').flatMap(o => polygons(o.geometry).map(p => clean(p[0].map(P)))).filter(r => r.length > 2), squares: (map.land_use ?? []).filter(o => ['pedestrian', 'plaza'].includes(o.class)).flatMap(o => polygons(o.geometry).map(p => clean(p[0].map(P)))).filter(r => r.length > 2), streets: main,
     places: points(map.place.filter(p => p.operating_status !== 'permanently_closed' && (p.confidence ?? 0) >= 0.5), r => ({ id: r.id, kind: r.basic_category })),
     numbers: points(map.address, r => ({ street: r.street, number: r.number })),

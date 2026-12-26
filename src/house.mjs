@@ -89,6 +89,7 @@ function pier(F, c, u0, u1, z0, z1, H, { courses = 0, s = 1 } = {}) {
 }
 // Where bay i starts. Some bays are wider than the others.
 function bays(L, s) {
+  if (s.divisions?.length === s.bays + 1) return i => L * s.divisions[Math.max(0, Math.min(s.bays, i))]
   const w = Array.from({ length: s.bays }, (_, i) => s.wide?.find(b => b[0] === i)?.[1] ?? 1), k = L / w.reduce((a, b) => a + b, 0), x = [0]
   for (const v of w) x.push(x.at(-1) + v * k)
   return i => x[Math.max(0, Math.min(s.bays, i))]

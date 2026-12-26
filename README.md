@@ -189,3 +189,17 @@ The files land in `.cobblecat/`. Behind a proxy, set `NODE_USE_ENV_PROXY=1`.
 © OpenStreetMap contributors, Overture Maps Foundation, © Mapterhorn. Show this to players, for example in your game description. More in [NOTICE.md](NOTICE.md).
 
 [Polski](docs/START-PL.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+
+## Local checks
+
+With Node.js 24, run `npm ci`, then `npm run lint`, `npm run types` and `npm test`. Run `npm run format` to apply Prettier to source and test files. The checks workflow is manual only.
+
+The declarations in `types/` mirror `web/`. Copy the matching declaration files alongside the JavaScript modules in a TypeScript game. Run `npm run types` after changing the web API.
+
+## Street details
+
+The exporter keeps the longitude and latitude of the projection origin, reads building parts, road rules and surface data, and follows paged Panoramax results. A building card can include measured bay boundaries, for example `"divisions": [0, 0.18, 0.43, 0.75, 1]`. Supply a source on the card. The numbers are normalized distances along the front, from left to right. This option takes precedence over bays and wide.
+
+Run `node bench/district.mjs` for a reproducible synthetic comparison of block selection, including index construction and equality checks. This benchmark excludes mesh generation.
+
+In filmLook the wipe option sets cycles per second, damage controls windscreen cracks and lite skips bloom and uses lower precision render targets. The room helper builds a local shop, bank or apartment entrance as a single instanced batch. It exposes canMove, height, start and dispose.

@@ -23,6 +23,8 @@ function finish(list, season) {
 const lampAt = (p, up) => { const [y, z, power] = LAMP[p.model ?? p.shape] ?? LAMP.lamp, o = p.object; return up.set(0, 1, 0).applyQuaternion(o.quaternion).y > 0.8 && o.visible ? Object.assign(new THREE.Vector3(0, y, z).applyQuaternion(o.quaternion).add(o.position), { power }) : null }
 
 /**
+ * @param {string} url
+ * @param {{scene:object,camera:object,renderer:object,hour?:number,day?:number,detail?:number,season?:string,land?:boolean,onProgress?:Function,[key:string]:any}} options
  * detail: metres up to which houses are drawn with every window frame.
  * weather: { wet, rain, cloud } from 0 to 1, or DUSK_RAIN. season: 'summer' or 'winter' (trees without leaves), else it follows `day`.
  * A game that has its own sun and sky passes light: false. land: false leaves out the plain ground around the street.
@@ -121,7 +123,7 @@ function dress(world, { renderer, scene, camera, day, season, land, ...rest }) {
   // New pieces arrive while the player moves. Their materials are known by name.
   function look() {
     const list = new Set(); ground.length = plain ? 1 : 0
-    scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (FLOOR.has(m.name)) ground.push(o); list.add(m) } })
+    ;(world.root ?? scene).traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (FLOOR.has(m.name)) ground.push(o); list.add(m) } })
     for (const m of list) wear(m)
   }
   function wear(m) {
@@ -130,7 +132,7 @@ function dress(world, { renderer, scene, camera, day, season, land, ...rest }) {
     finish(list, season); mood.adopt(list)
   }
   // ferret says when it makes a material, so a new piece is right from its first frame.
-  const off = [['material', wear], ['data', (s, d) => { sectors.set(s.id ?? s, entrances(d?.places ?? [])); fresh = true; walls = null }], ['gone', s => { sectors.delete(s.id ?? s); fresh = true; walls = null }]].map(([n, f]) => { const r = world.on(n, f); return () => (world.off ? world.off(n, f) : typeof r === 'function' && r()) })
+  const off = [['material', wear], ['show', () => { fresh = true }], ['data', (s, d) => { sectors.set(s.id ?? s, entrances(d?.places ?? [])); fresh = true; walls = null }], ['gone', s => { sectors.delete(s.id ?? s); fresh = true; walls = null }]].map(([n, f]) => { const r = world.on(n, f); return () => (world.off ? world.off(n, f) : typeof r === 'function' && r()) })
   if (land) { plain = new THREE.Mesh(new THREE.CircleGeometry(6000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: season === 'winter' ? 0x5c574a : 0x7c8468, roughness: 1 })); plain.receiveShadow = false; plain.name = 'cobblecat-land'; scene.add(plain); ground.push(plain) }
   const city = {
     world, info, mood, light: mood.light, weather: mood.weather, setWeather: mood.setWeather, setHour: mood.setHour, start: info.start && new THREE.Vector3(...info.start), look: info.look && new THREE.Vector3(...info.look),
@@ -141,7 +143,7 @@ function dress(world, { renderer, scene, camera, day, season, land, ...rest }) {
     /** Once per frame, after world.update. */
     update(dt) {
       camera.updateWorldMatrix(true, false); eye.setFromMatrixPosition(camera.matrixWorld)
-      if (fresh || frame++ % 20 === 0) { look(); if (fresh) { mood.lampsMoved(); mood.touch() } fresh = false }
+      if (fresh || (!world.root && frame++ % 20 === 0)) { look(); if (fresh) { mood.lampsMoved(); mood.touch() } fresh = false }
       if (plain && eye.distanceTo(last) > 30) { last.copy(eye); plain.position.set(eye.x, (info.floor ?? -10) - 0.3, eye.z) }
       mood.update(eye, dt)
     },

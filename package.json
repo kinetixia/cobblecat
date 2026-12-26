@@ -13,18 +13,24 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "esbuild src/cli.mjs --bundle --platform=node --format=esm --target=node20 --loader:.wasm=binary --loader:.html=text --outfile=dist/cobblecat.mjs && cp web/city.js web/mood.js web/film.js dist/ && esbuild web/walk.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=dist/walk.js",
-    "test": "npm run build && node --test test/*.test.mjs"
+    "build": "esbuild src/cli.mjs --bundle --platform=node --format=esm --target=node20 --loader:.wasm=binary --loader:.html=text --outfile=dist/cobblecat.mjs && cp web/city.js web/mood.js web/film.js web/room.js dist/ && esbuild web/walk.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=dist/walk.js",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "lint": "eslint src test web",
+    "format": "prettier --write \"{src,test,web}/**/*.{js,mjs}\"",
+    "types": "tsc -p tsconfig.types.json && tsc --noEmit --target ES2022 --module NodeNext types/*.d.ts"
   },
   "devDependencies": {
     "@jsquash/webp": "^1.5.0",
     "earcut": "^3.3.0",
     "esbuild": "^0.28.2",
+    "eslint": "9.39.1",
     "hyparquet": "^1.35.3",
     "hyparquet-compressors": "^1.1.5",
     "jpeg-js": "^0.4.4",
     "meshoptimizer": "^1.3.0",
     "polygon-clipping": "^0.15.7",
-    "three": "^0.188.0"
+    "prettier": "3.6.2",
+    "three": "^0.188.0",
+    "typescript": "5.9.3"
   }
 }

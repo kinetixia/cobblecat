@@ -127,10 +127,23 @@ export function raise(b, l, lang) {
   const o = facade(b, l, lang), ready = m => { const w = WALLS[b.style.wallMaterial]; if (w !== 'wall' && m.groups.wall) { m.groups[w] = m.groups.wall; delete m.groups.wall } m.lift(b.base); return m }, h = house(b, b.style, o)
   b.doors = h.doors
   for (const t of h.texts) write(h.mesh, { ...t, at: t.at.map((v, k) => v + (t.n[k] ?? 0) * 0.02) })
+  // Measured rooftop volumes, shared by both levels of detail.
+  const distant = house(b, b.style, { ...o, far: true }).mesh
+  for(const part of b.parts??[]){
+    const base=Math.max(h.height,part.min)
+    if(part.height<=base+0.1) continue
+    for(const mesh of [h.mesh,distant]){
+      mesh.flat('roof',part.ring,part.holes,part.height,b.style.roofColor)
+      for (const ring of [part.ring,...part.holes]) ring.forEach((p,i)=>{
+        const q=ring[(i+1)%ring.length]
+        mesh.face('wall',[[...p,base],[...q,base],[...q,part.height],[...p,part.height]],b.style.wall)
+      })
+    }
+  }
   const deep = Math.max(0, ...b.edges.flatMap(e => { const n = Math.ceil(e.L / 3); return Array.from({ length: n + 1 }, (_, i) => b.base - l.ground.walk([e.a[0] + (e.t[0] * e.L * i) / n + e.out[0] * 0.3, e.a[1] + (e.t[1] * e.L * i) / n + e.out[1] * 0.3])) })) + 0.5, name = b.number ? `${o.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`
   b.stairs = h.stairs.map(({ a, b: e, wide }) => ({ a: [a[0], a[1], a[2] + b.base], b: [e[0], e[1], e[2] + b.base], wide }))
   const stop = crooked => collision(b, h.height + deep, crooked).map(c => ({ name, position: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), tag: 'building', surface: { plaster: 'Plaster', brick: 'Brick', concrete: 'Concrete', stone: 'Limestone' }[b.style.wallMaterial], box: c.size.map(r3) }))
-  return { b, tall: h.height, near: ready(h.mesh), far: ready(house(b, b.style, { ...o, far: true }).mesh), walls: () => stop(true), solids: [...b.stairs.map(ramp), ...stop(false)] }
+  return { b, tall: h.height, near: ready(h.mesh), far: ready(distant), walls: () => stop(true), solids: [...b.stairs.map(ramp), ...stop(false)] }
 }
 // A block whose top face goes through `at`, turned and climbing along its two sides.
 function tilted(c, tag, surface, thick) {
@@ -162,7 +175,7 @@ export function about(l, box, name, draft) {
     const a = line[i - 1], b = line[i], d = [b[0] - a[0], b[1] - a[1]], long = Math.hypot(...d) || 1, t = Math.max(0, Math.min(1, ((mid[0] - a[0]) * d[0] + (mid[1] - a[1]) * d[1]) / long ** 2)), at = [a[0] + d[0] * t, a[1] + d[1] * t], far = Math.hypot(at[0] - mid[0], at[1] - mid[1])
     if (far < best) { best = far; p = at; const k = (t > 0.5 ? -4 : 4) / long; q = [at[0] + d[0] * k, at[1] + d[1] * k] }
   }
-  return { name, ...(draft && { draft }), credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] }
+  return { name, ...(draft && { draft }), credit: CREDIT, latitude: l.latitude, longitude: l.longitude, seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] }
 }
 export const propAt = ([n, x, y, z, turn, size, lean]) => ({ shape: n, position: Y([x, y, z]), rotation: stand(turn, lean), scale: [size, size, size].map(r3) })
 // These throw no shadow.

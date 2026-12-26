@@ -14,6 +14,7 @@ const part = more => v => { const all = { bay: int(0, 60), bays: int(1, 60), ...
 // These have no guess: a house gets them only when somebody saw them.
 export const EXTRAS = {
   faces: v => typeof v === 'string' && !!v.trim() && v.length < 80, accent: hex, shopFrame: hex, heads: one('none', 'flat', 'pointed', 'round'), rail: one('iron', 'stone'), frieze: bool, bands: bool, balustrade: bool,
+  divisions: v => Array.isArray(v) && v.length >= 2 && v.length <= 61 && v[0] === 0 && v.at(-1) === 1 && v.every((x,i) => num(0,1)(x) && (!i || x > v[i-1])),
   wide: v => Array.isArray(v) && v.length <= 60 && v.every(b => Array.isArray(b) && b.length === 2 && int(0, 60)(b[0]) && num(0.5, 3)(b[1])),
   centre: part({ wall: hex }), crown: part({ shape: one(...GABLES), height: num(0.6, 9), wall: hex, roof: hex, clock: bool, spire: num(1, 9) }), oriel: part({ from: int(1, 60), to: int(1, 60), shape: one('square', 'slanted', 'round'), depth: num(0.4, 1.6), glass: bool, wall: hex, roof: hex })
 }
@@ -68,7 +69,7 @@ export function style(b, card = {}, width = 20, size = 200, free = 0) {
   }
   const s = { ...guess, ...map, ...card }
   if (s.wallMaterial === 'brick' && !card.wall && !map.wall) s.wall = r.pick(['#8e5140', '#9a5c46', '#7d4a3c'])
-  s.bays = card.bays ?? Math.max(1, Math.round(width / r.range(2.4, 2.9)))
+  s.bays = card.divisions ? card.divisions.length - 1 : card.bays ?? Math.max(1, Math.round(width / r.range(2.4, 2.9)))
   s.gate = card.gate ?? (s.bays > 4 ? Math.floor(s.bays / 2) : -1)
   if (!card.balconies) {
     const up = r.next() < 0.6 && !modern ? 1 + Math.floor(r.next() * 2) : 0

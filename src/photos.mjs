@@ -7,9 +7,20 @@ const open = /^(CC-BY-SA|CC-BY|CC0|etalab|LO-|ODbL)/i
 const turn = a => ((((a + 180) % 360) + 360) % 360) - 180
 const middle = e => [e.a[0] + (e.t[0] * e.L) / 2, e.a[1] + (e.t[1] * e.L) / 2]
 
-export async function search(box, project) {
-  const { features = [] } = await (await get(`${API}?bbox=${box.map(v => v.toFixed(6)).join(',')}&limit=500`)).json(), out = []
-  for (const f of features) {
+export async function search(box, project, request = get) {
+  const features = new Map(), out = [], seen = new Set()
+  let url = `${API}?bbox=${box.map(v => v.toFixed(6)).join(',')}&limit=500`
+  while (url && !seen.has(url) && seen.size < 20) {
+    seen.add(url)
+    let page
+    try { page = await (await request(url)).json() }
+    catch (e) { if (!features.size) throw e; break }
+    for (const f of page.features ?? []) features.set(f.id, f)
+    const next = page.links?.find(link => link.rel === 'next')?.href
+    url = next ? new URL(next, url).href : null
+    if (url && new URL(url).origin !== new URL(API).origin) break
+  }
+  for (const f of features.values()) {
     const p = f.properties ?? {}, lens = p['pers:interior_orientation'] ?? {}, link = f.assets?.[lens.field_of_view === 360 ? 'hd' : 'sd']?.href
     if (!link || new URL(link).protocol !== 'https:' || !open.test(p.license ?? '') || f.geometry?.type !== 'Point') continue
     out.push({ id: f.id, at: project(f.geometry.coordinates), url: link, facing: Number.isFinite(p['view:azimuth']) ? p['view:azimuth'] : null, round: lens.field_of_view === 360, fov: lens.field_of_view ?? 65, date: String(p.datetime ?? '').slice(0, 10), author: f.providers?.at(-1)?.name ?? 'unknown', licence: p.license, page: `https://api.panoramax.xyz/#focus=pic&pic=${encodeURIComponent(f.id)}` })

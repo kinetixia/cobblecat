@@ -3607,10 +3607,10 @@ var require_decoder = __commonJS({
           if (frames.length != 1)
             throw new Error("only single frame JPEGs supported");
           for (var i = 0; i < frames.length; i++) {
-            var cp = frames[i].components;
-            for (var j in cp) {
-              cp[j].quantizationTable = quantizationTables[cp[j].quantizationIdx];
-              delete cp[j].quantizationIdx;
+            var cp2 = frames[i].components;
+            for (var j in cp2) {
+              cp2[j].quantizationTable = quantizationTables[cp2[j].quantizationIdx];
+              delete cp2[j].quantizationIdx;
             }
           }
           this.width = frame.samplesPerLine;
@@ -3885,7 +3885,7 @@ var require_jpeg_js = __commonJS({
 });
 
 // src/cli.mjs
-import { mkdir as mkdir3, readFile as readFile4, writeFile as writeFile2 } from "node:fs/promises";
+import { mkdir as mkdir3, rm as rm3, readFile as readFile5, writeFile as writeFile2 } from "node:fs/promises";
 import { join as join4, resolve as resolve3 } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -12468,7 +12468,8 @@ var compressors = {
 var HOST = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/";
 var LAYERS = {
   building: ["buildings", ["id", "geometry", "bbox", "names", "height", "num_floors", "facade_color", "facade_material", "roof_shape", "roof_color", "class", "subtype", "is_underground", "sources"]],
-  segment: ["transportation", ["id", "geometry", "bbox", "names", "class", "subtype"]],
+  building_part: ["buildings", ["id", "building_id", "geometry", "bbox", "height", "min_height", "num_floors", "roof_color", "facade_color"]],
+  segment: ["transportation", ["id", "geometry", "bbox", "names", "class", "subtype", "width_rules", "road_surface", "speed_limits", "prohibited_transitions", "road_flags"]],
   infrastructure: ["base", ["id", "geometry", "bbox", "class"]],
   land: ["base", ["id", "geometry", "bbox", "subtype", "class", "height"]],
   land_use: ["base", ["id", "geometry", "bbox", "subtype", "class"]],
@@ -12523,8 +12524,8 @@ async function readFile(entry, columns, box) {
   let start = 0;
   for (const g of metadata.row_groups) {
     const end = start + Number(g.num_rows);
-    const stat3 = (name) => g.columns.find((c) => c.meta_data.path_in_schema.join(".") === `bbox.${name}`)?.meta_data.statistics;
-    const b = { xmin: stat3("xmin")?.min_value ?? -180, xmax: stat3("xmax")?.max_value ?? 180, ymin: stat3("ymin")?.min_value ?? -90, ymax: stat3("ymax")?.max_value ?? 90 };
+    const stat4 = (name) => g.columns.find((c) => c.meta_data.path_in_schema.join(".") === `bbox.${name}`)?.meta_data.statistics;
+    const b = { xmin: stat4("xmin")?.min_value ?? -180, xmax: stat4("xmax")?.max_value ?? 180, ymin: stat4("ymin")?.min_value ?? -90, ymax: stat4("ymax")?.max_value ?? 90 };
     if (hits(b, box)) {
       const part2 = await parquetReadObjects({ file, metadata, compressors, rowStart: start, rowEnd: end, columns: columns.filter((c) => have.has(c)) });
       for (const r of part2) if (hits(r.bbox, box)) rows.push(r);
@@ -14124,8 +14125,9 @@ function inside(p, ring) {
   return r;
 }
 function toSegment(p, a, b) {
-  const d = sub(b, a), l = d[0] ** 2 + d[1] ** 2, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0;
-  return dist(p, [a[0] + d[0] * t, a[1] + d[1] * t]);
+  const dx = b[0] - a[0], dy = b[1] - a[1], length = dx * dx + dy * dy;
+  const x = p[0] - a[0], y = p[1] - a[1], t = length ? Math.max(0, Math.min(1, (x * dx + y * dy) / length)) : 0;
+  return Math.sqrt((x - t * dx) ** 2 + (y - t * dy) ** 2);
 }
 function clean(ring, ccw = true) {
   let r = ring.map((p) => [p[0], p[1]]);
@@ -14199,7 +14201,16 @@ function layout(map, { street } = {}) {
   for (const r of map.segment) {
     if (!ROADS.has(r.class) && !MINOR.has(r.class)) continue;
     const name = r.names?.primary ?? null;
-    lines(r.geometry).forEach((l, i) => (ROADS.has(r.class) ? roads : minor).push({ id: `${r.id}${i || ""}`, name, class: r.class, line: l.map(P) }));
+    const whole = (rules) => (Array.isArray(rules) ? rules : []).find((q) => !q.between || q.between[0] === 0 && q.between[1] === 1);
+    const width = whole(r.width_rules)?.width, surface3 = whole(r.road_surface)?.value, speed = whole(r.speed_limits)?.max_speed;
+    const details = {
+      width: Number.isFinite(width) && width >= 1 && width <= 50 ? width : WIDTH[r.class],
+      surface: surface3,
+      speedKph: speed?.value > 0 ? speed.value * (speed.unit === "mph" ? 1.609344 : 1) : void 0,
+      restrictions: r.prohibited_transitions,
+      flags: r.road_flags
+    };
+    lines(r.geometry).forEach((l, i) => (ROADS.has(r.class) ? roads : minor).push({ id: `${r.id}${i || ""}`, name, ...details, class: r.class, line: l.map(P) }));
   }
   const wanted = street?.toLocaleLowerCase();
   const main2 = wanted ? roads.filter((r) => r.name?.toLocaleLowerCase().includes(wanted)) : roads;
@@ -14215,6 +14226,16 @@ function layout(map, { street } = {}) {
     });
   }
   buildings = apart(buildings);
+  const byID = new Map(buildings.map((b) => [b.id, b]));
+  for (const part2 of map.building_part ?? []) {
+    const parent = byID.get(part2.building_id);
+    if (!parent || !(part2.height > 0) || !part2.geometry) continue;
+    for (const poly of polygons(part2.geometry)) {
+      const ring = clean(poly[0].map(P));
+      if (ring.length < 3 || area(ring) < 1) continue;
+      (parent.parts ??= []).push({ ring, holes: poly.slice(1).map((h) => clean(h.map(P), false)).filter((h) => h.length >= 3), height: part2.height, min: part2.min_height ?? 0 });
+    }
+  }
   const boxes = buildings.map((b) => [Math.min(...b.ring.map((p) => p[0])), Math.min(...b.ring.map((p) => p[1])), Math.max(...b.ring.map((p) => p[0])), Math.max(...b.ring.map((p) => p[1]))]);
   const nearest = (p, d, skip2, max) => {
     let best = max;
@@ -14286,6 +14307,7 @@ function layout(map, { street } = {}) {
     trees: points((map.land ?? []).filter((r) => r.class === "tree"), (r) => ({ height: r.height ?? null })).filter((t) => close(t.at, 60)),
     crossings: points(map.infrastructure.filter((o2) => o2.class === "crossing"), () => ({})),
     latitude: (s + n) / 2,
+    longitude: (w + e) / 2,
     release: map.release,
     box: map.box,
     buildings: near,
@@ -15698,6 +15720,7 @@ var EXTRAS = {
   frieze: bool,
   bands: bool,
   balustrade: bool,
+  divisions: (v) => Array.isArray(v) && v.length >= 2 && v.length <= 61 && v[0] === 0 && v.at(-1) === 1 && v.every((x, i) => num(0, 1)(x) && (!i || x > v[i - 1])),
   wide: (v) => Array.isArray(v) && v.length <= 60 && v.every((b) => Array.isArray(b) && b.length === 2 && int(0, 60)(b[0]) && num(0.5, 3)(b[1])),
   centre: part({ wall: hex2 }),
   crown: part({ shape: one(...GABLES), height: num(0.6, 9), wall: hex2, roof: hex2, clock: bool, spire: num(1, 9) }),
@@ -15795,7 +15818,7 @@ function style(b, card = {}, width = 20, size = 200, free = 0) {
   };
   const s = { ...guess, ...map, ...card };
   if (s.wallMaterial === "brick" && !card.wall && !map.wall) s.wall = r.pick(["#8e5140", "#9a5c46", "#7d4a3c"]);
-  s.bays = card.bays ?? Math.max(1, Math.round(width / r.range(2.4, 2.9)));
+  s.bays = card.divisions ? card.divisions.length - 1 : card.bays ?? Math.max(1, Math.round(width / r.range(2.4, 2.9)));
   s.gate = card.gate ?? (s.bays > 4 ? Math.floor(s.bays / 2) : -1);
   if (!card.balconies) {
     const up = r.next() < 0.6 && !modern2 ? 1 + Math.floor(r.next() * 2) : 0;
@@ -15893,7 +15916,7 @@ function smoothed(g) {
 function terrain(map, roads) {
   const s = surface2(map), CELL2 = 16, REACH2 = 9, grid = /* @__PURE__ */ new Map();
   for (const r of roads) for (let i = 1; i < r.line.length; i++) {
-    const a = r.line[i - 1], b = r.line[i], half2 = WIDTH[r.class] / 2, m = half2 + REACH2, seg = { a, b, half: half2, foot: r.class === "pedestrian", flush: r.look?.kerb === false };
+    const a = r.line[i - 1], b = r.line[i], half2 = (r.width ?? WIDTH[r.class]) / 2, m = half2 + REACH2, seg = { a, b, half: half2, foot: r.class === "pedestrian", flush: r.look?.kerb === false };
     for (let x = Math.floor((Math.min(a[0], b[0]) - m) / CELL2); x <= Math.floor((Math.max(a[0], b[0]) + m) / CELL2); x++) for (let y = Math.floor((Math.min(a[1], b[1]) - m) / CELL2); y <= Math.floor((Math.max(a[1], b[1]) + m) / CELL2); y++) {
       const k = `${x},${y}`;
       if (!grid.has(k)) grid.set(k, []);
@@ -16201,6 +16224,7 @@ function pier(F, c, u0, u1, z0, z1, H, { courses = 0, s = 1 } = {}) {
   }
 }
 function bays(L, s) {
+  if (s.divisions?.length === s.bays + 1) return (i) => L * s.divisions[Math.max(0, Math.min(s.bays, i))];
   const w = Array.from({ length: s.bays }, (_, i) => s.wide?.find((b) => b[0] === i)?.[1] ?? 1), k = L / w.reduce((a, b) => a + b, 0), x = [0];
   for (const v of w) x.push(x.at(-1) + v * k);
   return (i) => x[Math.max(0, Math.min(s.bays, i))];
@@ -17183,6 +17207,7 @@ var even = (line) => {
   }
   return out;
 };
+var stoneRoad = (r) => r.surface === "cobblestone" || r.surface === "sett" || r.surface === "paving_stones" || !r.surface && r.class in SURFACE;
 var SURFACE = { pedestrian: ["stone", "#77726b"], living_street: ["stone", "#726e68"] };
 var LINES = ["tertiary", "secondary", "primary", "trunk"];
 var TILE = 96;
@@ -17197,13 +17222,13 @@ function ground(l, box, { tile = TILE, from = box } = {}) {
     if (!tiles.has(k)) tiles.set(k, new Mesh());
     return tiles.get(k);
   };
-  const roads = [...l.roads, ...l.drives].map((r, i) => ({ ...r, i, layer: Math.floor(dice(`road${r.id}`).next() * 6), half: WIDTH[r.class] / 2, line: even(r.line) })).filter((r) => r.line.length > 1);
+  const roads = [...l.roads, ...l.drives].map((r, i) => ({ ...r, i, layer: Math.floor(dice(`road${r.id}`).next() * 6), half: (r.width ?? WIDTH[r.class]) / 2, line: even(r.line) })).filter((r) => r.line.length > 1);
   const near = (r) => r.line.some(ok), drawn = roads.filter(near), inRoad = (p, skip2) => drawn.some((r) => r.i !== skip2 && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half - 0.1));
   const crossed = (p, skip2) => drawn.some((r) => r.i !== skip2 && r.class !== "service" && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 1.5));
   const drives = (p) => drawn.some((r) => r.class === "service" && r.line.some((q, i) => i && toSegment(p, r.line[i - 1], q) < r.half + 0.3));
   drawn.forEach((r) => {
     const on2 = r.class === "service" ? yard : flat;
-    const look2 = r.look ?? {}, [L, R] = ribbon(r.line, r.half), joins = r.class === "service" && drawn.some((o2) => o2.look?.kerb === false && [r.line[0], r.line.at(-1)].some((p) => o2.line.some((q, i) => i && toSegment(p, o2.line[i - 1], q) < o2.half + 6))), [kind, own] = joins ? ["stone", "#75726d"] : SURFACE[r.class] ?? ["asphalt", r.class === "service" ? "#5a5a5a" : "#4c4d50"], c = look2.road ?? own, z = (r.class === "service" ? 2e-3 : 0.01) + r.layer * 3e-3, n = r.line.length;
+    const look2 = r.look ?? {}, [L, R] = ribbon(r.line, r.half), joins = r.class === "service" && drawn.some((o2) => o2.look?.kerb === false && [r.line[0], r.line.at(-1)].some((p) => o2.line.some((q, i) => i && toSegment(p, o2.line[i - 1], q) < o2.half + 6))), [kind, own] = joins || stoneRoad(r) ? SURFACE[r.class] ?? ["stone", "#75726d"] : ["asphalt", r.class === "service" ? "#5a5a5a" : "#4c4d50"], c = look2.road ?? own, z = (r.class === "service" ? 2e-3 : 0.01) + r.layer * 3e-3, n = r.line.length;
     const [KL, KR] = ribbon(r.line, r.half + 0.16), d = dice(`road${r.id}`);
     for (let i = 1; i < n; i++) {
       if (!ok(r.line[i - 1]) && !ok(r.line[i])) continue;
@@ -17418,9 +17443,9 @@ function footing(l, box, sector) {
     return { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], size: [Math.hypot(L, b[2] - a[2]) + 0.04, width], turn: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, climb: [(b[2] - a[2]) / L, 0] };
   };
   for (const r of l.roads) {
-    const line = even(r.line), half2 = WIDTH[r.class] / 2;
+    const line = even(r.line), half2 = (r.width ?? WIDTH[r.class]) / 2;
     if (line.length < 2) continue;
-    for (const p of pieces(crossings(line, sector).map((p2) => [...p2, g.road(p2) + 0.03]), (a, b) => ok(a) || ok(b), sector)) roads.push({ ...slab(p, half2 * 2), stone: r.class in SURFACE });
+    for (const p of pieces(crossings(line, sector).map((p2) => [...p2, g.road(p2) + 0.03]), (a, b) => ok(a) || ok(b), sector)) roads.push({ ...slab(p, half2 * 2), stone: stoneRoad(r) });
     for (const [off, width] of [[0.9, 1.76], [2.9, 2.3]]) for (const side2 of ribbon(line, half2 + off)) for (const p of pieces(crossings(side2, sector).map((p2) => [...p2, g.walk(p2)]), (a, b) => (ok(a) || ok(b)) && g.edge(a) > off - 0.2 && g.edge(b) > off - 0.2, sector)) tiles.push(slab(p, width));
   }
   const houses = l.buildings.map((b) => ({ b, x: b.ring.map((p) => p[0]), y: b.ring.map((p) => p[1]) })).map(({ b, x, y }) => ({ b, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] }));
@@ -17631,7 +17656,7 @@ function placements(l, box, buildings, { cars = 0.45 } = {}) {
     let q;
     for (const r of l.roads) if (r.class !== "pedestrian") r.line.forEach((p, i) => {
       const a = r.line[i - 1], d = a ? toSegment(c.at, a, p) : 9;
-      if (d < 3 && (!q || d < q.d)) q = { d, a, b: p, half: WIDTH[r.class] / 2 };
+      if (d < 3 && (!q || d < q.d)) q = { d, a, b: p, half: (r.width ?? WIDTH[r.class]) / 2 };
     });
     if (q) for (const s of [1, -1]) {
       const L = dist(q.a, q.b), t = [(q.b[0] - q.a[0]) / L, (q.b[1] - q.a[1]) / L], p = [c.at[0] + s * (t[1] * (q.half + 0.45) - t[0] * 2.1), c.at[1] + s * (-t[0] * (q.half + 0.45) - t[1] * 2.1)];
@@ -17639,7 +17664,7 @@ function placements(l, box, buildings, { cars = 0.45 } = {}) {
     }
   }
   l.roads.forEach((r, k) => {
-    const d = dice(`cars${r.id}`), half2 = WIDTH[r.class] / 2;
+    const d = dice(`cars${r.id}`), half2 = (r.width ?? WIDTH[r.class]) / 2;
     if (!cars || ["pedestrian", "secondary", "primary", "trunk"].includes(r.class)) return;
     const line = even(r.line), long = line.slice(1).reduce((s, p, i) => s + dist(line[i], p), 0), at = (u) => {
       for (let i = 1; i < line.length; i++) {
@@ -17660,7 +17685,7 @@ function placements(l, box, buildings, { cars = 0.45 } = {}) {
   });
   for (const r of l.roads) {
     if (!["residential", "unclassified", ...LINES].includes(r.class) || r.look?.lamp) continue;
-    const line = even(r.line), long = line.slice(1).reduce((s2, p, i) => s2 + dist(line[i], p), 0), known2 = l.objects.filter((q) => q.kind === "street_lamp" && line.some((w, i) => i && toSegment(q.at, line[i - 1], w) < 12)).length, half2 = WIDTH[r.class] / 2;
+    const line = even(r.line), long = line.slice(1).reduce((s2, p, i) => s2 + dist(line[i], p), 0), known2 = l.objects.filter((q) => q.kind === "street_lamp" && line.some((w, i) => i && toSegment(q.at, line[i - 1], w) < 12)).length, half2 = (r.width ?? WIDTH[r.class]) / 2;
     if (known2 > long / 80) continue;
     let u = 0, next = 12, s = 1;
     for (let i = 1; i < line.length; i++) {
@@ -20342,13 +20367,25 @@ function raise(b, l, lang) {
   }, h = house(b, b.style, o2);
   b.doors = h.doors;
   for (const t of h.texts) write(h.mesh, { ...t, at: t.at.map((v, k) => v + (t.n[k] ?? 0) * 0.02) });
+  const distant2 = house(b, b.style, { ...o2, far: true }).mesh;
+  for (const part2 of b.parts ?? []) {
+    const base = Math.max(h.height, part2.min);
+    if (part2.height <= base + 0.1) continue;
+    for (const mesh of [h.mesh, distant2]) {
+      mesh.flat("roof", part2.ring, part2.holes, part2.height, b.style.roofColor);
+      for (const ring of [part2.ring, ...part2.holes]) ring.forEach((p, i) => {
+        const q = ring[(i + 1) % ring.length];
+        mesh.face("wall", [[...p, base], [...q, base], [...q, part2.height], [...p, part2.height]], b.style.wall);
+      });
+    }
+  }
   const deep = Math.max(0, ...b.edges.flatMap((e) => {
     const n = Math.ceil(e.L / 3);
     return Array.from({ length: n + 1 }, (_, i) => b.base - l.ground.walk([e.a[0] + e.t[0] * e.L * i / n + e.out[0] * 0.3, e.a[1] + e.t[1] * e.L * i / n + e.out[1] * 0.3]));
   })) + 0.5, name = b.number ? `${o2.street} ${b.number}` : `Building ${b.id.slice(0, 8)}`;
   b.stairs = h.stairs.map(({ a, b: e, wide }) => ({ a: [a[0], a[1], a[2] + b.base], b: [e[0], e[1], e[2] + b.base], wide }));
   const stop = (crooked) => collision(b, h.height + deep, crooked).map((c) => ({ name, position: Y([...c.at, b.base + (h.height - deep) / 2]), rotation: spin(c.turn), tag: "building", surface: { plaster: "Plaster", brick: "Brick", concrete: "Concrete", stone: "Limestone" }[b.style.wallMaterial], box: c.size.map(r3) }));
-  return { b, tall: h.height, near: ready2(h.mesh), far: ready2(house(b, b.style, { ...o2, far: true }).mesh), walls: () => stop(true), solids: [...b.stairs.map(ramp2), ...stop(false)] };
+  return { b, tall: h.height, near: ready2(h.mesh), far: ready2(distant2), walls: () => stop(true), solids: [...b.stairs.map(ramp2), ...stop(false)] };
 }
 function tilted(c, tag, surface3, thick) {
   const a = c.turn * Math.PI / 180, R = [Math.cos(a), c.climb[0], -Math.sin(a)], B = [Math.sin(a), c.climb[1], Math.cos(a)], unit2 = (v) => {
@@ -20409,7 +20446,7 @@ function about(l, box, name, draft) {
       q = [at[0] + d[0] * k, at[1] + d[1] * k];
     }
   }
-  return { name, ...draft && { draft }, credit: CREDIT, latitude: r3(l.latitude), seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] };
+  return { name, ...draft && { draft }, credit: CREDIT, latitude: l.latitude, longitude: l.longitude, seaLevel: r3(l.ground.zero), start: Y([...p, l.ground.road(p)]), look: Y([...q, l.ground.road(q)]), box: [r3(box[0]), r3(-box[3]), r3(box[2]), r3(-box[1])] };
 }
 var propAt = ([n, x, y, z, turn2, size, lean]) => ({ shape: n, position: Y([x, y, z]), rotation: stand(turn2, lean), scale: [size, size, size].map(r3) });
 var LYING = ["pavement", "asphalt", "stone", "grass", "paint", "sign", "mark", "pane"];
@@ -20533,7 +20570,7 @@ function places(l, name) {
     for (const [i, d] of shops2.entries()) if (!d.category) list2.push({ id: `${b.id}/front${i}`, kind: d.room === "plain" ? "shop" : { food: "supermarket", tables: "restaurant", beauty: "salon", books: "shop", flowers: "shop" }[d.room] ?? d.room, building: b.id, at: Y2(mid, b.base), entrances: [door(d)], source: "guess" });
     if (!b.far && (b.street || main2.length)) list2.push({ id: `${b.id}/home`, kind: ["shed"].includes(b.style.style) ? "garage" : "home", building: b.id, ...b.number && { address: `${b.edges.find((e) => e.main)?.street ?? ""} ${b.number}`.trim() }, at: Y2(mid, b.base), entrances: main2.map(door), area: size, floors: b.style.floors, source: "map" });
   }
-  const road = (r, foot) => ({ ...r.name && { name: r.name }, line: r.line.map((p) => Y2(p, l.ground.road(p))), width: WIDTH[r.class], class: r.class, foot });
+  const road = (r, foot) => ({ ...r.name && { name: r.name }, line: r.line.map((p) => Y2(p, l.ground.road(p))), id: r.id, width: r.width ?? WIDTH[r.class], surface: r.surface, speedKph: r.speedKph, restrictions: r.restrictions, flags: r.flags, class: r.class, foot });
   const areas = [...l.parkings.map((p) => ({ kind: "parking", ring: p.map(flat) })), ...l.lawns.filter((g) => ["park", "garden"].includes(g.kind)).map((g) => ({ kind: "park", ring: g.ring.map(flat) })), ...l.squares.map((r) => ({ kind: "square", ring: r.map(flat) })), ...l.buildings.flatMap((b) => b.holes.filter((h) => Math.abs(area(h)) > 25).map((h) => ({ kind: "courtyard", building: b.id, ring: h.map(flat) })))];
   return { format: "cobblecat-places", version: 1, name, places: list2, roads: [...l.roads.map((r) => road(r, ["pedestrian", "living_street"].includes(r.class))), ...l.drives.map((r) => road(r, false)), ...l.paths.map((r) => road(r, true))], areas };
 }
@@ -20781,9 +20818,24 @@ var REACH = 45;
 var open2 = /^(CC-BY-SA|CC-BY|CC0|etalab|LO-|ODbL)/i;
 var turn = (a) => ((a + 180) % 360 + 360) % 360 - 180;
 var middle2 = (e) => [e.a[0] + e.t[0] * e.L / 2, e.a[1] + e.t[1] * e.L / 2];
-async function search(box, project) {
-  const { features = [] } = await (await get(`${API}?bbox=${box.map((v) => v.toFixed(6)).join(",")}&limit=500`)).json(), out = [];
-  for (const f of features) {
+async function search(box, project, request = get) {
+  const features = /* @__PURE__ */ new Map(), out = [], seen = /* @__PURE__ */ new Set();
+  let url = `${API}?bbox=${box.map((v) => v.toFixed(6)).join(",")}&limit=500`;
+  while (url && !seen.has(url) && seen.size < 20) {
+    seen.add(url);
+    let page;
+    try {
+      page = await (await request(url)).json();
+    } catch (e) {
+      if (!features.size) throw e;
+      break;
+    }
+    for (const f of page.features ?? []) features.set(f.id, f);
+    const next = page.links?.find((link) => link.rel === "next")?.href;
+    url = next ? new URL(next, url).href : null;
+    if (url && new URL(url).origin !== new URL(API).origin) break;
+  }
+  for (const f of features.values()) {
     const p = f.properties ?? {}, lens = p["pers:interior_orientation"] ?? {}, link = f.assets?.[lens.field_of_view === 360 ? "hd" : "sd"]?.href;
     if (!link || new URL(link).protocol !== "https:" || !open2.test(p.license ?? "") || f.geometry?.type !== "Point") continue;
     out.push({ id: f.id, at: project(f.geometry.coordinates), url: link, facing: Number.isFinite(p["view:azimuth"]) ? p["view:azimuth"] : null, round: lens.field_of_view === 360, fov: lens.field_of_view ?? 65, date: String(p.datetime ?? "").slice(0, 10), author: f.providers?.at(-1)?.name ?? "unknown", licence: p.license, page: `https://api.panoramax.xyz/#focus=pic&pic=${encodeURIComponent(f.id)}` });
@@ -20952,7 +21004,17 @@ async function install(web, game, { name, say = console.log } = {}) {
   await mkdir(to, { recursive: true });
   await mkdir(code, { recursive: true });
   let bytes = 0;
-  if (sectors) {
+  if (sectors && world.archive) {
+    const file = world.archive.file;
+    if (!/^[a-f0-9]{24}\.pack$/.test(file)) throw Error("Unexpected map archive filename");
+    const source = join2(web, "world", file);
+    bytes = (await stat2(source)).size;
+    if (bytes !== world.archive.bytes) throw Error("Incomplete packed world");
+    await mkdir(join2(to, short), { recursive: true });
+    await copyFile(source, join2(to, short, file));
+    await copyFile(join2(web, "world", "world.json"), join2(to, short, "world.json"));
+    say("Serve .pack with HTTP byte-range support.");
+  } else if (sectors) {
     for (const d of ["near", "far", "data"]) {
       const at = join2(to, short, d);
       await mkdir(at, { recursive: true });
@@ -20964,6 +21026,7 @@ async function install(web, game, { name, say = console.log } = {}) {
     }
   } else for (const end of [".glb", "-far.glb", "-solid.glb", "-places.json"]) await copyFile(join2(web, pick + end), join2(to, short + end));
   for (const f of ["city.js", "mood.js", "film.js"]) await copyFile(join2(web, f), join2(code, f));
+  if (await there(join2(web, "room.js"))) await copyFile(join2(web, "room.js"), join2(code, "room.js"));
   say(`${sectors ? `${show(to)}/${short}/ with ${world.sectors.length} sectors, ${Math.ceil(bytes / 1e6)} MB` : `${show(to)}/${short}.glb and its -far, -solid and -places files`}
 ${show(code)}/city.js, mood.js, film.js`);
   const notes = [];
@@ -20989,14 +21052,14 @@ Players must be able to read this: ${credit ?? "\xA9 OpenStreetMap contributors,
 // src/town.mjs
 import { Worker as Worker2, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { availableParallelism } from "node:os";
-import { mkdir as mkdir2, readdir as readdir2, rm as rm2, writeFile } from "node:fs/promises";
-import { join as join3 } from "node:path";
+import { cp, lstat, mkdir as mkdir2, mkdtemp, readFile as readFile4, rename, rm as rm2, stat as stat3, writeFile } from "node:fs/promises";
+import { dirname, join as join3, relative as relative2, sep as sep3 } from "node:path";
 
 // src/world.mjs
 var SIZE2 = 64;
 var BLOCK = 6;
 var MARGIN = 64;
-var LAYERS2 = ["building", "segment", "infrastructure", "land_use", "land", "place", "address"];
+var LAYERS2 = ["building", "building_part", "segment", "infrastructure", "land_use", "land", "place", "address"];
 var idOf = (p) => `${Math.floor(p[0] / SIZE2)}_${Math.floor(-p[1] / SIZE2)}`;
 var touches = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 function reach(g, P) {
@@ -21019,17 +21082,43 @@ function blocks2(map) {
 }
 function cutter(map) {
   const [w, s, e, n] = map.box, P = projector([(w + e) / 2, (s + n) / 2]), rows = Object.fromEntries(LAYERS2.map((k) => [k, (map[k] ?? []).filter((r) => r.geometry).map((r) => ({ r, b: reach(r.geometry, P) }))]));
-  const lamps = rows.infrastructure.filter((q) => q.r.class === "street_lamp"), grow = (b, m) => [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
+  const indexes = {};
+  for (const [layer, list2] of Object.entries(rows)) {
+    const cells = /* @__PURE__ */ new Map(), large = [];
+    const range2 = (b) => b.map((x) => Math.floor(x / 128));
+    list2.forEach((row2, index) => {
+      const [x, y, u, v] = range2(row2.b);
+      if ((u - x + 1) * (v - y + 1) > 64) return large.push(index);
+      for (let i = x; i <= u; i++) for (let j = y; j <= v; j++) {
+        const key = i + "," + j;
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(index);
+      }
+    });
+    indexes[layer] = (box) => {
+      const [x, y, u, v] = range2(box);
+      if (list2.length < 128 || (u - x + 1) * (v - y + 1) > 4096) return list2.filter((q) => touches(q.b, box));
+      const found = new Set(large);
+      for (let i = x; i <= u; i++) for (let j = y; j <= v; j++) for (const n2 of cells.get(i + "," + j) ?? []) found.add(n2);
+      return [...found].sort((a, b) => a - b).map((n2) => list2[n2]).filter((q) => touches(q.b, box));
+    };
+  }
+  const order = new Map(rows.infrastructure.map((q, i) => [q, i])), grow = (b, m) => [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
   return (box) => {
     let wide = grow(box, MARGIN);
-    for (const { b } of rows.building) if (touches(b, box)) {
+    for (const { b } of indexes.building(box)) {
       const g = grow(b, 30);
       wide = [Math.min(wide[0], g[0]), Math.min(wide[1], g[1]), Math.max(wide[2], g[2]), Math.max(wide[3], g[3])];
     }
     const out = { release: map.release, box: map.box, height: map.height };
-    for (const k of LAYERS2) out[k] = rows[k].filter((q) => touches(q.b, wide)).map((q) => q.r);
-    const roads = rows.segment.filter((q) => touches(q.b, wide)).map((q) => grow(q.b, 12)), here = new Set(out.infrastructure);
-    for (const q of lamps) if (!here.has(q.r) && roads.some((b) => touches(b, q.b))) out.infrastructure.push(q.r);
+    for (const k of LAYERS2) out[k] = indexes[k](wide).map((q) => q.r);
+    const roads = indexes.segment(wide).map((q) => grow(q.b, 12)), here = new Set(out.infrastructure);
+    const extra = /* @__PURE__ */ new Set();
+    for (const b of roads) {
+      if (b[0] >= wide[0] && b[1] >= wide[1] && b[2] <= wide[2] && b[3] <= wide[3]) continue;
+      for (const q of indexes.infrastructure(b)) if (q.r.class === "street_lamp" && !here.has(q.r)) extra.add(q);
+    }
+    for (const q of [...extra].sort((a, b) => order.get(a) - order.get(b))) out.infrastructure.push(q.r);
     return out;
   };
 }
@@ -21083,7 +21172,7 @@ function block(cut2, box, { cards = {}, roofs: roofs2 = {}, research, objects = 
   for (const p of what.places) home.get(p.building).places.push(p);
   const files = [...sectors].map(([id, s]) => {
     const [x, z] = id.split("_").map(Number), origin = [x * SIZE2, 0, z * SIZE2], lo = [origin[0], Infinity, origin[2]], hi = [origin[0] + SIZE2, -Infinity, origin[2] + SIZE2], out = { id, houses: s.houses };
-    for (const m of [s.near, s.floor]) for (const g of Object.values(m.groups)) for (let i = 0; i < g.pos.length; i += 3) {
+    for (const m of [s.near, s.floor, s.far]) for (const g of Object.values(m.groups)) for (let i = 0; i < g.pos.length; i += 3) {
       const p = [g.pos[i], g.pos[i + 2], -g.pos[i + 1]];
       for (const k of [0, 1, 2]) {
         if (p[k] < lo[k]) lo[k] = p[k];
@@ -21113,20 +21202,100 @@ function block(cut2, box, { cards = {}, roofs: roofs2 = {}, research, objects = 
 }
 
 // src/town.mjs
-async function town(map, to, { name, cards, roofs: roofs2, edits, research, prefer, lang, cars, light = true, draft = false, check = true, threads = Math.min(6, Math.max(1, availableParallelism() - 1)), log = () => {
-} }) {
+async function publish(to, build) {
+  const parent = dirname(to);
+  await mkdir2(parent, { recursive: true });
+  const temp = await mkdtemp(join3(parent, ".town-"));
+  const next = join3(temp, "next"), previous = join3(temp, "previous");
+  let keep = false;
+  try {
+    const old = await lstat(to).catch((e) => {
+      if (e.code !== "ENOENT") throw e;
+    });
+    if (old && !old.isDirectory()) throw new Error("Expected a directory at " + to);
+    await mkdir2(next);
+    if (old)
+      await cp(to, next, {
+        recursive: true,
+        verbatimSymlinks: true,
+        filter: (file) => {
+          const path = relative2(to, file).split(sep3).join("/");
+          return !/^(world\.json|places\.json|kit\.glb)$/.test(path) && !/^(near|far|data)\/-?\d+_-?\d+\.(glb|json)$/.test(path);
+        }
+      });
+    for (const dir of ["near", "far", "data"]) {
+      const path = join3(next, dir);
+      await mkdir2(path, { recursive: true });
+      if (!(await lstat(path)).isDirectory()) throw new Error("Expected a directory at " + path);
+    }
+    const result = await build(next);
+    const world = JSON.parse(await readFile4(join3(next, "world.json"), "utf8"));
+    if (!world.sectors.length || world.sectors.length !== result.sectors) throw new Error("Incomplete world");
+    await stat3(join3(next, world.info.places));
+    const verify = async ({ file, bytes }) => {
+      if (!bytes || (await stat3(join3(next, file))).size !== bytes) throw new Error("Incomplete file: " + file);
+    };
+    await verify({ file: world.kit, bytes: world.kitBytes });
+    for (const tile of world.sectors) await Promise.all([tile.near, tile.far, tile.data].map(verify));
+    if (old) await rename(to, previous);
+    try {
+      await rename(next, to);
+    } catch (error) {
+      if (old) {
+        keep = true;
+        try {
+          await rename(previous, to);
+        } catch (cause) {
+          throw new Error("Previous map preserved at " + previous, { cause });
+        }
+        keep = false;
+      }
+      throw error;
+    }
+    return result;
+  } finally {
+    if (!keep) await rm2(temp, { recursive: true, force: true });
+  }
+}
+function town(map, to, options) {
+  return publish(to, (next) => generate(map, next, options));
+}
+async function generate(map, to, {
+  name,
+  cards,
+  roofs: roofs2,
+  edits,
+  research,
+  prefer,
+  lang,
+  cars,
+  light = true,
+  draft = false,
+  check = true,
+  threads = Math.min(6, Math.max(1, availableParallelism() - 1)),
+  log = () => {
+  }
+}) {
   const ready2 = prepare(map, { cards, edits }), { list: list2, whole } = blocks2(ready2.map), options = { cards, roofs: roofs2, research, objects: ready2.objects, prefer, lang, cars, light, check }, reports = [], sectors = [], kinds = /* @__PURE__ */ new Set(), shapes = /* @__PURE__ */ new Set(), roads = /* @__PURE__ */ new Map(), areas = /* @__PURE__ */ new Map(), places2 = [], total = { buildings: 0, real: 0, triangles: 0, solids: 0, props: 0, known: 0, bytes: 0 };
   let start, done = 0;
-  for (const d of ["near", "far", "data"]) await mkdir2(join3(to, d), { recursive: true });
-  for (const d of ["near", "far", "data"]) for (const f of await readdir2(join3(to, d))) if (/^-?\d+_-?\d+\.(glb|json)$/.test(f)) await rm2(join3(to, d, f));
   const take = async (r) => {
     for (const f of r.files) {
-      const files = { near: [`near/${f.id}.glb`, f.near.body], far: [`far/${f.id}.glb`, f.far.body], data: [`data/${f.id}.json`, f.data] };
+      const files = {
+        near: [`near/${f.id}.glb`, f.near.body],
+        far: [`far/${f.id}.glb`, f.far.body],
+        data: [`data/${f.id}.json`, f.data]
+      };
       for (const [file, body] of Object.values(files)) {
         await writeFile(join3(to, file), body);
         total.bytes += body.length;
       }
-      sectors.push({ id: f.id, box: f.box, near: { file: files.near[0], bytes: f.near.body.length, triangles: f.near.triangles }, far: { file: files.far[0], bytes: f.far.body.length, triangles: f.far.triangles }, data: { file: files.data[0], bytes: f.data.length } });
+      sectors.push({
+        id: f.id,
+        box: f.box,
+        near: { file: files.near[0], bytes: f.near.body.length, triangles: f.near.triangles },
+        far: { file: files.far[0], bytes: f.far.body.length, triangles: f.far.triangles },
+        data: { file: files.data[0], bytes: f.data.length }
+      });
       total.triangles += f.near.triangles;
       total.solids += f.counts.solids;
       total.props += f.counts.props;
@@ -21148,22 +21317,38 @@ async function town(map, to, { name, cards, roofs: roofs2, edits, research, pref
     const cut2 = cutter(ready2.map);
     for (const b of list2) await take(block(cut2, b, options));
   } else {
-    let next = 0, saving = Promise.resolve();
-    await Promise.all(Array.from({ length: n }, () => new Promise((ok, bad) => {
-      const w2 = new Worker2(new URL(import.meta.url), { workerData: { town: true, map: ready2.map, options } }), more = () => next < list2.length ? w2.postMessage(list2[next++]) : w2.terminate().then(() => ok(), bad);
-      w2.on("error", bad);
-      w2.on("message", (m) => {
-        if (m.error) {
-          bad(new Error(m.error));
-          w2.terminate();
-          return;
-        }
-        saving = saving.then(() => take(m));
-        saving.then(more, bad);
-      });
-      more();
-    })));
-    await saving;
+    const workers = [];
+    let next = 0, saving = Promise.resolve(), stopped = false;
+    try {
+      await Promise.all(
+        Array.from(
+          { length: n },
+          () => new Promise((ok, bad) => {
+            const w2 = new Worker2(new URL(import.meta.url), { workerData: { town: true, map: ready2.map, options } });
+            workers.push(w2);
+            const more = () => {
+              if (stopped) return;
+              if (next === list2.length) return ok();
+              w2.postMessage(list2[next++]);
+            };
+            w2.on("error", bad);
+            w2.on("exit", (code) => {
+              if (!stopped) bad(new Error("Worker exited early: " + code));
+            });
+            w2.on("message", (m) => {
+              if (stopped) return;
+              if (m.error) return bad(new Error(m.error));
+              saving = saving.then(() => take(m));
+              saving.then(more).catch(bad);
+            });
+            more();
+          })
+        )
+      );
+    } finally {
+      stopped = true;
+      await Promise.allSettled([...workers.map((w2) => w2.terminate()), saving]);
+    }
   }
   const kit2 = kitFile([...shapes].sort(), [...kinds].sort(), light);
   total.bytes += kit2.length;
@@ -21171,11 +21356,46 @@ async function town(map, to, { name, cards, roofs: roofs2, edits, research, pref
     const [x, y] = a.id.split("_").map(Number), [u, v] = b.id.split("_").map(Number);
     return y - v || x - u;
   };
-  const w = map.box, world = { format: "sectors", version: 1, size: SIZE2, kit: "kit.glb", levels: ["near", "far"], info: { name, ...draft && { draft }, credit: CREDIT, latitude: Math.round((w[1] + w[3]) * 500) / 1e3, ...start, floor: Math.min(...sectors.map((s) => s.box[1])), box: [whole[0], -whole[3], whole[2], -whole[1]], places: "places.json" }, kitBytes: kit2.length, sectors: sectors.sort(order) };
+  const w = map.box, world = {
+    format: "sectors",
+    version: 1,
+    size: SIZE2,
+    kit: "kit.glb",
+    levels: ["near", "far"],
+    info: {
+      name,
+      ...draft && { draft },
+      credit: CREDIT,
+      latitude: (w[1] + w[3]) / 2,
+      longitude: (w[0] + w[2]) / 2,
+      ...start,
+      floor: Math.min(...sectors.map((s) => s.box[1])),
+      box: [whole[0], -whole[3], whole[2], -whole[1]],
+      places: "places.json"
+    },
+    kitBytes: kit2.length,
+    sectors: sectors.sort(order)
+  };
   await writeFile(join3(to, "kit.glb"), kit2);
-  await writeFile(join3(to, "places.json"), JSON.stringify({ format: "cobblecat-places", version: 1, name, credit: CREDIT, places: places2, roads: [...roads.values()], areas: [...areas.values()] }));
+  await writeFile(
+    join3(to, "places.json"),
+    JSON.stringify({
+      format: "cobblecat-places",
+      version: 1,
+      name,
+      credit: CREDIT,
+      places: places2,
+      roads: [...roads.values()],
+      areas: [...areas.values()]
+    })
+  );
   await writeFile(join3(to, "world.json"), JSON.stringify(world));
-  return { ...total, report: reports.length ? together(reports) : null, sectors: sectors.length, metres: [whole[2] - whole[0], whole[3] - whole[1]] };
+  return {
+    ...total,
+    report: reports.length ? together(reports) : null,
+    sectors: sectors.length,
+    metres: [whole[2] - whole[0], whole[3] - whole[1]]
+  };
 }
 function helper() {
   if (isMainThread || !workerData?.town) return false;
@@ -21216,7 +21436,7 @@ var HELP = `cobblecat: a real street for browser games and other engines
 Options: --dir <folder> (default .cobblecat), --lang pl|en for signs, --cars 0..1 for how many are parked`;
 var json = async (p, none) => {
   try {
-    return JSON.parse(await readFile4(p, "utf8"));
+    return JSON.parse(await readFile5(p, "utf8"));
   } catch (e) {
     if (e.code === "ENOENT") return none;
     throw new Error(`${p}: ${e.message}`);
@@ -21265,7 +21485,13 @@ async function main(argv, say = console.log) {
     const box = [lon - dx, lat - dy, lon + dx, lat + dy], [map2, height] = await Promise.all([fetchArea(box, { log: say }), fetchHeight(box, { log: say })]);
     map2.height = height;
     await mkdir3(dir, { recursive: true });
-    await writeFile2(join4(dir, ".gitignore"), "*\n");
+    if (o2.dir === ".cobblecat") {
+      try {
+        await writeFile2(join4(dir, ".gitignore"), "*\n", { flag: "wx" });
+      } catch (e) {
+        if (e.code !== "EEXIST") throw e;
+      }
+    }
     await writeFile2(mapFile, JSON.stringify(map2));
     say(`Saved ${mapFile} (Overture Maps ${map2.release})`);
     return 0;
@@ -21281,11 +21507,11 @@ async function main(argv, say = console.log) {
   }
   const map = await json(mapFile);
   if (!map) throw new Error("No map yet. Run fetch first.");
-  const told = async (r) => {
-    const f = join4(dir, "patrol.json");
-    if (!r) return;
-    await writeFile2(f, JSON.stringify(r, null, 1));
-    say(summary(r, f));
+  const told = async (report) => {
+    const file = join4(dir, "patrol.json");
+    if (!report) return rm3(file, { force: true });
+    await writeFile2(file, JSON.stringify(report, null, 1));
+    say(summary(report, file));
   };
   if (cmd === "build" && o2.sectors) {
     if (!["web", "engine"].includes(o2.for)) throw new Error("--for must be web or engine");
@@ -21296,7 +21522,7 @@ async function main(argv, say = console.log) {
 - ${left2.join("\n- ")}` : "Name the most important street with --street and look it up first (see: cobblecat research)."}
 With --draft the town is built anyway and marked as a draft.`);
     const n = await town(map, to, { name: title, cards: cards2, roofs: roofs2, edits: edits2, research, prefer: o2.street, lang: o2.lang, cars: cars2, light: o2.for === "web", draft: left2.length > 0, check: !o2["no-patrol"], log: say });
-    if (o2.for === "web") for (const f of ["city.js", "mood.js", "film.js"]) await writeFile2(join4(dir, "web", f), await readFile4(new URL(f, import.meta.url)));
+    if (o2.for === "web") for (const f of ["city.js", "mood.js", "film.js", "room.js"]) await writeFile2(join4(dir, "web", f), await readFile5(new URL(f, import.meta.url)));
     say(`${join4(to, "world.json")}
 ${n.sectors} sectors, ${n.metres.join(" x ")} m, ${n.buildings} buildings: ${n.triangles} triangles, ${n.props} lamps, trees, cars and benches, ${n.solids} collision boxes, ${n.known} known places. ${(n.bytes / 1e6).toFixed(0)} MB in all, a game loads only what is near.
 Real wall colour: ${n.real}. The other fronts are a guess.`);
@@ -21338,8 +21564,8 @@ Real wall colour: ${n.real}. The other fronts are a guess.`);
 With --draft the street is built anyway and marked as a draft.`);
   if (!(cars >= 0 && cars <= 1)) throw new Error("--cars must be between 0 and 1");
   {
-    const title = o2.name ?? o2.street ?? "City", file = title.replace(/[^\p{L}\p{N}_-]+/gu, "-"), to = join4(dir, o2.for), out = city(l, { lang: o2.lang, name: title, light: o2.for === "web", cars, draft: left.length > 0, check: !o2["no-patrol"] }), where2 = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), here = (f) => readFile4(new URL(f, import.meta.url));
-    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where2)], ...o2.for === "web" ? [["city.js", await here("./city.js")], ["mood.js", await here("./mood.js")], ["film.js", await here("./film.js")], ["walk.js", await here("./walk.js")], ["index.html", web_default.replaceAll("{{lang}}", o2.lang === "pl" ? "pl" : "en").replaceAll("{{name}}", () => text).replaceAll("{{file}}", () => encodeURIComponent(`${file}.glb`))]] : []];
+    const title = o2.name ?? o2.street ?? "City", file = title.replace(/[^\p{L}\p{N}_-]+/gu, "-"), to = join4(dir, o2.for), out = city(l, { lang: o2.lang, name: title, light: o2.for === "web", cars, draft: left.length > 0, check: !o2["no-patrol"] }), where2 = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), here = (f) => readFile5(new URL(f, import.meta.url));
+    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where2)], ...o2.for === "web" ? [["city.js", await here("./city.js")], ["mood.js", await here("./mood.js")], ["film.js", await here("./film.js")], ["room.js", await here("./room.js")], ["walk.js", await here("./walk.js")], ["index.html", web_default.replaceAll("{{lang}}", o2.lang === "pl" ? "pl" : "en").replaceAll("{{name}}", () => text).replaceAll("{{file}}", () => encodeURIComponent(`${file}.glb`))]] : []];
     await mkdir3(to, { recursive: true });
     for (const [f, body] of files) await writeFile2(join4(to, f), body);
     say(`${files.map((f) => join4(to, f[0])).join("\n")}
