@@ -125,3 +125,5 @@ import { packetize } from './packets.js';
 import { createMood } from './mood.js';
 import { DUSK_RAIN } from './mood.js';
 export { packetize, createMood, DUSK_RAIN };
+export { facadeView, front, entranceIndex } from "./facades.js";
+export { plantNature, plantCrops, grassPatch, grassRing, faceGrass } from "./vegetation.js";

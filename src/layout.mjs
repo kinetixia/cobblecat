@@ -13,8 +13,10 @@ export function projector([lon0, lat0]) {
   P.back = ([x, y]) => [lon0 + x / kx, lat0 + y / 111250]
   return P
 }
-// Which wall is the front: the one a card names, then one on the chosen street, then the longest.
-export const frontFirst = (x, y) => (y.first ?? 0) - (x.first ?? 0) || y.main - x.main || y.L - x.L
+// Honour explicit addresses. At an ambiguous corner prefer a usable
+// doorstep and a wall with a short, unobstructed approach to the street.
+const access = e => (e.L >= 2.8 && e.free >= 1.5 ? 2 : 0) + Math.min(e.L, 24) / 12 - (e.away ?? 0) / 10
+export const frontFirst = (x, y) => (y.first ?? 0) - (x.first ?? 0) || y.main - x.main || access(y) - access(x) || y.L - x.L
 // Where along p→p+d the segment a–b is crossed, in units of d.
 export function crossing(p, d, a, b) {
   const e = sub(b, a), k = cross(d, e)
@@ -37,7 +39,8 @@ export function toSegment(p, a, b) {
   return Math.sqrt((x-t*dx)**2 + (y-t*dy)**2)
 }
 // Counter-clockwise ring without the closing point, tiny edges and points on a straight line.
-export function clean(ring, ccw = true) {
+export function clean(ring, ccw = true, tolerance = 0.01) {
+  if (!ring?.length) return []
   let r = ring.map(p => [p[0], p[1]])
   if (dist(r[0], r.at(-1)) < 0.01) r.pop()
   if ((area(r) < 0) === ccw) r.reverse()
@@ -45,7 +48,7 @@ export function clean(ring, ccw = true) {
     again = false
     for (let i = 0; i < r.length && r.length > 3; i++) {
       const a = r[(i + r.length - 1) % r.length], b = r[(i + 1) % r.length]
-      if (toSegment(r[i], a, b) < 0.25) { r.splice(i, 1); again = true; i-- }
+      if (toSegment(r[i], a, b) < tolerance) { r.splice(i, 1); again = true; i-- }
     }
   }
   return r
@@ -90,7 +93,7 @@ export function apart(list) {
 const lines = g => (g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [])
 const polygons = g => (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [])
 
-export function layout(map, { street } = {}) {
+export function layout(map, { street, straighten = false } = {}) {
   const [w, s, e, n] = map.box, P = projector([(w + e) / 2, (s + n) / 2])
   const roads = [], minor = []
   for (const r of map.segment) {
@@ -153,11 +156,11 @@ export function layout(map, { street } = {}) {
         const x = crossing(mid, out, r.line[q - 1], r.line[q])
         if (x !== null && x < 26 && x <= free && (!road || (main.includes(r) - road.main || road.away - x) > 0)) road = { name: r.name, away: x, main: main.includes(r) }
       }
-      return { a, L, t, out, free, street: road?.name ?? (road ? '' : null), main: !!road?.main }
+      return { a, L, t, out, free, away: road?.away, street: road?.name ?? (road ? '' : null), main: !!road?.main }
     })
     b.street = b.edges.some(x => x.main)
   }
-  buildings.forEach((b, i) => { walls(b, i); const r = b.street && straight(b); if (r) { b.ring = r; walls(b, i) } })
+  buildings.forEach((b, i) => { walls(b, i); const r = straighten && b.street && straight(b); if (r) { b.ring = r; walls(b, i) } })
   const near = wanted ? buildings.filter(b => main.some(r => r.line.some((p, q) => q && b.ring.some(v => toSegment(v, r.line[q - 1], p) < 45)))) : buildings
   // The rest of the block is kept too, drawn with much less detail, so no view ends in an empty field.
   if (wanted && near.length) {

@@ -66,12 +66,33 @@ export function changes({ now, then }, project) {
 }
 
 // Open aerial photos by country. The person can name any other open WMS service.
-export const PHOTOS = [{ name: 'Główny Urząd Geodezji i Kartografii', box: [14.1, 49, 24.2, 54.9], url: 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution', spare: 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution', layer: 'Raster' },
-  { name: 'IGN France – BD ORTHO', box: [-5.2, 41.3, 9.6, 51.2], url: 'https://data.geopf.fr/wms-r', layer: 'ORTHOIMAGERY.ORTHOPHOTOS' },
-  { name: 'IGN España – PNOA', box: [-9.4, 35.9, 3.4, 43.8], url: 'https://www.ign.es/wms-inspire/pnoa-ma', layer: 'OI.OrthoimageCoverage' }]
-export async function photo(box, { url, layer, name } = {}) {
+// Approximate bounds select candidates only. WMS coverage can have holes.
+export const PHOTOS = [
+  { id: 'pl', name: 'Główny Urząd Geodezji i Kartografii', box: [14.1,49,24.2,54.9], url: 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution', spare: 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution', layer: 'Raster', terms: 'https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto/' },
+  { id: 'fr', name: 'IGN France – BD ORTHO', box: [-5.2,41.3,9.6,51.2], url: 'https://data.geopf.fr/wms-r', layer: 'ORTHOIMAGERY.ORTHOPHOTOS', terms: 'https://geoservices.ign.fr/bdortho' },
+  { id: 'es', name: 'IGN España – PNOA', box: [-9.4,35.9,3.4,43.8], url: 'https://www.ign.es/wms-inspire/pnoa-ma', layer: 'OI.OrthoimageCoverage', terms: 'https://www.ign.es/web/ign/portal/politica-datos' },
+  { id: 'nl', name: 'PDOK – Beeldmateriaal Nederland', box: [3.2,50.7,7.3,53.7], url: 'https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0', layer: 'Actueel_orthoHR', terms: 'https://www.pdok.nl/introductie/-/article/luchtfoto-rgb-' },
+  { id: 'nrw', name: 'Geobasis NRW – DOP RGB', box: [5.8,50.3,9.5,52.6], url: 'https://www.wms.nrw.de/geobasis/wms_nw_dop', layer: 'nw_dop_rgb', terms: 'https://www.govdata.de/dl-de/zero-2-0' },
+]
+// Reference links are deliberately separate from import drivers.
+export const viewers = [
+  {name:'Google Earth',link:(lat,lon)=>`https://earth.google.com/web/search/${lat},${lon}`,terms:'https://www.google.com/permissions/geoguidelines/'},
+  {name:'Bing Maps',link:(lat,lon)=>`https://www.bing.com/maps?cp=${lat}~${lon}&lvl=19&style=a`,terms:'https://www.microsoft.com/en-us/maps/product/terms'},
+  {name:'Geoportal',link:()=> 'https://mapy.geoportal.gov.pl/',terms:'https://www.geoportal.gov.pl/'},
+]
+export function sources(box) {
+  const [w,s,e,n]=box??[-180,-85,180,85]
+  const list=PHOTOS.filter(p=>!box||covers(p,box)).map(p=>({...p,mode:'wms'}))
+  for (const v of viewers) list.push({name:v.name,mode:'view-only',url:v.link((s+n)/2,(w+e)/2),terms:v.terms})
+  return list
+}
+function covers(p,[w,s,e,n]){return w>=p.box[0]&&s>=p.box[1]&&e<=p.box[2]&&n<=p.box[3]}
+export async function photo(box, { url, layer, name, provider } = {}) {
   if (!box.every(Number.isFinite) || !(box[2]>box[0] && box[3]>box[1]) || box[1]<-85 || box[3]>85) throw new Error('Invalid photo bounds')
-  const services = url ? [{ url, layer, name: name ?? new URL(url).host }] : PHOTOS.filter(p => box[0] >= p.box[0] && box[1] >= p.box[1] && box[2] <= p.box[2] && box[3] <= p.box[3])
+  if (provider && url) throw new Error('Choose a provider or a WMS')
+  if (provider && !PHOTOS.some(p=>p.id===provider)) throw new Error('Unknown import provider. Check cobblecat sources.')
+  const services = url ? [{ url, layer, name: name ?? new URL(url).host }] : PHOTOS.filter(p=>covers(p,box)&&(!provider||provider===p.id))
+  if (provider && !services.length) throw new Error('Outside provider bounds: '+provider)
   let error
   for (const own of services) {
     try {
@@ -100,7 +121,7 @@ async function requestPhoto(box, own) {
   let d = await ask(own.url).catch(e => { if (own.spare) return null; throw e })
   if (own.spare && (!d || blank(d))) d = await ask(own.spare)
   if (blank(d)) return null
-  return pixels(d,metres,own.name)
+  return { ...pixels(d,metres,own.name), source: { id: own.id ?? 'custom', host:new URL(own.url).host, layer:own.layer, terms:own.terms } }
 }
 // North-up JPEG clipped to the map bounds, in the same orientation as WMS.
 export function readOrtho(bytes, widthMetres, credit = 'local JPEG') {

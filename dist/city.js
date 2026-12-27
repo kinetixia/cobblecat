@@ -218,3 +218,5 @@ export function walker(solids, cell = 8) {
     }
   }
 }
+export {facadeView,front,entranceIndex} from './facades.js'
+export {plantNature,plantCrops,grassPatch,grassRing,faceGrass} from './vegetation.js'

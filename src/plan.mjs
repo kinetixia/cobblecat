@@ -15,8 +15,8 @@ function floor(b, g) {
   return Math.max(z[Math.floor((z.length - 1) * 0.7)], z.at(-1) - 0.6) + 0.01
 }
 // prefer: with a whole town, the street whose side counts as the front of a corner house.
-export function plan(map, { street, prefer, cards = {}, edits, roofs = {}, research } = {}) {
-  const [w, s, e, n] = map.box, l = layout(applyEdits(map, edits, projector([(w + e) / 2, (s + n) / 2])), { street })
+export function plan(map, { street, prefer, straighten = false, cards = {}, edits, roofs = {}, research } = {}) {
+  const [w, s, e, n] = map.box, l = layout(applyEdits(map, edits, projector([(w + e) / 2, (s + n) / 2])), { street, straighten })
   const near = (p, max) => { let best, d = max; for (const b of l.buildings) { const q = away(p, b); if (q < d) { d = q; best = b } } return best }
   const named = (e, n) => !!n && !!e.street && e.street.toLocaleLowerCase().includes(n.trim().toLocaleLowerCase())
   for (const b of l.buildings) for (const e of b.edges) e.first = named(e, cards[b.id]?.faces) ? 2 : named(e, prefer) ? 1 : 0

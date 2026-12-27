@@ -155,8 +155,8 @@ test('what somebody saw on a front can be described: gables, clocks, bay windows
     for (const m of [h.mesh, h.low.mesh]) { assert.ok(top(m) > h.height + 7.9, `${shape}: ${top(m)}`); for (const g of Object.values(m.groups)) { assert.ok(g.pos.every(Number.isFinite)); for (let i = 0; i < g.nor.length; i += 3) assert.ok(Math.abs(Math.hypot(g.nor[i], g.nor[i + 1], g.nor[i + 2]) - 1) < 1e-3) } }
   }
 })
-test('a front with shallow steps is one front, a deep corner stays', () => {
-  const m = map(), ring = [[-20, 8], [-13, 8], [-13, 7.4], [-7, 7.4], [-7, 8], [0, 8], [0, 20], [-20, 20], [-20, 8]], front = r => { m.building[0].geometry.coordinates = [r.map(p => at(...p))]; return layout(m, { street: 'Próbna' }).buildings.find(b => b.id === 'a').edges.filter(e => e.main) }
+test('with straighten enabled a front with shallow steps is one front, a deep corner stays', () => {
+  const m = map(), ring = [[-20, 8], [-13, 8], [-13, 7.4], [-7, 7.4], [-7, 8], [0, 8], [0, 20], [-20, 20], [-20, 8]], front = r => { m.building[0].geometry.coordinates = [r.map(p => at(...p))]; return layout(m, { street: 'Próbna', straighten: true }).buildings.find(b => b.id === 'a').edges.filter(e => e.main) }
   const one = front(ring); assert.equal(one.length, 1); assert.ok(Math.abs(one[0].L - 20) < 0.05)
   assert.equal(front(ring.map(([x, y]) => [x, y === 7.4 ? 5 : y])).length, 3)
 })

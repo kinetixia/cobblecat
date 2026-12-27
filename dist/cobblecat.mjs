@@ -14104,7 +14104,8 @@ function projector([lon0, lat0]) {
   P.back = ([x, y]) => [lon0 + x / kx, lat0 + y / 111250];
   return P;
 }
-var frontFirst = (x, y) => (y.first ?? 0) - (x.first ?? 0) || y.main - x.main || y.L - x.L;
+var access = (e) => (e.L >= 2.8 && e.free >= 1.5 ? 2 : 0) + Math.min(e.L, 24) / 12 - (e.away ?? 0) / 10;
+var frontFirst = (x, y) => (y.first ?? 0) - (x.first ?? 0) || y.main - x.main || access(y) - access(x) || y.L - x.L;
 function crossing(p, d, a, b) {
   const e = sub(b, a), k = cross(d, e);
   if (Math.abs(k) < 1e-9) return null;
@@ -14129,7 +14130,8 @@ function toSegment(p, a, b) {
   const x = p[0] - a[0], y = p[1] - a[1], t = length ? Math.max(0, Math.min(1, (x * dx + y * dy) / length)) : 0;
   return Math.sqrt((x - t * dx) ** 2 + (y - t * dy) ** 2);
 }
-function clean(ring, ccw = true) {
+function clean(ring, ccw = true, tolerance = 0.01) {
+  if (!ring?.length) return [];
   let r = ring.map((p) => [p[0], p[1]]);
   if (dist(r[0], r.at(-1)) < 0.01) r.pop();
   if (area(r) < 0 === ccw) r.reverse();
@@ -14137,7 +14139,7 @@ function clean(ring, ccw = true) {
     again = false;
     for (let i = 0; i < r.length && r.length > 3; i++) {
       const a = r[(i + r.length - 1) % r.length], b = r[(i + 1) % r.length];
-      if (toSegment(r[i], a, b) < 0.25) {
+      if (toSegment(r[i], a, b) < tolerance) {
         r.splice(i, 1);
         again = true;
         i--;
@@ -14195,7 +14197,7 @@ function apart(list2) {
 }
 var lines = (g) => g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : [];
 var polygons = (g) => g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
-function layout(map, { street } = {}) {
+function layout(map, { street, straighten = false } = {}) {
   const [w, s, e, n] = map.box, P = projector([(w + e) / 2, (s + n) / 2]);
   const roads = [], minor = [];
   for (const r of map.segment) {
@@ -14274,13 +14276,13 @@ function layout(map, { street } = {}) {
         const x = crossing(mid, out, r.line[q - 1], r.line[q]);
         if (x !== null && x < 26 && x <= free && (!road || (main2.includes(r) - road.main || road.away - x) > 0)) road = { name: r.name, away: x, main: main2.includes(r) };
       }
-      return { a, L, t, out, free, street: road?.name ?? (road ? "" : null), main: !!road?.main };
+      return { a, L, t, out, free, away: road?.away, street: road?.name ?? (road ? "" : null), main: !!road?.main };
     });
     b.street = b.edges.some((x) => x.main);
   };
   buildings.forEach((b, i) => {
     walls(b, i);
-    const r = b.street && straight(b);
+    const r = straighten && b.street && straight(b);
     if (r) {
       b.ring = r;
       walls(b, i);
@@ -16008,8 +16010,8 @@ function floor(b, g) {
   })).sort((x, y) => x - y);
   return Math.max(z[Math.floor((z.length - 1) * 0.7)], z.at(-1) - 0.6) + 0.01;
 }
-function plan(map, { street, prefer, cards = {}, edits, roofs = {}, research } = {}) {
-  const [w, s, e, n] = map.box, l = layout(applyEdits(map, edits, projector([(w + e) / 2, (s + n) / 2])), { street });
+function plan(map, { street, prefer, straighten = false, cards = {}, edits, roofs = {}, research } = {}) {
+  const [w, s, e, n] = map.box, l = layout(applyEdits(map, edits, projector([(w + e) / 2, (s + n) / 2])), { street, straighten });
   const near = (p, max) => {
     let best, d = max;
     for (const b of l.buildings) {
@@ -20710,13 +20712,32 @@ function changes({ now, then }, project) {
   return out.sort((x, y) => y.squares - x.squares);
 }
 var PHOTOS = [
-  { name: "G\u0142\xF3wny Urz\u0105d Geodezji i Kartografii", box: [14.1, 49, 24.2, 54.9], url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution", spare: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution", layer: "Raster" },
-  { name: "IGN France \u2013 BD ORTHO", box: [-5.2, 41.3, 9.6, 51.2], url: "https://data.geopf.fr/wms-r", layer: "ORTHOIMAGERY.ORTHOPHOTOS" },
-  { name: "IGN Espa\xF1a \u2013 PNOA", box: [-9.4, 35.9, 3.4, 43.8], url: "https://www.ign.es/wms-inspire/pnoa-ma", layer: "OI.OrthoimageCoverage" }
+  { id: "pl", name: "G\u0142\xF3wny Urz\u0105d Geodezji i Kartografii", box: [14.1, 49, 24.2, 54.9], url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution", spare: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution", layer: "Raster", terms: "https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto/" },
+  { id: "fr", name: "IGN France \u2013 BD ORTHO", box: [-5.2, 41.3, 9.6, 51.2], url: "https://data.geopf.fr/wms-r", layer: "ORTHOIMAGERY.ORTHOPHOTOS", terms: "https://geoservices.ign.fr/bdortho" },
+  { id: "es", name: "IGN Espa\xF1a \u2013 PNOA", box: [-9.4, 35.9, 3.4, 43.8], url: "https://www.ign.es/wms-inspire/pnoa-ma", layer: "OI.OrthoimageCoverage", terms: "https://www.ign.es/web/ign/portal/politica-datos" },
+  { id: "nl", name: "PDOK \u2013 Beeldmateriaal Nederland", box: [3.2, 50.7, 7.3, 53.7], url: "https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0", layer: "Actueel_orthoHR", terms: "https://www.pdok.nl/introductie/-/article/luchtfoto-rgb-" },
+  { id: "nrw", name: "Geobasis NRW \u2013 DOP RGB", box: [5.8, 50.3, 9.5, 52.6], url: "https://www.wms.nrw.de/geobasis/wms_nw_dop", layer: "nw_dop_rgb", terms: "https://www.govdata.de/dl-de/zero-2-0" }
 ];
-async function photo(box, { url, layer, name } = {}) {
+var viewers = [
+  { name: "Google Earth", link: (lat, lon) => `https://earth.google.com/web/search/${lat},${lon}`, terms: "https://www.google.com/permissions/geoguidelines/" },
+  { name: "Bing Maps", link: (lat, lon) => `https://www.bing.com/maps?cp=${lat}~${lon}&lvl=19&style=a`, terms: "https://www.microsoft.com/en-us/maps/product/terms" },
+  { name: "Geoportal", link: () => "https://mapy.geoportal.gov.pl/", terms: "https://www.geoportal.gov.pl/" }
+];
+function sources(box) {
+  const [w, s, e, n] = box ?? [-180, -85, 180, 85];
+  const list2 = PHOTOS.filter((p) => !box || covers(p, box)).map((p) => ({ ...p, mode: "wms" }));
+  for (const v of viewers) list2.push({ name: v.name, mode: "view-only", url: v.link((s + n) / 2, (w + e) / 2), terms: v.terms });
+  return list2;
+}
+function covers(p, [w, s, e, n]) {
+  return w >= p.box[0] && s >= p.box[1] && e <= p.box[2] && n <= p.box[3];
+}
+async function photo(box, { url, layer, name, provider } = {}) {
   if (!box.every(Number.isFinite) || !(box[2] > box[0] && box[3] > box[1]) || box[1] < -85 || box[3] > 85) throw new Error("Invalid photo bounds");
-  const services = url ? [{ url, layer, name: name ?? new URL(url).host }] : PHOTOS.filter((p) => box[0] >= p.box[0] && box[1] >= p.box[1] && box[2] <= p.box[2] && box[3] <= p.box[3]);
+  if (provider && url) throw new Error("Choose a provider or a WMS");
+  if (provider && !PHOTOS.some((p) => p.id === provider)) throw new Error("Unknown import provider. Check cobblecat sources.");
+  const services = url ? [{ url, layer, name: name ?? new URL(url).host }] : PHOTOS.filter((p) => covers(p, box) && (!provider || provider === p.id));
+  if (provider && !services.length) throw new Error("Outside provider bounds: " + provider);
   let error;
   for (const own of services) {
     try {
@@ -20757,7 +20778,7 @@ async function requestPhoto(box, own) {
   });
   if (own.spare && (!d || blank(d))) d = await ask(own.spare);
   if (blank(d)) return null;
-  return pixels2(d, metres, own.name);
+  return { ...pixels2(d, metres, own.name), source: { id: own.id ?? "custom", host: new URL(own.url).host, layer: own.layer, terms: own.terms } };
 }
 function readOrtho(bytes, widthMetres, credit = "local JPEG") {
   if (!(widthMetres > 0) || !Number.isFinite(widthMetres)) throw new Error("Invalid map extent");
@@ -21096,6 +21117,7 @@ async function install(web, game, { name, say = console.log } = {}) {
     }
   } else for (const end of [".glb", "-far.glb", "-solid.glb", "-places.json"]) await copyFile(join2(web, pick + end), join2(to, short + end));
   for (const f of ["city.js", "mood.js", "film.js"]) await copyFile(join2(web, f), join2(code, f));
+  for (const f of ["facades.js", "vegetation.js"]) if (await there(join2(web, f))) await copyFile(join2(web, f), join2(code, f));
   if (await there(join2(web, "packets.js"))) await copyFile(join2(web, "packets.js"), join2(code, "packets.js"));
   if (await there(join2(web, "room.js"))) await copyFile(join2(web, "room.js"), join2(code, "room.js"));
   say(`${sectors ? `${show(to)}/${short}/ with ${world.sectors.length} sectors, ${Math.ceil(bytes / 1e6)} MB` : `${show(to)}/${short}.glb and its -far, -solid and -places files`}
@@ -21489,7 +21511,9 @@ var web_default = '<!doctype html>\n<html lang="{{lang}}">\n<meta charset="utf-8
 var HELP = `cobblecat: a real street for browser games and other engines
 
   fetch --at <lat,lon> [--radius 120]      download the open map and the ground heights of one area
+  sources [--dir <folder>]                list WMS layers, credits and separate viewer links
   look  [--street <name>]                  pictures from above with the map drawn on them, and what changed
+        --provider pl|fr|es|nl|nrw         select one WMS instead of auto detection
         --ortho <local.jpg>               use north-up imagery clipped to map.json, offline
         --wms <https url> --layer <name>   use another open photo service
   photos --street <name>                   open pictures taken in the street, one or two for each house
@@ -21521,16 +21545,16 @@ async function look(map, l, o2, dir, say) {
     say(at);
   };
   if (o2.wms && !o2.layer) throw new Error("--wms also needs --layer");
-  if (o2.ortho && o2.wms) throw new Error("Choose a local image or a WMS");
+  if ([o2.provider, o2.wms, o2.ortho].filter(Boolean).length > 1) throw new Error("Choose one of --ortho, --provider or --wms");
   const local = o2.ortho && readOrtho(await readFile5(o2.ortho), ne[0] - sw[0]);
   if (local && Math.abs(local.h / local.w * (ne[0] - sw[0]) / (ne[1] - sw[1]) - 1) > 0.03) throw new Error("Local image does not match map aspect ratio");
-  const [near, far] = local ? [{ value: local }, {}] : await Promise.allSettled([photo(box, o2.wms ? { url: o2.wms, layer: o2.layer } : {}), satellite(box, Number(seen[Math.floor(seen.length / 4)]?.slice(0, 4) ?? 2020), { log: say })]);
+  const [near, far] = local ? [{ value: local }, {}] : await Promise.allSettled([photo(box, o2.wms ? { url: o2.wms, layer: o2.layer } : { provider: o2.provider }), satellite(box, Number(seen[Math.floor(seen.length / 4)]?.slice(0, 4) ?? 2020), { log: say })]);
   if (near.value) {
     const p = near.value;
     await save("air.png", p, 1, 20);
     const survey = roofSurvey(p, l.buildings, pixel(p));
     const c = Object.fromEntries(Object.entries(survey).map(([id, r]) => [id, r.color]));
-    await writeFile2(join4(dir, "roof-survey.json"), JSON.stringify({ box, credit: p.credit, metresPerPixel: p.m, buildings: survey }));
+    await writeFile2(join4(dir, "roof-survey.json"), JSON.stringify({ box, credit: p.credit, source: p.source, metresPerPixel: p.m, buildings: survey }));
     await writeFile2(join4(dir, "roofs.json"), JSON.stringify(c));
     say(`aerial photo: ${p.m.toFixed(2)} m per point, ${p.credit}. Roof colours read for ${Object.keys(c).length} buildings.`);
   } else say(`No aerial photo: ${near.reason?.message ?? "no open service is known here, name one with --wms"}`);
@@ -21548,11 +21572,16 @@ async function look(map, l, o2, dir, say) {
   return 0;
 }
 async function main(argv, say = console.log) {
-  const { values: o2, positionals: [cmd, where] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: "string" }, radius: { type: "string", default: "120" }, street: { type: "string" }, dir: { type: "string", default: ".cobblecat" }, name: { type: "string" }, lang: { type: "string", default: "pl" }, cars: { type: "string", default: "0.45" }, for: { type: "string", default: "web" }, port: { type: "string", default: "5173" }, help: { type: "boolean" }, draft: { type: "boolean" }, sectors: { type: "boolean" }, "no-patrol": { type: "boolean" }, town: { type: "string" }, ortho: { type: "string" }, wms: { type: "string" }, layer: { type: "string" } } });
+  const { values: o2, positionals: [cmd, where] } = parseArgs({ args: argv, allowPositionals: true, options: { at: { type: "string" }, radius: { type: "string", default: "120" }, street: { type: "string" }, dir: { type: "string", default: ".cobblecat" }, name: { type: "string" }, lang: { type: "string", default: "pl" }, cars: { type: "string", default: "0.45" }, for: { type: "string", default: "web" }, port: { type: "string", default: "5173" }, help: { type: "boolean" }, draft: { type: "boolean" }, sectors: { type: "boolean" }, "no-patrol": { type: "boolean" }, town: { type: "string" }, provider: { type: "string" }, ortho: { type: "string" }, wms: { type: "string" }, layer: { type: "string" } } });
   const dir = resolve3(o2.dir), mapFile = join4(dir, "map.json"), cardsFile = join4(dir, "cards.json");
-  if (o2.help || !["fetch", "look", "photos", "research", "list", "build", "view", "install"].includes(cmd)) {
+  if (o2.help || !["sources", "fetch", "look", "photos", "research", "list", "build", "view", "install"].includes(cmd)) {
     say(HELP);
     return o2.help || !cmd ? 0 : 1;
+  }
+  if (cmd === "sources") {
+    const area3 = await json(mapFile);
+    say(JSON.stringify(sources(area3?.box), null, 2));
+    return 0;
   }
   if (cmd === "fetch") {
     const [lat, lon] = (o2.at ?? "").split(",").map(Number), r = Number(o2.radius);
@@ -21607,7 +21636,7 @@ async function main(argv, say = console.log) {
 - ${left2.join("\n- ")}` : "Name the most important street with --street and look it up first (see: cobblecat research)."}
 With --draft the town is built anyway and marked as a draft.`);
     const n = await town(map, to, { name: title, cards: cards2, roofs, edits: edits2, research, prefer: o2.street, lang: o2.lang, cars: cars2, light: o2.for === "web", draft: left2.length > 0, check: !o2["no-patrol"], log: say });
-    if (o2.for === "web") for (const f of ["packets.js", "city.js", "mood.js", "film.js", "room.js"]) await writeFile2(join4(dir, "web", f), await readFile5(new URL(f, import.meta.url)));
+    if (o2.for === "web") for (const f of ["facades.js", "vegetation.js", "packets.js", "city.js", "mood.js", "film.js", "room.js"]) await writeFile2(join4(dir, "web", f), await readFile5(new URL(f, import.meta.url)));
     say(`${join4(to, "world.json")}
 ${n.sectors} sectors, ${n.metres.join(" x ")} m, ${n.buildings} buildings: ${n.triangles} triangles, ${n.props} lamps, trees, cars and benches, ${n.solids} collision boxes, ${n.known} known places. ${(n.bytes / 1e6).toFixed(0)} MB in all, a game loads only what is near.
 Real wall colour: ${n.real}. The other fronts are a guess.`);
@@ -21650,7 +21679,7 @@ With --draft the street is built anyway and marked as a draft.`);
   if (!(cars >= 0 && cars <= 1)) throw new Error("--cars must be between 0 and 1");
   {
     const title = o2.name ?? o2.street ?? "City", file = title.replace(/[^\p{L}\p{N}_-]+/gu, "-"), to = join4(dir, o2.for), out = city(l, { lang: o2.lang, name: title, light: o2.for === "web", cars, draft: left.length > 0, check: !o2["no-patrol"] }), where2 = places(l, title), n = out.stats, text = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), here = (f) => readFile5(new URL(f, import.meta.url));
-    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where2)], ...o2.for === "web" ? [["packets.js", await here("./packets.js")], ["city.js", await here("./city.js")], ["mood.js", await here("./mood.js")], ["film.js", await here("./film.js")], ["room.js", await here("./room.js")], ["walk.js", await here("./walk.js")], ["index.html", web_default.replaceAll("{{lang}}", o2.lang === "pl" ? "pl" : "en").replaceAll("{{name}}", () => text).replaceAll("{{file}}", () => encodeURIComponent(`${file}.glb`))]] : []];
+    const files = [[`${file}.glb`, out.main], [`${file}-far.glb`, out.far], [`${file}-solid.glb`, out.solid], [`${file}-places.json`, JSON.stringify(where2)], ...o2.for === "web" ? [["facades.js", await here("./facades.js")], ["vegetation.js", await here("./vegetation.js")], ["packets.js", await here("./packets.js")], ["city.js", await here("./city.js")], ["mood.js", await here("./mood.js")], ["film.js", await here("./film.js")], ["room.js", await here("./room.js")], ["walk.js", await here("./walk.js")], ["index.html", web_default.replaceAll("{{lang}}", o2.lang === "pl" ? "pl" : "en").replaceAll("{{name}}", () => text).replaceAll("{{file}}", () => encodeURIComponent(`${file}.glb`))]] : []];
     await mkdir3(to, { recursive: true });
     for (const [f, body] of files) await writeFile2(join4(to, f), body);
     say(`${files.map((f) => join4(to, f[0])).join("\n")}
