@@ -20,7 +20,9 @@ export function plan(map, { street, prefer, cards = {}, edits, roofs = {}, resea
   const near = (p, max) => { let best, d = max; for (const b of l.buildings) { const q = away(p, b); if (q < d) { d = q; best = b } } return best }
   const named = (e, n) => !!n && !!e.street && e.street.toLocaleLowerCase().includes(n.trim().toLocaleLowerCase())
   for (const b of l.buildings) for (const e of b.edges) e.first = named(e, cards[b.id]?.faces) ? 2 : named(e, prefer) ? 1 : 0
-  for (const b of l.buildings) { b.kinds = []; b.places = []; b.number = null; if (!b.roofColor && roofs[b.id]) b.roofColor = roofs[b.id] }
+  for (const b of l.buildings) { b.kinds = []; b.places = []; b.number = null; const r = roofs[b.id]
+    if (!b.roofColor && r) b.roofColor = r.color ?? r
+    if (b.edges.length===4 && (r?.edge===0 || r?.edge===1) && !cards[b.id]?.roof) b.ridgeEdge=r.edge }
   for (const p of l.places) { const b = near(p.at, 4), hours = research?.places?.[p.id]?.hours; if (b) { b.kinds.push(p.kind); b.places.push({ id: p.id, category: p.kind, at: p.at, ...(typeof hours === 'string' && { hours }) }) } }
   for (const n of l.numbers) { const b = near(n.at, 4), on = b && front(b)?.street; if (b && !b.number && n.number && (!on || !n.street || n.street.toLocaleLowerCase().includes(on.toLocaleLowerCase().replace(/^(ulica|ul\.)\s+/, '')))) b.number = n.number }
   for (const b of l.buildings) {

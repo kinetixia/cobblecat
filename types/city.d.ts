@@ -6,7 +6,7 @@
  * A game that has its own sun and sky passes light: false. land: false leaves out the plain ground around the street.
  * The rest of the options is explained at createMood in mood.js.
  */
-export function loadCity(url: string, { renderer, scene, camera, hour, day, detail, season, land, onProgress, ...rest }?: {
+export function loadCity(url: string, { renderer, scene, camera, hour, day, detail, season, land, packets, onProgress, ...rest }?: {
     scene: object;
     camera: object;
     renderer: object;
@@ -121,6 +121,7 @@ export function walker(solids: any, cell?: number): {
     pushOut(p: any, r?: number): any;
     blocked(from: any, to: any): number;
 };
+import { packetize } from './packets.js';
 import { createMood } from './mood.js';
 import { DUSK_RAIN } from './mood.js';
-export { createMood, DUSK_RAIN };
+export { packetize, createMood, DUSK_RAIN };

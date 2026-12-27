@@ -203,3 +203,11 @@ The exporter keeps the longitude and latitude of the projection origin, reads bu
 Run `node bench/district.mjs` for a reproducible synthetic comparison of block selection, including index construction and equality checks. This benchmark excludes mesh generation.
 
 In filmLook the wipe option sets cycles per second, damage controls windscreen cracks and lite skips bloom and uses lower precision render targets. The room helper builds a local shop, bank or apartment entrance as a single instanced batch. It exposes canMove, height, start and dispose.
+
+### Aerial survey and mobile drawing
+
+Run `cobblecat look` on a fetched area to try the GUGiK services in Poland, IGN France BD ORTHO or IGN España PNOA. Coverage and reuse terms depend on the provider. For another service pass `--wms <https-url> --layer <layer>`. For local aerial or satellite imagery, `cobblecat look --ortho block.jpg` skips network access. Supply a north-up JPEG cropped to the exact map bounds, at most 4000 × 4000 pixels. Check the overlay in air.png before building.
+
+The survey samples inside mapped footprints, excludes courtyards, rejects dark or green cover and skips images coarser than 0.8 m per pixel. Sentinel-2 is for landscape change detection. The usual roofs.json still holds colours. The additional roof-survey.json records the source, coverage and optional ridge direction for simple rectangular roofs. A consistent central contrast on just one axis can orient a pitched roof. This is an estimate. Use cards or edits for verified roofs, entrances and facades. Survey photos stay outside the game.
+
+For static GLB maps pass `packets: true` to `loadCity`. For a streamed town import `packetize` from city.js and pass the function to Ferret's `openWorld` alongside the shared Sentinel `frame` object. Eligible static opaque meshes use a dynamic visible index range. Shared geometry, skinned characters and shadow casters keep their normal path. An optional occlusion callback receives local bounds and the camera. Transform the bounds before testing against world-space blockers.

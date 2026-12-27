@@ -2,6 +2,8 @@
 //   const city = await loadCity('Glowna.glb', { renderer, scene, camera })
 //   each frame, after moving the camera: city.update(dt)
 import * as THREE from 'three'
+import { packetize } from './packets.js'
+export { packetize }
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { createMood, DUSK_RAIN } from './mood.js'
@@ -30,7 +32,7 @@ const lampAt = (p, up) => { const [y, z, power] = LAMP[p.model ?? p.shape] ?? LA
  * A game that has its own sun and sky passes light: false. land: false leaves out the plain ground around the street.
  * The rest of the options is explained at createMood in mood.js.
  */
-export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day = 160, detail = 70, season = winter(day), land = true, onProgress, ...rest } = {}) {
+export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day = 160, detail = 70, season = winter(day), land = true, packets = false, onProgress, ...rest } = {}) {
   if (typeof url !== 'string') return dress(url, { renderer, scene, camera, hour, day, season, land, ...rest })
   if (/world\.json(\?|$)/.test(url)) throw new Error('world.json is a town in sectors. Open it with openWorld from ferret and pass what you get to loadCity.')
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), part = s => url.replace(/\.glb(\?.*)?$/, `${s}$1`)
@@ -63,6 +65,15 @@ export async function loadCity(url, { renderer, scene, camera, hour = 10.5, day 
   for (const k of kinds.values()) for (const level of ['near', 'far']) k[level] = k[level].map(s => { const m = new THREE.InstancedMesh(s.geometry, s.material, k.list.length); m.castShadow = s.cast; m.receiveShadow = true; m.count = 0; m.frustumCulled = false; m.userData.local = s.local; root.add(m); return m })
   root.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false }) // nothing here moves, so nothing is recomputed each frame
 
+  if (packets) {
+    const seen = new Set(), shared = new Set()
+    root.traverse(o => {
+      if (!o.geometry) return
+      if (seen.has(o.geometry)) shared.add(o.geometry)
+      seen.add(o.geometry)
+    })
+    root.traverse(o => { if (o.isMesh && !shared.has(o.geometry)) packetize(THREE, o) })
+  }
   if (land) {
     // Far around the street lies plain ground, so the world does not end in the sky.
     const floor = solids.reduce((m, s) => (s.tag === 'building' ? m : Math.min(m, s.position[1] - s.box[1] / 2)), Infinity) - 0.3, plain = new THREE.Mesh(new THREE.CircleGeometry(3000, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: season === 'winter' ? 0x5c574a : 0x7c8468, roughness: 1 }))

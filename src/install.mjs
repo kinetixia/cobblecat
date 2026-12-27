@@ -52,6 +52,7 @@ export async function install(web, game, { name, say = console.log } = {}) {
   } else for (const end of ['.glb', '-far.glb', '-solid.glb', '-places.json']) await copyFile(join(web, pick + end), join(to, short + end))
   for (const f of ['city.js', 'mood.js', 'film.js']) await copyFile(join(web, f), join(code, f))
   // Pre-interior exports remain installable.
+  if (await there(join(web, 'packets.js'))) await copyFile(join(web, 'packets.js'), join(code, 'packets.js'))
   if (await there(join(web, 'room.js'))) await copyFile(join(web, 'room.js'), join(code, 'room.js'))
   say(`${sectors ? `${show(to)}/${short}/ with ${world.sectors.length} sectors, ${Math.ceil(bytes / 1e6)} MB` : `${show(to)}/${short}.glb and its -far, -solid and -places files`}\n${show(code)}/city.js, mood.js, film.js`)
   const notes = []

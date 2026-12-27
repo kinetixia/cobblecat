@@ -66,33 +66,114 @@ export function changes({ now, then }, project) {
 }
 
 // Open aerial photos by country. The person can name any other open WMS service.
-export const PHOTOS = [{ name: 'Główny Urząd Geodezji i Kartografii', box: [14.1, 49, 24.2, 54.9], url: 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution', spare: 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution', layer: 'Raster' }]
+export const PHOTOS = [{ name: 'Główny Urząd Geodezji i Kartografii', box: [14.1, 49, 24.2, 54.9], url: 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution', spare: 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution', layer: 'Raster' },
+  { name: 'IGN France – BD ORTHO', box: [-5.2, 41.3, 9.6, 51.2], url: 'https://data.geopf.fr/wms-r', layer: 'ORTHOIMAGERY.ORTHOPHOTOS' },
+  { name: 'IGN España – PNOA', box: [-9.4, 35.9, 3.4, 43.8], url: 'https://www.ign.es/wms-inspire/pnoa-ma', layer: 'OI.OrthoimageCoverage' }]
 export async function photo(box, { url, layer, name } = {}) {
-  const own = url ? { url, layer, name: name ?? new URL(url).host } : PHOTOS.find(p => box[0] > p.box[0] && box[1] > p.box[1] && box[2] < p.box[2] && box[3] < p.box[3])
-  if (!own) return null
+  if (!box.every(Number.isFinite) || !(box[2]>box[0] && box[3]>box[1]) || box[1]<-85 || box[3]>85) throw new Error('Invalid photo bounds')
+  const services = url ? [{ url, layer, name: name ?? new URL(url).host }] : PHOTOS.filter(p => box[0] >= p.box[0] && box[1] >= p.box[1] && box[2] <= p.box[2] && box[3] <= p.box[3])
+  let error
+  for (const own of services) {
+    try {
+      const result = await requestPhoto(box, own)
+      if (result) return result
+    } catch (e) { error = e }
+  }
+  if (error) throw error
+  return null
+}
+async function requestPhoto(box, own) {
   if (new URL(own.url).protocol !== 'https:') throw new Error('The photo service must use https')
-  const merc = ([lon, lat]) => [(lon * 20037508.342789244) / 180, Math.log(Math.tan(((90 + lat) * Math.PI) / 360)) * 6378137], a = merc([box[0], box[1]]), b = merc([box[2], box[3]]), metres = (b[0] - a[0]) * Math.cos((box[1] * Math.PI) / 180), w = Math.min(4000, Math.round(metres / 0.12)), h = Math.round((w * (b[1] - a[1])) / (b[0] - a[0]))
-  const ask = async from => { const u = new URL(from); for (const [k, v] of Object.entries({ SERVICE: 'WMS', REQUEST: 'GetMap', VERSION: '1.3.0', LAYERS: own.layer, STYLES: '', CRS: 'EPSG:3857', BBOX: [...a, ...b].join(','), WIDTH: w, HEIGHT: h, FORMAT: 'image/jpeg' })) u.searchParams.set(k, v); const r = await get(u, {}); if (!/jpe?g/.test(r.headers.get('content-type') ?? '')) throw new Error(`The photo service sent no picture: ${(await r.text()).replace(/<[^>]+>/g, ' ').trim().slice(0, 160)}`); const d = jpeg.decode(Buffer.from(await r.arrayBuffer()), { maxMemoryUsageInMB: 1024 }); return d }
-  const blank = d => { let s = 0; for (let i = 0; i < d.data.length; i += 4000) if (d.data[i] > 250 && d.data[i + 1] > 250 && d.data[i + 2] > 250) s++; return s / (d.data.length / 4000) > 0.5 }
-  let d = await ask(own.url).catch(e => { if (own.spare && e.status) return null; throw e })
+  const merc = ([lon, lat]) => [(lon * 20037508.342789244) / 180, Math.log(Math.tan(((90 + lat) * Math.PI) / 360)) * 6378137], a = merc([box[0], box[1]]), b = merc([box[2], box[3]]), metres = (b[0] - a[0]) * Math.cos((box[1] * Math.PI) / 180), aspect = (b[1]-a[1])/(b[0]-a[0])
+  const width = Math.min(4000,4000/aspect,metres/0.12), w=Math.max(1,Math.round(width)), h=Math.max(1,Math.round(width*aspect))
+  const ask = async from => { const u = new URL(from); for (const [k, v] of Object.entries({ SERVICE: 'WMS', REQUEST: 'GetMap', VERSION: '1.3.0', LAYERS: own.layer, STYLES: '', CRS: 'EPSG:3857', BBOX: [...a, ...b].join(','), WIDTH: w, HEIGHT: h, FORMAT: 'image/jpeg' })) u.searchParams.set(k, v); const r = await get(u, {}); if (!/jpe?g/.test(r.headers.get('content-type') ?? '')) throw new Error(`The photo service sent no picture: ${(await r.text()).replace(/<[^>]+>/g, ' ').trim().slice(0, 160)}`); const d = jpeg.decode(Buffer.from(await r.arrayBuffer()), { maxResolutionInMP: 17, maxMemoryUsageInMB: 512 }); return d }
+  const blank = d => {
+    let count = 0, empty = 0
+    const stride = 4 * Math.max(1, Math.floor(d.width * d.height / 2048))
+    for (let i = 0; i < d.data.length; i += stride) {
+      count++
+      const r = d.data[i], g = d.data[i+1], b = d.data[i+2]
+      if (Math.min(r,g,b) > 250 || Math.max(r,g,b) < 5) empty++
+    }
+    return empty > count * 0.5
+  }
+  let d = await ask(own.url).catch(e => { if (own.spare) return null; throw e })
   if (own.spare && (!d || blank(d))) d = await ask(own.spare)
   if (blank(d)) return null
-  const px = new Uint8Array(d.width * d.height * 3); for (let i = 0; i < d.width * d.height; i++) for (let k = 0; k < 3; k++) px[i * 3 + k] = d.data[i * 4 + k]
-  return { px, w: d.width, h: d.height, m: metres / d.width, credit: own.name }
+  return pixels(d,metres,own.name)
 }
-// The usual colour of a roof: the middle value of the points well inside its outline, without deep shade.
-export function roofs(p, buildings, pixel) {
-  const out = {}
-  for (const b of buildings) {
-    const at = [0, 1].map(k => b.ring.reduce((s, q) => s + q[k], 0) / b.ring.length), ring = b.ring.map(q => pixel(q.map((v, k) => at[k] + (v - at[k]) * 0.8))), xs = ring.map(q => q[0]), ys = ring.map(q => q[1]), C = []
-    if (area(b.ring) < 25) continue
-    const step = Math.max(1, Math.floor((Math.max(...xs) - Math.min(...xs)) / 40))
-    for (let y = Math.max(0, Math.floor(Math.min(...ys))); y < Math.min(p.h, Math.max(...ys)); y += step) for (let x = Math.max(0, Math.floor(Math.min(...xs))); x < Math.min(p.w, Math.max(...xs)); x += step) if (inside([x, y], ring)) { const o = (y * p.w + x) * 3, c = [p.px[o], p.px[o + 1], p.px[o + 2]]; C.push(c) }
-    if (C.length < 20) continue
-    const L = C.map(c => c[0] + c[1] + c[2]).sort((x, y) => x - y), lo = L[Math.floor(L.length * 0.35)], hi = L[Math.floor(L.length * 0.9)], Q = C.filter(c => { const s = c[0] + c[1] + c[2]; return s >= lo && s <= hi }), mid = [0, 1, 2].map(k => Q.map(c => c[k]).sort((x, y) => x - y)[Q.length >> 1])
-    out[b.id] = '#' + mid.map(v => Math.round(v * 0.86).toString(16).padStart(2, '0')).join('')
+// North-up JPEG clipped to the map bounds, in the same orientation as WMS.
+export function readOrtho(bytes, widthMetres, credit = 'local JPEG') {
+  if (!(widthMetres > 0) || !Number.isFinite(widthMetres)) throw new Error('Invalid map extent')
+  return pixels(jpeg.decode(bytes, { maxResolutionInMP: 17, maxMemoryUsageInMB: 512 }), widthMetres, credit)
+}
+function pixels(d, metres, credit) {
+  const px = new Uint8Array(d.width * d.height * 3)
+  for (let i = 0; i < d.width * d.height; i++) for (let k = 0; k < 3; k++) px[i * 3 + k] = d.data[i * 4 + k]
+  return { px, w: d.width, h: d.height, m: metres / d.width, credit }
+}
+
+// A long, continuous contrast across the middle of a rectangular roof can
+// suggest a ridge. Compare BOTH possible axes and reject mixed evidence.
+function ridge(ring, sample) {
+  if (ring.length !== 4) return
+  const side = i => [ring[(i+1)%4][0]-ring[i][0],ring[(i+1)%4][1]-ring[i][1]]
+  const a = side(0), b = side(1)
+  if (Math.min(Math.hypot(...a),Math.hypot(...b)) < 14 || Math.abs(area(ring)) < 0.96*Math.hypot(...a)*Math.hypot(...b)) return
+  if ([0,1].some(i => Math.hypot(...side(i).map((v,k) => v+side(i+2)[k]))>1.5)) return
+  const score = (u,v) => {
+    let up=0, down=0
+    for(let i=1;i<=12;i++){
+      const tone = t => sample(...ring[0].map((x,k)=>Math.floor(x+u[k]*(0.1+i*0.8/13)+v[k]*t)))
+      const left=tone(0.39),right=tone(0.61),outer=tone(0.21),end=tone(0.79)
+      if(!left||!right||!outer||!end) continue
+      const diff = (x,y) => (x[0]+x[1]+x[2]-y[0]-y[1]-y[2])/3
+      const delta=diff(left,right)
+      if(Math.abs(delta)<19 || Math.max(Math.abs(diff(left,outer)),Math.abs(diff(right,end)))>Math.abs(delta)*0.65)continue
+      if(delta>0)up++
+      else down++
+    }
+    return Math.max(up,down)
+  }
+  const x=score(a,b), y=score(b,a)
+  if(Math.max(x,y)>=9 && Math.min(x,y)<=3) return x>y?0:1
+}
+export function roofSurvey(p, buildings, pixel) {
+  const out = Object.create(null)
+  if(p.m>0.8) return out
+  function sample(x,y) {
+    if(x<0 || y<0 || x>=p.w || y>=p.h)return
+    const o=(y*p.w+x)*3, r=p.px[o],g=p.px[o+1],b=p.px[o+2]
+    if(r+g+b<85 || r+g+b>732 || (g>r*1.14 && g>b*1.14 && g>r+10))return
+    return [r,g,b]
+  }
+  for(const building of buildings) {
+    if(Math.abs(area(building.ring))<25) continue
+    const project=q=>pixel(q), ring=building.ring.map(project), holes=(building.holes??[]).map(h=>h.map(project))
+    if(ring.some(([x,y])=>!(x>=0 && x<=p.w && y>=0 && y<=p.h))) continue
+    const xs=ring.map(q=>q[0]),ys=ring.map(q=>q[1]), x0=Math.floor(Math.min(...xs)),x1=Math.max(...xs),y0=Math.floor(Math.min(...ys)),y1=Math.max(...ys)
+    const stride=Math.max(1,Math.ceil(Math.max(x1-x0,y1-y0)/64)), margin=Math.max(1,0.07*Math.min(x1-x0,y1-y0)), colors=[]
+    let total=0
+    const interior=q=>inside(q,ring) && !holes.some(h=>inside(q,h))
+    for(let y=y0;y<y1;y+=stride)for(let x=x0;x<x1;x+=stride){
+      const u=x+0.5,v=y+0.5
+      if(!interior([u,v])||!interior([u-margin,v])||!interior([u+margin,v])||!interior([u,v-margin])||!interior([u,v+margin])) continue
+      total++
+      const c=sample(x,y)
+      if(c)colors.push(c)
+    }
+    if(colors.length<20||colors.length<total*0.6)continue
+    const L=c=>c[0]+c[1]+c[2]
+    colors.sort((a,b)=>L(a)-L(b))
+    const pool=colors.slice(Math.floor(colors.length*.32),Math.ceil(colors.length*.88))
+    const color='#'+[0,1,2].map(k=>Math.round(pool.map(c=>c[k]).sort((a,b)=>a-b)[pool.length>>1]*.86).toString(16).padStart(2,'0')).join('')
+    const edge=holes.length?undefined:ridge(ring,sample)
+    out[building.id]={color, samples:colors.length, coverage:Math.round(100*colors.length/total), ...(edge===undefined?{}:{edge})}
   }
   return out
+}
+export function roofs(p, buildings, pixel) {
+  return Object.fromEntries(Object.entries(roofSurvey(p,buildings,pixel)).map(([id,q])=>[id,q.color]))
 }
 // Numbers in the picture, five by seven points each.
 const DIGIT = { 0: '0e11131519110e', 1: '040c040404040e', 2: '0e11010204081f', 3: '1f02040201110e', 4: '02060a121f0202', 5: '1f101e0101110e', 6: '0608101e11110e', 7: '1f010204080808', 8: '0e11110e11110e', 9: '0e11110f01020c', '-': '0000001f000000', ',': '00000000060204', m: '00001a15151515' }

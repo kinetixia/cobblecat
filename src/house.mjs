@@ -418,7 +418,7 @@ export function house(b, s, { signs = [], number = null, below = () => 0, far = 
     const F = side(e), n = Math.ceil(e.L / 4)
     for (let i = 0; i < n; i++) { const u = (e.L * i) / n, v = (e.L * (i + 1)) / n, y = F.below(u), z = F.below(v); if (Math.min(y, z) < 0.06) m.face('wall', [F.at(u, 0.01, Math.min(0, y) - 0.25), F.at(v, 0.01, Math.min(0, z) - 0.25), F.at(v, 0.01, 0.02), F.at(u, 0.01, 0.02)], STONE, [0.7, 0.7, 0.95, 0.95]) }
   }
-  const e = main ?? [...b.edges].sort((x, y) => y.L - x.L)[0]
+  const e = (s.roof==='pitched' && b.ridgeEdge!=null ? b.edges[b.ridgeEdge] : null) ?? main ?? [...b.edges].sort((x, y) => y.L - x.L)[0]
   roof(side(e), b, e.L, far ? { ...s, dormers: false } : s, dice(`${b.id}/roof`), depthOf(b, e))
   // A house in the background needs no separate trims.
   if (far) m.merge('trim', 'wall')
