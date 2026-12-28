@@ -16,9 +16,11 @@ export function facadeView(THREE: any, { columns, maxBlockers }?: {
     hidden: (box: any, cam: any, id: any) => boolean;
     masked: (box: any, p: any) => boolean;
 };
-export function entranceIndex(pavements: any): (ring: any, current: any, { blocked, clear }?: {
+export function entranceIndex(pavements: any): (ring: any, current: any, { blocked, clear, entrances, tolerance }?: {
     blocked?: () => boolean;
     clear?: () => boolean;
+    entrances?: any[];
+    tolerance?: number;
 }) => {
     face: any;
     along: number;

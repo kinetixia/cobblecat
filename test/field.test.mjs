@@ -106,3 +106,13 @@ test('consolidated grass ring updates only on sector changes', () => {
   faceGrass([ring], cam, heading)
   assert.equal(attr.version, v + 1)
 })
+test('mapped off-centre doors outrank paths, except blocked or unrelated entrances',()=>{
+ const choose=entranceIndex([[3,-5,3,-.4,5,-.4,5,-5]])
+ const ring=[[0,0],[10,0],[10,8],[0,8]]
+ const entrances=[[10.1,2],[5,30]]
+ assert.deepEqual(choose(ring,0,{entrances}),{source:'mapped',face:1,along:.25})
+ assert.equal(choose(ring,0,{entrances,blocked:i=>i===1}).source,'path')
+ assert.equal(choose(ring,0,{entrances,clear:x=>x<9}).source,'path')
+ assert.equal(choose(ring,0,{entrances,tolerance:.01}).source,'path')
+ assert.equal(choose([[0,0],[0,NaN],[1,1]],0).source,'invalid')
+})

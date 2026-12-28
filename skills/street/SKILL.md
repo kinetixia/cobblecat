@@ -166,3 +166,7 @@ The credit is: © OpenStreetMap contributors, Overture Maps Foundation, © Mapte
 ## For other scripts
 
 Nodes carry `extras.tag`: `road`, `ground`, `building` or `prop` (with `kind`). Road and pavement boxes are tilted to the slope and name their surface, so wheels can read it. Fences, walls and hedges are `building` boxes named `fence`, `wall`, `retaining_wall` or `hedge`. Steps are walked on as a slope: a tilted `ground` box.
+
+## Door placement across maps
+
+When licensed source data identifies entrances, attach each point to its own footprint before calling entranceIndex. Supply local XZ metres via the entrances option and a tolerance based on measured alignment. Keep shared walls blocked, check outside clearance and use the returned along fraction for both the mesh and collision opening. Retain the source field for audits. Test a reversed ring and a second building with no point evidence. Avoid inferring precise entrances from imagery alone.

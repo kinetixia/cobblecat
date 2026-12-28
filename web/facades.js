@@ -243,7 +243,7 @@ export function facadeView(THREE, { columns = 320, maxBlockers = 18 } = {}) {
 export function entranceIndex(pavements) {
   const paths = new Map()
   for (const path of pavements) {
-    if (path.length !== 8 || !path.every(Number.isFinite)) continue
+    if (!path || path.length !== 8 || !path.every(Number.isFinite)) continue
     const x = (path[2] + path[4]) / 2,
       z = (path[3] + path[5]) / 2,
       dx = (path[0] + path[6]) / 2 - x,
@@ -254,7 +254,10 @@ export function entranceIndex(pavements) {
     if (!paths.has(key)) paths.set(key, [])
     paths.get(key).push([x, z, dx / D, dz / D])
   }
-  return function entrance(ring, current, { blocked = () => false, clear = () => true } = {}) {
+  /** @param {{blocked?: (i:number)=>boolean, clear?: (x:number,z:number,nx:number,nz:number,i:number)=>boolean, entrances?: number[][], tolerance?: number}} [options] */
+  return function entrance(ring, current, { blocked = () => false, clear = () => true, entrances = [], tolerance = 0.8 } = {}) {
+    if (!Array.isArray(ring) || ring.length < 3 || !ring.every(p=>Number.isFinite(p?.[0]) && Number.isFinite(p[1]))) return { face:-1, source:'invalid', along:0.5 }
+    let measured, gapBest = Infinity
     let best = 2.6,
       face = -1,
       longest = 0,
@@ -275,6 +278,17 @@ export function entranceIndex(pavements) {
         v = (z1 - z0) / l,
         nx = sign * v,
         nz = -sign * u
+      // Project host-supplied entrance coordinates onto this building only.
+      for (const point of entrances) {
+        if (!point || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) continue
+        const dx = point[0] - x0, dz = point[1] - z0
+        const offset = dx*u + dz*v, gap = Math.abs(dx*nx + dz*nz)
+        if (!(gap <= tolerance) || gap >= gapBest || offset < 0.75 || offset > l - 0.75) continue
+        if (!clear(x0 + u*offset, z0 + v*offset, nx, nz, i)) continue
+        measured = { face:i, along:offset/l, source:'mapped' }
+        gapBest = gap
+      }
+      if (measured) return
       const mx = (x0 + x1) / 2,
         mz = (z0 + z1) / 2
       if (clear(mx, mz, nx, nz, i)) {
@@ -303,6 +317,7 @@ export function entranceIndex(pavements) {
             }
           }
     })
+    if (measured) return measured
     if (face >= 0) return { face, along, source: 'path' }
     return { face: valid ? current : alt, along: 0.5, source: valid ? 'existing' : alt >= 0 ? 'fallback' : 'blocked' }
   }

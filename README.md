@@ -217,3 +217,7 @@ For static GLB maps pass `packets: true` to `loadCity`. For a streamed town impo
 Keep map coordinates in metres. By default the planner retains shallow facade offsets and only removes points within 1 cm of a straight segment. Pass `straighten: true` to the JS planner to simplify stepped street fronts. Explicit edits and cards take priority. `cobblecat sources` distinguishes imagery providers from view-only sites. Check the rights and credit for each dataset before shipping. Roof colour and ridge direction inferred from imagery are estimates. Entrances require a survey or a local correction for certainty.
 
 From `city.js`, use `entranceIndex` for approaches, `facadeView` for camera-facing walls and conservative opaque occlusion, and `grassPatch`, `grassRing`, `faceGrass` for one instanced draw per visible ring. Keep collision polygons independent of visibility. `plantCrops` and `plantNature` accept the host's terrain and placement functions.
+
+### Surveyed entrances
+
+The selector returned by `entranceIndex(pavements)` accepts `choose(ring, oldFace, { entrances: [[x,z]], tolerance: 0.8, blocked, clear })`. Pass points for that building in the footprint's local XZ frame, in metres. A valid mapped point wins over path inference. The returned `face` and `along` locate the door on that oriented wall. Keep `source` with the result to distinguish mapped points from estimates. A negative face has no usable placement.
