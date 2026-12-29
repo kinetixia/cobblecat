@@ -11,6 +11,7 @@ Give it a street that exists. Get it as a map for a browser game or another engi
 
 <p align="center">
   <a href="#install"><strong>Install</strong></a> &nbsp;&nbsp;
+  <a href="#new">New</a> &nbsp;&nbsp;
   <a href="#how-it-works">How it works</a> &nbsp;&nbsp;
   <a href="#not-done-yet">Not done yet</a> &nbsp;&nbsp;
   <a href="PRIVACY.md">Privacy</a> &nbsp;&nbsp;
@@ -45,6 +46,15 @@ Głęboka in Cieszyn drops 12 m along the street, so the model does too.
 ```
 
 Then ask Claude Code for a street, for example "build Piotrkowska in Łódź for my three.js game". Node 20 or newer is needed.
+
+## New
+
+| What | In short |
+| --- | --- |
+| Real entrances | A mapped door wins over a guessed one, with room checked in front of it |
+| Roofs from the air | Roof colours and slopes are read from open aerial pictures of Poland, France or Spain, or from your own |
+| Faster on phones | Walls out of view are not drawn, and grass costs one draw per ring |
+| Rain and rooms | A wet windscreen with a wiper, and rooms behind shop, bank and flat doors |
 
 ## How it works
 
@@ -131,11 +141,11 @@ Leave out `weather` and `day` for a dry summer day.
 | `city.setWeather(...)` | clouds, rain and wet streets, from none to a lot |
 | `filmLook(...)` in `film.js` | glow, drops on the windscreen, motion blur and film colours |
 
-It fits together with [kimpact](https://github.com/kinetixia/kimpact) for physics, [ruckus](https://github.com/kinetixia/ruckus) for what happens in the streets and [ferret](https://github.com/kinetixia/ferret) for speed.
+It fits together with [kimpact](https://github.com/kinetixia/kimpact) for physics, [getaway](https://github.com/kinetixia/getaway) for what happens in the streets and [fpsfit](https://github.com/kinetixia/fpsfit) for speed.
 
 ## A whole district
 
-`build --sectors` cuts a large area into pieces of 64 m, each with a close and a distant version. The game keeps only what is around the player. [ferret](https://github.com/kinetixia/ferret) 0.2 or newer loads the pieces, cobblecat adds the sky, the rain and the lamps.
+`build --sectors` cuts a large area into pieces of 64 m, each with a close and a distant version. The game keeps only what is around the player. [fpsfit](https://github.com/kinetixia/fpsfit) 0.2 or newer loads the pieces, cobblecat adds the sky, the rain and the lamps.
 
 | Centre of Łódź, 1.9 x 1.9 km | |
 | --- | --- |
@@ -190,13 +200,31 @@ The files land in `.cobblecat/`. Behind a proxy, set `NODE_USE_ENV_PROXY=1`.
 
 [Polski](docs/START-PL.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
-## Local checks
+## More from Kinetixia
+
+| Project | What it does |
+| --- | --- |
+| [kimpact](https://github.com/kinetixia/kimpact) | Physics of cars, people and things |
+| [fpsfit](https://github.com/kinetixia/fpsfit) | Makes games run faster |
+| [getaway](https://github.com/kinetixia/getaway) | Robberies, police and traffic |
+| [npcbit](https://github.com/kinetixia/npcbit) | Residents who talk and remember |
+| [bugrook](https://github.com/kinetixia/bugrook) | Finds bugs and security holes |
+| [playermind](https://github.com/kinetixia/playermind) | Where Roblox players get stuck |
+| [looplynx](https://github.com/kinetixia/looplynx) | Why a Roblox game stutters |
+| [backtrack](https://github.com/kinetixia/backtrack) | Undoes one thing Claude did |
+| [stunttux](https://github.com/kinetixia/stunttux) | Tries Linux changes on a copy first |
+| [tungral](https://github.com/kinetixia/tungral) | Hardening for Debian |
+
+<details>
+<summary><strong>Technical notes</strong></summary>
+
+### Local checks
 
 With Node.js 24, run `npm ci`, then `npm run lint`, `npm run types` and `npm test`. Run `npm run format` to apply Prettier to source and test files. The checks workflow is manual only.
 
 The declarations in `types/` mirror `web/`. Copy the matching declaration files alongside the JavaScript modules in a TypeScript game. Run `npm run types` after changing the web API.
 
-## Street details
+### Street details
 
 The exporter keeps the longitude and latitude of the projection origin, reads building parts, road rules and surface data, and follows paged Panoramax results. A building card can include measured bay boundaries, for example `"divisions": [0, 0.18, 0.43, 0.75, 1]`. Supply a source on the card. The numbers are normalized distances along the front, from left to right. This option takes precedence over bays and wide.
 
@@ -210,7 +238,7 @@ Run `cobblecat look` on a fetched area to try the GUGiK services in Poland, IGN 
 
 The survey samples inside mapped footprints, excludes courtyards, rejects dark or green cover and skips images coarser than 0.8 m per pixel. Sentinel-2 is for landscape change detection. The usual roofs.json still holds colours. The additional roof-survey.json records the source, coverage and optional ridge direction for simple rectangular roofs. A consistent central contrast on just one axis can orient a pitched roof. This is an estimate. Use cards or edits for verified roofs, entrances and facades. Survey photos stay outside the game.
 
-For static GLB maps pass `packets: true` to `loadCity`. For a streamed town import `packetize` from city.js and pass the function to Ferret's `openWorld` alongside the shared Sentinel `frame` object. Eligible static opaque meshes use a dynamic visible index range. Shared geometry, skinned characters and shadow casters keep their normal path. An optional occlusion callback receives local bounds and the camera. Transform the bounds before testing against world-space blockers.
+For static GLB maps pass `packets: true` to `loadCity`. For a streamed town import `packetize` from city.js and pass the function to fpsfit's `openWorld` alongside the shared bugrook `frame` object. Eligible static opaque meshes use a dynamic visible index range. Shared geometry, skinned characters and shadow casters keep their normal path. An optional occlusion callback receives local bounds and the camera. Transform the bounds before testing against world-space blockers.
 
 ### Measured outlines and streaming
 
@@ -221,3 +249,5 @@ From `city.js`, use `entranceIndex` for approaches, `facadeView` for camera-faci
 ### Surveyed entrances
 
 The selector returned by `entranceIndex(pavements)` accepts `choose(ring, oldFace, { entrances: [[x,z]], tolerance: 0.8, blocked, clear })`. Pass points for that building in the footprint's local XZ frame, in metres. A valid mapped point wins over path inference. The returned `face` and `along` locate the door on that oriented wall. Keep `source` with the result to distinguish mapped points from estimates. A negative face has no usable placement.
+
+</details>
